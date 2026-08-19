@@ -7242,6 +7242,32 @@ h1, h2, h3, p { margin: 0; }
 }
 .appShell--componentReviewEmbed .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
 .phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; }
+.phaseActualComponent--social-connections { width: 100%; max-width: 1040px; }
+.phaseSocialConnectionsStage {
+  position: relative;
+  min-height: 720px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-24);
+  background: var(--color-surface-canvas);
+}
+.phaseSocialConnectionsStage .socialConnections { position: absolute; inset: 0; }
+.phaseSocialConnectionsStage .socialConnections__dialog { max-height: calc(100% - 32px); }
+.phaseSocialConnectionsStage__open { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+/* The production desktop summary is absolutely positioned over the Portfolio
+   content rail. In the isolated component catalogue there is no rail beneath
+   it, so keep the summary in the specimen's grid flow. This lets the specimen
+   own its full height and keeps the catalogue pagination below the preview. */
+@media (min-width: 1100px) {
+  .phaseActualComponent--portfolio-follow .portfolioViewer__bar { align-items: stretch; }
+  .phaseActualComponent--portfolio-follow .portfolioViewer__barInner { min-height: 0; align-items: center; }
+  .phaseActualComponent--portfolio-follow .portfolioViewer__summary {
+    position: static;
+    grid-area: 1 / 2;
+    width: 100%;
+    justify-self: end;
+  }
+}
 /* Page-level specimens render at the in-context content-column width (1240px)
    per the component-state manifest's same-width rule. */
 .phaseActualComponent--page { width: 100%; max-width: 1240px; overflow: visible; }
@@ -11737,6 +11763,9 @@ h1, h2, h3, p { margin: 0; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList { grid-template-columns: minmax(0, 1fr); }
+  /* The profile opens from the identity block, so on the narrow Community card
+     the follow action can yield its header space to the person and share link. */
+  .feedCard__headActions .followButton { display: none; }
 }
 .tailFadeEmpty {
   display: flex;
@@ -11883,12 +11912,17 @@ h1, h2, h3, p { margin: 0; }
 .feedEntry__directionIcon--down { color: var(--color-market-down-content); transform: rotate(180deg); }
 .feedEntry__copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .feedEntry__copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: var(--color-text-primary); }
+.feedEntry__copyMobile { display: none; }
 .feedEntry__copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .feedEntry__odds { flex: none; color: var(--color-text-secondary); font-size: 12px; font-weight: 400; line-height: 16px; }
 .communityEntryModal .winnerEntryModal__head { align-items: flex-start; }
 .communityEntryModal__title { display: grid; gap: 2px; }
 .communityEntryModal__title p { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .communityEntryModal__picks { margin-top: 24px; }
+@media (max-width: 720px) {
+  .feedEntry__copyFull { display: none; }
+  .feedEntry__copyMobile { display: inline; }
+}
 @media (max-width: 520px) {
   .feedEntry__copy strong { white-space: normal; }
 }
@@ -12064,7 +12098,7 @@ h1, h2, h3, p { margin: 0; }
 .socialConnections { z-index: 160; display: grid; place-items: center; padding: 16px; }
 .socialConnections__scrim { padding: 0; border: 0; cursor: pointer; }
 .socialConnections__dialog { position: absolute; top: 50%; left: 50%; width: min(520px, calc(100% - 32px)); max-height: min(680px, calc(100dvh - 32px)); padding: var(--space-24); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); color: var(--color-text-primary); transform: translate(-50%, -50%); animation: dialogIn var(--motion-sheet) var(--ease-sheet); }
-.socialConnections__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.socialConnections__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .socialConnections__head h2 { margin: 0; color: var(--color-text-primary); font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -.48px; }
 .socialConnections__head p { margin: 2px 0 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .socialConnections__close { width: 44px; height: 44px; padding: 0; flex: none; display: grid; place-items: center end; border: 0; background: transparent; color: var(--color-text-primary); cursor: pointer; }
@@ -12074,7 +12108,7 @@ h1, h2, h3, p { margin: 0; }
 .socialConnections__tabs button { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-tertiary); font: 600 14px/20px var(--font-ui); cursor: pointer; }
 .socialConnections__tabs button[aria-selected="true"] { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .socialConnections__tabs span { color: inherit; font-weight: 400; }
-.socialConnections__list { min-height: 220px; overflow-y: auto; margin-top: 8px; }
+.socialConnections__list { min-height: 0; flex: 1 1 220px; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; padding-bottom: 12px; }
 .socialConnections__row { min-height: 68px; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--divider); }
 .socialConnections__row:last-child { border-bottom: 0; }
 .socialConnections__person { min-width: 0; flex: 1; padding: 0; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
@@ -12098,17 +12132,18 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 720px) {
   .winnersGrid { grid-template-columns: minmax(0, 1fr); }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
-  .portfolioViewer__barInner { padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .portfolioViewer__barInner { min-width: 0; max-width: 100%; padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; overflow: hidden; }
   /* Once the portfolio's sticky entry controls take over, retain identity but
      collapse the redundant social-action row. It is restored as the viewer
      scrolls back to the profile header. */
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
-  .portfolioViewer__who { width: 100%; }
-  .portfolioViewer__social { width: 100%; margin-left: 0; }
+  .portfolioViewer__who { width: 100%; min-width: 0; }
+  .portfolioViewer__id { flex: 1; }
+  .portfolioViewer__social { width: 100%; min-width: 0; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */
-  .portfolioViewer__counts { flex: 0 1 auto; gap: 24px; }
-  .portfolioViewer__stat { flex: 0 0 auto; min-width: 72px; align-items: flex-start; text-align: left; }
-  .portfolioViewer__social .followButton { min-width: 108px; margin-left: 8px; }
+  .portfolioViewer__counts { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .portfolioViewer__stat { width: auto; min-width: 0; align-items: flex-start; text-align: left; }
+  .portfolioViewer__social .followButton { min-width: 108px; margin-left: 0; }
   .socialConnections { padding: 0; place-items: end center; }
   .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; max-height: min(78vh, 680px); padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
 }
@@ -13172,6 +13207,11 @@ h1, h2, h3, p { margin: 0; }
     align-items: center;
     justify-content: center;
   }
+  /* The menu retains a 44px touch target, but its 24px glyph aligns with the
+     same 16px edge as the page content. Pull the wordmark 4px toward that
+     glyph so the two marks read as one compact header group. */
+  .menuButton { margin-left: -10px; margin-right: 10px; }
+  .mobileBrandLogo { transform: translate(-4px, 1px); }
 
   /* 40px, not the 44 the touch minimum would suggest: the avatar is the heaviest
      mark in the bar - a filled disc against a wordmark and a hairline menu glyph

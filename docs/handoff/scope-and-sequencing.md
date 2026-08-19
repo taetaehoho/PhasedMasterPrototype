@@ -158,18 +158,21 @@ from the lobby.
 
 - Launch public profile destinations, public activity, profile statistics, and follow/unfollow state together.
 - Add Community Picks cards with identity, time, selections, multiplier, reactions, share, and progressive disclosure beyond three picks.
+- Rank eligible entries from followed profiles ahead of other Community Picks, rerank immediately on Follow/Following changes, and preserve one visible entry per supported domain before duplicate-domain inventory.
 - Populate the Community feed from every supported entry domain—Sports, Crypto, Mentions, and Culture—rather than treating it as a sports-only rail. Use compact one-line pick copy and domain-appropriate identity marks.
 - Exclude five-minute Crypto windows, revalidate featured entries against current availability and combination rules, and replace an ineligible card with the next eligible entry using an announced reduced-motion-safe transition.
 - Keep a complete BTC + ETH + SOL window grouped visually while counting its three underlying picks. Block a same-interval multi-asset + single-asset Crypto combination with window-specific recovery copy.
 - Treat the card multiplier as the copy control for the whole authored entry: add every missing pick atomically and preserve distinct Mentions phrases such as Line Watcher's “Cash” and “Gigawatt” Yes selections.
-- Do not show Following chips on Community Picks cards.
+- Do not show a separate non-interactive Following badge on Community Picks cards. Keep the shared interactive Follow/Following toggle in the card header.
 - Use a mixed supplied avatar set rather than repeating one synthetic style.
 - Keep profile search out until Advanced Search.
 - `10.a Components`: profile identity/activity, follow state, community cards, reactions, and disclosure variants.
 - `10.b In context`: Home Community Picks and linked public profiles.
+- The normative Phase 10 scenario and interaction source is [Social scenarios](./social-scenarios.md); these sequencing bullets do not replace it.
 
 ### Phase 11 — Search foundation
 
+- Reveal Culture collection-card category/topic chips in multi-card lobbies now that Search makes the taxonomy useful for discovery; keep them hidden in Phases 4–10 and in a one-card Culture lobby.
 - Introduce the search bar and overlay, recent and suggested searches, and canonical results for content launched through Phase 11: NFL, games/events, markets, specific contests, topics, and aliases.
 - Provide semantic icons, useful no-result states, keyboard navigation, and focus behavior.
 - Include useful historical content with explicit Resolved/Settled non-actionable treatment and valid detail/results destinations.

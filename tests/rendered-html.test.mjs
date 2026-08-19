@@ -241,12 +241,15 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.doesNotMatch(card, /<button[^>]*className="collectionCard__(?:more|overflow)"/, "the Culture overflow count should be supporting text, not a separate control");
   assert.match(page, /const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;/);
   assert.match(page, /const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;/);
+  assert.match(page, /const SEARCH_FOUNDATION_PHASE = 11;/);
   assert.match(card, /longLabelCandidates\.some\(\(contract\) => contract\.label\.trim\(\)\.length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD\)/);
   assert.match(card, /const previewLimit = hasLongPreviewLabel \? CULTURE_LONG_LABEL_PREVIEW_LIMIT : CULTURE_DEFAULT_PREVIEW_LIMIT;/);
   assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : ` collectionContractActions--multi\$\{hasLongPreviewLabel \? " collectionContractActions--longLabels" : ""\}`/);
   assert.match(card, /\{showTopic && <span className="marketTopicTag">/, "Culture topic chips should be optional in contexts where the category is already clear");
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
-  assert.match(lobby, /<CollectionMarketCard[^>]*showTopic=\{!isSingleMarket\}/, "a one-card Culture lobby should not repeat its sole topic in a chip");
+  assert.match(lobby, /<CollectionMarketCard[^>]*showTopic=\{demoPhase >= SEARCH_FOUNDATION_PHASE && !isSingleMarket\}/, "Culture category chips should remain hidden until Search and stay absent in a one-card lobby");
+  assert.match(page, /<MarketCollectionLobby section="more"[\s\S]{0,320}demoPhase=\{demoPhase\}/, "The shipping Culture lobby should receive the cumulative phase gate");
+  assert.match(card, /showTopic = false/, "Culture cards should fail closed when a caller does not provide the Search-phase topic gate");
   assert.match(lobby, /className=\{`collectionGrid\$\{isSingleMarket \? " collectionGrid--single collectionGrid--oneMarket" : markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(css, /\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/);
   assert.match(css, /\.collectionCard__copy > span \{ margin-top: 8px;/, "Culture card titles and subtitles should use the compact 8px gap");
@@ -1315,10 +1318,9 @@ test("server-renders the Longshot prototype", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>Markets • Longshot<\/title>/i);
-  assert.match(html, /Primary navigation/);
-  assert.match(html, />Home<\/button>/);
-  assert.match(html, /Claim deposit match/);
-  assert.match(html, /Search leagues, teams, players, games, markets, contests, profiles, and topics/);
+  assert.match(html, /appShell appShell--routeResolving/);
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /<script id="_R_">import\("\/assets\/index-/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
 });
 
@@ -1776,6 +1778,11 @@ test("desktop top-nav wordmark uses the reviewed optical alignment", async () =>
   assert.match(css, /\.mobileBrandLogo \{[^}]*transform: translateY\(1px\);/);
 });
 
+test("mobile header keeps the wordmark close to the aligned menu control", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.menuButton \{ margin-left: -10px; margin-right: 10px; \}[\s\S]*?\.mobileBrandLogo \{ transform: translate\(-4px, 1px\); \}/, "The logo should sit four pixels nearer to the mobile menu without moving the menu glyph off the page edge");
+});
+
 test("Hot streak cards put the L5 chart in the upper-right identity row", async () => {
   const [page, css] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
@@ -1965,6 +1972,11 @@ test("component specimens use a single-card tab browser", async () => {
   assert.doesNotMatch(specimen, /phaseSpecimen__grid phaseSpecimen__grid--components">\{content\}/);
 });
 
+test("portfolio follow documentation keeps its performance summary in flow", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.phaseActualComponent--portfolio-follow \.portfolioViewer__summary \{[\s\S]*?position: static;[\s\S]*?grid-area: 1 \/ 2;/, "The documentation preview must reserve height for the summary before component pagination");
+});
+
 test("analytics and metrics tabs begin with phase 2", async () => {
   const [page, css, manifest] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
@@ -2079,6 +2091,16 @@ test("Settings components are catalogued individually and assembled by the page"
   for (const state of ["default", "invalid", "valid"]) assert.match(dialogSpecimen, new RegExp(`"${state}"`));
 });
 
+test("Settings places the X connection state beneath profile details", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const settingsPage = sliceBetween(page, "function SettingsPage", "// Account side panel");
+  const profileSection = sliceBetween(settingsPage, 'aria-labelledby="settings-profile-title"', 'aria-labelledby="settings-notifications-title"');
+  const accountSection = sliceBetween(settingsPage, 'aria-labelledby="settings-account-details-title"', "</section>\n\n    </div>");
+
+  assert.match(profileSection, /<SettingsProfileCard[\s\S]*?<SettingsConnectedAccountRow\b/, "The X connection banner belongs directly below the profile card");
+  assert.doesNotMatch(accountSection, /<SettingsConnectedAccountRow\b/, "Account details should only contain account readouts");
+});
+
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -2185,7 +2207,7 @@ test("the component index and built specimen lists stay reconciled across every 
   }
   const expectedGroupedIndexRows = {
     9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
-    10: ["Portfolio profile follow control", "Community pick card"],
+    10: ["Portfolio profile follow control", "Social connections dialog", "Community pick card"],
     11: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
     13: ["NHL matchup, market, prop/L5, lineups, and scoreboard scenarios", "NHL slip integration", "NHL live and settled entry states"],
     14: ["NBA matchup, market, prop/L5, lineups, and scoreboard scenarios", "NBA slip integration", "NBA live and settled entry states"],
@@ -2391,6 +2413,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.doesNotMatch(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/, "unavailable early destinations must be omitted instead of rendered disabled");
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /const mobileDrawerItems: MobileDrawerRow\[\] = \[[\s\S]{0,180}\.\.\.\(demoPhase >= 5[\s\S]{0,180}label: "Home"[\s\S]{0,80}divider: true[\s\S]{0,120}navigatePrimary\("Home"\)/, "the mobile drawer must add a working, divided Home destination at Phase 5 and keep it absent before launch");
+  assert.match(page, /\{ label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: \(\) => navigatePrimary\("Markets"\) \}/, "the mobile drawer must retain a direct route to the all-markets lobby");
   assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
   assert.match(css, /\.drawerSubLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "mobile market destinations must match the drawer's 24px navigation role");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
@@ -2407,6 +2430,15 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(css, /\.navLink--marketGroupStart::before \{ left: calc\(clamp\(20px, 1\.8vw, 32px\) \/ -2\); \}/);
   assert.match(css, /\.navLink--marketGroupEnd::after \{ right: calc\(clamp\(20px, 1\.8vw, 32px\) \/ -2\); \}/);
   assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,100}height: 24px;[\s\S]{0,100}background: var\(--color-border-default\);[\s\S]{0,60}opacity: \.45;/);
+});
+
+test("mobile All markets is grouped with the market destinations", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const drawerItems = sliceBetween(page, "const mobileDrawerItems", "\n\n  useEffect(() => {");
+  const marketsGroup = sliceBetween(drawerItems, 'group: "Markets"', "],\n    },");
+
+  assert.match(marketsGroup, /items: \[\s*\{ label: "All markets"/, "All markets must appear first inside the bordered market group");
+  assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: "All markets"/, "All markets must not sit above the market-group separator");
 });
 
 test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
@@ -2521,7 +2553,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
   const phaseEleven = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
-  const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "const REACTION_EMOJI");
+  const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "type ReactionState");
   const portfolioSpecimen = sliceBetween(page, "function PhasePortfolioFollowSpecimen", "/* A specimen catalogues");
 
   assert.match(appShell, /<PortfolioProfileFollowBar\b/);
@@ -2533,10 +2565,13 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__social \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto;[^}]*gap: 8px;/, "The mobile profile actions should stay inside the viewport gutter");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__counts \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, "The mobile connection counts should be allowed to shrink without pushing Follow offscreen");
   assert.match(css, /\.portfolioViewer__summary \{ position: absolute;[^}]*top: 16px;[^}]*right: var\(--page-gutter\);[^}]*width: 332px;/, "The desktop performance rail should overlay the open right column without increasing profile-header height");
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
   assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
+  assert.match(phaseEleven, /<PhaseSocialConnectionsSpecimen\b/, "The connections dialog should be its own Phase 10 documentation component");
   assert.match(portfolioSpecimen, /const \[connectionTab, setConnectionTab\] = useState<"followers" \| "following" \| null>\(null\);/, "The Social specimen should open connection lists from the follower and following counts");
   assert.match(portfolioSpecimen, /onOpenConnections=\{setConnectionTab\}/, "The Social specimen count controls should open the matching connection list");
   assert.match(portfolioSpecimen, /connectionTab && <SocialConnectionsDialog/, "The Social specimen should render the shipping followers and following dialog");
@@ -2549,7 +2584,12 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /className="dialogLayer socialConnections"/);
   assert.match(profileBar, /className="dialogScrim socialConnections__scrim"/);
   assert.match(profileBar, /className="socialConnections__close"[\s\S]*?<LibraryIcon name="X"/);
+  assert.match(css, /\.socialConnections__head \{[^}]*align-items: center;/, "The dialog title and close control should share one vertical center");
+  assert.match(css, /\.socialConnections__list \{[^}]*min-height: 0;[^}]*flex: 1 1 220px;[^}]*overflow-y: auto;[^}]*padding-bottom: 12px;/, "The connection list should shrink into the dialog and leave scroll clearance below its final row");
   assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
+  assert.match(profileBar, /const profileConnections = socialConnectionsFor\(profile\.handle\)/, "Each profile should resolve independent Followers and Following fixtures through the Social registry");
+  assert.match(profileBar, /role="list" aria-label=\{visibleCountLabel\} aria-describedby=\{partialDescriptionId\}/, "The connections list should announce how many people are actually rendered");
+  assert.match(profileBar, /className="socialConnections__row" role="listitem"/, "Rendered connection rows should expose list-item semantics");
   assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
   assert.match(profileBar, /followLabel=\{isSelf && tab === "followers" \? "Follow back" : "Follow"\}/, "non-mutual followers on the owned Portfolio should offer Follow back");
   assert.match(appShell, /portfolioProfile \?\? SELF_PROFILE/, "Phase 10 should render the shared social header for both owned and public portfolios");
@@ -2557,10 +2597,17 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(portfolio, /social-header-external/);
   assert.match(css, /\.socialConnections__dialog/);
   assert.match(phaseEleven, /Portfolio profile follow control/);
+  assert.match(phaseEleven, /Social connections dialog/);
+  assert.match(page, /const SOCIAL_CONNECTION_LIST_OPTIONS[\s\S]*?Followers[\s\S]*?Following/, "The dialog review should expose both connection lists");
+  assert.match(page, /const SOCIAL_CONNECTION_COUNT_OPTIONS[\s\S]*?Populated[\s\S]*?0 followers[\s\S]*?0 following[\s\S]*?Both 0/, "Social documentation should expose populated and every zero-count combination");
+  assert.match(page, /function PhaseSocialConnectionsSpecimen[\s\S]*?accountState[\s\S]*?isSelf[\s\S]*?<SocialConnectionsDialog/, "The dialog review should cover public and owned portfolios with the shipping dialog");
+  assert.match(page, /isSocialConnectionsReview[\s\S]*?>List<[\s\S]*?SOCIAL_CONNECTION_LIST_OPTIONS\.map/, "The dedicated dialog section should outline its list scenarios in the review toolbar");
+  assert.match(page, /isPortfolioFollowReview \|\| isSocialConnectionsReview[\s\S]*?>Connections<[\s\S]*?SOCIAL_CONNECTION_COUNT_OPTIONS\.map/, "Profile and dialog documentation should share the zero-count scenario controls");
 });
 
 test("Community components use shared cards and expose disclosure, copied, and reaction states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const socialRegistry = await readFile(new URL("../app/social/registry.ts", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const feed = sliceBetween(page, "function TailFadeFeed", "function SettingsProfileCard");
   const card = sliceBetween(page, "function CommunityPickCard", "function TailFadeFeed");
@@ -2572,21 +2619,26 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");
   assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
-  assert.match(feed, /FOLLOW_FEED\.filter\(communityEntryIsEligible\)\.slice\(0, 4\)/, "The lobby should show the four most recent eligible Community cards");
-  assert.match(page, /\{ id: "feed-mahomes"[\s\S]*?\{ id: "feed-crypto"[\s\S]*?\{ id: "feed-mentions"[\s\S]*?\{ id: "feed-culture"/, "The initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
+  assert.match(page, /function rankedCommunityFeed[\s\S]*?rankSocialFeedForFollowing\([\s\S]*?communityEntryIsEligible/, "The lobby should prioritize followed profiles after applying Community eligibility rules");
+  assert.match(feed, /useState\(\(\) => rankedCommunityFeed\(following\)\)/, "The initial Community ranking should use current follow state");
+  assert.match(feed, /rankedCommunityFeed\(following, retiredEntryIds\.current\)/, "Following changes should immediately rerank the visible Community feed");
+  assert.match(socialRegistry, /id: "feed-mahomes", domain: "sports"[\s\S]*?id: "feed-crypto", domain: "crypto"[\s\S]*?id: "feed-mentions", domain: "mentions"[\s\S]*?id: "feed-culture", domain: "culture"/, "The canonical initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
-  assert.match(feed, /Who's on what, right now/);
-  assert.doesNotMatch(feed, /people you follow/);
+  assert.match(feed, /Picks from profiles you follow rank first/);
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
-  assert.match(page, /const DEFAULT_FOLLOWING = \["fourthandlong", "bobcombos", "linewatcher"\]/, "The initial Community feed must include a visible Follow action, not only Following states");
+  assert.match(page, /const DEFAULT_FOLLOWING = socialConnectionsFor\(SELF_PROFILE\.handle\)\.following/, "The initial Community following state should come from the governed Social connections registry");
+  assert.match(page, /SOCIAL_REACTION_EMOJI\.map\(\(emoji\) =>/, "The reaction picker should use the governed Social reaction set");
   assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
+  assert.match(page, /function communityPickMobileCopy[\s\S]*?return copy\.replace\(metric\.player, `\$\{nameParts\[0\]\[0\]\}\. \$\{nameParts\.at\(-1\)\}`\);/, "Mobile Community player props should use first-initial last-name copy");
+  assert.match(card, /const hasCompactMobileCopy = mobilePickCopy !== displayPickCopy;/, "Community rows should detect player props that need a compact mobile name");
+  assert.match(card, /feedEntry__copyFull[\s\S]*?feedEntry__copyMobile/, "Community player props should render desktop and mobile copy variants");
   assert.match(compactCopy, /function communityPickDisplayCopy[\s\S]*?replace\(\/\\bup\\b\/gi, "▲"\)\.replace\(\/\\bdown\\b\/gi, "▼"\)/, "Crypto Community picks must reuse the shared triangle direction language");
-  assert.match(card, /aria-label=\{leg\.feed\?\.domain === "crypto" \? pickCopy : undefined\}>\{communityPickDisplayCopy\(leg, legGame\)\}/, "Triangle direction summaries must retain spoken up and down labels");
+  assert.match(card, /aria-label=\{hasCompactMobileCopy \|\| leg\.feed\?\.domain === "crypto" \? pickCopy : undefined\}/, "Compact player props and crypto direction summaries must retain their full spoken labels");
   assert.match(compactCopy, /replace\(\/ yards\$\/, " yds"\)/, "Yardage props should use the compact yds label");
   assert.doesNotMatch(compactCopy, /opponentSuffix/, "Sports pick titles should not append the opponent inline");
   assert.match(compactCopy, /if \(selection\.feed\) return includeSchedule \? selection\.feed\.context \?\? "" : "";/, "Non-sports picks should show shared market timing only once per event");
@@ -2596,26 +2648,28 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame, isFirstLegForEvent\);/);
   assert.match(card, /const isFirstLegForEvent = legs\.find\(\(candidate\) => candidate\.gameId === leg\.gameId\)\?\.id === leg\.id;/, "Grouped picks should only show shared event context on their first leg");
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
-  assert.match(page, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-btc-up", "mkt-eth-up"\]/, "Kai's Community card should highlight a two-leg Crypto combo");
+  assert.match(socialRegistry, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should use the complete BTC, ETH, and SOL multi-asset market");
   assert.match(page, /function pickCountForSelections[\s\S]*?selection\.feed\?\.domain === "crypto"[\s\S]*?selection\.feed\.assets\.length/, "A grouped multi-asset Crypto window must count each underlying asset as a pick");
   assert.match(page, /title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window\. Remove one to continue\."/, "The slip must explain the incompatible Crypto window shapes");
   assert.match(page, /Boolean\(item\.feed\.assets\?\.length\) !== selectionIsMultiAsset/, "The slip must detect a multi-asset and single-asset window in the same Crypto interval");
   assert.match(page, /"Bitcoin price up", 1\.5[\s\S]*?"Ethereum price up", 1\.5[\s\S]*?"Solana price down", 1\.5/, "Crypto Community picks must use the source product's per-leg multiplier");
-  assert.match(page, /id: "feed-hurts"[\s\S]*?selectionIds: \["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"\]/, "The Community feed should retain a valid same-game combo longer than three picks");
+  assert.match(socialRegistry, /id: "feed-hurts"[\s\S]*?selectionIds: \["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"\]/, "The Community feed should retain a valid same-game combo longer than three picks");
   assert.match(card, /const visibleLegs = legs\.slice\(0, 3\);/, "Long Community entries should keep three picks visible on the card");
   assert.match(card, /aria-haspopup="dialog"[\s\S]*?setEntryModalOpen\(true\)/, "The long-entry disclosure should open the full entry modal");
   assert.match(card, />\+ \{hiddenCount\} more<\/button>/, "Long Community entries should state how many picks remain hidden");
   assert.match(card, /className="winnerEntryModal communityEntryModal" role="dialog"/, "Long Community entries should reuse the winner-style modal treatment");
-  assert.match(page, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
-  assert.match(page, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
+  assert.match(card, /useBottomSheetFocus<HTMLElement>\(entryModalOpen[\s\S]*?ref=\{entryModalFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{entryModalFocus\.onKeyDown\}/, "The Community full-entry modal should move, trap, and restore focus through the shared contract");
+  assert.match(socialRegistry, /selectionIds: \["mkt-nebius-cash", "mkt-nebius-gigawatt"\]/, "The Community feed should support multi-pick Mention entries");
+  assert.match(socialRegistry, /selectionIds: \["mkt-bieber-boy"\]/, "The Community feed should support Culture entries");
   assert.match(page, /context: "Today, 10–10:15am", windowMinutes: 15/, "Crypto picks should use a Community-safe window of at least 15 minutes");
   assert.doesNotMatch(page, /context: "Today, 10–10:05am"/, "Five-minute Crypto windows should not be featured in Community Picks");
   assert.match(page, /function communityEntryIsEligible[\s\S]*?windowMinutes \?\? 0\) >= 15/, "Community eligibility should reject Crypto windows under 15 minutes");
   assert.match(page, /function communityEntryDomain[\s\S]*?domains\.size === 1/, "Community feed replacement should identify entries with a single market domain");
-  assert.match(feed, /const activeDomains = new Set\([\s\S]*?entry\.id !== expiringEntry\.id[\s\S]*?!activeDomains\.has\(entryDomain\)/, "A refreshed Community card must preserve the visible domain mix instead of duplicating a domain");
+  assert.match(feed, /const nextEntries = rankedCommunityFeed\(followingRef\.current, retiredEntryIds\.current\)/, "A refreshed Community card must preserve personalization and the visible domain mix");
   assert.match(page, /function personFor[\s\S]*?followers: 0, following: 0/, "Fallback identities must include typed follower and following counts");
   assert.match(page, /if \(!componentReviewRouteResolved\) \{[\s\S]*?appShell--routeResolving/, "Phase review links should hold a neutral shell until their URL-backed route resolves");
-  assert.match(feed, /Refreshing an unavailable combo…[\s\S]*?Community picks refreshed/, "Unavailable Community entries should announce their replacement");
+  assert.match(feed, /setRefreshMessage\(SOCIAL_REFRESH_START_MESSAGE\)[\s\S]*?setRefreshMessage\(SOCIAL_REFRESH_COMPLETE_MESSAGE\)/, "Unavailable Community entries should use the canonical announcement contract");
+  assert.match(socialRegistry, /SOCIAL_REFRESH_START_MESSAGE = "Refreshing an unavailable combo…"[\s\S]*?SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed"/);
   assert.match(feed, /prefers-reduced-motion: reduce/, "The replacement timing should honor reduced-motion preferences");
   assert.match(card, /feedCard--replacing[\s\S]*?feedCard--refreshed/, "Community cards should expose outgoing and replacement animation states");
   assert.match(page, /context: "Nebius Q2 call • Aug 12, 8am"/, "Mention picks should separate the call date and time with a comma");
@@ -2636,7 +2690,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedCard__headActions \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 8px;/);
   assert.match(css, /\.feedCard__headActions \.sharePageMenu \{ margin-left: 0; \}/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: nowrap;[^}]*\}[\s\S]{0,180}\.feedCard__headActions \{[^}]*width: auto;[^}]*justify-content: flex-end;/);
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,360}\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}[\s\S]{0,20}\}/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,360}\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}[\s\S]{0,360}\.feedCard__headActions \.followButton \{ display: none; \}[\s\S]{0,20}\}/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.feedCard__headActions \.followButton \{ display: none; \}/, "Community card follow actions should be hidden on mobile");
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedCard--replacing \{[^}]*opacity: 0;[^}]*transform: translateY\(8px\);/);
@@ -2652,6 +2707,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedEntry__asset \{[^}]*?border-radius: 8px;/, "Every Community market thumbnail should use the shared square treatment");
   assert.match(css, /\.feedAvatar \{[^}]*?border-radius: 50%;/, "Community member avatars should remain circular");
   assert.match(css, /@media \(max-width: 520px\) \{\s*\.feedEntry__copy strong \{ white-space: normal; \}\s*\}/, "Compact pick sentences should wrap rather than truncate on phones");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.feedEntry__copyFull \{ display: none; \}[\s\S]*?\.feedEntry__copyMobile \{ display: inline; \}/, "Mobile Community cards should reveal abbreviated player-prop copy");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
   for (const state of ["collapsed", "expanded", "copied", "no-reactions"]) {
@@ -4675,8 +4731,13 @@ test("Portfolio stacks its analytics rail when the shared navigation compacts", 
   assert.match(portfolio, /\.fleg-time\{width:112px;white-space:nowrap;flex:none;/, "wide Portfolio window ranges should stay on one line");
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.main-grid\{grid-template-columns:1fr;gap:16px\}/);
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.summary\{position:static;display:none\}/);
-  assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.mobile-summary\{display:block;margin-bottom:20px\}/);
+  assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.mobile-summary\{display:block;order:0;margin-bottom:20px\}/);
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/);
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary \.sp-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto\}/, "mobile P&L labels and the range control should share a bounded row");
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary \.sp-stats\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.25fr\);gap:8px\}/, "mobile P&L stat tiles should stay within the card width");
+  assert.match(portfolio, /id="tab-active"[^>]*>Active<\/div>[\s\S]*?id="tab-resolved"[^>]*>Resolved<\/div>[\s\S]*?id="tab-record"[^>]*>Record<\/div>/, "mobile Portfolio should expose Active, Resolved, and Record in one tab row");
+  assert.match(portfolio, /\.tab-record\{display:none\}[\s\S]*?@media \(max-width:768px\)\{[\s\S]*?\.tab-record\{display:flex\}/, "Record should be a mobile-only destination");
+  assert.match(portfolio, /const record = which==='record'&&window\.innerWidth<=768;[\s\S]*?mobileSummary\.classList\.toggle\('record-active',record\);/, "Record should reuse the shipping performance summary without duplicating it");
 });
 
 test("the runtime Portfolio registry covers every domain and responsive detail surface", async () => {

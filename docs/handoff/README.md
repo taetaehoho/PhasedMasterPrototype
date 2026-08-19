@@ -8,7 +8,8 @@ This folder is the implementation source of truth for the UI expansion represent
 
 ## Documents
 
-- [Current GitHub handoff — 2026-08-18](./github-handoff-2026-08-18.md): local candidate boundary, reconciled documentation changes, and GitHub preflight status. It does not claim a commit, push, merge, or release verification that has not occurred.
+- [Current GitHub handoff — 2026-08-19](./github-handoff-2026-08-19.md): verified private Sites version 694 boundary, cumulative Phase 10 work, and GitHub preflight status. It does not claim a GitHub push or pull request.
+- [Tuesday GitHub handoff — 2026-08-18](./github-handoff-2026-08-18.md): historical local candidate boundary retained as evidence.
 - **Current published prototype:** [Longshot markets](https://longshot-sports-markets.kia1400.chatgpt.site), with Trending markets leading the Home and Markets feeds in Phase 12 after Search foundation; NHL, NBA, Advanced search, and Popular players occupy Phases 13–16.
 - [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): historical Sites version 571 boundary retained without rewriting its original phase evidence.
 - [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): historical private Sites application and documentation version 517, Transaction history, granular component specimens, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
@@ -30,6 +31,7 @@ This folder is the implementation source of truth for the UI expansion represent
 - [Component specimen index](./component-index.md): Components-tab card → specimen wrapper → product renderer → data source → states.
 - [Transaction history contract](./transaction-history.md): transfers, Credits activity, Market/Contest entry and payout records, filters, shared component specimens, state recovery, and responsive row-detail behavior.
 - [Search coverage and drift contract](./search-coverage.md): canonical Phase 11/15 entities, aliases, lifecycle, ranking, destinations, generated coverage, and conservation gates.
+- [Social scenario contract](./social-scenarios.md): canonical Phase 10 public-profile routing, follow/list states, Community feed registry, revalidation, modal focus, and viewport coverage.
 - [Portfolio scenario contract](./portfolio-scenarios.md): the complete Sports, Mentions, Crypto, Culture, Contests, and Streaks scenario evidence plus shared card/detail rules at desktop, responsive 768px, and mobile 390px widths.
 - [Portfolio scenario baseline](./portfolio-scenario-baseline.json): live 92-state ID, domain, archetype, fixture, and provenance inventory; the immutable original 68 remain separately protected by the fail-closed conservation test.
 - [Portfolio state conservation](./portfolio-state-conservation.md): no-loss policy, existing family inventory, URL compatibility, and product decisions that require explicit approval.

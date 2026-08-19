@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import {
+  SOCIAL_CONNECTIONS_BY_HANDLE,
+  SOCIAL_DEMO_REVALIDATION_MS,
+  SOCIAL_FEED_SCENARIOS,
+  SOCIAL_PROFILE_HANDLES,
+  SOCIAL_REACTION_EMOJI,
+  SOCIAL_REFRESH_COMPLETE_MESSAGE,
+  SOCIAL_REFRESH_START_MESSAGE,
+  SOCIAL_VISIBLE_FEED_LIMIT,
+  rankSocialFeedForFollowing,
+  socialConnectionsFor,
+  validateSocialRegistry,
+} from "../app/social/registry.ts";
+
+const contract = await readFile(new URL("../docs/handoff/social-scenarios.md", import.meta.url), "utf8");
+const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+
+test("Social registry and Phase 10 contract match one for one", () => {
+  assert.deepEqual(validateSocialRegistry(), []);
+
+  const documented = [...contract.matchAll(/^\| \d{2} \| `([^`]+)` \| (sports|crypto|mentions|culture) \|/gm)]
+    .map((match) => ({ id: match[1], domain: match[2] }));
+  assert.deepEqual(documented, SOCIAL_FEED_SCENARIOS.map(({ id, domain }) => ({ id, domain })));
+  assert.deepEqual(
+    SOCIAL_FEED_SCENARIOS.slice(0, SOCIAL_VISIBLE_FEED_LIMIT).map(({ domain }) => domain),
+    ["sports", "crypto", "mentions", "culture"],
+  );
+  assert.ok(SOCIAL_FEED_SCENARIOS.length > SOCIAL_VISIBLE_FEED_LIMIT, "replacement inventory must remain available");
+});
+
+test("Social registry rejects a silent visible-domain reorder or insertion", () => {
+  const inserted = [SOCIAL_FEED_SCENARIOS[0], SOCIAL_FEED_SCENARIOS[5], ...SOCIAL_FEED_SCENARIOS.slice(1)];
+  assert.match(validateSocialRegistry(inserted).join("\n"), /Initial Social feed must be sports\|crypto\|mentions\|culture/);
+});
+
+test("followed profiles rank first without collapsing mixed-domain discovery", () => {
+  const ranked = rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS, ["combopapi"]);
+  assert.equal(ranked[0].id, "feed-sga", "an eligible entry from a newly followed profile should become immediately visible first");
+  assert.deepEqual(ranked.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
+  assert.deepEqual(rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS, []).map(({ id }) => id), SOCIAL_FEED_SCENARIOS.slice(0, SOCIAL_VISIBLE_FEED_LIMIT).map(({ id }) => id));
+});
+
+test("Followers and Following remain explicit, distinct, and deterministic", () => {
+  assert.deepEqual(Object.keys(SOCIAL_CONNECTIONS_BY_HANDLE).sort(), [...SOCIAL_PROFILE_HANDLES].sort());
+  for (const handle of SOCIAL_PROFILE_HANDLES) {
+    const connections = socialConnectionsFor(handle);
+    assert.notDeepEqual(connections.followers, connections.following, `${handle} must not show the same people in opposite lists`);
+  }
+  assert.notDeepEqual(socialConnectionsFor("northstar").followers, socialConnectionsFor("northstar").following);
+  assert.deepEqual(socialConnectionsFor("generated_person_42"), socialConnectionsFor("generated_person_42"));
+  assert.notDeepEqual(socialConnectionsFor("generated_person_42").followers, socialConnectionsFor("generated_person_42").following);
+});
+
+test("Phase 10 timing, announcements, profile route, and modal focus are contracted", () => {
+  assert.equal(SOCIAL_DEMO_REVALIDATION_MS, 10_000);
+  assert.match(contract, new RegExp(SOCIAL_REFRESH_START_MESSAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(contract, new RegExp(SOCIAL_REFRESH_COMPLETE_MESSAGE));
+  assert.match(contract, /socialHeader=1/);
+  assert.match(contract, /moves focus into the dialog/);
+  assert.match(contract, /Forward and reverse Tab remain inside/);
+  assert.match(contract, /restores focus to the exact connected invoking control/);
+  assert.match(contract, /Showing the first N of total/);
+  assert.match(contract, /role="list"/);
+  assert.match(contract, /Follow back/);
+  assert.deepEqual(SOCIAL_REACTION_EMOJI, ["🔥", "💀", "💯", "😂", "🚀", "👍"]);
+  assert.match(contract, /exactly 🔥, 💀, 💯, 😂, 🚀, and 👍/);
+
+  assert.match(page, /SOCIAL_FEED_SCENARIOS/);
+  assert.match(page, /function rankedCommunityFeed/);
+  assert.match(page, /rankSocialFeedForFollowing/);
+  assert.match(page, /Picks from profiles you follow rank first/);
+  assert.match(contract, /stable-ranks followed profiles first/);
+  assert.match(contract, /Following or unfollowing a profile reranks the visible feed immediately/);
+  assert.match(page, /const entryModalFocus = useBottomSheetFocus<HTMLElement>\(entryModalOpen/);
+  assert.match(page, /ref=\{entryModalFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{entryModalFocus\.onKeyDown\} className="winnerEntryModal communityEntryModal"/);
+  assert.match(page, /const dialogFocus = useBottomSheetFocus<HTMLElement>\(true, onClose\)/);
+  assert.match(page, /ref=\{dialogFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{dialogFocus\.onKeyDown\} className="socialConnections__dialog"/);
+  assert.match(page, /const visibleCountLabel = `\$\{tab === "followers" \? "Followers" : "Following"\}, showing \$\{visiblePeople\.length\} of \$\{count\}`/);
+  assert.match(page, /className="socialConnections__list" role="list" aria-label=\{visibleCountLabel\}/);
+  assert.match(page, /className="socialConnections__row" role="listitem"/);
+});

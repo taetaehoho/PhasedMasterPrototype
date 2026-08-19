@@ -243,7 +243,8 @@ broadcasts move to Phase 4.
 ### Following profiles and community picks (social) — Phase 10
 
 - Public profiles, public activity, profile statistics, follow/unfollow behavior, and Community Picks launch as one testable increment.
-- Community cards omit Following chips, use share instead of location, and progressively disclose entries with more than three picks.
+- Community Picks stable-ranks eligible entries from followed profiles ahead of other entries, reranks immediately after Follow/Following changes, and preserves one visible Sports, Crypto, Mentions, and Culture entry before duplicate-domain inventory.
+- Community cards do not show a separate non-interactive Following badge. They retain the shared interactive Follow/Following toggle, use share instead of location, and progressively disclose entries with more than three picks.
 - The Community feed visibly includes supported Sports, Crypto, Mentions, and Culture entries. Each pick uses compact one-line customer copy plus a recognizable team/domain mark and does not duplicate the market label and selected outcome across two columns.
 - Community Crypto entries use windows of at least 15 minutes. Five-minute windows never enter the featured feed.
 - Visible entries are revalidated against current availability and combination rules. An entry that can no longer be copied exits with a brief refresh transition, the next eligible entry replaces it, the change is announced, and reduced-motion preferences remove the movement.
@@ -251,6 +252,7 @@ broadcasts move to Phase 4.
 - Activating a card's multiplier/copy control adds every missing selection from that card atomically. Distinct Mentions phrases remain distinct picks even when they share the same Yes outcome; the Line Watcher fixture therefore adds both “Cash” and “Gigawatt.”
 - The supplied mixed avatar fixture set is used without repeating one synthetic-character style.
 - Profile search remains absent until Advanced Search in Phase 15.
+- The complete fixture, public-Portfolio route, four-card feed, revalidation, modal-focus, and viewport contract is [Social scenarios](./social-scenarios.md). Its registry and scenario table must match by ID, domain, and order.
 
 ### NBA market launch — Phase 14
 
@@ -280,6 +282,7 @@ broadcasts move to Phase 4.
 
 ### Search foundation — Phase 11
 
+- Culture collection cards reveal their top-right category/topic chips for the first time in Phase 11. Those chips are absent in Phases 4–10 and remain absent in a one-card Culture lobby.
 - Search is completely absent before Phase 11.
 - Foundation covers the overlay, recent and suggested searches, canonical launched league/event/market/specific-contest/topic results, useful historical content, semantic icons, keyboard navigation, and useful no-result recovery.
 - Foundation results open typed concrete destinations: filtered league markets, a specific market or matchup, the specific contest in its lifecycle tab, or a filtered topic list.
