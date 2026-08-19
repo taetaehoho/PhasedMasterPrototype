@@ -27,7 +27,7 @@ The viewport query is part of every copied Components review link and preserves 
 | Community Picks | Net new | 10 | Launches with profiles and following as one Social phase | No change |
 | Search foundation | Net new | 11 | Search bar absent before launch; indexes launched NFL, markets, contests, and topics | No change |
 | Trending markets | Net new Home, Markets, and Search section | 12 | One ranked mixed-domain source; shared Home/Markets cards and compact focused-Search rows | No change |
-| Culture/Mentions activity and Chat | Net new market-detail support panel | 13 | Two accessible tabs: Activity first by default with public person + exact outcome + Yes/No prediction rows; Chat second | No change |
+| Culture/Mentions activity and Chat | Net new market-detail support panel | 13 | Two accessible tabs: Activity first by default with public single and combo entries, complete inline outcomes/sides, and derived combo summaries; Chat second | No change |
 | NHL Markets slice | Net new/extension | 14 | Introduces parent Sports filter; NHL discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
 | NBA Markets slice | Net new/extension | 15 | NBA discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
 | Player/team/aggregate search | Net new | 16 | Player pages, team recovery, cross-game market results, and predictive queries | No change |

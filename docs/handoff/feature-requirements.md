@@ -374,7 +374,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** net-new public market-detail support feed at Phase 13.
 
 - Combine the compact, market-specific Activity feed and Chat in one two-tab panel on Culture and Mention market pages. Default to Activity; place Chat second and preserve the complete message feed and composer behind that tab.
-- Every row identifies who made the prediction, the exact contract or term, the selected Yes/No side, and the relative time.
+- Every item identifies who made the entry and when. A single exposes its exact contract or term and Yes/No side. A combo exposes its pick count, derived multiplier, and every selected contract/term and side inline, matching the existing Crypto activity pattern instead of flattening the entry into singles.
 - Order activity newest first. Keep the feed readable while signed out and source it only from public activity; never expose private account entries.
 - Desktop and mobile use the same Activity / Chat tabs in the existing market support location. Activity is selected first; Chat retains the messages and composer in its tabpanel.
 - Culture and Mention specimens reuse one renderer and differ only in their market data and customer copy.

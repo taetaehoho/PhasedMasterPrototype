@@ -656,11 +656,15 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
   assert.match(socialPanel, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the two tabs must support keyboard navigation");
-  assert.match(activity, /<strong>\{person\.name\}<\/strong> predicted <span>\{item\.contract\.label\} · \{choice\}<\/span>/);
+  assert.match(page, /picks: Array<\{ contractIndex: number; side: TradeSide \}>/);
+  assert.match(activity, /made a \{item\.selections\.length\}-pick \{formatMultiplier\(multiplier\)\} entry/);
+  assert.match(activity, /item\.selections\.map\(\(\{ contract, side \}\) => <div className="marketPredictionActivityRow__selection"/);
+  assert.match(activity, /aria-label=\{isCombo \? `\$\{item\.selections\.length\} picks` : "1 pick"\}/);
   assert.match(activity, /<time>\{item\.when\}<\/time>/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
-  assert.match(css, /\.marketPredictionActivityRow \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
+  assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
+  assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left: 42px;/);
   assert.match(css, /\.marketSocialPanel__tabs \{ background: transparent; \}/);
   assert.doesNotMatch(css, /\.marketSocialPanel__tabs button/, "the panel must not fork the shared tab styling");
 });

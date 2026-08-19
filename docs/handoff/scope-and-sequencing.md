@@ -194,7 +194,7 @@ from the lobby.
 ### Phase 13 — Culture and mentions activity feed
 
 - Add one public Activity / Chat tab panel on Culture and Mention market pages, defaulting to Activity.
-- Each row must identify the person, the exact market outcome, the selected Yes/No side, and relative time; never infer activity from private entry data.
+- Each feed item must identify the person, relative time, and the complete public entry. A single shows one exact outcome and Yes/No side; a combo names its pick count and derived multiplier, then shows every outcome and side inline without a modal. Never infer activity from private entry data.
 - Keep the feed market-specific, ordered newest first, and visible to signed-in and signed-out viewers wherever the corresponding market is public.
 - On desktop and mobile, Activity and Chat share one support panel with two tabs. Activity is selected first; Chat is the second tab and retains its message feed and composer when selected.
 - `13.a Components`: Culture and Mention prediction-activity specimens using the same shipping renderer.

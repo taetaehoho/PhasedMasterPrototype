@@ -144,7 +144,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 ### Culture and Mentions activity — Phase 13
 
 - Capture one Culture and one Mention detail at 1440px, 768px, and 390px with the shared Activity / Chat panel. Capture Activity as the default and Chat after switching tabs.
-- Verify the rows remain market-specific, identify the public profile and predicted side, and do not expose stake, payout, or other private entry data.
+- Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.
 - Confirm phases before 13 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
 
 ### Your updates — Phase 18

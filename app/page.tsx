@@ -536,11 +536,11 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     objective: "Measure whether prediction activity helps people discover useful Culture and Mention positions before joining Chat.",
     events: [
       { name: "market_prediction_activity_impression", trigger: "The activity feed above market Chat is visible." },
-      { name: "market_prediction_activity_row_impression", trigger: "A named prediction row becomes visible." },
+      { name: "market_prediction_activity_row_impression", trigger: "A named public entry becomes visible." },
     ],
-    properties: ["market_id", "market_domain", "outcome_id", "prediction_side", "activity_rank", "viewport"],
+    properties: ["market_id", "market_domain", "entry_shape", "pick_count", "entry_multiplier", "outcome_ids", "prediction_sides", "activity_rank", "viewport"],
     successMetrics: ["Activity visibility rate", "Activity-assisted market selection rate", "Chat engagement after activity exposure"],
-    guardrails: ["Missing-profile rate", "Missing-outcome rate", "Stale or unavailable prediction rate", "Never expose private entries"],
+    guardrails: ["Missing-profile rate", "Missing-outcome rate", "Flattened-combo rate", "Stale or unavailable prediction rate", "Never expose private entries"],
   },
 };
 
@@ -11802,30 +11802,36 @@ type EventChatMessage = { handle: string; when: string; body: string; replyTo?: 
 type MarketPredictionActivityItem = {
   handle: string;
   when: string;
-  contract: DetailMarket["contracts"][number];
-  side: TradeSide;
+  selections: Array<{
+    contract: DetailMarket["contracts"][number];
+    side: TradeSide;
+  }>;
 };
 
 function marketPredictionActivityFor(market: DetailMarket): MarketPredictionActivityItem[] {
   const contracts = market.contracts.length > 0 ? market.contracts : [];
   if (!contracts.length) return [];
-  const fixtures: Array<{ handle: string; when: string; contractIndex: number; side: TradeSide }> = market.category === "Mention"
+  const fixtures: Array<{ handle: string; when: string; picks: Array<{ contractIndex: number; side: TradeSide }> }> = market.category === "Mention"
     ? [
-        { handle: "fourthandlong", when: "2m", contractIndex: 0, side: "yes" },
-        { handle: "kai_btc", when: "5m", contractIndex: 1, side: "yes" },
-        { handle: "linewatcher", when: "11m", contractIndex: 2, side: "no" },
+        { handle: "bobcombos", when: "2m", picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+        { handle: "fourthandlong", when: "5m", picks: [{ contractIndex: 1, side: "yes" }] },
+        { handle: "linewatcher", when: "11m", picks: [{ contractIndex: 0, side: "no" }, { contractIndex: 2, side: "no" }] },
       ]
     : [
-        { handle: "kai_btc", when: "3m", contractIndex: 0, side: "yes" },
-        { handle: "bobcombos", when: "7m", contractIndex: 1, side: "no" },
-        { handle: "northstar", when: "14m", contractIndex: 2, side: "yes" },
+        { handle: "bobcombos", when: "3m", picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+        { handle: "kai_btc", when: "7m", picks: [{ contractIndex: 0, side: "yes" }] },
+        { handle: "northstar", when: "14m", picks: [{ contractIndex: 1, side: "yes" }, { contractIndex: 2, side: "no" }] },
       ];
-  return fixtures.map((fixture) => ({
-    handle: fixture.handle,
-    when: fixture.when,
-    contract: contracts[fixture.contractIndex % contracts.length],
-    side: fixture.side,
-  }));
+  return fixtures.map((fixture) => {
+    const seen = new Set<string>();
+    const selections = fixture.picks.flatMap((pick) => {
+      const contract = contracts[pick.contractIndex];
+      if (!contract || seen.has(contract.id)) return [];
+      seen.add(contract.id);
+      return [{ contract, side: pick.side }];
+    });
+    return { handle: fixture.handle, when: fixture.when, selections };
+  }).filter((item) => item.selections.length > 0);
 }
 
 function MarketPredictionActivity({ market, hideHeading = false }: { market: DetailMarket; hideHeading?: boolean }) {
@@ -11840,12 +11846,21 @@ function MarketPredictionActivity({ market, hideHeading = false }: { market: Det
       <div className="marketPredictionActivity__list">
         {items.map((item) => {
           const person = personFor(item.handle);
-          const choice = item.side === "yes" ? "Yes" : "No";
+          const multiplier = item.selections.reduce((total, selection) => total * selection.contract[selection.side], 1);
+          const isCombo = item.selections.length > 1;
           return (
-            <article className="marketPredictionActivityRow" key={`${item.handle}-${item.contract.id}`}>
-              <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
-              <p><strong>{person.name}</strong> predicted <span>{item.contract.label} · {choice}</span></p>
-              <time>{item.when}</time>
+            <article className="marketPredictionActivityRow" key={`${item.handle}-${item.selections.map(({ contract }) => contract.id).join("-")}`}>
+              <div className="marketPredictionActivityRow__header">
+                <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
+                <p><strong>{person.name}</strong> {isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
+                <time>{item.when}</time>
+              </div>
+              <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
+                {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>
+                  <span className={`marketPredictionActivityRow__side marketPredictionActivityRow__side--${side}`}>{side === "yes" ? "Yes" : "No"}</span>
+                  <span>{contract.label}</span>
+                </div>)}
+              </div>
             </article>
           );
         })}

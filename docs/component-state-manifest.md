@@ -148,7 +148,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 13 • Culture and Mentions activity
 
 - Public market-specific prediction activity and Chat share one two-tab panel on Culture and Mention detail pages; Activity is selected first and Chat is the second tab.
-- Each row identifies the public profile, selected outcome, Yes/No side, and relative time without exposing private entry details.
+- Each item identifies the public profile and relative time. Singles expose one selected outcome and side; combos expose pick count, derived multiplier, and every selected outcome and side inline without exposing stake, payout, or other private entry details.
 - Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer inside the accessible `MarketSocialPanel` tab contract.
 
 ### 14 • NHL differences
