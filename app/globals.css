@@ -12180,6 +12180,7 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__avatar { width: 56px; height: 56px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: linear-gradient(135deg,#ff7a3c,#ff4f8b); color: #fff; font-family: var(--font-brand); font-size: 22px; font-weight: 500; }
 .portfolioViewer__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .portfolioViewer__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.portfolioViewer__identityLine { min-width: 0; display: flex; align-items: center; gap: 6px; }
 .portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 30px; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -12264,10 +12265,10 @@ h1, h2, h3, p { margin: 0; }
      collapse the redundant social-action row. It is restored as the viewer
      scrolls back to the profile header. */
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
-  .portfolioViewer__who { width: 100%; min-width: 0; }
-  .portfolioViewer__id { flex: 1; }
+  .portfolioViewer__who { width: 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .portfolioViewer__id { width: 100%; flex: none; }
+  .portfolioViewer__identityLine { min-height: 44px; }
   .portfolioViewer__id strong { font-size: 20px; line-height: 26px; }
-  .portfolioViewer__xLink { margin-left: auto; }
   .portfolioViewer__social { width: 100%; min-width: 0; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */
   .portfolioViewer__counts { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

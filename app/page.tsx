@@ -7371,8 +7371,13 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
       <div className="portfolioViewer__barInner">
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
-          <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
-          {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
+          <span className="portfolioViewer__id">
+            <span className="portfolioViewer__identityLine">
+              <strong>{profile.name}</strong>
+              {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
+            </span>
+            <small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small>
+          </span>
         </div>
         <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && isSelf)}>
           {showConnectionCounts && <div className="portfolioViewer__counts">
