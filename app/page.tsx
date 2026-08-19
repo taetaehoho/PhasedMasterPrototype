@@ -6230,7 +6230,8 @@ function Slip({
   // Repricing and submitting are the same thing to the footer: work is in flight
   // and the button is the one place that says so. Logged out, the button is a
   // sign-up prompt and no provider work is running behind it.
-  const isBusy = submitting || Boolean(interruption?.busy) || (authState === "logged-in" && demoState === "repricing");
+  const isLoggedOut = authState === "logged-out";
+  const isBusy = !isLoggedOut && (submitting || Boolean(interruption?.busy) || demoState === "repricing");
   // A stale multiplier reads as the live one. While the provider has no price -
   // still working, or failed outright - the figures are replaced by skeletons.
   /* Submitting is not an unknown price - the prices are settled and the entry is
@@ -6239,9 +6240,9 @@ function Slip({
      about to be charged. Repricing and a failed price genuinely have nothing to
      show. */
   const priceUnknown = authState === "logged-in" && (demoState === "repricing" || demoState === "price-unavailable");
-  const submitLabel = interruption?.actionLabel ?? (authState === "logged-out"
+  const submitLabel = isLoggedOut
     ? "Sign up to submit entry"
-    : demoState === "repricing"
+    : interruption?.actionLabel ?? (demoState === "repricing"
       ? "Checking price…"
       : crossesProductVerticals || Boolean(cryptoWindowShapeConflict) || spansGames || demoState === "cannot-combine"
         ? "Remove picks to continue"
@@ -6253,12 +6254,12 @@ function Slip({
               ? "Accept new price"
               : "Submit entry");
   const handlePrimaryAction = () => {
-    if (interruption) {
-      interruption.onAction?.();
+    if (isLoggedOut) {
+      onAuth();
       return;
     }
-    if (authState === "logged-out") {
-      onAuth();
+    if (interruption) {
+      interruption.onAction?.();
       return;
     }
     if (needsPriceAcceptance) {
@@ -6382,7 +6383,7 @@ function Slip({
             leaves the filled button for the submit that follows it. */}
         <button
           className={isBusy ? "primaryButton primaryButton--loading" : !interruption && needsPriceAcceptance ? "secondaryButton" : "primaryButton"}
-          disabled={interruption ? Boolean(interruption.actionDisabled) : isBusy || !selections.length || stake <= 0 || (authState === "logged-in" && blocksSubmission)}
+          disabled={!isLoggedOut && (interruption ? Boolean(interruption.actionDisabled) : isBusy || !selections.length || stake <= 0 || blocksSubmission)}
           aria-busy={isBusy}
           onClick={handlePrimaryAction}
         >{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitting ? "Submitting" : submitLabel}</> : submitLabel}</button>
@@ -10816,21 +10817,25 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
   }, [swipeEnabled, firstLegId]);
   const share = useShareCard(legs.length, stake, stake * multiplier, undefined);
   if (state === "success" && !isEmpty) return <SlipSuccessState stake={stake} multiplier={multiplier} payout={stake * multiplier} share={share} onDone={onClear} className="slip tradeTicket" />;
+  const isLoggedOut = authState === "logged-out";
   const isRepricing = authState === "logged-in" && state === "repricing";
-  const isBusy = state === "submitting" || isRepricing || Boolean(interruption?.busy);
+  const isBusy = !isLoggedOut && (state === "submitting" || isRepricing || Boolean(interruption?.busy));
   const selectionLocked = Boolean(interruption?.lockEditing);
   const stakeLocked = selectionLocked || Boolean(interruption?.lockStake);
   const blocked = isBusy || state === "unavailable" || state === "suspended" || Boolean(interruption?.actionDisabled);
   const isMentionMarket = market.category === "Mention";
   const isCultureMarket = market.category === "More";
-  const submitLabel = interruption?.actionLabel ?? (authState === "logged-out" ? "Sign up to submit entry" : isRepricing ? "Checking price…" : state === "submitting" ? "Submitting…" : state === "unavailable" ? "Price unavailable" : state === "suspended" ? (isMentionMarket ? "Temporarily unavailable" : "Market suspended") : state === "price-changed" ? "Accept updated price" : "Submit entry");
+  const submitLabel = isLoggedOut ? "Sign up to submit entry" : interruption?.actionLabel ?? (isRepricing ? "Checking price…" : state === "submitting" ? "Submitting…" : state === "unavailable" ? "Price unavailable" : state === "suspended" ? (isMentionMarket ? "Temporarily unavailable" : "Market suspended") : state === "price-changed" ? "Accept updated price" : "Submit entry");
   const handlePrimary = () => {
+    if (isLoggedOut) {
+      onAuth();
+      return;
+    }
     if (interruption) {
       interruption.onAction?.();
       return;
     }
-    if (authState === "logged-out") onAuth();
-    else onSubmit?.();
+    onSubmit?.();
   };
   return (
     <div className={`${isEmpty ? "slip tradeTicket slip--empty" : "slip tradeTicket"}${isBusy ? " slip--busy" : ""}`} data-token-inspector-label="Market slip" data-token-inspector="Shared slip shell: --color-surface-base; Radius: --radius-24; Padding: --space-20; Border/shadow: none">
@@ -10877,7 +10882,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
         </div>
         {/* Same rule as the sports slip: the in-flight spinner lives in the
             button that is doing the work, not in a card above it. */}
-        <button className={isBusy ? "primaryButton primaryButton--loading" : "primaryButton"} disabled={isEmpty || stake <= 0 || blocked} aria-busy={isBusy} onClick={handlePrimary}>{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitLabel}</> : submitLabel}</button>
+        <button className={isBusy ? "primaryButton primaryButton--loading" : "primaryButton"} disabled={!isLoggedOut && (isEmpty || stake <= 0 || blocked)} aria-busy={isBusy} onClick={handlePrimary}>{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitLabel}</> : submitLabel}</button>
         <span className="srOnly" role="status" aria-live="polite">{interruption?.busy ? interruption.title : state === "submitting" ? "Submitting your prediction" : isRepricing ? "Checking the updated prediction price" : ""}</span>
       </div>
     </div>

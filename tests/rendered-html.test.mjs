@@ -2544,6 +2544,8 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   const footer = sliceTopLevelFunction(page, "LobbyFooter");
   const eventChat = sliceTopLevelFunction(page, "EventChat");
   const reactions = sliceTopLevelFunction(page, "Reactions");
+  const sportsSlip = sliceBetween(page, "function Slip({", "// Spinner dwell before the confirmation");
+  const marketSlip = sliceBetween(page, "function MarketSlip({", "// Kept only as a development hot-reload boundary");
 
   assert.match(detail, /const visibleEntries = authState === "logged-out" \? \[\] : entries;/, "shared market detail must enforce the private-entry boundary itself");
   assert.doesNotMatch(detail, /entries=\{entries\}/, "no desktop or mobile market rail may bypass the logged-out entry filter");
@@ -2562,6 +2564,11 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(eventChat, /if \(isLoggedOut\) \{ onAuth\(\); return; \} setReplyTo/, "logged-out chat replies must authenticate before opening a composer");
   assert.match(reactions, /if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out community reactions must authenticate before mutation");
   assert.match(reactions, /reaction\.mine \? \{ \.\.\.reaction, count: reaction\.count - 1, mine: false \}/, "logged-out feeds must not reveal the current account's prior reactions");
+  for (const [name, slip] of [["Sports", sportsSlip], ["Mentions/Culture", marketSlip]]) {
+    assert.match(slip, /const submitLabel = isLoggedOut\s*\? "Sign up to submit entry"/, `${name} slips should prioritize the authentication label over provider states`);
+    assert.match(slip, /const handlePrimary(?:Action)? = \(\) => \{\s*if \(isLoggedOut\) \{\s*onAuth\(\);\s*return;/, `${name} slips should authenticate before running any entry or recovery action`);
+    assert.match(slip, /disabled=\{!isLoggedOut && \(/, `${name} logged-out authentication CTA should remain enabled regardless of draft validity`);
+  }
 });
 
 test("logged-out sports events retain the shared NFL slip instead of a league-specific gate", async () => {
