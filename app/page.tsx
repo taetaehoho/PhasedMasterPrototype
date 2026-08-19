@@ -588,6 +588,10 @@ function TopicIcon({ topic }: { topic: string }) {
     return maskedIcon("/assets/icons/longshot-icon-Circuitry.svg");
   }
 
+  if (normalizedTopic.includes("health") || normalizedTopic.includes("science")) {
+    return maskedIcon("/assets/icons/Atom.svg");
+  }
+
   if (normalizedTopic.includes("energy")) {
     // Lightning, not CloudLightning: the cloud variant is a weather component
     // and reads as a thunderstorm rather than the energy sector.
@@ -16586,6 +16590,33 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
 // from the previous component name without bringing that terminology back.
 const PhaseTradeTicketSpecimen = PhaseSlipSpecimen;
 
+const TOPIC_CHIP_ICON_GUIDANCE = [
+  { topic: "Health and science", icon: "Atom", alternatives: "Microscope for biology or experiments", rule: "Broad health, science, physics, and research topics" },
+  { topic: "Technology", icon: "Circuitry", alternatives: "HeadCircuit for AI-specific topics", rule: "Computing, software, AI, and technical systems" },
+  { topic: "Film", icon: "FilmStrip", alternatives: "Television for broadcast or series", rule: "Movies, awards, releases, and screen entertainment" },
+  { topic: "Weather", icon: "CloudSun", alternatives: "CloudRain or CloudSnow when the condition matters", rule: "Forecasts, records, climate, and named weather conditions" },
+  { topic: "Politics", icon: "Bank", alternatives: "Gavel for law, courts, or government; Bank only for institutions", rule: "Government and public-institution topics" },
+  { topic: "Culture", icon: "Palette", alternatives: "Use a more specific Film, Television, or Music icon when possible", rule: "Broad culture and entertainment topics" },
+  { topic: "Energy", icon: "Lightning", alternatives: "CloudLightning remains weather-only", rule: "Power, utilities, fuels, and the energy sector" },
+  { topic: "Industrial", icon: "Gear", alternatives: "Use a product-specific icon when the subject is narrower", rule: "Manufacturing, machinery, and industrial production" },
+] as const;
+
+function PhaseTopicChipIconSpecimen() {
+  return <div className="phaseActualComponent phaseTopicIconGuide">
+    <div className="phaseTopicIconGuide__grid">
+      {TOPIC_CHIP_ICON_GUIDANCE.map((item) => <article className="phaseTopicIconGuide__item" key={item.topic}>
+        <span className="marketTopicTag"><TopicIcon topic={item.topic} /><span>{item.topic}</span></span>
+        <dl>
+          <div><dt>Default icon</dt><dd>{item.icon}</dd></div>
+          <div><dt>Use for</dt><dd>{item.rule}</dd></div>
+          <div><dt>Alternative</dt><dd>{item.alternatives}</dd></div>
+        </dl>
+      </article>)}
+    </div>
+    <p className="phaseTopicIconGuide__contract"><strong>Selection contract</strong> · Use the linked Figma Icon Library, outline / Fill=False at 16px, and inherit the chip&apos;s neutral text color. Choose the narrowest semantic icon that describes the topic. Reserve Star for unknown or temporary taxonomy only.</p>
+  </div>;
+}
+
 function PhaseSearchRowsSpecimen({ mode }: { mode: "suggested" | "profile" | "league" | "event" | "contest" | "market" | "topic" | "highlighted" }) {
   const [following, setFollowing] = useState<string[]>([]);
   const toggle = (handle: string) => setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]);
@@ -17553,6 +17584,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Game and event result", <PhaseSearchRowsSpecimen mode="event" />, "A representative scheduled matchup result with its canonical event destination.")}
     {actualCard("Market and contest result states", <PhaseSearchLifecycleSpecimen />, "Representative open, live, resolved, settled, unavailable, and alias-matched rows. Historical rows are visibly non-actionable.")}
     {actualCard("Topic result", <PhaseSearchRowsSpecimen mode="topic" />, "A representative filtered-topic destination from the canonical registry.")}
+    {actualCard("Topic chips and icons", <PhaseTopicChipIconSpecimen />, "The approved semantic topic-to-icon mapping from the Figma Icon Library, including narrower alternatives and the fallback rule.")}
     {actualCard("Keyboard navigation", <PhaseSearchKeyboardSpecimen />, "The real combobox/listbox focus contract: Arrow Up/Down, Enter, Escape, and active-descendant semantics.")}
     {actualCard("Search empty-state recovery", <PhaseSearchRecoverySpecimen />, "The no-exact-match message and the real suggested destinations that keep the search flow moving.")}
     {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={11} />, "The complete generated Phase 11 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}

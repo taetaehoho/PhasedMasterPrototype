@@ -135,6 +135,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 - Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
 - Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
+- `PhaseTopicChipIconSpecimen` documents the semantic topic-to-icon mapping from the Figma Icon Library. Health and science uses `Atom`; `Star` is restricted to unknown or temporary taxonomy.
 - Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
 - Functional keyboard navigation and empty-result recovery.
 - `PhaseSearchCoverageSpecimen phase={11}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 12, Phase 13 conserves the same Search inventory, NHL queries join in Phase 14, and NBA queries join in Phase 15.

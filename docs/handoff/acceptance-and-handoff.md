@@ -295,6 +295,7 @@ broadcasts move to Phase 4.
 - Culture collection cards reveal their top-right category/topic chips for the first time in Phase 11. Those chips are absent in Phases 4–10 and remain absent in a one-card Culture lobby.
 - Search is completely absent before Phase 11.
 - Foundation covers the overlay, recent and suggested searches, canonical launched league/event/market/specific-contest/topic results, useful historical content, semantic icons, keyboard navigation, and useful no-result recovery.
+- The Phase 11 Components subpage includes the semantic topic-chip mapping and Figma source. Health and science renders `Atom`, not the generic `Star`; every known topic has an approved default or an explicitly documented narrower alternative.
 - Foundation results open typed concrete destinations: filtered league markets, a specific market or matchup, the specific contest in its lifecycle tab, or a filtered topic list.
 - Default, focused, completed-query, four-item recent history, representative result/lifecycle/alias, functional keyboard, and no-result recovery states are independently reviewable at desktop, 768px and 390px.
 - At those three viewports, Search keeps its 44px compact trigger, moves focus into the overlay, locks background scrolling, restores focus after Close or Escape, and contains Tab/Shift+Tab without making Tab a predictive-text shortcut.

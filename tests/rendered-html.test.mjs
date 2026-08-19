@@ -299,6 +299,8 @@ test("topic chip icons share the same neutral color treatment", async () => {
   const topicIcon = sliceBetween(page, "function TopicIcon", "function LibraryIcon");
 
   assert.match(topicIcon, /normalizedTopic\.includes\("weather"\)[\s\S]*?return maskedIcon\("\/assets\/icons\/CloudSun\.svg"\)/, "Weather should inherit the topic chip's neutral text color like Film and Technology");
+  assert.match(topicIcon, /normalizedTopic\.includes\("health"\) \|\| normalizedTopic\.includes\("science"\)[\s\S]*?return maskedIcon\("\/assets\/icons\/Atom\.svg"\)/, "Health and science should use the semantic Atom icon from the Figma library");
+  assert.doesNotMatch(topicIcon, /normalizedTopic\.includes\("health"\)[\s\S]{0,180}longshot-icon-Star/, "Known health and science topics must not fall through to the generic Star");
   assert.doesNotMatch(topicIcon, /normalizedTopic\.includes\("weather"\)[\s\S]{0,180}<img className="topicIcon"/, "Weather must not retain the SVG's hard-coded fill");
   assert.match(css, /\.topicIcon--mask \{[\s\S]*?background: currentColor;/);
 });
@@ -2234,7 +2236,7 @@ test("the component index and built specimen lists stay reconciled across every 
 
   const expectedGroupedSourceCards = {
     9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
-    11: ["Search input states", "Search overlay anatomy", "Recent search history", "League result", "Game and event result", "Market and contest result states", "Topic result", "Keyboard navigation", "Search empty-state recovery", "Search entity coverage"],
+    11: ["Search input states", "Search overlay anatomy", "Recent search history", "League result", "Game and event result", "Market and contest result states", "Topic result", "Topic chips and icons", "Keyboard navigation", "Search empty-state recovery", "Search entity coverage"],
     16: ["Search input • predictive completion", "Team result states", "Player result states", "Profile result states", "Market concept result", "Dynamic recent search", "Unavailable search recovery", "Player identity and injury status", "Player next-matchup summary", "Player available-props panel", "Aggregate results summary", "Aggregate matchup group", "Aggregate results empty state", "Search entity coverage"],
   };
   for (const [phase, cards] of Object.entries(expectedGroupedSourceCards)) {
@@ -2248,7 +2250,7 @@ test("the component index and built specimen lists stay reconciled across every 
   const expectedGroupedIndexRows = {
     9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
     10: ["Portfolio profile follow control", "Social connections dialog", "Community pick card"],
-    11: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
+    11: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Topic chips and icons", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
     14: ["NHL matchup, market, prop/L5, lineups, and scoreboard scenarios", "NHL slip integration", "NHL live and settled entry states"],
     15: ["NBA matchup, market, prop/L5, lineups, and scoreboard scenarios", "NBA slip integration", "NBA live and settled entry states"],
     16: ["Search input • predictive completion", "Team, player, profile, and advanced recovery rows", "Representative market concept and dynamic recents", "Player identity and injury status", "Player next-matchup summary", "Player available-props panel", "Aggregate results summary", "Aggregate matchup group", "Aggregate results empty state", "Cumulative search coverage audit"],
@@ -3543,8 +3545,13 @@ test("Search foundation documents representative states plus generated coverage 
   const aggregateOptionRenderer = sliceBetween(page, "function AggregateSearchOption", "function GlobalSearchField");
   const recentSpecimen = sliceBetween(page, "function PhaseRecentSearchesSpecimen", "function PhaseSearchRecoverySpecimen");
   const recoverySpecimen = sliceBetween(page, "function PhaseSearchRecoverySpecimen", "type PhaseSearchFieldState");
+  const topicChipSpecimen = sliceBetween(page, "const TOPIC_CHIP_ICON_GUIDANCE", "function PhaseSearchRowsSpecimen");
 
   assert.match(phaseThirteen, /<PhaseSearchInputStatesSpecimen\b/);
+  assert.match(phaseThirteen, /actualCard\("Topic chips and icons", <PhaseTopicChipIconSpecimen/);
+  assert.match(topicChipSpecimen, /topic: "Health and science", icon: "Atom"/);
+  assert.match(topicChipSpecimen, /Reserve Star for unknown or temporary taxonomy only/);
+  assert.match(css, /\.phaseTopicIconGuide__grid \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(inputStatesSpecimen, /\["default", "focused", "query"\] as const/, "One compact specimen must expose all foundation input states");
   assert.doesNotMatch(phaseThirteen, /state="typeahead"|PhaseAggregateSearchOptionsSpecimen|Search-all-markets/, "Phase 11 must not document predictive or aggregate search");
   assert.match(phaseSixteen, /<PhaseSearchFieldSpecimen state="typeahead"/, "Predictive completion belongs to Phase 16");

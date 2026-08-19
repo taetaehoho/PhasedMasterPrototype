@@ -45,6 +45,7 @@ const docs = {
   rootReadme: read("README.md"),
   scoreboards: read("docs/handoff/scoreboard-scenarios.md"),
   search: read("docs/handoff/search-coverage.md"),
+  topicChips: read("docs/handoff/topic-chip-icons.md"),
   sharedComponents: read("docs/handoff/shared-components.md"),
   scope: read("docs/handoff/scope-and-sequencing.md"),
   slips: read("docs/handoff/slip-scenarios.md"),
@@ -309,6 +310,11 @@ test("Transaction history handoff defines production volume, calendar, and fresh
 
 test("Search handoff keeps representative specimens and exhaustive generated coverage aligned", () => {
   assert.match(docs.readme, /\[Search coverage and drift contract\]\(\.\/search-coverage\.md\)/);
+  assert.match(docs.readme, /\[Topic chip and icon contract\]\(\.\/topic-chip-icons\.md\)/);
+  assert.match(docs.topicChips, /Longshot Figma Icon Library/);
+  assert.match(docs.topicChips, /Health and science \| `Atom` \| `Microscope`/);
+  assert.match(docs.topicChips, /Reserve `Star` for an unknown or temporary taxonomy value/);
+  assert.match(docs.componentIndex, /PhaseTopicChipIconSpecimen/);
   assert.match(docs.search, /source registries → candidate inventory → indexed or explicitly excluded/);
   assert.match(docs.search, /open`, `live`, `closed`, `resolved`, `settled`, and `unavailable`/);
   assert.match(docs.search, /Resolved|Settled/);

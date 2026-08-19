@@ -31,6 +31,7 @@ This folder is the implementation source of truth for the UI expansion represent
 - [Component specimen index](./component-index.md): Components-tab card → specimen wrapper → product renderer → data source → states.
 - [Transaction history contract](./transaction-history.md): transfers, Credits activity, Market/Contest entry and payout records, filters, shared component specimens, state recovery, and responsive row-detail behavior.
 - [Search coverage and drift contract](./search-coverage.md): canonical Phase 11/15 entities, aliases, lifecycle, ranking, destinations, generated coverage, and conservation gates.
+- [Topic chip and icon contract](./topic-chip-icons.md): Phase 11 semantic topic-to-icon mapping, Figma source, visual rules, narrower alternatives, and fallback governance.
 - [Social scenario contract](./social-scenarios.md): canonical Phase 10 public-profile routing, follow/list states, Community feed registry, revalidation, modal focus, and viewport coverage.
 - [Portfolio scenario contract](./portfolio-scenarios.md): the complete Sports, Mentions, Crypto, Culture, Contests, and Streaks scenario evidence plus shared card/detail rules at desktop, responsive 768px, and mobile 390px widths.
 - [Portfolio scenario baseline](./portfolio-scenario-baseline.json): live 92-state ID, domain, archetype, fixture, and provenance inventory; the immutable original 68 remain separately protected by the fail-closed conservation test.

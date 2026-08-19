@@ -237,6 +237,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 ### Foundation
 
 - Add the search bar/overlay, recent and suggested searches, results for launched leagues, markets, contests, and topics, correct icons, and keyboard navigation.
+- Topic chips reuse the neutral `marketTopicTag` component and the linked Figma Icon Library. The Components subpage documents approved defaults and narrower alternatives; `Star` is permitted only for unknown or temporary taxonomy. Health and science uses `Atom` by default and `Microscope` only for narrower biology or experiment topics.
 - Search-result subtitles use the shared readable 14px text role at every viewport.
 - Keep at most four recent searches, newest first. Reopening a result moves it to the front, history persists locally, and recent items do not repeat in suggestions.
 - Component review shows representative launched entities and lifecycle states through the shipping renderer. Exhaustive completeness belongs to the generated source-derived coverage audit, not duplicate carousel fixtures.
