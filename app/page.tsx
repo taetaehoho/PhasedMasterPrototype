@@ -3883,12 +3883,14 @@ export default function Home() {
   const copySelectionsToSlip = (selections: Selection[]) => {
     const availableSelections = selections.filter((selection) => !selection.suspended);
     if (!availableSelections.length) return;
-    // Copying a Community card is one action. Reduce every missing leg into one
-    // functional update so React batching can never collapse a three-pick card
-    // to whichever single callback happened to run last.
-    setSlip((items) => availableSelections.reduce((next, selection) => (
-      next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection)
-    ), items));
+    // Community card actions are toggles. Once its whole combo is in the slip,
+    // tapping Copied removes those legs; otherwise it adds any missing legs in
+    // one functional update so React batching cannot drop part of a combo.
+    setSlip((items) => availableSelections.every((selection) => items.some((item) => item.id === selection.id))
+      ? items.filter((item) => !availableSelections.some((selection) => selection.id === item.id))
+      : availableSelections.reduce((next, selection) => (
+        next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection)
+      ), items));
     setSubmitted(false);
     openEntry();
   };
@@ -6135,7 +6137,7 @@ function Slip({
      more. See the notice site below for why the order runs composition, then
      leg, then price. */
   const topSlipWarning = [
-    crossesProductVerticals && { id: "cross-vertical", title: "Picks can’t be combined", body: "Create separate entries by market type." },
+    crossesProductVerticals && { id: "cross-vertical", title: "These picks can’t be combined", body: `${slipVerticals.join(" and ")} picks need separate entries.` },
     cryptoWindowShapeConflict && { id: "crypto-window-shape", title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window. Remove one to continue." },
     spansGames && { id: "one-game", title: "One game per combo", body: "Remove picks until they’re all from the same game." },
     showsConflict && { id: "cannot-combine", title: "These picks can’t be combined", body: "Keep one and remove the rest." },
@@ -6143,7 +6145,7 @@ function Slip({
     demoState === "price-unavailable" && { id: "price-unavailable", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly." },
     needsPriceAcceptance && { id: "price-changed", title: "Your price changed", body: "Accept the new multiplier to submit." },
   ].find(Boolean) as { id: string; title: string; body: string } | undefined;
-  const highlightsPairConflict = topSlipWarning?.id === "cannot-combine" || topSlipWarning?.id === "crypto-window-shape";
+  const highlightsConflictingSelections = topSlipWarning?.id === "cannot-combine" || topSlipWarning?.id === "crypto-window-shape" || topSlipWarning?.id === "cross-vertical";
   // Repricing and submitting are the same thing to the footer: work is in flight
   // and the button is the one place that says so. Logged out, the button is a
   // sign-up prompt and no provider work is running behind it.
@@ -6212,9 +6214,10 @@ function Slip({
               </div>}
               {groupSelections.map((selection) => {
               const isAffected = affectedSelection?.id === selection.id;
-              // Yellow rings identify only the exact pair named by the visible notice.
-              // Cross-market composition is a slip-level problem, so no single vertical is singled out.
-              const isConflicting = highlightsPairConflict && (conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
+              // Yellow rings identify every pick involved in the visible conflict.
+              // A cross-category entry cannot proceed with any of its current picks,
+              // so each one receives the same warning treatment.
+              const isConflicting = highlightsConflictingSelections && (topSlipWarning?.id === "cross-vertical" || conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
               const isSuspended = isAffected && demoState === "suspended";
               const stateClass = isConflicting ? " slipLeg--conflict" : isSuspended ? " slipLeg--suspended" : "";
               const legTitle = slipLegTitle(selection);
@@ -7529,7 +7532,7 @@ type FeedEntry = { id: string; handle: string; when: string; selectionIds: strin
 
 const FOLLOW_FEED: FeedEntry[] = [
   { id: "feed-mahomes", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: 10000 },
-  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
+  { id: "feed-crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up", "mkt-eth-up"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
   { id: "feed-culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
   { id: "feed-crypto-single", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
@@ -7579,7 +7582,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
   const hiddenCount = Math.max(0, legs.length - visibleLegs.length);
   const legsId = `community-entry-${entry.id}-legs`;
   const multiplier = multiplierFor(slipLegs);
-  const copyAll = () => onCopySelections(slipLegs.filter((leg) => !selected.some((item) => item.id === leg.id)));
+  const copyAll = () => onCopySelections(isTailed ? slipLegs : slipLegs.filter((leg) => !selected.some((item) => item.id === leg.id)));
 
   const renderLeg = (leg: Selection) => {
     const legGame = GAMES.find((item) => item.id === leg.gameId);
@@ -7608,7 +7611,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         </div>
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Copied to slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
     {entryModalOpen && <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
@@ -14758,7 +14761,9 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   const [following, setFollowing] = useState(false);
   const displayEntry = effectiveState === "no-reactions" ? { ...entry, reactions: [] } : entry;
   const [selected, setSelected] = useState<Selection[]>(() => requestedState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
-  const copySelections = (selections: Selection[]) => setSelected((current) => selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
+  const copySelections = (selections: Selection[]) => setSelected((current) => selections.every((selection) => current.some((item) => item.id === selection.id))
+    ? current.filter((item) => !selections.some((selection) => selection.id === item.id))
+    : selections.reduce((next, selection) => next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection), current));
   const chooseState = (next: typeof state) => setState(next);
   useEffect(() => {
     if (!stateOptions.includes(state)) setState("collapsed");

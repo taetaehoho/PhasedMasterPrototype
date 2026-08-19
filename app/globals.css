@@ -2222,9 +2222,11 @@ h1, h2, h3, p { margin: 0; }
     background: transparent;
     color: var(--color-text-secondary);
     font-family: var(--type-mobile-heading-lg-font-family);
-    font-size: var(--type-mobile-heading-lg-font-size);
+    /* Market destinations are peers of the rest of the drawer, not page
+       headings. Keep every row at the shared 24px navigation size. */
+    font-size: 24px;
     font-weight: var(--type-desktop-display-lg-font-weight);
-    line-height: var(--type-mobile-heading-lg-line-height);
+    line-height: 32px;
     letter-spacing: var(--type-mobile-heading-lg-letter-spacing);
     text-align: left;
     cursor: pointer;
@@ -8727,7 +8729,7 @@ h1, h2, h3, p { margin: 0; }
   .detailMain { gap: 32px; }
   .matchupDetail { gap: 24px; }
   .detailHeader { gap: 14px; }
-  .detailHeader h2 { font-size: 32px; }
+  .detailHeader h2 { font-size: 24px; line-height: 32px; letter-spacing: -.48px; }
   .detailHeader--mention h2 { font-size: 24px; line-height: 30px; letter-spacing: -.48px; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
   /* On a phone the odds history is part of the market detail flow, not a
@@ -11729,7 +11731,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Tail & fade feed */
-.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
@@ -11750,7 +11752,9 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeEmpty .secondaryButton { margin-top: 8px; }
 
 .feedCard {
-  align-self: start;
+  /* Keep paired Community pick cards the same height; the footer remains pinned
+     to the bottom through its existing auto top margin. */
+  align-self: stretch;
   padding: 16px;
   display: flex;
   flex-direction: column;

@@ -2392,6 +2392,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /const mobileDrawerItems: MobileDrawerRow\[\] = \[[\s\S]{0,180}\.\.\.\(demoPhase >= 5[\s\S]{0,180}label: "Home"[\s\S]{0,80}divider: true[\s\S]{0,120}navigatePrimary\("Home"\)/, "the mobile drawer must add a working, divided Home destination at Phase 5 and keep it absent before launch");
   assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
+  assert.match(css, /\.drawerSubLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "mobile market destinations must match the drawer's 24px navigation role");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
@@ -2581,7 +2582,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(page, /const DEFAULT_FOLLOWING = \["fourthandlong", "bobcombos", "linewatcher"\]/, "The initial Community feed must include a visible Follow action, not only Following states");
-  assert.match(card, /const copyAll = \(\) => onCopySelections\(slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
+  assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
+  assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
   assert.match(compactCopy, /function communityPickDisplayCopy[\s\S]*?replace\(\/\\bup\\b\/gi, "▲"\)\.replace\(\/\\bdown\\b\/gi, "▼"\)/, "Crypto Community picks must reuse the shared triangle direction language");
   assert.match(card, /aria-label=\{leg\.feed\?\.domain === "crypto" \? pickCopy : undefined\}>\{communityPickDisplayCopy\(leg, legGame\)\}/, "Triangle direction summaries must retain spoken up and down labels");
@@ -2594,7 +2596,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /const subtitle = communityPickSubtitle\(leg, legGame, isFirstLegForEvent\);/);
   assert.match(card, /const isFirstLegForEvent = legs\.find\(\(candidate\) => candidate\.gameId === leg\.gameId\)\?\.id === leg\.id;/, "Grouped picks should only show shared event context on their first leg");
   assert.match(card, /\{subtitle && <small>\{subtitle\}<\/small>\}/);
-  assert.match(page, /selectionIds: \["mkt-crypto-multi"\]/, "Kai's Community card should present a multi-asset window as one grouped card");
+  assert.match(page, /id: "feed-crypto"[\s\S]*?selectionIds: \["mkt-btc-up", "mkt-eth-up"\]/, "Kai's Community card should highlight a two-leg Crypto combo");
   assert.match(page, /function pickCountForSelections[\s\S]*?selection\.feed\?\.domain === "crypto"[\s\S]*?selection\.feed\.assets\.length/, "A grouped multi-asset Crypto window must count each underlying asset as a pick");
   assert.match(page, /title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window\. Remove one to continue\."/, "The slip must explain the incompatible Crypto window shapes");
   assert.match(page, /Boolean\(item\.feed\.assets\?\.length\) !== selectionIsMultiAsset/, "The slip must detect a multi-asset and single-asset window in the same Crypto interval");
@@ -2626,7 +2628,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(page, /artwork: "\/assets\/markets\/culture-thumb-family\.jpg"/, "Culture picks should use their topic image");
   assert.match(card, /feedEntry__asset feedEntry__asset--\$\{leg\.feed\.domain\} feedEntry__asset--\$\{leg\.feed\.mark\.toLowerCase\(\)\}/, "Community rows should render available asset and topic artwork");
   assert.match(card, /leg\.feed\?\.assets && leg\.feed\.artwork/, "Multi-asset Community picks should render their shared artwork ahead of the directional fallback");
-  assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?setSlip\(\(items\) => availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)[\s\S]*?, items\)\);/, "Community cards should copy every leg in one functional slip update");
+  assert.match(page, /const copySelectionsToSlip = \(selections: Selection\[\]\) => \{[\s\S]*?availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?availableSelections\.reduce\([\s\S]*?nextSportsSelection\(next, selection\)/, "Community cards should toggle every leg in one functional slip update");
   assert.match(page, /const isFeedMarketSelection = Boolean\(selection\.feed\)[\s\S]*?!isFeedMarketSelection && item\.group === selection\.group/, "Non-sports Community selections with the same outcome direction must remain distinct picks");
   assert.doesNotMatch(card, /className=[^\n]*followButton/, "Community cards must not hand-roll a parallel follow control");
   assert.match(followButton, /aria-pressed=\{following\}/);
@@ -2640,8 +2642,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedCard--replacing \{[^}]*opacity: 0;[^}]*transform: translateY\(8px\);/);
   assert.match(css, /\.feedCard--refreshed \{ animation: communityCardRefreshIn/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.feedCard--refreshed \{ animation: none; \}/);
-  assert.match(css, /\.tailFadeList \{[^}]*align-items: start;/, "Community cards should retain their natural heights in the shared grid");
-  assert.match(css, /\.feedCard \{[^}]*align-self: start;/, "Short Community cards should not stretch to match adjacent cards");
+  assert.match(css, /\.tailFadeList \{[^}]*align-items: stretch;/, "Community cards should form equal-height rows in the shared grid");
+  assert.match(css, /\.feedCard \{[^}]*align-self: stretch;/, "Community cards should stretch to match adjacent cards");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.followButton--sm \{ min-height: 44px; \}[\s\S]*?\.reactionChip \{ height: 44px;[\s\S]*?\.feedCopyButton \{ min-height: 44px; \}/, "Community card controls must provide 44px touch targets at tablet and mobile widths");
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
@@ -4386,9 +4388,9 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /function CrossVerticalConflictSlip[\s\S]*?<Slip[\s\S]*?demoState=\{selections\.length > 1 \? "cannot-combine" : "normal"\}/);
   assert.match(page, /blockedWith: \["cross-market-attempted"\][\s\S]*?blockedWith: \["cross-market-current"\]/);
   assert.match(page, /title: "These picks can’t be combined", body: "Keep one and remove the rest\."/);
-  assert.match(page, /crossesProductVerticals && \{ id: "cross-vertical", title: "Picks can’t be combined", body: "Create separate entries by market type\." \}/);
-  assert.match(page, /const highlightsPairConflict = topSlipWarning\?\.id === "cannot-combine" \|\| topSlipWarning\?\.id === "crypto-window-shape";/);
-  assert.match(page, /const isConflicting = highlightsPairConflict && \(conflictPick\?\.id === selection\.id \|\| conflictAgainst\?\.id === selection\.id\);/);
+  assert.match(page, /crossesProductVerticals && \{ id: "cross-vertical", title: "These picks can’t be combined", body: `\$\{slipVerticals\.join\(" and "\)\} picks need separate entries\.` \}/);
+  assert.match(page, /const highlightsConflictingSelections = topSlipWarning\?\.id === "cannot-combine" \|\| topSlipWarning\?\.id === "crypto-window-shape" \|\| topSlipWarning\?\.id === "cross-vertical";/);
+  assert.match(page, /const isConflicting = highlightsConflictingSelections && \(topSlipWarning\?\.id === "cross-vertical" \|\| conflictPick\?\.id === selection\.id \|\| conflictAgainst\?\.id === selection\.id\);/);
   assert.match(page, /crossVerticalSpecimen__slip/);
   assert.match(page, /demoState === "cannot-combine"[\s\S]{0,100}"Remove picks to continue"/);
   assert.match(css, /\.crossVerticalSpecimen \{ width: min\(100%, 800px\); \}/);
