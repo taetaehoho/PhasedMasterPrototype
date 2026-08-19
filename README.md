@@ -17,12 +17,13 @@ This repository contains the cumulative Longshot product prototype for the Conte
 10. Following profiles and community picks (social)
 11. Search foundation
 12. Trending markets
-13. NHL market launch • Sep 29
-14. NBA market launch • Oct 20 projected
-15. Advanced search
-16. Popular players
-17. Your updates (Personalized home section)
-18. Final
+13. Culture and mentions activity feed
+14. NHL market launch • Sep 29
+15. NBA market launch • Oct 20 projected
+16. Advanced search
+17. Popular players
+18. Your updates (Personalized home section)
+19. Final
 
 The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–2, where Mentions remains visible but disabled until its Phase 3 launch. Culture is absent before Phase 4 and Home is absent through Phase 4; Phase 5 prepends Home to produce the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
 

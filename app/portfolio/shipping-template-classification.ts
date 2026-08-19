@@ -44,8 +44,8 @@ export const PORTFOLIO_SHIPPING_TEMPLATE_EXCEPTIONS = [
     key: "sgp-bos-okc-won",
     classification: "phase-gated",
     reachability: "literal-data-panel",
-    minimumPhase: 14,
-    rationale: "Later NBA Portfolio fixture gated to Phase 14; it is not Phase 0 registry scope.",
+    minimumPhase: 15,
+    rationale: "Later NBA Portfolio fixture gated to Phase 15; it is not Phase 0 registry scope.",
   },
 
   {

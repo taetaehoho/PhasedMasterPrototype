@@ -18,7 +18,7 @@
 - Keep Docs in the footer, not the top navigation.
 - Keep Vault out of the top navigation.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
-- Enabled navigation destinations and footer links must not lead to unavailable routes. Leaderboard is a working destination in the shared desktop navigation, mobile drawer, Home leaderboard module, and Recent Winners link. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture can appear from Phase 4 only while at least one Culture market is open; and NFL arrives at Phase 6 (widening to Sports at Phase 13, when NHL creates the second supported league). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
+- Enabled navigation destinations and footer links must not lead to unavailable routes. Leaderboard is a working destination in the shared desktop navigation, mobile drawer, Home leaderboard module, and Recent Winners link. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture can appear from Phase 4 only while at least one Culture market is open; and NFL arrives at Phase 6 (widening to Sports at Phase 14, when NHL creates the second supported league). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
 - Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and drops `:00` on whole hours: `7pm`, `7:20pm`, and `11:59pm`. Time-window ranges use one suffix and the same compact endpoints, for example `10–10:05am`. Date/time metadata generally uses ` • ` (`Mar 8 • 7pm`), while Portfolio cards and details use a comma between the date and time (`Mar 8, 7pm`) and reserve bullets for state or other metadata. A required timezone follows the time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
 
 ## Contest lobby
@@ -134,7 +134,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 ## Sports event pages
 
-**Change type:** net-new event experience, staged NFL (Phase 6) → NHL (Phase 13) → NBA (Phase 14).
+**Change type:** net-new event experience, staged NFL (Phase 6) → NHL (Phase 14) → NBA (Phase 15).
 
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
@@ -252,14 +252,14 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 ### Advanced
 
 - Suggest complete queries while typing.
-- Keep predictive completion, player/team/profile results and aggregate queries in Phase 15; none appear in the Phase 11 component inventory.
+- Keep predictive completion, player/team/profile results and aggregate queries in Phase 16; none appear in the Phase 11 component inventory.
 - Pressing Enter on a recognized stat/outcome query opens an aggregated results view across all currently available events.
 - Support player and first-class team queries. Ambiguous city or abbreviation queries return every canonical team match rather than silently choosing the first.
 - Player results open a player-specific page showing all open props and thresholds, next matchup, team/position information, and current injury or availability status.
 - If a player is out, explain the status, show no unavailable props as playable, and retain the team’s next matchup or alternatives.
 - If a team has no game, suggest relevant alternatives rather than ending in a dead end.
 - Support aggregated stat/outcome queries such as Winner, Moneyline, and Passing yards.
-- Component review uses representative team, player, profile, concept, and dynamic-recent specimens. `PhaseSearchCoverageSpecimen phase={15}` remains the cumulative exhaustive inventory.
+- Component review uses representative team, player, profile, concept, and dynamic-recent specimens. `PhaseSearchCoverageSpecimen phase={16}` remains the cumulative exhaustive inventory.
 - Exact historical matches remain findable; open/live results outrank historical results only when text relevance is otherwise equal.
 - Recent history restores canonical IDs for dynamic teams, players, profiles, and concepts and migrates supported legacy IDs.
 - Remove redundant labels such as “Profile” when the result presentation already conveys the type.
@@ -317,10 +317,10 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Home is absent from the Phase 1–4 flat desktop shell. Phase 5 introduces it as the first label together with its route, modules, and default-route behavior.
 - Core launch modules include Contests, Crypto, Mentions, Culture, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions. NFL and all sports-dependent modules remain absent at launch.
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
-- Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 14.
+- Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 15.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth. In particular, Home league previews assemble `CompactMatchupCard` directly rather than maintaining a Home-only matchup renderer or responsive anatomy.
-- Following profiles and Community Picks launch together in Phase 10. Trending markets launches in Phase 12 after Search foundation and before NHL, and Your updates remains a separate personalized section in Phase 17.
+- Following profiles and Community Picks launch together in Phase 10. Trending markets launches in Phase 12 after Search foundation; Culture/Mentions prediction activity follows in Phase 13; and Your updates remains a separate personalized section in Phase 18.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners
@@ -342,14 +342,14 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - The winner modal title is the concise result label; the nine-leg Sports fixture is **9 pick combo**, not `9-pick same-game combo`. Put **Multiplier** and **Payout** immediately below the title, before the winner identity, and do not repeat a stake/payout footer below the picks.
 - On desktop, the close action is a bare X on a transparent background in default and hover states. Keep its invisible target at least 44×44px and its accessible name **Close full entry**. The mobile bottom sheet omits the X and closes through the shared drag handle, scrim, or Escape.
 - Sports winner fixtures retain canonical `selectionIds`. The modal resolves those IDs and reuses the settled My Entries/Portfolio pick row so every leg shows team or matchup identity, full market, selected line, win mark, and recorded result. Dense combos scroll inside the modal without dropping legs. Mention and Crypto details preserve their phrase or timed-window selection copy.
-- Filter content to the leagues and taxonomies launched in the selected cumulative phase; Culture data is available from Phase 4 when its taxonomy launches, but its winner first appears with this Phase 7 module; NBA cannot appear before Phase 14.
+- Filter content to the leagues and taxonomies launched in the selected cumulative phase; Culture data is available from Phase 4 when its taxonomy launches, but its winner first appears with this Phase 7 module; NBA cannot appear before Phase 15.
 - Before Social launches in Phase 10, the module is browse-only and has no Follow control or public-profile destination.
 - Loading preserves the section footprint, empty removes the rail cleanly, and unavailable destination data suppresses the item rather than creating a dead link.
 - Desktop, 768px and 390px preserve card order, responsive three/two/one-column composition, touch targets, wrapping and destination semantics. In Components review, long non-overlay specimens expand the frame to their measured content height: all four market and five contest examples in Section preview and all nine Sports result rows in Winner detail remain reachable. Fixed-height staging remains reserved for true sheets and overlays.
 
 ## Popular players and hot streaks
 
-**Change type:** net-new shared player-prop discovery at Phase 16.
+**Change type:** net-new shared player-prop discovery at Phase 17.
 
 - Add **Popular players** to Home and Markets with the six highest-action open player lines across launched leagues.
 - Add **On a hot streak** as a companion rail using qualifying 4-of-last-5 player form. Keep ranking reason and copy distinct from Popular players.
@@ -369,9 +369,19 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Preserve player, team, matchup, market, line, multiplier and ranking-reason data so the destination remains understandable and available.
 - Desktop, 768px and 390px prove six-line density, companion-rail spacing, horizontal overflow, keyboard order and 44px touch targets.
 
+## Culture and Mentions prediction activity
+
+**Change type:** net-new public market-detail support feed at Phase 13.
+
+- Show a compact, market-specific Activity feed immediately above Chat on Culture and Mention market pages.
+- Every row identifies who made the prediction, the exact contract or term, the selected Yes/No side, and the relative time.
+- Order activity newest first. Keep the feed readable while signed out and source it only from public activity; never expose private account entries.
+- Desktop uses the existing market support rail above Chat. Mobile places Activity at the top of the Chat section before messages and the composer.
+- Culture and Mention specimens reuse one renderer and differ only in their market data and customer copy.
+
 ## Your updates
 
-**Change type:** net-new personalized Home section at Phase 17.
+**Change type:** net-new personalized Home section at Phase 18.
 
 - Summarize the highest-priority meaningful changes since the user's last visit. A candidate must be newly actionable, materially changed, newly resolved, newly earned, or a strong-intent reminder; static account summaries and ordinary discovery do not qualify.
 - Escalate only a certified result carrying the explicit `escalated` flag, reserved for an unseen elimination or settlement whose delay would mislead. Otherwise rank eligible stories by the registry's explicit `rankingFamily`: action due; live risk, boundary crossing, or material delta; result; achievement; strong-intent reminder. Within a family, explicit priority precedes numeric rank. Presentation variant is independent—a reminder may still use the Action evidence shell.
@@ -422,7 +432,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Sports phases expose the current league's full supported game-state set and Entry states **No entry**, **Placed**, and **Multiple** so the event page's lifecycle can be reviewed without waiting on fixtures.
 - Culture event pages expose logged-in Entry states **No entry** and **Placed** in Demo Controls from Phase 4 onward. **Placed** seeds the shipping generic My entries card beneath the open slip or in the resolved event rail; a real submitted Culture entry takes precedence over the seeded fixture, and **No entry** clears either state.
 - Sports phases expose a Jersey numbers selector (Show / Hide). Hide is the default: the position and the stat identify the market, and the jersey is supplementary.
-- Phase 15 exposes example-search chips for representative player, ambiguous-team, aggregate-concept, profile, and contest queries. Activating a chip opens Search with that query and collapses Demo Controls so the results remain visible.
+- Phase 16 exposes example-search chips for representative player, ambiguous-team, aggregate-concept, profile, and contest queries. Activating a chip opens Search with that query and collapses Demo Controls so the results remain visible.
 - Keep demo controls above account-panel and modal scrims and fully operable at desktop and mobile widths.
 - Exclude demo controls from production navigation, analytics, and accessibility landmarks intended for customers.
 

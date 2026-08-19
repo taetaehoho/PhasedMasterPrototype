@@ -39,11 +39,11 @@ test("canonical search registry validates IDs, destinations, exclusions, and his
   const candidates = [
     candidate(),
     candidate({ id: "contest-settled", kind: "Contest", category: "Contests", title: "BTC Daily Price", aliases: [], lifecycle: "settled", actionable: false, destination: { type: "contest", contestId: "btc-daily-settled", state: "settled" }, source: "CONTEST_LOBBY_ITEMS", sourceId: "btc-daily-settled" }),
-    candidate({ id: "player-unmapped", kind: "Player", category: "Sports", title: "Unmapped Player", aliases: [], introducedInPhase: 15, lifecycle: undefined, actionable: false, destination: undefined, source: "PLAYER_PROFILES", sourceId: "Unmapped Player", coverageStatus: "excluded", exclusionReason: "Missing team mapping and a valid player destination" }),
+    candidate({ id: "player-unmapped", kind: "Player", category: "Sports", title: "Unmapped Player", aliases: [], introducedInPhase: 16, lifecycle: undefined, actionable: false, destination: undefined, source: "PLAYER_PROFILES", sourceId: "Unmapped Player", coverageStatus: "excluded", exclusionReason: "Missing team mapping and a valid player destination" }),
   ];
   assert.deepEqual(registry.validateSearchRegistry(candidates), { valid: true, errors: [] });
   assert.equal(registry.summarizeSearchCoverage(candidates, 11).historical, 1);
-  assert.equal(registry.summarizeSearchCoverage(candidates, 15).excluded, 1);
+  assert.equal(registry.summarizeSearchCoverage(candidates, 16).excluded, 1);
 });
 
 test("aliases resolve to one parent and exact historical matches remain findable", async () => {
@@ -61,17 +61,17 @@ test("aliases resolve to one parent and exact historical matches remain findable
   assert.equal(exactHistorical[0].actionable, false);
 });
 
-test("open and live results win lifecycle tie-breaks while advanced kinds stay in Phase 15", async () => {
+test("open and live results win lifecycle tie-breaks while advanced kinds stay in Phase 16", async () => {
   const registry = await loadRegistry();
   const rows = [
     candidate({ id: "open", title: "Bitcoin", aliases: [] }),
     candidate({ id: "settled", title: "Bitcoin", aliases: [], lifecycle: "resolved", actionable: false }),
-    candidate({ id: "team-dallas", kind: "Team", category: "Sports", title: "Dallas Cowboys", aliases: [{ value: "Dallas", role: "team" }], introducedInPhase: 15, destination: { type: "team", teamKey: "DALF", league: "NFL" }, source: "TEAM", sourceId: "DALF" }),
+    candidate({ id: "team-dallas", kind: "Team", category: "Sports", title: "Dallas Cowboys", aliases: [{ value: "Dallas", role: "team" }], introducedInPhase: 16, destination: { type: "team", teamKey: "DALF", league: "NFL" }, source: "TEAM", sourceId: "DALF" }),
   ];
   assert.equal(registry.findSearchResults(rows, "Bitcoin", 11)[0].id, "open");
   assert.equal(registry.indexedSearchEntities(rows, 11).some((row) => row.kind === "Team"), false);
   assert.equal(registry.indexedSearchEntities(rows, 14).some((row) => row.kind === "Team"), false);
-  assert.equal(registry.indexedSearchEntities(rows, 15).some((row) => row.kind === "Team"), true);
+  assert.equal(registry.indexedSearchEntities(rows, 16).some((row) => row.kind === "Team"), true);
 });
 
 test("actionable players lead broad matches without displacing an exact player search", async () => {
@@ -79,7 +79,7 @@ test("actionable players lead broad matches without displacing an exact player s
   const player = (overrides) => candidate({
     kind: "Player",
     category: "Sports",
-    introducedInPhase: 15,
+    introducedInPhase: 16,
     destination: { type: "player", name: overrides.title, teamKey: "DALF" },
     source: "TEAM_AVAILABILITY",
     ...overrides,
@@ -90,14 +90,14 @@ test("actionable players lead broad matches without displacing an exact player s
     player({ id: "dak-prescott", title: "Dak Prescott", aliases: [{ value: "Dallas Cowboys", role: "team" }], actionable: true }),
   ];
 
-  assert.deepEqual(registry.findSearchResults(rows, "Dallas", 15).map((result) => result.id), ["ceedee-lamb", "dak-prescott", "dallas-goedert"]);
-  assert.equal(registry.findSearchResults(rows, "Dallas Goedert", 15)[0].id, "dallas-goedert");
+  assert.deepEqual(registry.findSearchResults(rows, "Dallas", 16).map((result) => result.id), ["ceedee-lamb", "dak-prescott", "dallas-goedert"]);
+  assert.equal(registry.findSearchResults(rows, "Dallas Goedert", 16)[0].id, "dallas-goedert");
 });
 
 test("result groups prioritize events over teams", async () => {
   const registry = await loadRegistry();
   const rows = [
-    { ...candidate({ id: "team-dallas", kind: "Team", title: "Dallas Cowboys", aliases: [], introducedInPhase: 15, destination: { type: "team", teamKey: "DALF" } }), score: 500 },
+    { ...candidate({ id: "team-dallas", kind: "Team", title: "Dallas Cowboys", aliases: [], introducedInPhase: 16, destination: { type: "team", teamKey: "DALF" } }), score: 500 },
     { ...candidate({ id: "event-dallas", kind: "Event", title: "Dallas at Denver", aliases: [], destination: { type: "sports-game", gameId: "nfl-dallas-denver" } }), score: 500 },
   ];
   assert.deepEqual(registry.groupSearchResults(rows).map((group) => group.kind), ["Event", "Team"]);
@@ -136,8 +136,8 @@ test("product candidate adapters cover every platform source and preserve typed 
 
 test("foundational search expands supported league queries in the new cumulative sequence", async () => {
   const page = await read("app/page.tsx");
-  assert.match(page, /introducedInPhase: league === "NFL" \? 11 : league === "NHL" \? 13 : 14/);
-  assert.match(page, /introducedInPhase: game\.league === "NFL" \? 11 : game\.league === "NHL" \? 13 : 14/);
+  assert.match(page, /introducedInPhase: league === "NFL" \? 11 : league === "NHL" \? 14 : 15/);
+  assert.match(page, /introducedInPhase: game\.league === "NFL" \? 11 : game\.league === "NHL" \? 14 : 15/);
   assert.match(page, /indexedSearchEntities\(SEARCH_ENTITY_CANDIDATES, 11\)/);
   assert.match(page, /demoPhase >= 11 && <div[\s\S]*?GlobalSearchField/);
 });
@@ -146,7 +146,7 @@ test("product search and component documentation expose real keyboard and covera
   const [page, docs] = await Promise.all([read("app/page.tsx"), read("docs/handoff/search-coverage.md")]);
   for (const semantic of ["role=\"combobox\"", "aria-activedescendant", "aria-controls", "ArrowDown", "ArrowUp"]) assert.match(page, new RegExp(semantic));
   assert.match(page, /PhaseSearchCoverageSpecimen phase=\{11\}/);
-  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{15\}/);
+  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{16\}/);
   assert.match(page, /PhaseSearchLifecycleSpecimen/);
   assert.match(page, /PhaseSearchKeyboardSpecimen/);
   assert.match(docs, /source registries → candidate inventory → indexed or explicitly excluded/);

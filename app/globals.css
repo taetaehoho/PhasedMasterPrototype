@@ -4325,6 +4325,19 @@ h1, h2, h3, p { margin: 0; }
   .sportsRulesLayout[data-chat-in-aside="true"] > .eventSection[data-section="chat"] { display: none; }
 }
 .eventChat { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.marketPredictionActivity { min-width: 0; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.marketPredictionActivity__head { min-height: 58px; padding: 16px 20px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--divider); }
+.marketPredictionActivity__head h2 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 18px; line-height: 24px; font-weight: 400; }
+.marketPredictionActivity__head span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.marketPredictionActivity__list { display: flex; flex-direction: column; }
+.marketPredictionActivityRow { min-width: 0; min-height: 64px; margin: 0 20px; padding: 12px 0; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: start; gap: 10px; border-bottom: 1px solid var(--divider); }
+.marketPredictionActivityRow:last-child { border-bottom: 0; }
+.marketPredictionActivityRow__avatar { width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: var(--color-surface-subtle); }
+.marketPredictionActivityRow__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.marketPredictionActivityRow p { min-width: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.marketPredictionActivityRow p strong { color: var(--color-text-primary); font-weight: 600; }
+.marketPredictionActivityRow p span { display: block; color: var(--color-text-primary); }
+.marketPredictionActivityRow time { padding-top: 1px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .eventChat > .marketListHead,
 .sportsRules > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .eventChat__panel {
@@ -4666,7 +4679,8 @@ h1, h2, h3, p { margin: 0; }
 .detailTradeRail--activity { gap: 16px; }
 .detailTradeRail--market-chat { gap: 24px; }
 .marketEventChat { --sports-support-panel-height: 380px; }
-.mentionEventChatPre { --sports-support-panel-height: 380px; }
+.mentionEventChatPre { --sports-support-panel-height: 380px; display: flex; flex-direction: column; gap: 16px; }
+.marketEventSection[data-section="chat"] > .marketPredictionActivity + .eventChat { margin-top: 16px; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
@@ -8284,7 +8298,7 @@ h1, h2, h3, p { margin: 0; }
 .popularPlayerCard__proof { flex: none; padding-top: 1px; }
 .popularPlayerCard .marketButton { margin-top: auto; }
 
-/* Phase 15 • Trending markets. One visual system is shared by Home and the
+/* Phase 12 • Trending markets. One visual system is shared by Home and the
    Markets lobby; Search consumes the same ranked source through its compact
    destination rows. */
 .trendingMarkets { min-width: 0; }
@@ -9699,7 +9713,7 @@ h1, h2, h3, p { margin: 0; }
 
 .pickBackUp { min-width: 0; }
 
-/* Phase 17 • Your updates. Uses the shared section header and Home card roles. */
+/* Phase 18 • Your updates. Uses the shared section header and Home card roles. */
 .yourUpdates { min-width: 0; }
 .yourUpdates__grid {
   display: grid;
