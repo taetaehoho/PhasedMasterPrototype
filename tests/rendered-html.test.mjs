@@ -237,10 +237,12 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(card, /<OutcomeSelectorButton className="collectionContractAction" label="No"/);
   assert.match(card, /className="collectionContractAction" label=\{contract\.label\}[\s\S]*?onSelect=\{\(\) => onPick\(contract\.id, "yes"\)\}/);
   assert.match(card, /selected=\{isSelected\(/);
-  assert.match(card, /<span className="collectionCard__overflow">\+\{market\.contracts\.length - 3\} more<\/span>/);
+  assert.match(card, /<span className="collectionCard__overflow">\+\{overflowCount\} more<\/span>/);
   assert.doesNotMatch(card, /<button[^>]*className="collectionCard__(?:more|overflow)"/, "the Culture overflow count should be supporting text, not a separate control");
   assert.match(page, /const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;/);
-  assert.match(card, /previewContracts\.some\(\(contract\) => contract\.label\.trim\(\)\.length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD\)/);
+  assert.match(page, /const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;/);
+  assert.match(card, /longLabelCandidates\.some\(\(contract\) => contract\.label\.trim\(\)\.length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD\)/);
+  assert.match(card, /const previewLimit = hasLongPreviewLabel \? CULTURE_LONG_LABEL_PREVIEW_LIMIT : CULTURE_DEFAULT_PREVIEW_LIMIT;/);
   assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : ` collectionContractActions--multi\$\{hasLongPreviewLabel \? " collectionContractActions--longLabels" : ""\}`/);
   assert.match(card, /\{showTopic && <span className="marketTopicTag">/, "Culture topic chips should be optional in contexts where the category is already clear");
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
@@ -253,7 +255,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(specimen, /function PhaseCultureLongLabelRuleSpecimen\(\)/);
   assert.match(specimen, /Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time\?/);
-  assert.match(specimen, /<strong>Aug 18 rule<\/strong><span>Over 28 characters: one full-width selector per row\. Spaces and punctuation count\.<\/span>/);
+  assert.match(specimen, /<strong>Aug 18 rule<\/strong><span>Over 28 characters: one full-width selector per row, maximum two shown\. Spaces and punctuation count\.<\/span>/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
   assert.match(css, /\.collectionContractActions--multi \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*pointer-events: none;/);
   assert.match(css, /\.collectionContractActions--multi\.collectionContractActions--longLabels \{ grid-template-columns: minmax\(0, 1fr\); \}/, "long Culture labels should move the card's selectors onto one full-width rail");

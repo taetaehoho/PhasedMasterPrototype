@@ -8862,11 +8862,16 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
 }
 
 const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;
+const CULTURE_DEFAULT_PREVIEW_LIMIT = 3;
+const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;
 
 function CollectionMarketCard({ market, selections = [], showTopic = true, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
   const firstContract = market.contracts[0];
-  const previewContracts = market.contracts.slice(0, 3);
-  const hasLongPreviewLabel = previewContracts.some((contract) => contract.label.trim().length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD);
+  const longLabelCandidates = market.contracts.slice(0, CULTURE_DEFAULT_PREVIEW_LIMIT);
+  const hasLongPreviewLabel = longLabelCandidates.some((contract) => contract.label.trim().length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD);
+  const previewLimit = hasLongPreviewLabel ? CULTURE_LONG_LABEL_PREVIEW_LIMIT : CULTURE_DEFAULT_PREVIEW_LIMIT;
+  const previewContracts = market.contracts.slice(0, previewLimit);
+  const overflowCount = Math.max(0, market.contracts.length - previewContracts.length);
   const isSelected = (contractId: string, side: TradeSide) => selections.some((selection) => selection.marketId === market.id && selection.contractId === contractId && selection.side === side);
   return (
     <article className={market.closes ? "collectionCard" : "collectionCard collectionCard--undated"}>
@@ -8886,7 +8891,7 @@ function CollectionMarketCard({ market, selections = [], showTopic = true, onOpe
           {previewContracts.map((contract) => (
             <OutcomeSelectorButton key={contract.id} className="collectionContractAction" label={contract.label} multiplier={formatMultiplier(contract.yes)} selected={isSelected(contract.id, "yes")} onSelect={() => onPick(contract.id, "yes")} ariaLabel={`${contract.label}, Yes, ${formatMultiplier(contract.yes).replace("x", " times")}`} inspectorLabel="Culture outcome selector" />
           ))}
-          {market.contracts.length > 3 ? <span className="collectionCard__overflow">+{market.contracts.length - 3} more</span> : null}
+          {overflowCount > 0 ? <span className="collectionCard__overflow">+{overflowCount} more</span> : null}
         </>}
       </div>
     </article>
@@ -14859,7 +14864,7 @@ function PhaseCultureLongLabelRuleSpecimen() {
   };
   const [selections, setSelections] = useState<TradeSelection[]>([]);
   return <div className="phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-more phaseActualComponent--market-card-long-label">
-    <p className="phaseMarketRuleNote"><strong>Aug 18 rule</strong><span>Over 28 characters: one full-width selector per row. Spaces and punctuation count.</span></p>
+    <p className="phaseMarketRuleNote"><strong>Aug 18 rule</strong><span>Over 28 characters: one full-width selector per row, maximum two shown. Spaces and punctuation count.</span></p>
     <CollectionMarketCard
       market={market}
       selections={selections}
