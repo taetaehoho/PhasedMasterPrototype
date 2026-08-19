@@ -14738,6 +14738,7 @@ function PhaseSettingsHandleDialogSpecimen() {
 type CommunityTopicReview = "sports" | "crypto" | "mentions" | "culture";
 type CryptoEntryReview = "multi-asset" | "single-asset";
 type SocialConnectionsListReview = "followers" | "following";
+type SocialConnectionCountReview = "populated" | "no-followers" | "no-following" | "no-connections";
 const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
   { key: "sports", label: "Sports" },
   { key: "crypto", label: "Crypto" },
@@ -14751,6 +14752,12 @@ const CRYPTO_ENTRY_OPTIONS: { key: CryptoEntryReview; label: string }[] = [
 const SOCIAL_CONNECTION_LIST_OPTIONS: { key: SocialConnectionsListReview; label: string }[] = [
   { key: "followers", label: "Followers" },
   { key: "following", label: "Following" },
+];
+const SOCIAL_CONNECTION_COUNT_OPTIONS: { key: SocialConnectionCountReview; label: string }[] = [
+  { key: "populated", label: "Populated" },
+  { key: "no-followers", label: "0 followers" },
+  { key: "no-following", label: "0 following" },
+  { key: "no-connections", label: "Both 0" },
 ];
 const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
   sports: "feed-hurts",
@@ -14796,22 +14803,27 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   </div>;
 }
 
-function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string }) {
+function PhasePortfolioFollowSpecimen({ reviewState, countState }: { reviewState?: string; countState: SocialConnectionCountReview }) {
   const account = reviewState === "your-account" || reviewState === "someone-else"
     ? reviewState
     : initialComponentState(["someone-else", "your-account"] as const, "someone-else");
   const isSelf = account === "your-account";
-  const profile = isSelf ? SELF_PROFILE : personFor("bobcombos");
+  const sourceProfile = isSelf ? SELF_PROFILE : personFor("bobcombos");
+  const zeroFollowers = countState === "no-followers" || countState === "no-connections";
+  const zeroFollowing = countState === "no-following" || countState === "no-connections";
+  const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following };
   const [following, setFollowing] = useState(false);
   const [connectionTab, setConnectionTab] = useState<"followers" | "following" | null>(null);
-  const [connectionFollowing, setConnectionFollowing] = useState<string[]>(isSelf ? DEFAULT_FOLLOWING : []);
-  const followingCount = isSelf ? connectionFollowing.length : profile.following ?? 0;
+  const [connectionFollowing, setConnectionFollowing] = useState<string[]>(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []);
+  useEffect(() => setConnectionFollowing(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []), [isSelf, zeroFollowing]);
+  const followingCount = zeroFollowing ? 0 : isSelf ? connectionFollowing.length : profile.following ?? 0;
+  const followerCount = zeroFollowers ? 0 : (profile.followers ?? 0) + (!isSelf && following ? 1 : 0);
   return <div className="phaseActualComponent phaseActualComponent--portfolio-follow">
     <PortfolioProfileFollowBar
       profile={profile}
       following={following}
       isSelf={isSelf}
-      followerCount={(profile.followers ?? 0) + (!isSelf && following ? 1 : 0)}
+      followerCount={followerCount}
       followingCount={followingCount}
       onToggleFollow={() => setFollowing((value) => !value)}
       onOpenConnections={setConnectionTab}
@@ -14828,12 +14840,18 @@ function PhasePortfolioFollowSpecimen({ reviewState }: { reviewState?: string })
   </div>;
 }
 
-function PhaseSocialConnectionsSpecimen({ accountState, initialTab }: { accountState?: string; initialTab: SocialConnectionsListReview }) {
+function PhaseSocialConnectionsSpecimen({ accountState, initialTab, countState }: { accountState?: string; initialTab: SocialConnectionsListReview; countState: SocialConnectionCountReview }) {
   const isSelf = accountState === "your-account";
-  const profile = isSelf ? SELF_PROFILE : personFor("bobcombos");
+  const sourceProfile = isSelf ? SELF_PROFILE : personFor("bobcombos");
+  const zeroFollowers = countState === "no-followers" || countState === "no-connections";
+  const zeroFollowing = countState === "no-following" || countState === "no-connections";
+  const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following };
   const [open, setOpen] = useState(true);
-  const [following, setFollowing] = useState<string[]>(isSelf ? DEFAULT_FOLLOWING : []);
-  useEffect(() => setOpen(true), [accountState, initialTab]);
+  const [following, setFollowing] = useState<string[]>(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []);
+  useEffect(() => {
+    setOpen(true);
+    setFollowing(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []);
+  }, [accountState, initialTab, isSelf, zeroFollowing]);
   return <div className="phaseActualComponent phaseActualComponent--social-connections">
     <div className="phaseSocialConnectionsStage">
       {open ? <SocialConnectionsDialog
@@ -17154,6 +17172,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [communityTopicReview, setCommunityTopicReview] = useSpecimenUrlState("communityTopic", COMMUNITY_TOPIC_OPTIONS);
   const [cryptoEntryReview, setCryptoEntryReview] = useSpecimenUrlState("cryptoEntry", CRYPTO_ENTRY_OPTIONS);
   const [connectionListReview, setConnectionListReview] = useSpecimenUrlState("connectionList", SOCIAL_CONNECTION_LIST_OPTIONS);
+  const [connectionCountReview, setConnectionCountReview] = useSpecimenUrlState("connectionCount", SOCIAL_CONNECTION_COUNT_OPTIONS);
   const [transactionRowReview, setTransactionRowReview] = useSpecimenUrlState("transactionRow", TRANSACTION_ROW_REVIEW_OPTIONS);
   const [transactionDetailReview, setTransactionDetailReview] = useSpecimenUrlState("transactionDetail", TRANSACTION_DETAIL_REVIEW_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -17328,8 +17347,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, including the public Follow/Following control and both connection counts.")}
-    {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also documents scrolling, row actions, dismissal, and reopening.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, including the public Follow/Following control and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
+    {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated and empty lists, including 0 Followers, 0 Following, and both 0. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
@@ -17675,6 +17694,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               <span className="phaseComponentReviewStateLabel">List</span>
               {SOCIAL_CONNECTION_LIST_OPTIONS.map((item) => (
                 <button key={item.key} type="button" aria-pressed={connectionListReview.key === item.key} onClick={() => setConnectionListReview(item)}>{item.label}</button>
+              ))}
+            </>}
+            {(isPortfolioFollowReview || isSocialConnectionsReview) && <>
+              <span className="phaseComponentReviewStateLabel">Connections</span>
+              {SOCIAL_CONNECTION_COUNT_OPTIONS.map((item) => (
+                <button key={item.key} type="button" aria-pressed={connectionCountReview.key === item.key} onClick={() => setConnectionCountReview(item)}>{item.label}</button>
               ))}
             </>}
             {isCommunityPickReview && <>

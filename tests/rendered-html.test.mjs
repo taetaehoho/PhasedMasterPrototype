@@ -2592,8 +2592,10 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(phaseEleven, /Portfolio profile follow control/);
   assert.match(phaseEleven, /Social connections dialog/);
   assert.match(page, /const SOCIAL_CONNECTION_LIST_OPTIONS[\s\S]*?Followers[\s\S]*?Following/, "The dialog review should expose both connection lists");
+  assert.match(page, /const SOCIAL_CONNECTION_COUNT_OPTIONS[\s\S]*?Populated[\s\S]*?0 followers[\s\S]*?0 following[\s\S]*?Both 0/, "Social documentation should expose populated and every zero-count combination");
   assert.match(page, /function PhaseSocialConnectionsSpecimen[\s\S]*?accountState[\s\S]*?isSelf[\s\S]*?<SocialConnectionsDialog/, "The dialog review should cover public and owned portfolios with the shipping dialog");
   assert.match(page, /isSocialConnectionsReview[\s\S]*?>List<[\s\S]*?SOCIAL_CONNECTION_LIST_OPTIONS\.map/, "The dedicated dialog section should outline its list scenarios in the review toolbar");
+  assert.match(page, /isPortfolioFollowReview \|\| isSocialConnectionsReview[\s\S]*?>Connections<[\s\S]*?SOCIAL_CONNECTION_COUNT_OPTIONS\.map/, "Profile and dialog documentation should share the zero-count scenario controls");
 });
 
 test("Community components use shared cards and expose disclosure, copied, and reaction states", async () => {
