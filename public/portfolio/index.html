@@ -710,8 +710,9 @@ svg.wide{overflow:hidden}
      Share right-align Details inside the same rail instead of allowing their
      metric block to drift right. */
   .rbtns{flex:none;width:164px;justify-content:flex-end}
-  /* Keep resolved values on semantic rails without rendering placeholders:
-     picks/progress, multiplier, amount, and outcome (won/refunded/returned). */
+  /* Resolved rows have different numbers of real metrics. Right-anchor those
+     metrics into four stable columns so terminal values (Amount, Refunded,
+     Returned, Won) align without adding placeholder content. */
   .rmetrics{flex:none;width:568px;display:grid;grid-template-columns:repeat(4,112px);gap:40px}
   .rmetrics .metric,.rmetrics .metric.left{grid-row:1;flex:none;width:112px;align-items:flex-start;text-align:left}
   /* Every active card (contest .crow + market .fcard) shares ONE right-anchored metric grid so the
@@ -6402,22 +6403,18 @@ function replayCloses(){
 /* Resolved market rows omit metrics that do not apply. The remaining values
    still occupy stable semantic columns, with no visible placeholder content. */
 function alignResolvedMetricRails(root=document){
-  const railByLabel={
-    Picks:1,Progress:1,Mentioned:1,
-    Multiplier:2,
-    Amount:3,
-    Won:4,Refunded:4,Returned:4,Result:4,Settlement:4,Settled:4
-  };
   const rows=root.matches?.('.rrow[data-cat="market"]')
     ?[root]
     :[...root.querySelectorAll('.rrow[data-cat="market"]')];
-  rows.forEach(row=>row.querySelectorAll('.rmetrics .metric').forEach(metric=>{
-    const label=metric.querySelector('.mk')?.textContent?.trim();
-    const rail=railByLabel[label];
-    if(!rail)return;
-    metric.style.gridColumn=String(rail);
-    metric.dataset.metricRail=String(rail);
-  }));
+  rows.forEach(row=>{
+    const metrics=[...row.querySelectorAll('.rmetrics .metric')];
+    const firstRail=Math.max(1,5-metrics.length);
+    metrics.forEach((metric,index)=>{
+      const rail=firstRail+index;
+      metric.style.gridColumn=String(rail);
+      metric.dataset.metricRail=String(rail);
+    });
+  });
 }
 
 /* tabs init */
