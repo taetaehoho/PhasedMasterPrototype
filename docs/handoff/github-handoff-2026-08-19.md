@@ -4,13 +4,12 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 
 ## Candidate boundary
 
-- Verified product boundary: `09a8e5e5` (`Gate Culture category chips to Search`)
-- Published source-equivalent boundary: `b6834c28` (`Retry Sites package handoff`), an empty retry marker above the verified product commit
+- Verified and published product boundary: `37aee4d5` (`Add culture and mentions prediction activity phase`)
 - Tracking branch: `origin/codex/transaction-history-review-20260816`
-- Divergence after this handoff commit: 21 local commits ahead of the tracked branch
+- Divergence after this handoff commit: 2 local commits ahead of the tracked branch
 - Remote: `https://github.com/kia-xyz/PhasedMasterPrototype.git`
-- Current private Sites revision: version 694
-- Published prototype: https://longshot-sports-markets.kia1400.chatgpt.site/?phase=10
+- Current private Sites revision: version 695
+- Published prototype: https://longshot-sports-markets.kia1400.chatgpt.site/?phase=13
 
 ## Included updates
 
@@ -23,16 +22,20 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - Every named Social profile owns independent Followers and Following fixtures; generated fallbacks stay deterministic and distinct, visible list counts are truthful, and the reaction set is governed.
 - Community Picks stable-ranks eligible entries from followed profiles first while preserving Sports, Crypto, Mentions, and Culture discovery.
 - Culture-card category/topic chips stay hidden through Phase 10 and first appear with Search foundation in Phase 11.
+- Phase 13 introduces a public, market-specific Culture and Mentions prediction feed immediately above Chat on market detail pages.
+- Activity rows identify who predicted which outcome and side while omitting private stake and payout information.
+- The new phase opens directly on a Culture market for review; NHL, NBA, Advanced search, Popular players, Your updates, and the final audit move to Phases 14–19 without leaking future inventory backward.
+- Search intentionally keeps the same inventory in Phase 13, then adds NHL in Phase 14 and NBA in Phase 15.
 
 ## Verification
 
 - [x] Working tree reviewed and scoped before this handoff update.
 - [x] `git diff --check` passed.
 - [x] Production build passed; the existing large-chunk warning remains informational.
-- [x] Full release suite passed: **382 tests passed, 0 failed**.
-- [x] The exact verified application was published privately as Sites version 694.
+- [x] Full release suite passed: **383 tests passed, 0 failed**.
+- [x] The exact verified application commit `37aee4d5` was published privately as Sites version 695.
 - [x] GitHub remote and tracking branch are configured.
-- [ ] The 21 local commits have not been pushed to GitHub.
+- [ ] The 2 local commits represented by this final handoff boundary have not been pushed to GitHub.
 - [ ] No pull request has been opened.
 
 ## Handoff decision
