@@ -1463,16 +1463,18 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   /* legs stack so the chart/price/% don't get clipped */
   .leg{flex-wrap:wrap;gap:4px 10px} .leg .lt{min-width:88px}
   .leg .lr{width:100%;margin-left:0;grid-template-columns:repeat(4,auto);justify-content:end;gap:10px;margin-top:2px}
-  /* mobile tabs per Figma frame 4002:3433: gutter-inset bar, halves touch, 16px labels,
-     2px underline on the active half, full-bleed baseline divider under the whole block */
+  /* Mobile underline tabs use the shared compact visual treatment: equal-width
+     columns, 14px labels in a 44px target, a 2px active underline, and one
+     full-width baseline. The target supplies the safe area instead of visible
+     padding that makes the row look oversized. */
   /* Stays sticky on a phone. It was switched to position:relative here, so the
      tab row and the category pills scrolled away and you had to come back up the
      list to change what you were looking at. top:0 rather than the desktop 80px
      because the nav is hidden in the embed, and no bottom padding — the pills
      inside it already carry their own margin. */
-  .tabrow{flex-wrap:wrap;border-bottom:none;padding-top:8px;padding-bottom:0;margin-bottom:0}
+  .tabrow{flex-wrap:wrap;border-bottom:none;padding-top:0;padding-bottom:0;margin-bottom:0}
   .tabs{width:100%;gap:0}
-  .tab{flex:1;justify-content:center;font:400 16px/24px Inter;padding:0 0 9px;margin-bottom:0}
+  .tab{min-width:0;min-height:44px;flex:1 1 0;justify-content:center;font:400 14px/20px Inter;padding:0;margin-bottom:0}
   .tab.active{font-weight:600}
   .tab-underline{height:2px;bottom:0}
   /* Same segmented-control contract on mobile; only the segment height grows

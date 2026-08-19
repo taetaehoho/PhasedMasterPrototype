@@ -107,7 +107,7 @@
   --tab-label-font-weight: 600;
   --tab-compact-label-font-size: 12px;
   --tab-section-height: 52px;
-  --tab-section-mobile-height: 48px;
+  --tab-section-mobile-height: 44px;
   --tab-section-gap: 24px;
   --tab-section-indicator-height: 2px;
   /* A mobile tab row hands off to its selected content after one compact

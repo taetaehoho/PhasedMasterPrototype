@@ -233,7 +233,7 @@ broadcasts move to Phase 4.
 - The desktop support rail fits the slip plus social panel inside its available sticky viewport. The social panel flexes into the remaining height; its tabs and Chat composer stay pinned and fully visible while only the selected Activity or message feed scrolls. A clipped card edge or composer below the rail fails acceptance.
 - Signed-out viewers can read public activity; authentication remains required only for actions that already require an account.
 - The tabs use the standard roving-focus contract: one selected tab, one visible tabpanel, Arrow Left/Right and Home/End navigation, and no duplicated Activity or Chat heading.
-- Activity / Chat, mobile event sections, and Rules / Market context render through the same `UnifiedTabs` component. The mobile event tabs are the visual source of truth: 48px transparent rows, centered equal `flex: 1 1 0` columns spanning the full panel width, one bottom hairline, and one 2px selected underline. Page-local tab padding, content-width labels, gaps, backgrounds, heights, or indicators fail acceptance.
+- Activity / Chat, mobile event sections, and Rules / Market context render through the same `UnifiedTabs` component. The mobile event tabs are the visual source of truth: compact 44px transparent targets with 14px/20px labels, centered equal `flex: 1 1 0` columns spanning the full panel width, one bottom hairline, and one 2px selected underline. Page-local tab padding, content-width labels, gaps, backgrounds, heights, or indicators fail acceptance.
 - Phase 13 Components contains separate Culture and Mention specimens that use the shipping `MarketPredictionActivity` renderer inside `MarketSocialPanel`.
 
 ### NHL market launch — Phase 14

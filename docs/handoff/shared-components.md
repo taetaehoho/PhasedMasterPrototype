@@ -69,7 +69,7 @@ type TopicIconProps = {
 
 - The mobile event-section tabs are the visual source of truth: a transparent row, one shared bottom hairline, a 2px selected underline, centered labels, and the shared tab motion token.
 - Every tab is `flex: 1 1 0` with `min-width: 0`, so the available row width is divided evenly and the tabs extend across the complete panel. Do not add content-width tabs, inter-tab gaps, or page-specific horizontal padding.
-- The row uses the 48px mobile section-tab height at every viewport. Parent containers may control sticky positioning or surrounding surface treatment, but not internal tab geometry.
+- The row uses a compact 44px section-tab target with 14px/20px labels at every viewport. The full target remains interactive even though the visible type and spacing stay restrained. Parent containers may control sticky positioning or surrounding surface treatment, but not internal tab geometry.
 - Use one selected tab in the roving tab order. Arrow Left/Right wrap, Home/End select the first/last tab, and the selected tab controls one visible tabpanel.
 - Optional counts reuse the shared compact count pill without changing the tab’s equal-width allocation.
 

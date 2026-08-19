@@ -697,6 +697,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.marketPredictionActivity__list \{[^}]*max-height: min\(420px, 55vh\);[^}]*overflow-y: auto;[^}]*overflow-anchor: none;/, "activity history must scroll inside the fixed panel with one controlled anchor strategy");
   assert.match(css, /\.unifiedTabs \{[^}]*width: 100%;[^}]*display: flex;/);
   assert.match(css, /\.unifiedTab \{[^}]*min-width: 0;[^}]*flex: 1 1 0;/);
+  assert.match(css, /--tab-label-font-size: 14px;[\s\S]*?--tab-label-line-height: 20px;[\s\S]*?--tab-section-mobile-height: 44px;/, "shared underline tabs must keep compact labels inside a touch-safe target");
   assert.match(page, /type EventChatPosition = \{ side: TradeSide; label: string \}/);
   assert.match(cultureMessages, /position: marketChatPosition\(market, 0, "yes"\)/, "Culture chat should demonstrate authored market positions");
   assert.match(cultureMessages, /position: marketChatPosition\(market, 1, "no"\)/, "Culture chat should support both Yes and No positions");
@@ -4840,6 +4841,7 @@ test("Portfolio stacks its analytics rail when the shared navigation compacts", 
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary \.sp-stats\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.25fr\);gap:8px\}/, "mobile P&L stat tiles should stay within the card width");
   assert.match(portfolio, /id="tab-active"[^>]*>Active<\/div>[\s\S]*?id="tab-resolved"[^>]*>Resolved<\/div>[\s\S]*?id="tab-record"[^>]*>Record<\/div>/, "mobile Portfolio should expose Active, Resolved, and Record in one tab row");
   assert.match(portfolio, /\.tab-record\{display:none\}[\s\S]*?@media \(max-width:768px\)\{[\s\S]*?\.tab-record\{display:flex\}/, "Record should be a mobile-only destination");
+  assert.match(portfolio, /@media \(max-width:600px\)\{[\s\S]*?\.tabs\{width:100%;gap:0\}[\s\S]*?\.tab\{min-width:0;min-height:44px;flex:1 1 0;justify-content:center;font:400 14px\/20px Inter;padding:0;/, "Portfolio mobile tabs must use equal compact columns without shrinking the safe target");
   assert.match(portfolio, /const record = which==='record'&&window\.innerWidth<=768;[\s\S]*?mobileSummary\.classList\.toggle\('record-active',record\);/, "Record should reuse the shipping performance summary without duplicating it");
 });
 
