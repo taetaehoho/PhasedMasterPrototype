@@ -651,6 +651,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
   const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
   const socialPanel = sliceTopLevelFunction(page, "MarketSocialPanel");
+  const eventChat = sliceTopLevelFunction(page, "EventChat");
+  const cultureMessages = sliceBetween(page, "function marketChatMessagesFor", "const EVENT_CHAT_EMOJI");
   const unifiedTabs = sliceTopLevelFunction(page, "UnifiedTabs");
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 16 ? <>");
 
@@ -688,6 +690,12 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.marketPredictionActivity__list \{[^}]*max-height: min\(420px, 55vh\);[^}]*overflow-y: auto;[^}]*overflow-anchor: none;/, "activity history must scroll inside the fixed panel with one controlled anchor strategy");
   assert.match(css, /\.unifiedTabs \{[^}]*width: 100%;[^}]*display: flex;/);
   assert.match(css, /\.unifiedTab \{[^}]*min-width: 0;[^}]*flex: 1 1 0;/);
+  assert.match(page, /type EventChatPosition = \{ side: TradeSide; label: string \}/);
+  assert.match(cultureMessages, /position: marketChatPosition\(market, 0, "yes"\)/, "Culture chat should demonstrate authored market positions");
+  assert.match(cultureMessages, /position: marketChatPosition\(market, 1, "no"\)/, "Culture chat should support both Yes and No positions");
+  assert.match(eventChat, /message\.position && <span className=\{`eventChatPosition eventChatPosition--\$\{message\.position\.side\}`\}/);
+  assert.match(eventChat, /aria-label=\{`\$\{message\.position\.side === "yes" \? "Yes" : "No"\} position on \$\{message\.position\.label\}`\}/, "truncated position chips must retain the full accessible contract label");
+  assert.match(css, /\.eventChatPosition \{[^}]*max-width: min\(180px, 52%\);[^}]*text-overflow|\.eventChatPosition[\s\S]*?\.eventChatPosition span \{[^}]*text-overflow: ellipsis;/);
   assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}[\s\S]*?\.detailTradeRail--market-chat \{ overflow: hidden; \}/, "the desktop social rail must not clip-scroll the complete card");
   assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel \{[^}]*min-height: 280px;[^}]*flex: 1 1 auto;[^}]*display: flex;/, "the social panel must fill the rail space left by the slip");
   assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);

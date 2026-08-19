@@ -11801,7 +11801,13 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   );
 }
 
-type EventChatMessage = { handle: string; when: string; body: string; replyTo?: string; gif?: string };
+type EventChatPosition = { side: TradeSide; label: string };
+type EventChatMessage = { handle: string; when: string; body: string; position?: EventChatPosition; replyTo?: string; gif?: string };
+
+function marketChatPosition(market: DetailMarket, contractIndex: number, side: TradeSide): EventChatPosition | undefined {
+  const contract = market.contracts[contractIndex];
+  return contract ? { side, label: contract.label } : undefined;
+}
 
 type MarketPredictionActivityItem = {
   id: string;
@@ -12017,9 +12023,9 @@ function marketChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   }
   return [
     { handle: "linewatcher", when: "6m", body: `${lead.label} is sitting at ${lead.chance}%. Still deciding which side to take.` },
-    { handle: "fourthandlong", when: "4m", body: market.context },
-    { handle: "bobcombos", when: "2m", body: `The listed resolution source is ${market.resolutionSource}. Reading the qualifying criteria closely.` },
-    { handle: "combopapi", when: "1m", body: market.closes ? `Still open through ${market.closes}.` : "No exact event date is known yet. Watching for a confirmed result." },
+    { handle: "fourthandlong", when: "4m", body: market.context, position: marketChatPosition(market, 0, "yes") },
+    { handle: "bobcombos", when: "2m", body: `The listed resolution source is ${market.resolutionSource}. Reading the qualifying criteria closely.`, position: marketChatPosition(market, 1, "no") },
+    { handle: "combopapi", when: "1m", body: market.closes ? `Still open through ${market.closes}.` : "No exact event date is known yet. Watching for a confirmed result.", position: marketChatPosition(market, Math.min(2, market.contracts.length - 1), "yes") },
   ];
 }
 
@@ -12039,9 +12045,9 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   if (market.lifecycle === "scheduled" || market.lifecycle === undefined) {
     const schedule = market.closes ? `is scheduled for ${market.closes}` : "is scheduled";
     return [
-      { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} ${schedule}. Watching for ${firstTerm.toLowerCase()}.` },
-      { handle: "linewatcher", when: "4m", body: `${secondTerm} feels most likely during prepared remarks.` },
-      { handle: "bobcombos", when: "2m", body: "The Q&A could be where the less obvious terms show up." },
+      { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} ${schedule}. Watching for ${firstTerm.toLowerCase()}.`, position: marketChatPosition(market, 0, "yes") },
+      { handle: "linewatcher", when: "4m", body: `${secondTerm} feels most likely during prepared remarks.`, position: marketChatPosition(market, 1, "yes") },
+      { handle: "bobcombos", when: "2m", body: "The Q&A could be where the less obvious terms show up.", position: marketChatPosition(market, 2, "no") },
       { handle: "combopapi", when: "1m", body: "Building my picks before the call starts." },
     ];
   }
@@ -12064,9 +12070,9 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
     ];
   }
   return [
-    { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} call is underway. Listening for ${firstTerm.toLowerCase()}.` },
-    { handle: "linewatcher", when: "4m", body: `${secondTerm} could come up during the prepared remarks.` },
-    { handle: "bobcombos", when: "2m", body: "Management is starting with the quarter. Q&A should move these outcomes." },
+    { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} call is underway. Listening for ${firstTerm.toLowerCase()}.`, position: marketChatPosition(market, 0, "yes") },
+    { handle: "linewatcher", when: "4m", body: `${secondTerm} could come up during the prepared remarks.`, position: marketChatPosition(market, 1, "yes") },
+    { handle: "bobcombos", when: "2m", body: "Management is starting with the quarter. Q&A should move these outcomes.", position: marketChatPosition(market, 2, "no") },
     { handle: "combopapi", when: "1m", body: "The official call record will matter for the close calls." },
   ];
 }
@@ -12123,7 +12129,11 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
               <article className="eventChatRow" key={`${message.handle}-${index}`}>
                 <span className="eventChatRow__avatar"><img src={person.avatar} alt="" /></span>
                 <div className="eventChatRow__body">
-                  <p className="eventChatRow__head"><strong>{person.handle}</strong><time>{message.when}</time></p>
+                  <p className="eventChatRow__head">
+                    <strong>{person.handle}</strong>
+                    {message.position && <span className={`eventChatPosition eventChatPosition--${message.position.side}`} aria-label={`${message.position.side === "yes" ? "Yes" : "No"} position on ${message.position.label}`}><b>{message.position.side === "yes" ? "Yes" : "No"}</b><span>{message.position.label}</span></span>}
+                    <time>{message.when}</time>
+                  </p>
                   {message.replyTo && <p className="eventChatRow__replying">Replying to @{message.replyTo}</p>}
                   {message.body && <p className="eventChatRow__text">{message.body}</p>}
                   {message.gif && <div className="eventChatRow__gif" role="img" aria-label={`${message.gif} GIF`}><span>{message.gif}</span></div>}

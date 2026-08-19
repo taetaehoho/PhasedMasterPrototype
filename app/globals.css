@@ -4391,9 +4391,14 @@ h1, h2, h3, p { margin: 0; }
 .eventChatRow__avatar { width: 28px; height: 28px; overflow: hidden; border-radius: 50%; background: var(--color-surface-subtle); }
 .eventChatRow__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .eventChatRow__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.eventChatRow__head { display: flex; align-items: baseline; gap: 8px; }
+.eventChatRow__head { min-width: 0; display: flex; align-items: center; gap: 8px; }
 .eventChatRow__head strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.eventChatRow__head time { flex: none; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.eventChatRow__head time { flex: none; margin-left: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.eventChatPosition { min-width: 0; max-width: min(180px, 52%); height: 24px; padding: 0 9px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; border-radius: var(--radius-pill); font-size: 11px; line-height: 16px; }
+.eventChatPosition b { flex: none; font-weight: 700; }
+.eventChatPosition span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eventChatPosition--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.eventChatPosition--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
 .eventChatRow__text { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .eventChatRow__replying { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: 16px; }
 .eventChatRow__gif { width: min(240px, 100%); height: 92px; margin-top: 4px; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-12); background: radial-gradient(circle at 30% 20%, #4b2768 0, transparent 45%), linear-gradient(135deg, #22262d, #111215); }
