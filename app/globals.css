@@ -8727,7 +8727,7 @@ h1, h2, h3, p { margin: 0; }
   .detailMain { gap: 32px; }
   .matchupDetail { gap: 24px; }
   .detailHeader { gap: 14px; }
-  .detailHeader h2 { font-size: 32px; }
+  .detailHeader h2 { font-size: 24px; line-height: 32px; letter-spacing: -.48px; }
   .detailHeader--mention h2 { font-size: 24px; line-height: 30px; letter-spacing: -.48px; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
   /* On a phone the odds history is part of the market detail flow, not a
