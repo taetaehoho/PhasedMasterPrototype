@@ -12106,17 +12106,18 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 720px) {
   .winnersGrid { grid-template-columns: minmax(0, 1fr); }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
-  .portfolioViewer__barInner { padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .portfolioViewer__barInner { min-width: 0; max-width: 100%; padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; overflow: hidden; }
   /* Once the portfolio's sticky entry controls take over, retain identity but
      collapse the redundant social-action row. It is restored as the viewer
      scrolls back to the profile header. */
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
-  .portfolioViewer__who { width: 100%; }
-  .portfolioViewer__social { width: 100%; margin-left: 0; }
+  .portfolioViewer__who { width: 100%; min-width: 0; }
+  .portfolioViewer__id { flex: 1; }
+  .portfolioViewer__social { width: 100%; min-width: 0; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */
-  .portfolioViewer__counts { flex: 0 1 auto; gap: 24px; }
-  .portfolioViewer__stat { flex: 0 0 auto; min-width: 72px; align-items: flex-start; text-align: left; }
-  .portfolioViewer__social .followButton { min-width: 108px; margin-left: 8px; }
+  .portfolioViewer__counts { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .portfolioViewer__stat { width: auto; min-width: 0; align-items: flex-start; text-align: left; }
+  .portfolioViewer__social .followButton { min-width: 108px; margin-left: 0; }
   .socialConnections { padding: 0; place-items: end center; }
   .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; max-height: min(78vh, 680px); padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
 }

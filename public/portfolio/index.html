@@ -1312,11 +1312,15 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 @media (max-width:768px){
   /* The mobile overview is supporting context above the entry tabs, not a
      second dashboard. Keep the same information while tightening its rhythm. */
+  .main-grid,.left-col,.mobile-summary,.mobile-summary .sum-perf,.sp-head,.sp-chart,.sp-stats{min-width:0;max-width:100%}
   .mobile-summary{margin-bottom:16px}
   .mobile-summary .sum-perf{padding:12px;gap:12px}
+  .mobile-summary .sp-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .mobile-summary .sp-range{min-width:0;max-width:100%;padding-left:14px;padding-right:14px}
   .mobile-summary .sum-chart{height:72px}
-  .mobile-summary .sp-stats{gap:8px}
-  .mobile-summary .sp-stats .ps{padding:10px;gap:0}
+  .mobile-summary .sp-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
+  .mobile-summary .sp-stats .ps{min-width:0;padding:10px;gap:0}
+  .mobile-summary .sp-stats .ps.full{grid-column:1/-1;width:auto}
   .mobile-summary .sp-stats .k{font-size:13px;line-height:18px}
   .mobile-summary .sp-stats .v{font-size:18px;line-height:24px}
   /* Range choices use the same mobile sheet pattern as other constrained

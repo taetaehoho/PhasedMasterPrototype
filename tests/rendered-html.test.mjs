@@ -2558,6 +2558,8 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__social \{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto;[^}]*gap: 8px;/, "The mobile profile actions should stay inside the viewport gutter");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__counts \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, "The mobile connection counts should be allowed to shrink without pushing Follow offscreen");
   assert.match(css, /\.portfolioViewer__summary \{ position: absolute;[^}]*top: 16px;[^}]*right: var\(--page-gutter\);[^}]*width: 332px;/, "The desktop performance rail should overlay the open right column without increasing profile-header height");
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
   assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
@@ -4707,6 +4709,8 @@ test("Portfolio stacks its analytics rail when the shared navigation compacts", 
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.summary\{position:static;display:none\}/);
   assert.match(portfolio, /@media \(max-width:1099px\)\{[\s\S]*?\.mobile-summary\{display:block;margin-bottom:20px\}/);
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.fcard\{padding:16px;gap:16px/);
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary \.sp-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto\}/, "mobile P&L labels and the range control should share a bounded row");
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.mobile-summary \.sp-stats\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.25fr\);gap:8px\}/, "mobile P&L stat tiles should stay within the card width");
 });
 
 test("the runtime Portfolio registry covers every domain and responsive detail surface", async () => {
