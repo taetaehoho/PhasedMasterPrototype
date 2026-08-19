@@ -705,6 +705,38 @@ svg.wide{overflow:hidden}
      title flexes, then a fixed 132px lead column (dots/score), fixed 88px money columns. */
   .rrow{justify-content:flex-start}
   .rrow > .fid{flex:1;min-width:0}
+  /* Let the copy consume the identity rail instead of collapsing to its
+     min-content width. The collapse was making ordinary contest names stack
+     word-by-word while leaving a large, unusable gap before the metrics. */
+  .rrow > .fid > div{flex:1;min-width:0}
+  .rrow > .fid .ft,.rrow > .fid .fs{word-break:normal;overflow-wrap:normal}
+  /* Entry/status pills belong beneath the contest identity on desktop. Keeping
+     them as a third inline flex item stole width from the title and allowed the
+     pill to run into the first metric. The bounded two-row identity grid keeps
+     both pieces on the left without changing any metric rails. */
+  .rrow[data-cat="contest"] > .fid:has(> .rchip){
+    display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center
+  }
+  .rrow[data-cat="contest"] > .fid:has(> .rchip) > .topicimg{
+    grid-column:1;grid-row:1 / span 2
+  }
+  .rrow[data-cat="contest"] > .fid:has(> .rchip) > div{
+    grid-column:2;grid-row:1
+  }
+  .rrow[data-cat="contest"] > .fid:has(> .rchip) > .rchip{
+    grid-column:2;grid-row:2;justify-self:start
+  }
+  /* Streaks uses a wide wordmark rather than an avatar + copy pair, so its
+     status gets its own line directly beneath the logo. */
+  .rrow[data-cat="contest"] > .fid:has(> .sr-logo):has(> .rchip){
+    grid-template-columns:minmax(0,1fr)
+  }
+  .rrow[data-cat="contest"] > .fid:has(> .sr-logo):has(> .rchip) > .sr-logo{
+    grid-column:1;grid-row:1
+  }
+  .rrow[data-cat="contest"] > .fid:has(> .sr-logo):has(> .rchip) > .rchip{
+    grid-column:1;grid-row:2
+  }
   .rdetails{gap:24px}
   /* The action rail always reserves room for Share + Details. Rows without
      Share right-align Details inside the same rail instead of allowing their
@@ -729,6 +761,14 @@ svg.wide{overflow:hidden}
   .fmeta{gap:24px}
   .fmeta > .metric.left{flex:none;width:132px;align-items:flex-start}
   .fmeta .metric{flex:none;width:88px;align-items:flex-start}
+}
+/* Keep the desktop summary visible at laptop widths without letting it crush
+   the resolved identity rail. The same four semantic metric columns remain;
+   they simply use a tighter cadence until the main column has more room. */
+@media (min-width:769px) and (max-width:1399px){
+  .rrow .rdetails{gap:16px}
+  .rrow .rmetrics{width:276px;grid-template-columns:repeat(4,60px);gap:12px}
+  .rrow .rmetrics .metric,.rrow .rmetrics .metric.left{width:60px}
 }
 .btn-iconly{width:48px}
 /* Category chip (node 4061:1173): #202228 pill, 12/16 Regular */
