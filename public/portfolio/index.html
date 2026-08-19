@@ -711,7 +711,7 @@ svg.wide{overflow:hidden}
      metric block to drift right. */
   .rbtns{flex:none;width:164px;justify-content:flex-end}
   /* Keep resolved values on semantic rails without rendering placeholders:
-     picks/progress, multiplier, amount/refund, result/won. */
+     picks/progress, multiplier, amount, and outcome (won/refunded/returned). */
   .rmetrics{flex:none;width:568px;display:grid;grid-template-columns:repeat(4,112px);gap:40px}
   .rmetrics .metric,.rmetrics .metric.left{grid-row:1;flex:none;width:112px;align-items:flex-start;text-align:left}
   /* Every active card (contest .crow + market .fcard) shares ONE right-anchored metric grid so the
@@ -6405,8 +6405,8 @@ function alignResolvedMetricRails(root=document){
   const railByLabel={
     Picks:1,Progress:1,Mentioned:1,
     Multiplier:2,
-    Amount:3,Refunded:3,Returned:3,
-    Won:4,Result:4,Settlement:4,Settled:4
+    Amount:3,
+    Won:4,Refunded:4,Returned:4,Result:4,Settlement:4,Settled:4
   };
   const rows=root.matches?.('.rrow[data-cat="market"]')
     ?[root]
