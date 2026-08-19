@@ -795,13 +795,14 @@ svg.wide{overflow:hidden}
 
 /* mentions market option chips */
 /* Option chip (node 4002:1588): transparent, 1px divider border, 36px pill, Regular 14/20 */
-.optrow{display:flex;gap:8px;flex-wrap:wrap}
+.optrow{display:flex;gap:8px;flex-wrap:nowrap;overflow:hidden;min-width:0;width:100%}
 .optrow[hidden]{display:none!important}
 /* Resolved summaries stay compact across Sports, Mentions, and Culture.
    Per-selection outcomes live in Details. */
 .rrow > .optrow{display:none!important}
 .optchip{background:transparent;border:1px solid var(--border-subtle);border-radius:var(--r-pill);height:36px;
-  padding:0 16px;font:400 14px/20px Inter;color:var(--text-primary);display:inline-flex;align-items:center;gap:4px}
+  padding:0 16px;font:400 14px/20px Inter;color:var(--text-primary);display:inline-flex;align-items:center;gap:4px;
+  flex:0 0 auto;white-space:nowrap}
 .optchip .sep{color:var(--text-tertiary)}
 /* overflow indicator (Figma "+1 more"): plain text chip, no outline */
 .optchip.more{border:none;padding:0 4px;color:var(--text-tertiary)}
@@ -3889,7 +3890,8 @@ function renderStreakMeters(root){
 }
 renderStreakMeters();
 
-/* mention chips: collapse overflow into a "+N more" chip (Figma mobile pattern), any chip count */
+/* Keep selection evidence to one row. Whole chips that do not fit collapse into
+   a reserved "+N more" control instead of wrapping the card taller. */
 function collapseChips(){
   document.querySelectorAll('.optrow').forEach(row=>{
     let more=row.querySelector('.optchip.more');
@@ -3908,13 +3910,10 @@ function collapseChips(){
     chips.forEach(c=>c.style.display='');
     more.style.display='none';
     if(row.offsetParent===null) return;                       // hidden card (filtered/extra) — skip
-    const maxRows=1;                                   // chips never wrap — overflow goes to +N more
-    const rowsUsed=()=>new Set([...row.querySelectorAll('.optchip')]
-      .filter(c=>c.style.display!=='none').map(c=>c.offsetTop)).size;
-    if(rowsUsed()<=maxRows) return;
+    if(row.scrollWidth<=row.clientWidth) return;
     more.style.display='';
     let hidden=0;
-    for(let i=chips.length-1;i>=0 && rowsUsed()>maxRows;i--){
+    for(let i=chips.length-1;i>=0 && row.scrollWidth>row.clientWidth;i--){
       chips[i].style.display='none';
       more.textContent='+'+(++hidden)+' more';
       if(opensSportsEntry) more.setAttribute('aria-label',`View all ${chips.length} picks`);
