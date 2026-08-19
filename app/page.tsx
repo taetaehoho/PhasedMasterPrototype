@@ -2601,6 +2601,16 @@ function communityPickDisplayCopy(selection: Selection, game?: Game) {
   return copy.replace(/\bup\b/gi, "▲").replace(/\bdown\b/gi, "▼");
 }
 
+function communityPickMobileCopy(selection: Selection, game?: Game) {
+  const copy = communityPickDisplayCopy(selection, game);
+  if (selection.feed) return copy;
+  const metric = playerMetric(selection);
+  if (metric.player === selection.detail) return copy;
+  const nameParts = metric.player.trim().split(/\s+/);
+  if (nameParts.length < 2) return copy;
+  return copy.replace(metric.player, `${nameParts[0][0]}. ${nameParts.at(-1)}`);
+}
+
 function communityPickSubtitle(selection: Selection, game?: Game, includeSchedule = true) {
   if (selection.feed) return includeSchedule ? selection.feed.context ?? "" : "";
   if (!game) return "";
@@ -7592,7 +7602,10 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
     const isFirstLegForEvent = legs.find((candidate) => candidate.gameId === leg.gameId)?.id === leg.id;
     const subtitle = communityPickSubtitle(leg, legGame, isFirstLegForEvent);
     const pickCopy = communityPickCopy(leg, legGame);
-    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets && leg.feed.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed?.assets ? <span className="feedEntry__directionStack" aria-label={leg.feed.assets.map((asset) => `${asset.mark} ${asset.direction ?? "up"}`).join(", ")}>{leg.feed.assets.map((asset) => <span key={asset.mark} className={`feedEntry__directionIcon feedEntry__directionIcon--${asset.direction ?? "up"}`} aria-hidden="true" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong aria-label={leg.feed?.domain === "crypto" ? pickCopy : undefined}>{communityPickDisplayCopy(leg, legGame)}</strong>{subtitle && <small>{subtitle}</small>}</div>{isParlay && <strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong>}</div>;
+    const displayPickCopy = communityPickDisplayCopy(leg, legGame);
+    const mobilePickCopy = communityPickMobileCopy(leg, legGame);
+    const hasCompactMobileCopy = mobilePickCopy !== displayPickCopy;
+    return <div className="feedEntry" key={leg.id}>{legTeam ? <TeamChip team={legTeam} size="sm" /> : leg.feed?.assets && leg.feed.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed?.assets ? <span className="feedEntry__directionStack" aria-label={leg.feed.assets.map((asset) => `${asset.mark} ${asset.direction ?? "up"}`).join(", ")}>{leg.feed.assets.map((asset) => <span key={asset.mark} className={`feedEntry__directionIcon feedEntry__directionIcon--${asset.direction ?? "up"}`} aria-hidden="true" />)}</span> : leg.feed?.artwork ? <span className={`feedEntry__asset feedEntry__asset--${leg.feed.domain} feedEntry__asset--${leg.feed.mark.toLowerCase()}`}><img src={leg.feed.artwork} alt="" loading="lazy" /></span> : leg.feed ? <span className={`feedEntry__mark feedEntry__mark--${leg.feed.domain}`}>{leg.feed.mark}</span> : null}<div className="feedEntry__copy"><strong aria-label={hasCompactMobileCopy || leg.feed?.domain === "crypto" ? pickCopy : undefined}><span className={hasCompactMobileCopy ? "feedEntry__copyFull" : undefined}>{displayPickCopy}</span>{hasCompactMobileCopy && <span className="feedEntry__copyMobile" aria-hidden="true">{mobilePickCopy}</span>}</strong>{subtitle && <small>{subtitle}</small>}</div>{isParlay && <strong className="feedEntry__odds">{formatMultiplier(leg.multiplier)}</strong>}</div>;
   };
 
   return (

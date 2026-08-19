@@ -2585,8 +2585,11 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
+  assert.match(page, /function communityPickMobileCopy[\s\S]*?return copy\.replace\(metric\.player, `\$\{nameParts\[0\]\[0\]\}\. \$\{nameParts\.at\(-1\)\}`\);/, "Mobile Community player props should use first-initial last-name copy");
+  assert.match(card, /const hasCompactMobileCopy = mobilePickCopy !== displayPickCopy;/, "Community rows should detect player props that need a compact mobile name");
+  assert.match(card, /feedEntry__copyFull[\s\S]*?feedEntry__copyMobile/, "Community player props should render desktop and mobile copy variants");
   assert.match(compactCopy, /function communityPickDisplayCopy[\s\S]*?replace\(\/\\bup\\b\/gi, "▲"\)\.replace\(\/\\bdown\\b\/gi, "▼"\)/, "Crypto Community picks must reuse the shared triangle direction language");
-  assert.match(card, /aria-label=\{leg\.feed\?\.domain === "crypto" \? pickCopy : undefined\}>\{communityPickDisplayCopy\(leg, legGame\)\}/, "Triangle direction summaries must retain spoken up and down labels");
+  assert.match(card, /aria-label=\{hasCompactMobileCopy \|\| leg\.feed\?\.domain === "crypto" \? pickCopy : undefined\}/, "Compact player props and crypto direction summaries must retain their full spoken labels");
   assert.match(compactCopy, /replace\(\/ yards\$\/, " yds"\)/, "Yardage props should use the compact yds label");
   assert.doesNotMatch(compactCopy, /opponentSuffix/, "Sports pick titles should not append the opponent inline");
   assert.match(compactCopy, /if \(selection\.feed\) return includeSchedule \? selection\.feed\.context \?\? "" : "";/, "Non-sports picks should show shared market timing only once per event");
@@ -2653,6 +2656,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedEntry__asset \{[^}]*?border-radius: 8px;/, "Every Community market thumbnail should use the shared square treatment");
   assert.match(css, /\.feedAvatar \{[^}]*?border-radius: 50%;/, "Community member avatars should remain circular");
   assert.match(css, /@media \(max-width: 520px\) \{\s*\.feedEntry__copy strong \{ white-space: normal; \}\s*\}/, "Compact pick sentences should wrap rather than truncate on phones");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.feedEntry__copyFull \{ display: none; \}[\s\S]*?\.feedEntry__copyMobile \{ display: inline; \}/, "Mobile Community cards should reveal abbreviated player-prop copy");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
   for (const state of ["collapsed", "expanded", "copied", "no-reactions"]) {
