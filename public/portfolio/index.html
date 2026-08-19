@@ -717,6 +717,7 @@ svg.wide{overflow:hidden}
   .rmetrics .metric{grid-row:1;flex:none;width:88px;align-items:flex-start}
   .rmetrics .metric[data-metric-rail="4"]{align-items:flex-end;text-align:right}
   .rmetrics .metric[data-metric-rail="4"] > *{align-self:flex-end;text-align:right}
+  .rmetrics .metric--placeholder .mv{color:var(--text-tertiary)}
   .rmetrics .metric.left{flex:none;width:132px;align-items:flex-start}
   /* Every active card (contest .crow + market .fcard) shares ONE right-anchored metric grid so the
      columns line up vertically down the whole list: title flexes, then a fixed 132px lead column
@@ -6404,7 +6405,47 @@ function replayCloses(){
 
 /* tabs init */
 function alignResolvedMetricRails(root=document){
-  const railByLabel={Picks:1,Progress:1,Mentioned:1,Multiplier:2,Amount:3,Won:4,Returned:4,Refunded:4,Settlement:4,Settled:4};
+  const railByLabel={Picks:1,Progress:1,Mentioned:1,Multiplier:2,Amount:3,Won:4,Returned:4,Refunded:4,Settlement:4,Settled:4,Result:4};
+  const makeMetric=(value,label,placeholder=false)=>{
+    const metric=document.createElement('div');
+    metric.className=`metric${placeholder?' metric--placeholder':''}`;
+    const key=document.createElement('span');
+    key.className='mk';
+    key.textContent=label;
+    const val=document.createElement('span');
+    val.className='mv';
+    val.textContent=value;
+    metric.append(key,val);
+    return metric;
+  };
+
+  root.querySelectorAll('#screen-resolved .rrow[data-cat="market"]').forEach(row=>{
+    const metrics=row.querySelector('.rmetrics');
+    if(!metrics) return;
+    const byLabel=new Map([...metrics.querySelectorAll('.metric')].map(metric=>[
+      metric.querySelector('.mk')?.textContent?.trim(),metric
+    ]));
+
+    if(!['Picks','Progress','Mentioned'].some(label=>byLabel.has(label))){
+      metrics.prepend(makeMetric('1 / 1','Picks'));
+    }
+    if(!byLabel.has('Multiplier')){
+      const amount=parseFloat(byLabel.get('Amount')?.querySelector('.mv')?.textContent?.replace(/[^0-9.]/g,''));
+      const won=parseFloat(byLabel.get('Won')?.querySelector('.mv')?.textContent?.replace(/[^0-9.]/g,''));
+      const multiplier=amount&&won?`${(won/amount).toFixed(2)}x`:'—';
+      metrics.append(makeMetric(multiplier,'Multiplier',multiplier==='—'));
+    }
+    if(!byLabel.has('Amount')){
+      const returned=['Returned','Refunded'].map(label=>byLabel.get(label)).find(Boolean);
+      const amount=returned?.querySelector('.mv')?.textContent?.trim()||'—';
+      metrics.append(makeMetric(amount,'Amount',amount==='—'));
+    }
+    if(!['Won','Returned','Refunded','Settlement','Settled','Result'].some(label=>byLabel.has(label))){
+      const isUnsuccessful=/lost/i.test(row.dataset.panel||'');
+      metrics.append(makeMetric(isUnsuccessful?'$0':'—',isUnsuccessful?'Returned':'Result',!isUnsuccessful));
+    }
+  });
+
   root.querySelectorAll('.rmetrics .metric').forEach(metric=>{
     const label=metric.querySelector('.mk')?.textContent?.trim();
     if(label&&railByLabel[label]){
