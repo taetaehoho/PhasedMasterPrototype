@@ -2425,6 +2425,15 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(css, /\.desktopNav--earlyFlat \.navLink--marketGroupStart::before,[\s\S]{0,180}\.navLink--marketGroupEnd::after \{[\s\S]{0,260}width: 1px;[\s\S]{0,100}height: 24px;[\s\S]{0,100}background: var\(--color-border-default\);[\s\S]{0,60}opacity: \.45;/);
 });
 
+test("mobile All markets is grouped with the market destinations", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const drawerItems = sliceBetween(page, "const mobileDrawerItems", "\n\n  useEffect(() => {");
+  const marketsGroup = sliceBetween(drawerItems, 'group: "Markets"', "],\n    },");
+
+  assert.match(marketsGroup, /items: \[\s*\{ label: "All markets"/, "All markets must appear first inside the bordered market group");
+  assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: "All markets"/, "All markets must not sit above the market-group separator");
+});
+
 test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const logout = sliceBetween(page, "const selectSportsDemoAuthState", "const toggleLeague");
