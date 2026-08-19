@@ -524,23 +524,30 @@ test("desktop event chat keeps its composer visible below a scrolling feed", asy
   assert.match(requirements, /On desktop, the composer stays pinned to the bottom of its finite chat panel while the feed scrolls independently/);
 });
 
-test("logged-out event chat uses the restricted composer from Contests", async () => {
+test("event chat uses the universal Phase 0 composer for signed-in and signed-out states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const composer = sliceBetween(page, "function ChatComposer", "function EventChat");
   const chat = sliceBetween(page, "function EventChat", "type LiveLegProgress");
+  const phaseZero = sliceBetween(page, "function DemoPhaseSpecimen", "function PhaseOverlayFoundation");
 
-  assert.match(chat, /isLoggedOut \? \([\s\S]*?eventChat__composer eventChat__composer--loggedOut/);
-  assert.match(chat, /aria-label="Log in to say something"/);
-  assert.match(chat, /<LibraryIcon name="LockSimple" \/><span>Log in to say something<\/span>/);
-  assert.match(chat, /eventChat__tools eventChat__tools--loggedOut[\s\S]*?name="Gif"[\s\S]*?name="Smiley"[\s\S]*?name="PaperPlaneRight"/);
-  assert.match(chat, /eventChat__composer--loggedOut" onClick=\{onAuth\}/, "the restricted composer should open authentication");
-  assert.match(chat, /placeholder="Say something…"/, "the logged-in composer should remain unchanged");
+  assert.match(chat, /<ChatComposer[\s\S]*?onSend=\{send\}/, "event chat should delegate its complete composer to the shared renderer");
+  assert.doesNotMatch(chat, /eventChat__composerWrap/, "event chat must not retain a local composer fork");
+  assert.match(composer, /if \(isLoggedOut\)[\s\S]*?eventChat__composer eventChat__composer--loggedOut/);
+  assert.match(composer, /aria-label="Log in to say something"/);
+  assert.match(composer, /<LibraryIcon name="LockSimple" \/><span>Log in to say something<\/span>/);
+  assert.match(composer, /eventChat__tools eventChat__tools--loggedOut[\s\S]*?name="Gif"[\s\S]*?name="Smiley"[\s\S]*?name="PaperPlaneRightFill"/);
+  assert.match(composer, /eventChat__composer--loggedOut" onClick=\{onAuth\}/, "the restricted composer should open authentication");
+  assert.match(composer, /placeholder="Say something…"/, "the logged-in composer should retain the universal placeholder");
+  assert.match(composer, /className="eventChat__send"[\s\S]*?name="PaperPlaneRightFill"/, "the enabled send action should use the filled glyph");
+  assert.match(phaseZero, /id="foundation-chat-composer-title">Chat composer<[\s\S]*?<PhaseChatComposerSpecimen \/>/, "Phase 0 must own the composer catalogue entry");
   assert.match(css, /\.eventChat__composer--loggedOut \{[\s\S]*?width: calc\(100% - 28px\);[\s\S]*?padding: 0 3px 0 18px;/, "the logged-out composer should share the signed-in shell padding");
   assert.match(css, /\.eventChat__loginPrompt \.libraryIcon \{ width: 16px; height: 16px; \}/);
   assert.match(css, /\.eventChat__tools--loggedOut \{ color: var\(--color-icon-secondary\); \}/, "logged-out accessory icons should use the same neutral color as signed-in tools");
   assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \{ width: 38px; \}/);
   assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 38px; height: 21px; \}/, "the GIF mark should retain the signed-in optical size");
   assert.match(css, /\.eventChat__tools--loggedOut > \.eventChat__send \{ width: 36px; height: 36px;[^}]*color: var\(--color-action-disabled-content\); \}/);
+  assert.match(css, /\.eventChat__tools > \.eventChat__send \{[^}]*border: 0;[^}]*background: var\(--color-action-primary-bg\);[^}]*box-shadow: none;/, "the send disc should be a solid primary action without an outline or shadow");
 });
 
 test("desktop event breadcrumbs keep the shared 24px content gap", async () => {

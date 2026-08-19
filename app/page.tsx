@@ -12077,11 +12077,106 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   ];
 }
 
+type ChatComposerPicker = "emoji" | "gif" | null;
+
+function ChatComposer({
+  isLoggedOut,
+  draft,
+  replyTo,
+  picker,
+  emojiQuery,
+  onAuth,
+  onDraftChange,
+  onReplyCancel,
+  onPickerChange,
+  onEmojiQueryChange,
+  onSend,
+}: {
+  isLoggedOut: boolean;
+  draft: string;
+  replyTo: string | null;
+  picker: ChatComposerPicker;
+  emojiQuery: string;
+  onAuth: () => void;
+  onDraftChange: (value: string) => void;
+  onReplyCancel: () => void;
+  onPickerChange: (value: ChatComposerPicker) => void;
+  onEmojiQueryChange: (value: string) => void;
+  onSend: (gif?: string) => void;
+}) {
+  if (isLoggedOut) {
+    return (
+      <div className="eventChat__composerWrap">
+        <button type="button" className="eventChat__composer eventChat__composer--loggedOut" onClick={onAuth} aria-label="Log in to say something">
+          <span className="eventChat__loginPrompt"><LibraryIcon name="LockSimple" /><span>Log in to say something</span></span>
+          <span className="eventChat__tools eventChat__tools--loggedOut" aria-hidden="true">
+            <span><LibraryIcon name="Gif" /></span>
+            <span><LibraryIcon name="Smiley" /></span>
+            <span className="eventChat__send"><LibraryIcon name="PaperPlaneRightFill" /></span>
+          </span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="eventChat__composerWrap">
+      {replyTo && <div className="eventChat__replyPreview"><span>Replying to <strong>@{replyTo}</strong></span><button type="button" onClick={onReplyCancel} aria-label="Cancel reply"><LibraryIcon name="X" /></button></div>}
+      {picker === "emoji" && (
+        <div className="eventChatPicker eventChatPicker--emoji" role="dialog" aria-label="Choose an emoji">
+          <div className="eventChatPicker__search">
+            <LibraryIcon name="MagnifyingGlass" />
+            <input value={emojiQuery} onChange={(event) => onEmojiQueryChange(event.target.value)} type="search" placeholder="Search emoji" aria-label="Search emoji" autoFocus />
+          </div>
+          <div className="eventChatPicker__scroll">
+            {(() => {
+              const query = emojiQuery.trim().toLowerCase();
+              const groups = query
+                ? EVENT_CHAT_EMOJI.map((group) => ({ ...group, emoji: group.emoji.filter(([, name]) => name.includes(query)) })).filter((group) => group.emoji.length)
+                : EVENT_CHAT_EMOJI;
+              if (!groups.length) return <p className="eventChatPicker__empty">No results.</p>;
+              return groups.map((group) => (
+                <Fragment key={group.label}>
+                  <span className="eventChatPicker__catLabel">{group.label}</span>
+                  <div className="eventChatPicker__grid">
+                    {group.emoji.map(([emoji, name]) => (
+                      <button type="button" key={`${group.label}-${emoji}`} aria-label={name} onClick={() => { onDraftChange(`${draft}${emoji}`); onPickerChange(null); onEmojiQueryChange(""); }}>{emoji}</button>
+                    ))}
+                  </div>
+                </Fragment>
+              ));
+            })()}
+          </div>
+        </div>
+      )}
+      {picker === "gif" && (
+        <div className="eventChatPicker eventChatPicker--gif" aria-label="Choose a GIF">
+          {["Let’s go", "Big win", "No way", "Lock it in"].map((gif) => <button type="button" key={gif} onClick={() => onSend(gif)}>{gif}</button>)}
+        </div>
+      )}
+      <div className="eventChat__composer">
+        <input
+          value={draft}
+          onChange={(event) => onDraftChange(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Enter") onSend(); }}
+          placeholder="Say something…"
+          aria-label="Send a message"
+        />
+        <div className="eventChat__tools">
+          <button type="button" className={picker === "gif" ? "is-active" : ""} onClick={() => onPickerChange(picker === "gif" ? null : "gif")} aria-label="Insert GIF"><LibraryIcon name="Gif" /></button>
+          <button type="button" className={picker === "emoji" ? "is-active" : ""} onClick={() => onPickerChange(picker === "emoji" ? null : "emoji")} aria-label="Insert emoji"><LibraryIcon name="Smiley" /></button>
+          <button type="button" className="eventChat__send" onClick={() => onSend()} disabled={!draft.trim()} aria-label="Send message"><LibraryIcon name="PaperPlaneRightFill" /></button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hideHeading = false, headingId = "event-chat-title" }: { authState: SportsDemoAuthState; onAuth: () => void; seedMessages?: EventChatMessage[]; hideHeading?: boolean; headingId?: string }) {
   const [draft, setDraft] = useState("");
   const [sent, setSent] = useState<EventChatMessage[]>([]);
   const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [picker, setPicker] = useState<"emoji" | "gif" | null>(null);
+  const [picker, setPicker] = useState<ChatComposerPicker>(null);
   const [emojiQuery, setEmojiQuery] = useState("");
   const [reactions, setReactions] = useState<Record<number, Record<string, number>>>({ 0: { "👀": 2 }, 1: { "👍": 3 } });
   const feedRef = useRef<HTMLDivElement>(null);
@@ -12151,70 +12246,19 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
             );
           })}
         </div>
-        {isLoggedOut ? (
-          <div className="eventChat__composerWrap">
-            <button type="button" className="eventChat__composer eventChat__composer--loggedOut" onClick={onAuth} aria-label="Log in to say something">
-              <span className="eventChat__loginPrompt"><LibraryIcon name="LockSimple" /><span>Log in to say something</span></span>
-              <span className="eventChat__tools eventChat__tools--loggedOut" aria-hidden="true">
-                <span><LibraryIcon name="Gif" /></span>
-                <span><LibraryIcon name="Smiley" /></span>
-                <span className="eventChat__send"><LibraryIcon name="PaperPlaneRight" /></span>
-              </span>
-            </button>
-          </div>
-        ) : (
-          <div className="eventChat__composerWrap">
-            {replyTo && <div className="eventChat__replyPreview"><span>Replying to <strong>@{replyTo}</strong></span><button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply"><LibraryIcon name="X" /></button></div>}
-                        {picker === "emoji" && (
-              <div className="eventChatPicker eventChatPicker--emoji" role="dialog" aria-label="Choose an emoji">
-                <div className="eventChatPicker__search">
-                  <LibraryIcon name="MagnifyingGlass" />
-                  <input value={emojiQuery} onChange={(event) => setEmojiQuery(event.target.value)} type="search" placeholder="Search emoji" aria-label="Search emoji" autoFocus />
-                </div>
-                <div className="eventChatPicker__scroll">
-                  {(() => {
-                    const query = emojiQuery.trim().toLowerCase();
-                    // Searching flattens the set: category labels stop being a
-                    // useful spine once most of their tiles are filtered out.
-                    const groups = query
-                      ? EVENT_CHAT_EMOJI.map((group) => ({ ...group, emoji: group.emoji.filter(([, name]) => name.includes(query)) })).filter((group) => group.emoji.length)
-                      : EVENT_CHAT_EMOJI;
-                    if (!groups.length) return <p className="eventChatPicker__empty">No results.</p>;
-                    return groups.map((group) => (
-                      <Fragment key={group.label}>
-                        <span className="eventChatPicker__catLabel">{group.label}</span>
-                        <div className="eventChatPicker__grid">
-                          {group.emoji.map(([emoji, name]) => (
-                            <button type="button" key={`${group.label}-${emoji}`} aria-label={name} onClick={() => { setDraft((value) => `${value}${emoji}`); setPicker(null); setEmojiQuery(""); }}>{emoji}</button>
-                          ))}
-                        </div>
-                      </Fragment>
-                    ));
-                  })()}
-                </div>
-              </div>
-            )}
-            {picker === "gif" && (
-              <div className="eventChatPicker eventChatPicker--gif" aria-label="Choose a GIF">
-                {["Let’s go", "Big win", "No way", "Lock it in"].map((gif) => <button type="button" key={gif} onClick={() => send(gif)}>{gif}</button>)}
-              </div>
-            )}
-            <div className="eventChat__composer">
-              <input
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => { if (event.key === "Enter") send(); }}
-                placeholder="Say something…"
-                aria-label="Send a message"
-              />
-              <div className="eventChat__tools">
-                <button type="button" className={picker === "gif" ? "is-active" : ""} onClick={() => setPicker((value) => value === "gif" ? null : "gif")} aria-label="Insert GIF"><LibraryIcon name="Gif" /></button>
-                <button type="button" className={picker === "emoji" ? "is-active" : ""} onClick={() => setPicker((value) => value === "emoji" ? null : "emoji")} aria-label="Insert emoji"><LibraryIcon name="Smiley" /></button>
-                <button type="button" className="eventChat__send" onClick={() => send()} disabled={!draft.trim()} aria-label="Send message"><LibraryIcon name="PaperPlaneRight" /></button>
-              </div>
-            </div>
-          </div>
-        )}
+        <ChatComposer
+          isLoggedOut={isLoggedOut}
+          draft={draft}
+          replyTo={replyTo}
+          picker={picker}
+          emojiQuery={emojiQuery}
+          onAuth={onAuth}
+          onDraftChange={setDraft}
+          onReplyCancel={() => setReplyTo(null)}
+          onPickerChange={setPicker}
+          onEmojiQueryChange={setEmojiQuery}
+          onSend={send}
+        />
       </div>
     </section>
   );
@@ -12933,6 +12977,13 @@ function DemoPhaseSpecimen() {
       <PhaseLobbyHeaderFoundation />
       <PhaseTabFoundation />
       <PhaseOverlayFoundation />
+      <section className="phaseChatComposerFoundation" aria-labelledby="foundation-chat-composer-title">
+        <header className="phaseChatComposerFoundation__head">
+          <div><strong id="foundation-chat-composer-title">Chat composer</strong><p>One universal input, accessory, reply, send, and authentication contract for every Chat surface.</p></div>
+          <span>Foundation</span>
+        </header>
+        <PhaseChatComposerSpecimen />
+      </section>
       <div className="phaseSpecimen__stack">
         <div className="phasePrimitiveRow"><span>Buttons</span><button type="button" className="phaseSystemButton phaseSystemButton--primary">Primary</button><button type="button" className="phaseSystemButton phaseSystemButton--secondary">Secondary</button><button type="button" className="phaseSystemButton phaseSystemButton--disabled" disabled>Disabled</button></div>
         <div className="phasePrimitiveRow"><span>Directional action</span><button className="sectionArrowLink">View destination <LibraryIcon name="ArrowRight" /></button></div>
@@ -17365,6 +17416,62 @@ function PhaseWinnerModalSpecimen({ category, cryptoAsset, cultureFormat }: { ca
     <button type="button" className="secondaryButton" onClick={() => setOpen(true)}>Open winner detail modal</button>
     {open && <WinnerEntryModal winner={winner} games={GAMES} onClose={() => setOpen(false)} />}
   </div>;
+}
+
+function PhaseChatComposerSpecimen() {
+  const [draft, setDraft] = useState("I like this market");
+  const [replyTo, setReplyTo] = useState<string | null>("linewatcher");
+  const [picker, setPicker] = useState<ChatComposerPicker>(null);
+  const [emojiQuery, setEmojiQuery] = useState("");
+  const [sentMessage, setSentMessage] = useState("");
+  const send = (gif?: string) => {
+    const message = gif ?? draft.trim();
+    if (!message) return;
+    setSentMessage(`${gif ? "GIF" : "Message"} sent`);
+    setDraft("");
+    setReplyTo(null);
+    setPicker(null);
+    setEmojiQuery("");
+  };
+
+  return (
+    <div className="phaseChatComposerSpecimen">
+      <p className="phaseChatComposerSpecimen__intro">One composer for every Chat surface. The host owns message submission; the component owns reply context, picker placement, signed-out gating, and control states.</p>
+      <section className="phaseChatComposerSpecimen__state" aria-labelledby="phase-chat-composer-ready">
+        <div className="phaseChatComposerSpecimen__label"><strong id="phase-chat-composer-ready">Signed in · reply ready</strong><span>GIF, emoji, Enter, and the filled send action are available.</span></div>
+        <ChatComposer
+          isLoggedOut={false}
+          draft={draft}
+          replyTo={replyTo}
+          picker={picker}
+          emojiQuery={emojiQuery}
+          onAuth={() => {}}
+          onDraftChange={setDraft}
+          onReplyCancel={() => setReplyTo(null)}
+          onPickerChange={setPicker}
+          onEmojiQueryChange={setEmojiQuery}
+          onSend={send}
+        />
+        <span className="srOnly" role="status" aria-live="polite">{sentMessage}</span>
+      </section>
+      <section className="phaseChatComposerSpecimen__state" aria-labelledby="phase-chat-composer-gated">
+        <div className="phaseChatComposerSpecimen__label"><strong id="phase-chat-composer-gated">Signed out · gated</strong><span>The same footprint becomes one sign-in target; inactive tools stay present as orientation.</span></div>
+        <ChatComposer
+          isLoggedOut
+          draft=""
+          replyTo={null}
+          picker={null}
+          emojiQuery=""
+          onAuth={() => {}}
+          onDraftChange={() => {}}
+          onReplyCancel={() => {}}
+          onPickerChange={() => {}}
+          onEmojiQueryChange={() => {}}
+          onSend={() => {}}
+        />
+      </section>
+    </div>
+  );
 }
 
 function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {

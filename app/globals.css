@@ -4479,7 +4479,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools > button .libraryIcon { width: 20px; height: 20px; }
 .eventChat__tools > button:first-child { width: 38px; }
 .eventChat__tools > button:first-child .libraryIcon { width: 38px; height: 21px; }
-.eventChat__tools > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); transition: background-color var(--motion-micro) var(--ease-standard); }
+.eventChat__tools > .eventChat__send { width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); box-shadow: none; transition: background-color var(--motion-micro) var(--ease-standard); }
 .eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
 .eventChat__tools > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
@@ -4502,6 +4502,12 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 38px; height: 21px; }
 .eventChat__tools--loggedOut > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .eventChat__tools--loggedOut > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
+.phaseChatComposerSpecimen { width: min(100%, 760px); display: grid; gap: 20px; }
+.phaseChatComposerSpecimen__intro { max-width: 680px; margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.phaseChatComposerSpecimen__state { overflow: visible; border: 1px solid var(--border-subtle); border-radius: var(--radius-16); background: var(--color-surface-base); }
+.phaseChatComposerSpecimen__label { padding: 16px 18px 0; display: grid; gap: 4px; color: var(--color-text-secondary); font-size: 13px; line-height: 18px; }
+.phaseChatComposerSpecimen__label strong { color: var(--color-text-primary); font-size: 14px; }
+.phaseChatComposerSpecimen .eventChat__composerWrap { position: relative; bottom: auto; border-radius: 0 0 var(--radius-16) var(--radius-16); }
 .eventChatPicker { position: absolute; right: 14px; bottom: calc(100% - 2px); z-index: 3; padding: 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-12); background: var(--color-surface-overlay); box-shadow: 0 12px 32px rgb(0 0 0 / .3); }
 /* Emoji picker, following the chat prototype: a panel above the composer with a
    search pill, category spine and an 11-up grid. */
@@ -6588,7 +6594,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseSpecimen__grid > article > small { display: block; margin-top: 14px; color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
 .phaseLobbyHeaderFoundation,
 .phaseTabFoundation,
-.phaseOverlayFoundation {
+.phaseOverlayFoundation,
+.phaseChatComposerFoundation {
   margin-top: 16px;
   padding: 24px;
   border: 1px solid var(--color-border-default);
@@ -6597,16 +6604,21 @@ h1, h2, h3, p { margin: 0; }
 }
 .phaseLobbyHeaderFoundation__head,
 .phaseTabFoundation__head,
-.phaseOverlayFoundation__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.phaseOverlayFoundation__head,
+.phaseChatComposerFoundation__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .phaseLobbyHeaderFoundation__head strong,
 .phaseTabFoundation__head strong,
-.phaseOverlayFoundation__head strong { display: block; font-size: var(--type-desktop-default-md-font-size); }
+.phaseOverlayFoundation__head strong,
+.phaseChatComposerFoundation__head strong { display: block; font-size: var(--type-desktop-default-md-font-size); }
 .phaseLobbyHeaderFoundation__head p,
 .phaseTabFoundation__head p,
-.phaseOverlayFoundation__head p { max-width: 720px; margin-top: 8px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
+.phaseOverlayFoundation__head p,
+.phaseChatComposerFoundation__head p { max-width: 720px; margin-top: 8px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 .phaseLobbyHeaderFoundation__head > span,
 .phaseTabFoundation__head > span,
-.phaseOverlayFoundation__head > span { padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.phaseOverlayFoundation__head > span,
+.phaseChatComposerFoundation__head > span { padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.phaseChatComposerFoundation > .phaseChatComposerSpecimen { margin-top: 20px; }
 .phaseLobbyHeaderFoundation__previews,
 .phaseTabFoundation__previews { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .phaseOverlayFoundation__previews { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -7716,13 +7728,16 @@ h1, h2, h3, p { margin: 0; }
   .phaseSpecimen__grid--components > article { min-height: 224px; padding: 20px; }
   .phaseLobbyHeaderFoundation,
   .phaseTabFoundation,
-  .phaseOverlayFoundation { padding: 20px; }
+  .phaseOverlayFoundation,
+  .phaseChatComposerFoundation { padding: 20px; }
   .phaseLobbyHeaderFoundation__head,
   .phaseTabFoundation__head,
-  .phaseOverlayFoundation__head { display: block; }
+  .phaseOverlayFoundation__head,
+  .phaseChatComposerFoundation__head { display: block; }
   .phaseLobbyHeaderFoundation__head > span,
   .phaseTabFoundation__head > span,
-  .phaseOverlayFoundation__head > span { width: fit-content; margin-top: 12px; }
+  .phaseOverlayFoundation__head > span,
+  .phaseChatComposerFoundation__head > span { width: fit-content; margin-top: 12px; }
   .phaseLobbyHeaderFoundation__previews,
   .phaseTabFoundation__previews,
   .phaseOverlayFoundation__previews { grid-template-columns: 1fr; }
