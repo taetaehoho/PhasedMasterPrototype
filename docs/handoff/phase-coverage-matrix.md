@@ -151,6 +151,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Owns the public Activity / Chat tab panel on Culture and Mention market pages, with Activity selected first.
 - Items use one shared renderer and identify the person and time. Singles expose one exact outcome/side; combos preserve the authored entry and expose their derived pick count/multiplier plus every outcome/side inline without exposing private entry data.
+- The feed seeds more than one viewport of records, scrolls within the panel, and prepends simulated updates newest-first. Incoming rows preserve the reader's scroll anchor away from the top and are announced politely; production substitutes an authoritative paginated activity source for the 12-second prototype timer.
 
 ### Phase 14 — NHL
 

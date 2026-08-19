@@ -11798,60 +11798,134 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
 type EventChatMessage = { handle: string; when: string; body: string; replyTo?: string; gif?: string };
 
 type MarketPredictionActivityItem = {
+  id: string;
   handle: string;
-  when: string;
+  ageSeconds: number;
   selections: Array<{
     contract: DetailMarket["contracts"][number];
     side: TradeSide;
   }>;
 };
 
-function marketPredictionActivityFor(market: DetailMarket): MarketPredictionActivityItem[] {
+type MarketPredictionActivityFixture = {
+  handle: string;
+  ageSeconds: number;
+  picks: Array<{ contractIndex: number; side: TradeSide }>;
+};
+
+function buildMarketPredictionActivity(market: DetailMarket, fixtures: MarketPredictionActivityFixture[], idPrefix: string): MarketPredictionActivityItem[] {
   const contracts = market.contracts.length > 0 ? market.contracts : [];
   if (!contracts.length) return [];
-  const fixtures: Array<{ handle: string; when: string; picks: Array<{ contractIndex: number; side: TradeSide }> }> = market.category === "Mention"
-    ? [
-        { handle: "bobcombos", when: "2m", picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
-        { handle: "fourthandlong", when: "5m", picks: [{ contractIndex: 1, side: "yes" }] },
-        { handle: "linewatcher", when: "11m", picks: [{ contractIndex: 0, side: "no" }, { contractIndex: 2, side: "no" }] },
-      ]
-    : [
-        { handle: "bobcombos", when: "3m", picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
-        { handle: "kai_btc", when: "7m", picks: [{ contractIndex: 0, side: "yes" }] },
-        { handle: "northstar", when: "14m", picks: [{ contractIndex: 1, side: "yes" }, { contractIndex: 2, side: "no" }] },
-      ];
-  return fixtures.map((fixture) => {
+  return fixtures.map((fixture, fixtureIndex) => {
     const seen = new Set<string>();
     const selections = fixture.picks.flatMap((pick) => {
-      const contract = contracts[pick.contractIndex];
+      const contract = contracts[pick.contractIndex % contracts.length];
       if (!contract || seen.has(contract.id)) return [];
       seen.add(contract.id);
       return [{ contract, side: pick.side }];
     });
-    return { handle: fixture.handle, when: fixture.when, selections };
+    return { id: `${market.id}-${idPrefix}-${fixtureIndex}`, handle: fixture.handle, ageSeconds: fixture.ageSeconds, selections };
   }).filter((item) => item.selections.length > 0);
 }
 
+function marketPredictionActivityFor(market: DetailMarket): MarketPredictionActivityItem[] {
+  const fixtures: MarketPredictionActivityFixture[] = market.category === "Mention"
+    ? [
+        { handle: "bobcombos", ageSeconds: 120, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+        { handle: "fourthandlong", ageSeconds: 300, picks: [{ contractIndex: 1, side: "yes" }] },
+        { handle: "linewatcher", ageSeconds: 660, picks: [{ contractIndex: 0, side: "no" }, { contractIndex: 2, side: "no" }] },
+        { handle: "kai_btc", ageSeconds: 840, picks: [{ contractIndex: 2, side: "yes" }] },
+        { handle: "northstar", ageSeconds: 1080, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "yes" }] },
+        { handle: "combopapi", ageSeconds: 1440, picks: [{ contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }, { contractIndex: 3, side: "no" }] },
+        { handle: "avery_lines_fan_1", ageSeconds: 1920, picks: [{ contractIndex: 0, side: "no" }] },
+        { handle: "blake_lines_fan_2", ageSeconds: 2460, picks: [{ contractIndex: 2, side: "no" }, { contractIndex: 3, side: "yes" }] },
+      ]
+    : [
+        { handle: "bobcombos", ageSeconds: 180, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+        { handle: "kai_btc", ageSeconds: 420, picks: [{ contractIndex: 0, side: "yes" }] },
+        { handle: "northstar", ageSeconds: 840, picks: [{ contractIndex: 1, side: "yes" }, { contractIndex: 2, side: "no" }] },
+        { handle: "fourthandlong", ageSeconds: 1080, picks: [{ contractIndex: 2, side: "yes" }] },
+        { handle: "linewatcher", ageSeconds: 1380, picks: [{ contractIndex: 0, side: "no" }, { contractIndex: 1, side: "yes" }] },
+        { handle: "combopapi", ageSeconds: 1860, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 2, side: "yes" }, { contractIndex: 3, side: "no" }] },
+        { handle: "avery_lines_fan_1", ageSeconds: 2280, picks: [{ contractIndex: 1, side: "no" }] },
+        { handle: "blake_lines_fan_2", ageSeconds: 2940, picks: [{ contractIndex: 2, side: "no" }, { contractIndex: 3, side: "yes" }] },
+      ];
+  return buildMarketPredictionActivity(market, fixtures, "history");
+}
+
+function marketPredictionUpdatesFor(market: DetailMarket): MarketPredictionActivityItem[] {
+  const fixtures: MarketPredictionActivityFixture[] = [
+    { handle: "fourthandlong", ageSeconds: 0, picks: [{ contractIndex: 0, side: "yes" }] },
+    { handle: "linewatcher", ageSeconds: 0, picks: [{ contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+    { handle: "kai_btc", ageSeconds: 0, picks: [{ contractIndex: 2, side: "no" }] },
+    { handle: "combopapi", ageSeconds: 0, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "yes" }, { contractIndex: 3, side: "no" }] },
+  ];
+  return buildMarketPredictionActivity(market, fixtures, "update");
+}
+
+function formatActivityAge(ageSeconds: number) {
+  if (ageSeconds < 10) return "now";
+  if (ageSeconds < 60) return `${ageSeconds}s`;
+  return `${Math.floor(ageSeconds / 60)}m`;
+}
+
 function MarketPredictionActivity({ market, hideHeading = false }: { market: DetailMarket; hideHeading?: boolean }) {
-  const items = marketPredictionActivityFor(market);
+  const [items, setItems] = useState<MarketPredictionActivityItem[]>(() => marketPredictionActivityFor(market));
+  const [announcement, setAnnouncement] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const updateIndexRef = useRef(0);
+  const pendingScrollHeightRef = useRef<number | null>(null);
   const headingId = `market-activity-${market.id}`;
+
+  useEffect(() => {
+    setItems(marketPredictionActivityFor(market));
+    setAnnouncement("");
+    updateIndexRef.current = 0;
+  }, [market]);
+
+  useEffect(() => {
+    const updates = marketPredictionUpdatesFor(market);
+    if (!updates.length) return;
+    const timer = window.setInterval(() => {
+      const list = listRef.current;
+      if (list && list.scrollTop > 4) pendingScrollHeightRef.current = list.scrollHeight;
+      const template = updates[updateIndexRef.current % updates.length];
+      const updateNumber = updateIndexRef.current + 1;
+      updateIndexRef.current = updateNumber;
+      const next = { ...template, id: `${template.id}-${updateNumber}`, ageSeconds: 0 };
+      setItems((current) => [next, ...current.map((item) => ({ ...item, ageSeconds: item.ageSeconds + 12 }))]);
+      const person = personFor(next.handle);
+      setAnnouncement(`${person.name} added ${next.selections.length > 1 ? `a ${next.selections.length}-pick entry` : "a prediction"}.`);
+    }, 12000);
+    return () => window.clearInterval(timer);
+  }, [market]);
+
+  useLayoutEffect(() => {
+    const previousHeight = pendingScrollHeightRef.current;
+    const list = listRef.current;
+    if (previousHeight === null || !list) return;
+    list.scrollTop += list.scrollHeight - previousHeight;
+    pendingScrollHeightRef.current = null;
+  }, [items]);
+
   return (
     <section className="marketPredictionActivity" aria-labelledby={hideHeading ? undefined : headingId} aria-label={hideHeading ? "Latest predictions" : undefined}>
       {!hideHeading && <div className="marketPredictionActivity__head">
         <h2 id={headingId}>Activity</h2>
         <span>Latest predictions</span>
       </div>}
-      <div className="marketPredictionActivity__list">
+      <span className="srOnly" role="status" aria-live="polite">{announcement}</span>
+      <div className="marketPredictionActivity__list" ref={listRef} role="feed" aria-label="Latest public predictions" aria-busy="false">
         {items.map((item) => {
           const person = personFor(item.handle);
           const multiplier = item.selections.reduce((total, selection) => total * selection.contract[selection.side], 1);
           const isCombo = item.selections.length > 1;
           return (
-            <article className="marketPredictionActivityRow" key={`${item.handle}-${item.selections.map(({ contract }) => contract.id).join("-")}`}>
+            <article className="marketPredictionActivityRow" key={item.id} aria-posinset={items.indexOf(item) + 1} aria-setsize={items.length}>
               <div className="marketPredictionActivityRow__header">
                 <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
                 <p><strong>{person.name}</strong> {isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
-                <time>{item.when}</time>
+                <time>{formatActivityAge(item.ageSeconds)}</time>
               </div>
               <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
                 {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>

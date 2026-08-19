@@ -226,6 +226,8 @@ broadcasts move to Phase 4.
 
 - Every public Culture and Mention market detail shows one Activity / Chat panel from Phase 13 onward. Activity is selected first and Chat is the second tab.
 - Each item names the person and relative time. Singles show their exact contract or term and selected Yes/No side. Combos show their pick count and multiplier plus every exact contract/term and side inline; they are not flattened into unrelated single rows or hidden behind a modal. The feed is ordered newest first and never derives from private entry data.
+- Three rows are only the approximate initial viewport, never the feed limit. The Activity tab contains a scrolling loaded history, prepends incoming public entries, keeps older rows reachable, and preserves the scroll anchor when someone is reading below the top. A polite live announcement names each incoming entry without moving keyboard focus.
+- Prototype updates arrive every 12 seconds to demonstrate the behavior. Engineering must connect the same contract to the authoritative public-activity stream with cursor pagination or virtualization; it must not ship the demo timer or a three-record cap.
 - Desktop and mobile place the same Activity / Chat panel in the existing support location. Activity is initially selected; Chat reveals the messages and composer without introducing a second card.
 - Signed-out viewers can read public activity; authentication remains required only for actions that already require an account.
 - The tabs use the standard roving-focus contract: one selected tab, one visible tabpanel, Arrow Left/Right and Home/End navigation, and no duplicated Activity or Chat heading.
