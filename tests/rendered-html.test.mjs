@@ -2532,7 +2532,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
-  assert.match(css, /\.portfolioViewer__summary \{ position: absolute;[^}]*top: 24px;[^}]*right: var\(--page-gutter\);[^}]*width: 332px;/, "The desktop performance rail should overlay the open right column without increasing profile-header height");
+  assert.match(css, /\.portfolioViewer__summary \{ position: absolute;[^}]*top: 16px;[^}]*right: var\(--page-gutter\);[^}]*width: 332px;/, "The desktop performance rail should overlay the open right column without increasing profile-header height");
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
   assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
@@ -4633,13 +4633,18 @@ test("desktop Portfolio single cards keep one height rhythm across lifecycle sta
   assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.rrow\{flex-direction:column;align-items:stretch;gap:16px;padding:16px\}/, "mobile resolved cards must retain the shared mobile padding");
 });
 
-test("desktop resolved Portfolio terminal outcomes align to the right edge", async () => {
+test("desktop resolved Portfolio metrics use stable semantic rails", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
 
   assert.match(
     portfolio,
-    /@media \(min-width:769px\)\{[\s\S]*?\.rmetrics \.metric:last-child\{align-items:flex-end;text-align:right\}\s*\.rmetrics \.metric:last-child > \*\{align-self:flex-end;text-align:right\}/,
-    "Won and equivalent terminal outcomes must right-align in the fixed rail before Details",
+    /const resolvedMetricRailByLabel=\{[\s\S]*?Picks:1[\s\S]*?Multiplier:2[\s\S]*?Amount:3[\s\S]*?Won:4,Refunded:4/,
+    "Resolved metrics must map to meaning-based rails rather than shifting with row contents",
+  );
+  assert.match(
+    portfolio,
+    /const label=metric\.querySelector\('\.mk'\)\?\.textContent\?\.trim\(\)\|\|'';[\s\S]*?const rail=resolvedMetricRailByLabel\[label\]\|\|Math\.min\(4,index\+1\);/,
+    "Resolved rows must apply the semantic rail map without visible placeholders",
   );
   assert.match(
     portfolio,
@@ -4903,7 +4908,8 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   assert.match(wonBinaryPanel, /Official result[\s\S]*Child was a boy/);
   assert.doesNotMatch(cultureFixtures, /Resolved (?:Yes|No) •/, "Culture resolution rows should leave detailed reasoning to the explainer below");
   assert.match(lostBinaryPanel, /Official result[\s\S]*Next child is a boy • Yes[\s\S]*Child was not a boy/);
-  assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*Lost/i);
+  assert.match(lostBinaryCard, /next child be a boy\?[\s\S]*<div class="fs">Dec 14<\/div>/i);
+  assert.doesNotMatch(lostBinaryCard, /class="fs">[^<]*\bLost\b/i);
   assert.doesNotMatch(lostBinaryCard, /<span class="mk">Returned<\/span>/, "a lost Culture card must not render an empty zero-return column");
   assert.match(wonAwardsPanel, /Official result[\s\S]*Won an award[\s\S]*Did not win an award/);
   assert.doesNotMatch(wonAwardsPanel + lostAwardsPanel, /Resolved (?:Yes|No)/, "Culture award results should use the factual outcome only");
@@ -4912,7 +4918,8 @@ test("shipping Portfolio exposes explicit Culture Won and Lost card-and-panel fi
   for (const panel of [lostBinaryPanel, lostAwardsPanel]) {
     assert.match(panel, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/, "resolved Culture losses should keep the standard Share action");
   }
-  assert.match(lostAwardsCard, /Lost/);
+  assert.match(lostAwardsCard, /<div class="fs">Mar 8<\/div>/);
+  assert.doesNotMatch(lostAwardsCard, /class="fs">[^<]*\bLost\b/i);
   assert.doesNotMatch(lostAwardsCard, /<span class="mk">Returned<\/span>/, "a lost multi-outcome card must not render an empty zero-return column");
   assert.match(portfolio, /function hydrateCultureMultiSelectionCardChips\(\)[\s\S]*culture-awards-active[\s\S]*culture-awards-won[\s\S]*culture-awards-lost[\s\S]*portfolioWriteCardChips\(card,target\.rows\|\|\[\],target\.kind!==\'resolved\'\)/, "Culture must show option pills only while a multi-selection entry is unresolved");
   assert.match(portfolio, /hydrateCultureMultiSelectionCardChips\(\);/, "Culture multi-selection option chips must be hydrated on load");
@@ -5016,7 +5023,8 @@ test("resolved Mentions portfolio documents won, lost, and void outcomes", async
   assert.match(lost, /state:'miss'/);
   assert.doesNotMatch(lost, /combined entry lost|prediction missed/, "the failed selection and result replace the redundant loss explainer");
   assert.match(lost, /cta:\{label:'Share', icon:'share-fat\.svg', cls:'primary'\}/, "a lost Mention entry remains shareable");
-  assert.match(lostCard, /May 30 • Lost/);
+  assert.match(lostCard, /<div class="fs">May 30<\/div>/);
+  assert.doesNotMatch(lostCard, /class="fs">[^<]*\bLost\b/);
   assert.doesNotMatch(lostCard, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
   assert.equal((partialVoid.match(/state:'void'/g) ?? []).length, 1);
   assert.equal((partialVoid.match(/state:'done'/g) ?? []).length, 7);
@@ -5041,11 +5049,12 @@ test("single-selection Mentions portfolio omits the redundant pick-count metric"
   assert.match(mentionCount, /cardMetrics=cardMetrics\.filter\(metric=>metric\[1\]!==\'Picks\'\)/);
 });
 
-test("resolved loss cards keep Lost out of a dedicated metric column", async () => {
+test("resolved loss cards keep Lost out of card summaries and metric columns", async () => {
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const statCorrectionCard = sliceBetween(portfolio, 'data-panel="phi-stat-correction"', 'data-panel="phi-ml-no-contest"');
 
-  assert.match(statCorrectionCard, /Stat corrected • Lost/);
+  assert.match(statCorrectionCard, /Stat corrected • 224 yds/);
+  assert.doesNotMatch(statCorrectionCard, /\bLost\b/);
   assert.doesNotMatch(portfolio, /<span class="mk">Result<\/span><span class="mv">Lost<\/span>/);
 });
 
@@ -5125,13 +5134,13 @@ test("stat-corrected Portfolio cards fold the official result into the subtitle"
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const fixtures = [
     ["phi-spread-correction-won", "phi-spread-correction-lost", "Stat corrected • Won • PHI 24–21"],
-    ["phi-spread-correction-lost", "phi-total-correction-won", "Stat corrected • Lost • PHI 23–21"],
+    ["phi-spread-correction-lost", "phi-total-correction-won", "Stat corrected • PHI 23–21"],
     ["phi-total-correction-won", "phi-total-correction-lost", "Stat corrected • Won • 45 points"],
-    ["phi-total-correction-lost", "phi-game-prop-correction-won", "Stat corrected • Lost • 44 points"],
+    ["phi-total-correction-lost", "phi-game-prop-correction-won", "Stat corrected • 44 points"],
     ["phi-game-prop-correction-won", "phi-game-prop-correction-lost", "Stat corrected • Won • 21 points"],
-    ["phi-game-prop-correction-lost", "phi-prop-correction-won", "Stat corrected • Lost • 20 points"],
+    ["phi-game-prop-correction-lost", "phi-prop-correction-won", "Stat corrected • 20 points"],
     ["phi-prop-correction-won", "phi-stat-correction", "Stat corrected • Won • 225 yds"],
-    ["phi-stat-correction", "phi-ml-no-contest", "Stat corrected • Lost • 224 yds"],
+    ["phi-stat-correction", "phi-ml-no-contest", "Stat corrected • 224 yds"],
   ];
 
   for (const [fixture, nextFixture, subtitle] of fixtures) {

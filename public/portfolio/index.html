@@ -6439,8 +6439,15 @@ function replayCloses(){
 }
 
 
-/* Resolved market rows omit metrics that do not apply. The remaining values
-   still occupy stable semantic columns, with no visible placeholder content. */
+/* Resolved market rows omit metrics that do not apply. Place each real metric
+   on its semantic rail instead of shifting it based on how many metrics happen
+   to be present. This keeps rows visually aligned without rendering blanks. */
+const resolvedMetricRailByLabel={
+  Picks:1,Progress:1,Position:1,'Best position':1,Score:1,
+  Multiplier:2,'To win':2,'Off final price':2,
+  Amount:3,Entry:3,
+  Won:4,Refunded:4,Returned:4,'Net result':4,'Prize pool':4,Result:4,'Potential payout':4
+};
 function alignResolvedMetricRails(root=document){
   const rows=root.matches?.('.rrow[data-cat="market"]')
     ?[root]
@@ -6455,9 +6462,9 @@ function alignResolvedMetricRails(root=document){
       directButtons.forEach(button=>actions.appendChild(button));
     }
     const metrics=[...row.querySelectorAll('.rmetrics .metric')];
-    const firstRail=Math.max(1,5-metrics.length);
     metrics.forEach((metric,index)=>{
-      const rail=firstRail+index;
+      const label=metric.querySelector('.mk')?.textContent?.trim()||'';
+      const rail=resolvedMetricRailByLabel[label]||Math.min(4,index+1);
       metric.style.gridColumn=String(rail);
       metric.dataset.metricRail=String(rail);
     });
