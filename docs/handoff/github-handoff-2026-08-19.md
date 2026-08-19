@@ -30,6 +30,7 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - Search intentionally keeps the same inventory in Phase 13, then adds NHL in Phase 14 and NBA in Phase 15.
 - Culture outcome rows render imagery only when each outcome has distinct supplied artwork, such as the film posters. Event-level identity art remains in discovery and the detail header, so the Moderna logo is not repeated beside every outcome.
 - Mobile underline tabs use one compact system across Portfolio and shared market surfaces: 14px/20px labels, equal flexible columns, a 44px interaction target, one baseline, and one 2px selected underline.
+- Activity selection rows vertically center every Yes/No chip against its contract label for both singles and combo legs.
 
 ## Verification
 
