@@ -67,10 +67,12 @@ import {
 } from "./updates/registry";
 import type { YourUpdateScenario, YourUpdatesFeedId } from "./updates/model";
 import {
+  SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_FEED_SCENARIOS,
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
   SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_START_MESSAGE,
+  SOCIAL_SELF_HANDLE,
   SOCIAL_VISIBLE_FEED_LIMIT,
   rankSocialFeedForFollowing,
   socialConnectionsFor,
@@ -3460,9 +3462,13 @@ export default function Home() {
      moneyline, press Done, and the panel showed a player prop. */
   const [placedEntry, setPlacedEntry] = useState<PlacedSportsEntry | null>(null);
   const [sportsDemoAuthState, setSportsDemoAuthState] = useState<SportsDemoAuthState>("logged-in");
+  const signInDemo = () => {
+    setSportsDemoAuthState("logged-in");
+    if (sportsDemoAuthState === "logged-out") setFollowing(DEFAULT_FOLLOWING);
+  };
   const toggleFollow = (handle: string) => {
     if (sportsDemoAuthState === "logged-out") {
-      setSportsDemoAuthState("logged-in");
+      signInDemo();
       return;
     }
     setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]);
@@ -4079,7 +4085,7 @@ export default function Home() {
     if (state === "normal") return;
     const game = sportsDetailGame ?? GAMES.find((item) => item.league === "NFL") ?? GAMES[0];
     if (!game) return;
-    setSportsDemoAuthState("logged-in");
+    signInDemo();
     setSportsDemoGameState("pregame");
     setSportsDemoEntryState("none");
     setPlacedEntry(null);
@@ -4132,7 +4138,7 @@ export default function Home() {
      and nothing on the event page to show for it. */
   const submitSportsEntry = () => {
     if (isLoggedOut) {
-      setSportsDemoAuthState("logged-in");
+      signInDemo();
       return;
     }
     setSlipDemoState("normal");
@@ -4142,7 +4148,8 @@ export default function Home() {
   };
 
   const selectSportsDemoAuthState = (state: SportsDemoAuthState) => {
-    setSportsDemoAuthState(state);
+    if (state === "logged-in") signInDemo();
+    else setSportsDemoAuthState(state);
     setDrawerOpen(false);
     if (state === "logged-out") {
       setSlipDemoState("normal");
@@ -6985,7 +6992,7 @@ const SOCIAL_USERS: Person[] = [
   { name: "Kai", handle: "kai_btc", avatar: "/assets/avatars/crypto-raccoon.png", joined: "Joined May 2026", followers: 1080, following: 46 },
 ];
 
-const SELF_PROFILE: Person = { name: "gambloor", handle: "gambloor", avatar: "", joined: "Joined Apr 2026", followers: 128, following: 4 };
+const SELF_PROFILE: Person = { name: "gambloor", handle: SOCIAL_SELF_HANDLE, avatar: "", joined: "Joined Apr 2026", followers: 128, following: SOCIAL_DEFAULT_FOLLOWING.length };
 
 const uniqueSearchAliases = (aliases: SearchAlias[]) => aliases.filter((alias, index, rows) => {
   const normalized = normalizeSearchText(alias.value);
@@ -7282,7 +7289,7 @@ const PEOPLE = new Map(SOCIAL_USERS.map((person) => [person.handle, person]));
 function personFor(handle: string): Person {
   return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "", followers: 0, following: 0 };
 }
-const DEFAULT_FOLLOWING = socialConnectionsFor(SELF_PROFILE.handle).following;
+const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING;
 
 const CONNECTION_FIRST_NAMES = ["Avery", "Blake", "Cameron", "Drew", "Emery", "Frankie", "Gray", "Harper", "Jordan", "Kai", "Logan", "Morgan"];
 const CONNECTION_LAST_NAMES = ["Lines", "Parlays", "Picks", "Props", "Scores", "Slips", "Spreads", "Tickets"];
@@ -7400,6 +7407,9 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
   const visiblePeople = expandedConnectionPeople(seededPeople, count, profile.handle, tab);
   const visibleCountLabel = `${tab === "followers" ? "Followers" : "Following"}, showing ${visiblePeople.length} of ${count}`;
   const partialDescriptionId = count > visiblePeople.length ? `social-connections-${tab}-partial` : undefined;
+  const emptyConnectionsCopy = tab === "followers"
+    ? isSelf ? "You don’t have any followers yet." : `${profile.name} doesn’t have any followers yet.`
+    : isSelf ? "You aren’t following anyone yet." : `${profile.name} isn’t following anyone yet.`;
 
   return <div className="dialogLayer socialConnections" role="presentation">
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
@@ -7419,7 +7429,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
             <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
           </button>
           <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
-        </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
+        </div>) : <div className="socialConnections__empty">{emptyConnectionsCopy}</div>}
         {count > visiblePeople.length && <p className="socialConnections__partial" id={partialDescriptionId}>Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
       </div>
     </section>

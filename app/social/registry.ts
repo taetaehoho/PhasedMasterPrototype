@@ -5,7 +5,8 @@ export const SOCIAL_DEMO_REVALIDATION_MS = 10_000;
 export const SOCIAL_REFRESH_START_MESSAGE = "Refreshing an unavailable combo…";
 export const SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed";
 export const SOCIAL_REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"] as const;
-export const SOCIAL_PROFILE_HANDLES = ["gambloor", "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"] as const;
+export const SOCIAL_SELF_HANDLE = "gambloor";
+export const SOCIAL_PROFILE_HANDLES = [SOCIAL_SELF_HANDLE, "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"] as const;
 
 export function rankSocialFeedForFollowing(scenarios: SocialFeedScenario[], following: readonly string[], limit = SOCIAL_VISIBLE_FEED_LIMIT) {
   const followedHandles = new Set(following);
@@ -38,6 +39,8 @@ export const SOCIAL_CONNECTIONS_BY_HANDLE: Record<string, SocialConnectionScenar
   pho_guy: { followers: ["gambloor", "linewatcher", "northstar", "combopapi"], following: ["bobcombos", "fourthandlong", "kai_btc"] },
   kai_btc: { followers: ["gambloor", "bobcombos", "northstar", "pho_guy"], following: ["bobcombos", "combopapi", "linewatcher"] },
 };
+
+export const SOCIAL_DEFAULT_FOLLOWING = SOCIAL_CONNECTIONS_BY_HANDLE[SOCIAL_SELF_HANDLE].following;
 
 export function socialConnectionsFor(handle: string): SocialConnectionScenario {
   const registered = SOCIAL_CONNECTIONS_BY_HANDLE[handle];

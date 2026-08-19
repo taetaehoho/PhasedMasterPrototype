@@ -2498,7 +2498,7 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(page, /surface === "portfolio" && isLoggedOut\) return;/, "the Portfolio demo action must retain a logged-out guard even when its control is hidden");
   assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Vault", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out");
   assert.match(page, /\.\.\.\(!isLoggedOut[\s\S]{0,420}label: "Refer and Earn"/, "the mobile drawer must omit referral account actions while logged out");
-  assert.match(page, /if \(sportsDemoAuthState === "logged-out"\)[\s\S]{0,120}setSportsDemoAuthState\("logged-in"\);[\s\S]{0,80}return;/, "Follow must request authentication rather than mutate a logged-out account state");
+  assert.match(page, /if \(sportsDemoAuthState === "logged-out"\)[\s\S]{0,120}signInDemo\(\);[\s\S]{0,80}return;/, "Follow must request authentication rather than mutate a logged-out account state");
   assert.match(eventChat, /const react = \(index: number, emoji: string\) => \{[\s\S]{0,100}if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out chat reactions must authenticate before mutation");
   assert.match(eventChat, /if \(isLoggedOut\) \{ onAuth\(\); return; \} setReplyTo/, "logged-out chat replies must authenticate before opening a composer");
   assert.match(reactions, /if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out community reactions must authenticate before mutation");
@@ -2665,7 +2665,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /Picks from profiles you follow rank first/);
   assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should reuse one shared follow control");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
-  assert.match(page, /const DEFAULT_FOLLOWING = socialConnectionsFor\(SELF_PROFILE\.handle\)\.following/, "The initial Community following state should come from the governed Social connections registry");
+  assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/, "The initial Community following state should come from the governed Social connections registry");
   assert.match(page, /SOCIAL_REACTION_EMOJI\.map\(\(emoji\) =>/, "The reaction picker should use the governed Social reaction set");
   assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");

@@ -3,12 +3,14 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   SOCIAL_CONNECTIONS_BY_HANDLE,
+  SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_DEMO_REVALIDATION_MS,
   SOCIAL_FEED_SCENARIOS,
   SOCIAL_PROFILE_HANDLES,
   SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
   SOCIAL_REFRESH_START_MESSAGE,
+  SOCIAL_SELF_HANDLE,
   SOCIAL_VISIBLE_FEED_LIMIT,
   rankSocialFeedForFollowing,
   socialConnectionsFor,
@@ -52,6 +54,21 @@ test("Followers and Following remain explicit, distinct, and deterministic", () 
   assert.notDeepEqual(socialConnectionsFor("northstar").followers, socialConnectionsFor("northstar").following);
   assert.deepEqual(socialConnectionsFor("generated_person_42"), socialConnectionsFor("generated_person_42"));
   assert.notDeepEqual(socialConnectionsFor("generated_person_42").followers, socialConnectionsFor("generated_person_42").following);
+  assert.equal(SOCIAL_SELF_HANDLE, "gambloor");
+  assert.deepEqual(SOCIAL_DEFAULT_FOLLOWING, SOCIAL_CONNECTIONS_BY_HANDLE[SOCIAL_SELF_HANDLE].following);
+  assert.match(page, /following: SOCIAL_DEFAULT_FOLLOWING\.length/);
+  assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/);
+});
+
+test("Social auth restoration and connection empty states remain truthful", () => {
+  assert.match(page, /const signInDemo = \(\) => \{[\s\S]*?if \(sportsDemoAuthState === "logged-out"\) setFollowing\(DEFAULT_FOLLOWING\)/);
+  assert.match(page, /if \(state === "logged-in"\) signInDemo\(\)/);
+  assert.match(page, /const emptyConnectionsCopy = tab === "followers"/);
+  assert.match(page, /You don’t have any followers yet\./);
+  assert.match(page, /\$\{profile\.name\} isn’t following anyone yet\./);
+  assert.match(contract, /Community card headers, the public Portfolio profile bar, connection-list rows/);
+  assert.match(contract, /signing back in rehydrates this canonical seed/);
+  assert.match(contract, /Relative timestamps are deterministic fixture strings/);
 });
 
 test("Phase 10 timing, announcements, profile route, and modal focus are contracted", () => {

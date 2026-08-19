@@ -30,16 +30,21 @@ Eligibility is fail-closed: every selection ID resolves, no selection is suspend
 ## Followers and Following
 
 - `SOCIAL_CONNECTIONS_BY_HANDLE` owns independent Followers and Following seed lists for every named Social profile. North Star is explicitly registered; its Followers and Following fixtures must not be identical.
+- `SOCIAL_DEFAULT_FOLLOWING` is the canonical signed-in seed for the owned account. The owned profile's Following total is derived from that array rather than maintained as a second scalar. Logging out clears private session state; signing back in rehydrates this canonical seed instead of leaving the account with an accidental empty following list.
 - Generated people reached from a long connection list use the registry's deterministic fallback rotation. The fallback produces different Followers and Following seeds and never relies on `DEFAULT_FOLLOWING` or a shared hardcoded list.
 - Profile counts are totals; the prototype materializes at most 100 rows. The list's accessible name states **Followers/Following, showing N of total**, and a visible **Showing the first N of total** description appears whenever rows are capped.
+- A public profile's scalar follower total is seeded with the canonical relationship already reflected. Toggling that relationship adjusts the displayed total by exactly one relative to the canonical seed. The owned handle is filtered from every rendered connection list without changing the disclosed total.
 - Followers and Following are tabs controlling one labelled `role="list"`. Each person is a `role="listitem"` with an independently operable profile destination and Follow, Following, or Follow back action.
 - Follow back appears only on the owned account's Followers tab for a person the owner does not already follow. The shared interactive Follow/Following toggle is not a separate status badge.
+- The shared `FollowButton` appears in Community card headers, the public Portfolio profile bar, connection-list rows, and—once Phase 16 launches—profile Search rows. All four surfaces read and update the same in-memory session state.
+- Empty copy is tab- and ownership-aware: Followers never says the viewer is not following anyone, and a public profile's empty state names that profile rather than addressing the viewer.
 
 ## Card and copy contract
 
 - A Community card exposes identity, timestamp, the shared interactive Follow/Following toggle, share, reactions, selections, and one multiplier/copy control. It never adds a separate non-interactive Following badge.
 - The supported reaction picker is exactly 🔥, 💀, 💯, 😂, 🚀, and 👍. A card may also demonstrate the explicit no-reactions state.
-- Three picks remain visible. `+N more` opens the complete authored entry in a modal; copying remains atomic across all missing selections.
+- Three picks remain visible. `+N more` opens the complete authored entry in a modal titled **1 pick**, **N pick combo**, or **Multi-asset pick**; copying remains atomic across all missing selections.
+- Logged-out cards remove the viewer's seeded reaction from the displayed count and send reaction attempts to authentication. Relative timestamps are deterministic fixture strings for this prototype and do not advance with wall-clock time.
 - A complete BTC + ETH + SOL window stays one visual group and counts as three copied picks. Same-interval multi-asset and single-asset Crypto windows remain incompatible under the shared slip contract.
 - Distinct Mention phrases remain distinct selections even when their submitted outcome is the same.
 - Zero eligible entries suppress the complete Community section.
