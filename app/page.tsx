@@ -10406,15 +10406,28 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
   );
 }
 
+type UnifiedTabItem<Key extends string> = { key: Key; label: string; count?: number; panelId?: string };
+
+function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel, idPrefix, className = "" }: { items: readonly UnifiedTabItem<Key>[]; activeKey: Key; onChange: (key: Key) => void; ariaLabel: string; idPrefix?: string; className?: string }) {
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : event.key === "ArrowLeft" ? (index - 1 + items.length) % items.length : (index + 1) % items.length;
+    const nextItem = items[nextIndex];
+    onChange(nextItem.key);
+    event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-unified-tab="${nextItem.key}"]`)?.focus();
+  };
+  return <div className={`unifiedTabs${className ? ` ${className}` : ""}`} role="tablist" aria-label={ariaLabel}>
+    {items.map((item, index) => <button key={item.key} type="button" role="tab" className={activeKey === item.key ? "unifiedTab unifiedTab--active" : "unifiedTab"} id={idPrefix ? `${idPrefix}-${item.key}-tab` : undefined} aria-controls={item.panelId} aria-selected={activeKey === item.key} tabIndex={activeKey === item.key ? 0 : -1} data-unified-tab={item.key} onClick={() => onChange(item.key)} onKeyDown={(event) => onKeyDown(event, index)}>{item.label}{item.count ? <span className="unifiedTab__count">{item.count}</span> : null}</button>)}
+  </div>;
+}
+
 function MarketInfoPanel({ market, activeTab, onChange }: { market: DetailMarket; activeTab: "rules" | "context"; onChange: (tab: "rules" | "context") => void }) {
   const showMarketContext = market.category !== "Mention";
   const visibleTab = showMarketContext ? activeTab : "rules";
   return (
     <section className="rulesSection" aria-labelledby="rules-title">
-      {showMarketContext && <div className="rulesTabs" role="tablist" aria-label="Market information">
-        <button role="tab" aria-selected={visibleTab === "rules"} className={visibleTab === "rules" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("rules")}>Rules</button>
-        <button role="tab" aria-selected={visibleTab === "context"} className={visibleTab === "context" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("context")}>Market context</button>
-      </div>}
+      {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Market context" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
       {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">Market context</h2><p>{market.context}</p></div>}
     </section>
   );
@@ -10552,9 +10565,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 
         <nav ref={marketEventTabsRef} className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections">
           <div ref={marketEventTabsProbeRef} className="eventTabsProbe" aria-hidden="true" />
-          <div className="eventSectionTabs__inner" role="tablist">
-            {marketEventSections.map((item) => <button key={item.key} type="button" role="tab" aria-selected={activeMobileSection === item.key} className={activeMobileSection === item.key ? "eventSectionTab eventSectionTab--active" : "eventSectionTab"} onClick={() => selectMobileSection(item.key)}>{item.label}{item.count ? <span className="eventSectionTab__count">{item.count}</span> : null}</button>)}
-          </div>
+          <UnifiedTabs items={marketEventSections} activeKey={activeMobileSection} onChange={selectMobileSection} ariaLabel="Market event sections" />
         </nav>
 
         <div className="marketEventSection" data-section="markets">
@@ -11712,24 +11723,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             pinned it is back inside. Nothing to keep in step with the flex gap
             or the row's own negative margin. */}
         <div ref={tabsProbeRef} className="eventTabsProbe" aria-hidden="true" />
-        <div className="eventSectionTabs__inner" role="tablist">
-          {eventSections.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={activeEventSection === item.key}
-              className={activeEventSection === item.key ? "eventSectionTab eventSectionTab--active" : "eventSectionTab"}
-              onClick={() => setMobileSection(item.key)}
-            >
-              {item.label}
-              {/* The count belongs on the tab, not inside it: two standing
-                  entries is the reason to open it, and reading that should not
-                  cost a tap. */}
-              {item.count ? <span className="eventSectionTab__count">{item.count}</span> : null}
-            </button>
-          ))}
-        </div>
+        <UnifiedTabs items={eventSections} activeKey={activeEventSection} onChange={setMobileSection} ariaLabel="Event sections" />
       </nav>
 
       {!sportsStateHidesAvailability(gameState) && <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>}
@@ -11878,31 +11872,13 @@ type MarketSocialTab = "activity" | "chat";
 function MarketSocialPanel({ market, authState, onAuth, messages, idSuffix }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; messages: EventChatMessage[]; idSuffix: string }) {
   const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
-  const selectTab = (tab: MarketSocialTab) => setActiveTab(tab);
-  const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const nextTab: MarketSocialTab = event.key === "ArrowLeft" || event.key === "Home" ? "activity" : "chat";
-    selectTab(nextTab);
-    event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-social-tab="${nextTab}"]`)?.focus();
-  };
+  const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
+    { key: "activity", label: "Activity", panelId: `${panelId}-activity-panel` },
+    { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
+  ];
   return (
     <section className="marketSocialPanel" aria-label="Market activity and chat">
-      <div className="rulesTabs marketSocialPanel__tabs" role="tablist" aria-label="Market community">
-        {(["activity", "chat"] as MarketSocialTab[]).map((tab) => <button
-          type="button"
-          role="tab"
-          className={activeTab === tab ? "rulesTab rulesTab--active" : "rulesTab"}
-          id={`${panelId}-${tab}-tab`}
-          aria-controls={`${panelId}-${tab}-panel`}
-          aria-selected={activeTab === tab}
-          tabIndex={activeTab === tab ? 0 : -1}
-          data-social-tab={tab}
-          onClick={() => selectTab(tab)}
-          onKeyDown={onTabKeyDown}
-          key={tab}
-        >{tab === "activity" ? "Activity" : "Chat"}</button>)}
-      </div>
+      <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
       <div className="marketSocialPanel__body">
         <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
           <MarketPredictionActivity market={market} hideHeading />

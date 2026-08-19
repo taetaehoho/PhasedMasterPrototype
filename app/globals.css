@@ -4342,7 +4342,6 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 8px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
 .marketPredictionActivityRow__side { min-height: 22px; padding: 3px 7px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; line-height: 16px; font-weight: 600; }
 .marketSocialPanel { min-width: 0; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.marketSocialPanel__tabs { background: transparent; }
 .marketSocialPanel__body > [role="tabpanel"] { min-width: 0; }
 .marketSocialPanel .marketPredictionActivity,
 .marketSocialPanel .eventChat__panel { border-radius: 0; background: transparent; }
@@ -4611,19 +4610,25 @@ h1, h2, h3, p { margin: 0; }
 .contractAction { width: 100%; }
 
 .rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.rulesTabs { padding: 0 24px; display: flex; gap: var(--tab-section-gap); border-bottom: 1px solid var(--divider); }
-.rulesTab {
-  min-height: var(--tab-section-height);
-  padding: 0;
+.unifiedTabs { width: 100%; display: flex; align-items: stretch; border-bottom: 1px solid var(--divider); background: transparent; }
+.unifiedTab {
+  position: relative;
+  min-width: 0;
+  min-height: var(--tab-section-mobile-height);
+  padding: 12px 4px;
+  flex: 1 1 0;
   background: transparent;
-  color: var(--color-text-tertiary);
-  box-shadow: inset 0 0 transparent;
+  color: var(--color-text-secondary);
   font-size: var(--tab-label-font-size);
   line-height: var(--tab-label-line-height);
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
-  transition: color var(--motion-tab) var(--ease-standard), box-shadow var(--motion-tab) var(--ease-standard);
+  transition: color var(--motion-tab) var(--ease-standard);
 }
-.rulesTab--active { color: var(--color-text-primary); box-shadow: inset 0 calc(-1 * var(--tab-section-indicator-height)) var(--color-text-primary); }
+.unifiedTab--active { color: var(--color-text-primary); font-weight: 600; }
+.unifiedTab--active::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: var(--tab-section-indicator-height); border-radius: 1px; background: var(--color-text-primary); }
+.unifiedTab__count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: var(--radius-control-pill); background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-size: 10px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums; vertical-align: middle; }
 .rulesContent { padding: 24px; }
 .rulesContent h2 { font-family: var(--font-brand); font-size: 20px; font-weight: 500; }
 .rulesContent p { margin-top: 14px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 21px; }
@@ -8826,7 +8831,6 @@ h1, h2, h3, p { margin: 0; }
   }
   .contractChance { font-size: 16px; }
   .contractActions { grid-column: 1 / -1; }
-  .rulesTabs,
   .rulesContent { padding-left: 18px; padding-right: 18px; }
   .resolutionSource { flex-direction: column; gap: 6px; }
   /* Chat stacks under the rules once the two columns stop fitting. */
@@ -13003,56 +13007,6 @@ h1, h2, h3, p { margin: 0; }
     backdrop-filter: none;
     border-bottom-color: transparent;
   }
-  .eventSectionTabs__inner { display: flex; align-items: stretch; width: 100%; }
-  .eventSectionTab {
-    position: relative;
-    flex: 1 1 0;
-    /* Equal split while every label fits its share, which is the three-tab
-       norm. My entries is the one label long enough to exceed a quarter of a
-       375px row, so it floors at its own width and the short tabs give up the
-       difference rather than letting it spill over Info. */
-    min-width: fit-content;
-    min-height: var(--tab-section-mobile-height);
-    padding: 12px 4px;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--tab-label-font-size);
-    line-height: var(--tab-label-line-height);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color var(--motion-tab) var(--ease-standard);
-  }
-  .eventSectionTab--active { color: var(--color-text-primary); font-weight: 600; }
-  /* Same pill as the slip launcher carries: a count on a tab means the same
-     thing there as it does here. Tabular figures so 2 and 3 hold one width. */
-  .eventSectionTab__count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    margin-left: 6px;
-    padding: 0 5px;
-    border-radius: var(--radius-control-pill);
-    background: var(--color-action-secondary-bg);
-    color: var(--color-text-inverse);
-    font-size: 10px;
-    line-height: 14px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    vertical-align: middle;
-  }
-  .eventSectionTab--active::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: var(--tab-section-indicator-height);
-    border-radius: 1px;
-    background: var(--color-action-secondary-bg);
-  }
-
   /* Earnings mentions and Culture use the same compact event-section model as
      sports on phones. Their header and chart scroll normally, so this row pins
      directly beneath the global nav rather than reserving a scoreboard lane. */

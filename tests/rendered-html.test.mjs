@@ -646,18 +646,19 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
   const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
   const socialPanel = sliceTopLevelFunction(page, "MarketSocialPanel");
+  const unifiedTabs = sliceTopLevelFunction(page, "UnifiedTabs");
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 16 ? <>");
 
   assert.match(detail, /const showPredictionActivity = demoPhase >= 13 && \(isMentionMarket \|\| isCultureMarket\)/);
   assert.match(detail, /showPredictionActivity[\s\S]{0,140}\? <MarketSocialPanel market=\{market\}[\s\S]{0,160}idSuffix="mobile"/, "mobile must use the shared Activity and Chat panel");
   assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,140}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
-  assert.match(socialPanel, /className="rulesTabs marketSocialPanel__tabs" role="tablist" aria-label="Market community"/, "the panel must reuse the shared underline section tabs");
-  assert.match(socialPanel, /className=\{activeTab === tab \? "rulesTab rulesTab--active" : "rulesTab"\}/, "each market community tab must use the shared tab component classes");
-  assert.match(socialPanel, /\(\["activity", "chat"\] as MarketSocialTab\[\]\)\.map/);
+  assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
+  assert.match(socialPanel, /key: "activity", label: "Activity"[\s\S]*key: "chat", label: "Chat"/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
-  assert.match(socialPanel, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the two tabs must support keyboard navigation");
+  assert.match(unifiedTabs, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the shared tabs must support keyboard navigation");
+  assert.match(unifiedTabs, /className=\{activeKey === item\.key \? "unifiedTab unifiedTab--active" : "unifiedTab"\}/);
   assert.match(page, /picks: Array<\{ contractIndex: number; side: TradeSide \}>/);
   assert.match(activity, /made a \{item\.selections\.length\}-pick \{formatMultiplier\(multiplier\)\} entry/);
   assert.match(activity, /item\.selections\.map\(\(\{ contract, side \}\) => <div className="marketPredictionActivityRow__selection"/);
@@ -667,8 +668,9 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
   assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: 32px minmax\(0, 1fr\) auto;/);
   assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left: 42px;/);
-  assert.match(css, /\.marketSocialPanel__tabs \{ background: transparent; \}/);
-  assert.doesNotMatch(css, /\.marketSocialPanel__tabs button/, "the panel must not fork the shared tab styling");
+  assert.match(css, /\.unifiedTabs \{[^}]*width: 100%;[^}]*display: flex;/);
+  assert.match(css, /\.unifiedTab \{[^}]*min-width: 0;[^}]*flex: 1 1 0;/);
+  assert.doesNotMatch(css, /\.marketSocialPanel__tabs\s*\{|\.rulesTab(?:--|\s*\{)|\.eventSectionTab(?:--|__|\s*\{)/, "market tabs must not retain separate visual implementations");
 });
 
 test("completed Mention headers collapse to factual call date and duration", async () => {
@@ -709,7 +711,7 @@ test("Mention details omit Market context", async () => {
   const phaseThree = sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>");
 
   assert.match(panel, /const showMarketContext = market\.category !== "Mention"/);
-  assert.match(panel, /showMarketContext && <div className="rulesTabs"/);
+  assert.match(panel, /showMarketContext && <UnifiedTabs/);
   assert.match(phaseThree, /actualCard\("Rules panel"/);
   assert.doesNotMatch(phaseThree, /Rules and context panel/);
   assert.match(requirements, /does not include a Market context tab or context section/);
@@ -3852,7 +3854,7 @@ test("tab and segmented-control families share the motion contract", async () =>
   const cryptoTabs = await readFile(new URL("../app/crypto/full/components/TabBar.module.css", import.meta.url), "utf8");
   const cryptoSegments = await readFile(new URL("../app/crypto/full/components/SegmentedControl.module.css", import.meta.url), "utf8");
 
-  for (const selector of [".viewTab", ".leagueTab", ".cryptoAssetTab", ".rulesTab", ".phaseComponentTabs button", ".phaseStateTabs button", ".contestStateTab"]) {
+  for (const selector of [".viewTab", ".leagueTab", ".cryptoAssetTab", ".unifiedTab", ".phaseComponentTabs button", ".phaseStateTabs button", ".contestStateTab"]) {
     const exactLine = `\n${selector} {`;
     const exactStart = styles.indexOf(exactLine);
     const start = exactStart === -1 ? styles.indexOf(`${selector} {`) : exactStart + 1;
@@ -6222,7 +6224,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Picks" : "Markets"/, "open Culture event tabs should describe the selectable content as Picks");
   assert.match(detail, /data-tabs-stuck=\{marketEventTabsStuck \? "true" : undefined\}/);
   assert.match(detail, /ref=\{marketEventTabsRef\} className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"[\s\S]{0,180}ref=\{marketEventTabsProbeRef\} className="eventTabsProbe"/);
-  assert.match(detail, /onClick=\{\(\) => selectMobileSection\(item\.key\)\}/);
+  assert.match(detail, /<UnifiedTabs items=\{marketEventSections\} activeKey=\{activeMobileSection\} onChange=\{selectMobileSection\} ariaLabel="Market event sections" \/>/);
   assert.match(detail, /className="marketEventSection" data-section="markets"/);
   assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="entries"/);
   assert.match(detail, /className="marketEventSection" data-section="info"/);

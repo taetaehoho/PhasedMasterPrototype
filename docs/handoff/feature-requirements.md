@@ -378,6 +378,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Every item identifies who made the entry and when. A single exposes its exact contract or term and Yes/No side. A combo exposes its pick count, derived multiplier, and every selected contract/term and side inline, matching the existing Crypto activity pattern instead of flattening the entry into singles.
 - Order activity newest first. Keep the feed readable while signed out and source it only from public activity; never expose private account entries.
 - Desktop and mobile use the same Activity / Chat tabs in the existing market support location. Activity is selected first; Chat retains the messages and composer in its tabpanel.
+- Reuse `UnifiedTabs` for Activity / Chat, event-section navigation, and Rules / Market context. Follow the mobile event-tab geometry at every viewport: tabs split the complete available width equally with `flex: 1 1 0`, use no page-local horizontal inset or gap, and share one 48px row, hairline, selected underline, motion, and roving-focus contract.
 - Culture and Mention specimens reuse one renderer and differ only in their market data and customer copy.
 
 ## Your updates
