@@ -7873,6 +7873,7 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
       <section className="settingsSection" aria-labelledby="settings-profile-title">
         <div className="settingsSection__heading"><h2 id="settings-profile-title">Profile</h2></div>
         <SettingsProfileCard displayName={displayName} handle={handle} avatar={xAccount?.avatar} saved={saved} saveDisabled={!dirty || !displayName.trim()} onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }} onHandleChange={setHandle} onSave={saveProfile} />
+        <SettingsConnectedAccountRow handle={xAccount?.handle ?? handle} connected={Boolean(xAccount)} busy={false} onToggle={onConnectX ?? (() => {})} />
       </section>
 
       <section className="settingsSection" aria-labelledby="settings-notifications-title">
@@ -7894,7 +7895,6 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
             setWalletCopied(true);
             window.setTimeout(() => setWalletCopied(false), 1800);
           }} />
-          <SettingsConnectedAccountRow handle={xAccount?.handle ?? handle} connected={Boolean(xAccount)} busy={false} onToggle={onConnectX ?? (() => {})} />
         </div>
       </section>
 

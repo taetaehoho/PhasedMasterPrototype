@@ -2079,6 +2079,16 @@ test("Settings components are catalogued individually and assembled by the page"
   for (const state of ["default", "invalid", "valid"]) assert.match(dialogSpecimen, new RegExp(`"${state}"`));
 });
 
+test("Settings places the X connection state beneath profile details", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const settingsPage = sliceBetween(page, "function SettingsPage", "// Account side panel");
+  const profileSection = sliceBetween(settingsPage, 'aria-labelledby="settings-profile-title"', 'aria-labelledby="settings-notifications-title"');
+  const accountSection = sliceBetween(settingsPage, 'aria-labelledby="settings-account-details-title"', "</section>\n\n    </div>");
+
+  assert.match(profileSection, /<SettingsProfileCard[\s\S]*?<SettingsConnectedAccountRow\b/, "The X connection banner belongs directly below the profile card");
+  assert.doesNotMatch(accountSection, /<SettingsConnectedAccountRow\b/, "Account details should only contain account readouts");
+});
+
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
