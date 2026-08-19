@@ -2636,7 +2636,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedCard__headActions \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 8px;/);
   assert.match(css, /\.feedCard__headActions \.sharePageMenu \{ margin-left: 0; \}/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: nowrap;[^}]*\}[\s\S]{0,180}\.feedCard__headActions \{[^}]*width: auto;[^}]*justify-content: flex-end;/);
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,360}\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}[\s\S]{0,20}\}/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,360}\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); \}[\s\S]{0,360}\.feedCard__headActions \.followButton \{ display: none; \}[\s\S]{0,20}\}/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.feedCard__headActions \.followButton \{ display: none; \}/, "Community card follow actions should be hidden on mobile");
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedCard--replacing \{[^}]*opacity: 0;[^}]*transform: translateY\(8px\);/);
