@@ -6,6 +6,7 @@ This document is the Phase 10 source of truth for public Portfolio profiles, fol
 
 - Phase 10 launches public profiles, follow state, follower/following lists, and Community Picks together. Profile search remains out of scope until Advanced Search.
 - A public profile is the shipping Portfolio document loaded as `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10&profile=…&handle=…&avatar=…&joined=…`. `socialHeader=1` suppresses the iframe's duplicate identity header; the parent Phase 10 shell owns the visible identity, counts, and Follow control.
+- A profile with an explicitly linked X account shows a compact external-link action beside its profile actions. It opens the canonical `https://x.com/{xHandle}` destination in a new tab, names the destination as **Open @handle on X**, and retains a 44px target at every viewport. The action is omitted without reserving space when `xHandle` is absent; never infer an X account from the Longshot handle.
 - The selected identity must drive the Portfolio entries and summary. Phase-gated league data cannot leak through the embedded document.
 - Community Picks is a mixed-domain authored-entry feed, not a feed filtered only to people already followed and not a second Your updates surface. Eligible entries from followed profiles rank ahead of other entries so those picks remain easy to see.
 
@@ -62,8 +63,8 @@ This applies to both the Community `+N more` full-entry dialog and the Followers
 
 ## Scenario and viewport coverage
 
-- Public account and owned account; Follow, Following, and Follow back.
-- Followers and Following tabs with populated, 0 Followers, 0 Following, and both-zero counts. The profile header hides the counter pair when both are zero; public profiles still expose Follow, while owned profiles omit the empty social row.
+- Public account and owned account; Follow, Following, Follow back, linked X, and no-linked-X states.
+- Followers and Following tabs with populated, 0 Followers, 0 Following, and both-zero counts. The profile header hides the counter pair when both are zero; public profiles still expose Follow, while owned profiles retain only a linked-X action when one exists and otherwise omit the empty social row.
 - Community collapsed, full-entry dialog, copied, no reactions, deterministic refresh, and zero-eligible suppression.
 - Logged-in and logged-out behavior, reduced motion, desktop, responsive 768px, and mobile 390px.
 - Public-profile routing, embedded identity conservation, follower/following scroll completion, modal focus entry/trap/return, no background focus leakage, and direct mobile Follow access.

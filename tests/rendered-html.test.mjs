@@ -2654,10 +2654,13 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
   assert.match(profileBar, /const showConnectionCounts = followerCount > 0 \|\| followingCount > 0;/, "The profile header should retain the comparison pair when either connection count has value");
-  assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && isSelf\)\}/, "An owned profile with no connections should omit the empty social row");
+  assert.match(profileBar, /const showProfileActions = Boolean\(profile\.xHandle\) \|\| !isSelf;/, "The profile action group should account for a linked X destination independently of Follow");
+  assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && !showProfileActions\)\}/, "An owned profile with no connections or linked account should omit the empty social row");
   assert.match(profileBar, /\{showConnectionCounts && <div className="portfolioViewer__counts">/, "Both zero-valued connection counters should be suppressed together");
   assert.match(profileBar, /\{!isSelf && <div className="portfolioViewer__follow">/, "A public profile must retain Follow even when both count counters are suppressed");
   assert.match(profileBar, /portfolioViewer__follow/, "A visitor follow control should remain independently alignable from the counts");
+  assert.match(profileBar, /profile\.xHandle && <a className="portfolioViewer__xLink" href=\{`https:\/\/x\.com\/\$\{profile\.xHandle\}`\} target="_blank" rel="noreferrer" aria-label=\{`Open @\$\{profile\.xHandle\} on X`\}/, "A linked profile should expose a named external X destination");
+  assert.match(css, /\.portfolioViewer__xLink \{[^}]*width: 44px;[^}]*height: 44px;/, "The linked X destination should retain the universal 44px target");
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
@@ -2689,7 +2692,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /className="socialConnections__row" role="listitem"/, "Rendered connection rows should expose list-item semantics");
   assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
   assert.match(profileBar, /followLabel=\{isSelf && tab === "followers" \? "Follow back" : "Follow"\}/, "non-mutual followers on the owned Portfolio should offer Follow back");
-  assert.match(appShell, /portfolioProfile \?\? SELF_PROFILE/, "Phase 10 should render the shared social header for both owned and public portfolios");
+  assert.match(appShell, /portfolioProfile \?\? \{ \.\.\.SELF_PROFILE, xHandle: linkedXAccount\?\.handle \}/, "Phase 10 should render the shared social header for both owned and public portfolios while conserving the owned account's X linkage state");
   assert.match(appShell, /socialHeader=1/, "the embedded portfolio should hide its duplicate identity header");
   assert.match(portfolio, /social-header-external/);
   assert.match(css, /\.socialConnections__dialog/);
@@ -2697,6 +2700,9 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(phaseEleven, /Social connections dialog/);
   assert.match(page, /const SOCIAL_CONNECTION_LIST_OPTIONS[\s\S]*?Followers[\s\S]*?Following/, "The dialog review should expose both connection lists");
   assert.match(page, /const SOCIAL_CONNECTION_COUNT_OPTIONS[\s\S]*?Populated[\s\S]*?0 followers[\s\S]*?0 following[\s\S]*?Both 0/, "Social documentation should expose populated and every zero-count combination");
+  assert.match(page, /const SOCIAL_X_LINK_OPTIONS[\s\S]*?Linked X[\s\S]*?No linked X/, "Profile documentation should expose linked and unlinked X states");
+  assert.match(page, /useSpecimenUrlState\("profileX", SOCIAL_X_LINK_OPTIONS\)/, "The linked-X review state should survive direct component review links");
+  assert.match(page, /isPortfolioFollowReview[\s\S]*?>Linked account<[\s\S]*?SOCIAL_X_LINK_OPTIONS\.map/, "The Portfolio profile toolbar should expose the linked-account control");
   assert.match(page, /function PhaseSocialConnectionsSpecimen[\s\S]*?accountState[\s\S]*?isSelf[\s\S]*?<SocialConnectionsDialog/, "The dialog review should cover public and owned portfolios with the shipping dialog");
   assert.match(page, /function useBottomSheetFocus[\s\S]*?lockPageScroll = true[\s\S]*?if \(lockPageScroll\) document\.body\.style\.overflow = "hidden"/, "Shipping modal sheets must retain background scroll locking by default");
   assert.match(page, /function PhaseSocialConnectionsSpecimen[\s\S]*?<SocialConnectionsDialog[\s\S]*?lockPageScroll=\{false\}/, "The staged Social dialog must not lock the outer documentation page");

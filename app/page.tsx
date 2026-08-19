@@ -4815,7 +4815,7 @@ export default function Home() {
           <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} searchTarget={contestSearchTarget} />
         ) : activePage === "Portfolio" ? (
           demoPhase >= 10 ? (() => {
-            const profile: Person = portfolioProfile ?? SELF_PROFILE;
+            const profile: Person = portfolioProfile ?? { ...SELF_PROFILE, xHandle: linkedXAccount?.handle };
             const isSelf = !portfolioProfile;
             const followsProfile = following.includes(profile.handle);
             const followerCount = isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following);
@@ -6986,10 +6986,10 @@ function FeaturedMarketRail({ onOpenMarket, demoPhase = FINAL_DEMO_PHASE, mentio
 // ─── Social layer: people registry, following, recent winners, tail & fade ───
 // Handles/avatars are reused from the Profile search results so a person reads
 // consistently wherever they appear (search, winners, feed, portfolio).
-type Person = { name: string; handle: string; avatar: string; joined: string; followers?: number; following?: number };
+type Person = { name: string; handle: string; avatar: string; joined: string; followers?: number; following?: number; xHandle?: string };
 
 const SOCIAL_USERS: Person[] = [
-  { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026", followers: 842, following: 63 },
+  { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026", followers: 842, following: 63, xHandle: "bobcombos" },
   { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026", followers: 1240, following: 91 },
   { name: "Line Watcher", handle: "linewatcher", avatar: "/assets/avatars/portrait-silhouette.png", joined: "Joined Jan 2026", followers: 517, following: 38 },
   { name: "Combo Papi", handle: "combopapi", avatar: "/assets/avatars/crypto-frog.png", joined: "Joined Apr 2026", followers: 376, following: 52 },
@@ -6998,7 +6998,7 @@ const SOCIAL_USERS: Person[] = [
   { name: "Kai", handle: "kai_btc", avatar: "/assets/avatars/crypto-raccoon.png", joined: "Joined May 2026", followers: 1080, following: 46 },
 ];
 
-const SELF_PROFILE: Person = { name: "gambloor", handle: SOCIAL_SELF_HANDLE, avatar: "", joined: "Joined Apr 2026", followers: 128, following: SOCIAL_DEFAULT_FOLLOWING.length };
+const SELF_PROFILE: Person = { name: "gambloor", handle: SOCIAL_SELF_HANDLE, avatar: "", joined: "Joined Apr 2026", followers: 128, following: SOCIAL_DEFAULT_FOLLOWING.length, xHandle: LINKED_X_ACCOUNT.handle };
 
 const uniqueSearchAliases = (aliases: SearchAlias[]) => aliases.filter((alias, index, rows) => {
   const normalized = normalizeSearchText(alias.value);
@@ -7366,6 +7366,7 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
   onOpenConnections: (tab: "followers" | "following") => void;
 }) {
   const showConnectionCounts = followerCount > 0 || followingCount > 0;
+  const showProfileActions = Boolean(profile.xHandle) || !isSelf;
   return (
     <div className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
       <div className="portfolioViewer__barInner">
@@ -7373,12 +7374,15 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
           <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
         </div>
-        <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && isSelf)}>
+        <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && !showProfileActions)}>
           {showConnectionCounts && <div className="portfolioViewer__counts">
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
           </div>}
-          {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
+          {showProfileActions && <div className="portfolioViewer__actions">
+            {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
+            {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
+          </div>}
         </div>
         <PortfolioPerformanceSummary />
       </div>
@@ -15056,6 +15060,7 @@ type CommunityTopicReview = "sports" | "crypto" | "mentions" | "culture";
 type CryptoEntryReview = "multi-asset" | "single-asset";
 type SocialConnectionsListReview = "followers" | "following";
 type SocialConnectionCountReview = "populated" | "no-followers" | "no-following" | "no-connections";
+type SocialXLinkReview = "linked" | "unlinked";
 const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
   { key: "sports", label: "Sports" },
   { key: "crypto", label: "Crypto" },
@@ -15075,6 +15080,10 @@ const SOCIAL_CONNECTION_COUNT_OPTIONS: { key: SocialConnectionCountReview; label
   { key: "no-followers", label: "0 followers" },
   { key: "no-following", label: "0 following" },
   { key: "no-connections", label: "Both 0" },
+];
+const SOCIAL_X_LINK_OPTIONS: { key: SocialXLinkReview; label: string }[] = [
+  { key: "linked", label: "Linked X" },
+  { key: "unlinked", label: "No linked X" },
 ];
 const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
   sports: "feed-hurts",
@@ -15120,7 +15129,7 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   </div>;
 }
 
-function PhasePortfolioFollowSpecimen({ reviewState, countState }: { reviewState?: string; countState: SocialConnectionCountReview }) {
+function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState }: { reviewState?: string; countState: SocialConnectionCountReview; xLinkState: SocialXLinkReview }) {
   const account = reviewState === "your-account" || reviewState === "someone-else"
     ? reviewState
     : initialComponentState(["someone-else", "your-account"] as const, "someone-else");
@@ -15128,7 +15137,7 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState }: { reviewState
   const sourceProfile = isSelf ? SELF_PROFILE : personFor("bobcombos");
   const zeroFollowers = countState === "no-followers" || countState === "no-connections";
   const zeroFollowing = countState === "no-following" || countState === "no-connections";
-  const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following };
+  const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following, xHandle: xLinkState === "linked" ? (sourceProfile.xHandle ?? sourceProfile.handle) : undefined };
   const [following, setFollowing] = useState(false);
   const [connectionTab, setConnectionTab] = useState<"followers" | "following" | null>(null);
   const [connectionFollowing, setConnectionFollowing] = useState<string[]>(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []);
@@ -17568,6 +17577,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [cryptoEntryReview, setCryptoEntryReview] = useSpecimenUrlState("cryptoEntry", CRYPTO_ENTRY_OPTIONS);
   const [connectionListReview, setConnectionListReview] = useSpecimenUrlState("connectionList", SOCIAL_CONNECTION_LIST_OPTIONS);
   const [connectionCountReview, setConnectionCountReview] = useSpecimenUrlState("connectionCount", SOCIAL_CONNECTION_COUNT_OPTIONS);
+  const [profileXLinkReview, setProfileXLinkReview] = useSpecimenUrlState("profileX", SOCIAL_X_LINK_OPTIONS);
   const [transactionRowReview, setTransactionRowReview] = useSpecimenUrlState("transactionRow", TRANSACTION_ROW_REVIEW_OPTIONS);
   const [transactionDetailReview, setTransactionDetailReview] = useSpecimenUrlState("transactionDetail", TRANSACTION_DETAIL_REVIEW_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -17742,7 +17752,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated and empty lists, including 0 Followers, 0 Following, and both 0. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
@@ -18099,6 +18109,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               <span>Connections</span>
               {SOCIAL_CONNECTION_COUNT_OPTIONS.map((item) => (
                 <button key={item.key} type="button" aria-pressed={connectionCountReview.key === item.key} onClick={() => setConnectionCountReview(item)}>{item.label}</button>
+              ))}
+            </div>}
+            {isPortfolioFollowReview && <div className="phaseComponentReviewConnectionControls">
+              <span>Linked account</span>
+              {SOCIAL_X_LINK_OPTIONS.map((item) => (
+                <button key={item.key} type="button" aria-pressed={profileXLinkReview.key === item.key} onClick={() => setProfileXLinkReview(item)}>{item.label}</button>
               ))}
             </div>}
             {isCommunityPickReview && <>

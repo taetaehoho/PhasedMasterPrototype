@@ -409,6 +409,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 **Change type:** consolidated Social phase at Phase 10.
 
 - Add public profiles, public activity, profile statistics, follow/unfollow state, and Community Picks together.
+- Give profiles with an explicitly linked X account one 44px external-link action beside the profile controls. It opens the canonical X profile in a new tab and is absent, without an empty placeholder, when no linked handle is provided. A Longshot handle alone never implies an X account.
 - Rank eligible Community entries from followed profiles ahead of unfollowed entries, rerank immediately when follow state changes, and preserve mixed-domain discovery rather than filtering the feed to followed profiles only.
 - Do not add a separate non-interactive Following badge to cards. Retain the shared interactive Follow/Following toggle in the card header above 720px; at 390px identity opens the public profile and that profile owns the Follow action so the compact card header can retain Share.
 - Use share action instead of location metadata.
