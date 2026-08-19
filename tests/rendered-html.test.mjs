@@ -527,6 +527,7 @@ test("desktop event chat keeps its composer visible below a scrolling feed", asy
 test("event chat uses the universal Phase 0 composer for signed-in and signed-out states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const sendIcon = await readFile(new URL("../public/assets/icons/longshot-icon-PaperPlaneRightFill.svg", import.meta.url), "utf8");
   const composer = sliceBetween(page, "function ChatComposer", "function EventChat");
   const chat = sliceBetween(page, "function EventChat", "type LiveLegProgress");
   const phaseZero = sliceBetween(page, "function DemoPhaseSpecimen", "function PhaseOverlayFoundation");
@@ -548,6 +549,8 @@ test("event chat uses the universal Phase 0 composer for signed-in and signed-ou
   assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 38px; height: 21px; \}/, "the GIF mark should retain the signed-in optical size");
   assert.match(css, /\.eventChat__tools--loggedOut > \.eventChat__send \{ width: 36px; height: 36px;[^}]*color: var\(--color-action-disabled-content\); \}/);
   assert.match(css, /\.eventChat__tools > \.eventChat__send \{[^}]*border: 0;[^}]*background: var\(--color-action-primary-bg\);[^}]*box-shadow: none;/, "the send disc should be a solid primary action without an outline or shadow");
+  assert.match(sendIcon, /viewBox="0 0 24\.994 27\.9944"/, "the composer should use the exact filled PaperPlaneRight export from Icon Library node 1:541");
+  assert.match(sendIcon, /M24\.994 13\.9807C24\.9949 14\.337/, "the composer send glyph must not regress to the older triangular silhouette");
 });
 
 test("desktop event breadcrumbs keep the shared 24px content gap", async () => {

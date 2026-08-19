@@ -613,7 +613,7 @@ function TopicIcon({ topic }: { topic: string }) {
   return maskedIcon("/assets/icons/longshot-icon-Star.svg");
 }
 
-const CANONICAL_ICON_REVISION = "20260805-3";
+const CANONICAL_ICON_REVISION = "20260819-4";
 
 function LibraryIcon({ name, className = "", rotate = 0 }: { name: string; className?: string; rotate?: number }) {
   const source = `/assets/icons/longshot-icon-${name}.svg?v=${CANONICAL_ICON_REVISION}`;
