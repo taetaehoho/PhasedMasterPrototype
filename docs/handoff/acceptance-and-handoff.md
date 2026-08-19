@@ -282,6 +282,7 @@ broadcasts move to Phase 4.
 
 ### Search foundation — Phase 11
 
+- Culture collection cards reveal their top-right category/topic chips for the first time in Phase 11. Those chips are absent in Phases 4–10 and remain absent in a one-card Culture lobby.
 - Search is completely absent before Phase 11.
 - Foundation covers the overlay, recent and suggested searches, canonical launched league/event/market/specific-contest/topic results, useful historical content, semantic icons, keyboard navigation, and useful no-result recovery.
 - Foundation results open typed concrete destinations: filtered league markets, a specific market or matchup, the specific contest in its lifecycle tab, or a filtered topic list.

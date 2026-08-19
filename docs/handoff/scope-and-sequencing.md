@@ -172,6 +172,7 @@ from the lobby.
 
 ### Phase 11 — Search foundation
 
+- Reveal Culture collection-card category/topic chips in multi-card lobbies now that Search makes the taxonomy useful for discovery; keep them hidden in Phases 4–10 and in a one-card Culture lobby.
 - Introduce the search bar and overlay, recent and suggested searches, and canonical results for content launched through Phase 11: NFL, games/events, markets, specific contests, topics, and aliases.
 - Provide semantic icons, useful no-result states, keyboard navigation, and focus behavior.
 - Include useful historical content with explicit Resolved/Settled non-actionable treatment and valid detail/results destinations.

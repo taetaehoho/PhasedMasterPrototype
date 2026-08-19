@@ -4893,9 +4893,9 @@ export default function Home() {
         ) : marketSection === "crypto" ? (
           <CryptoMarketExperience />
         ) : marketSection === "mentions" && mentionMarketsAvailable ? (
-          <MarketCollectionLobby section="mentions" markets={DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, availableMentionCount)} onOpenMarket={openDetailMarket} />
+          <MarketCollectionLobby section="mentions" markets={DETAIL_MARKETS.filter((market) => market.category === "Mention" && marketAvailable(market, demoPhase)).slice(0, availableMentionCount)} demoPhase={demoPhase} onOpenMarket={openDetailMarket} />
         ) : marketSection === "more" && cultureMarketsAvailable ? (
-          <MarketCollectionLobby section="more" markets={DETAIL_MARKETS.filter((market) => market.category === "More").slice(0, cultureMarketCount)} onOpenMarket={openDetailMarket} />
+          <MarketCollectionLobby section="more" markets={DETAIL_MARKETS.filter((market) => market.category === "More").slice(0, cultureMarketCount)} demoPhase={demoPhase} onOpenMarket={openDetailMarket} />
         ) : <>
         <SportsHeroBlock games={games} prebuilts={prebuilts} selected={slip} reasonFor={isLocked} onSelect={addSelection} onAddPrebuilt={addPrebuilt} onOpenGame={openSportsDetail} />
 
@@ -8878,8 +8878,9 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
 const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;
 const CULTURE_DEFAULT_PREVIEW_LIMIT = 3;
 const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;
+const SEARCH_FOUNDATION_PHASE = 11;
 
-function CollectionMarketCard({ market, selections = [], showTopic = true, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
+function CollectionMarketCard({ market, selections = [], showTopic = false, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
   const firstContract = market.contracts[0];
   const longLabelCandidates = market.contracts.slice(0, CULTURE_DEFAULT_PREVIEW_LIMIT);
   const hasLongPreviewLabel = longLabelCandidates.some((contract) => contract.label.trim().length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD);
@@ -8912,7 +8913,7 @@ function CollectionMarketCard({ market, selections = [], showTopic = true, onOpe
   );
 }
 
-function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "mentions" | "more"; markets: DetailMarket[]; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void }) {
+function MarketCollectionLobby({ section, markets, demoPhase, onOpenMarket }: { section: "mentions" | "more"; markets: DetailMarket[]; demoPhase: number; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void }) {
   const isMentions = section === "mentions";
   const isSingleMarket = markets.length === 1;
   return (
@@ -8923,7 +8924,7 @@ function MarketCollectionLobby({ section, markets, onOpenMarket }: { section: "m
         description={isMentions ? "Predict the words and phrases that get said." : "Markets on what’s new, noteworthy, and making headlines."}
       />
       <section className={`collectionGrid${isSingleMarket ? " collectionGrid--single collectionGrid--oneMarket" : markets.length === 2 ? " collectionGrid--twoCards" : ""}${isMentions ? "" : " collectionGrid--culture"}`} aria-label={`${isMentions ? "Mention" : "Culture"} market collection`}>
-        {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} showTopic={!isSingleMarket} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
+        {markets.map((market) => isMentions ? <MentionMarketCard key={market.id} market={market} onOpen={() => onOpenMarket(market.id)} onPick={(contractId) => onOpenMarket(market.id, { contractId, side: "yes" })} /> : <CollectionMarketCard key={market.id} market={market} showTopic={demoPhase >= SEARCH_FOUNDATION_PHASE && !isSingleMarket} onOpen={() => onOpenMarket(market.id)} onPick={(contractId, side) => onOpenMarket(market.id, { contractId, side })} />)}
       </section>
     </>
   );

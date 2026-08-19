@@ -241,12 +241,15 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.doesNotMatch(card, /<button[^>]*className="collectionCard__(?:more|overflow)"/, "the Culture overflow count should be supporting text, not a separate control");
   assert.match(page, /const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;/);
   assert.match(page, /const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;/);
+  assert.match(page, /const SEARCH_FOUNDATION_PHASE = 11;/);
   assert.match(card, /longLabelCandidates\.some\(\(contract\) => contract\.label\.trim\(\)\.length > CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD\)/);
   assert.match(card, /const previewLimit = hasLongPreviewLabel \? CULTURE_LONG_LABEL_PREVIEW_LIMIT : CULTURE_DEFAULT_PREVIEW_LIMIT;/);
   assert.match(card, /market\.contracts\.length === 1 \? " collectionContractActions--binary" : ` collectionContractActions--multi\$\{hasLongPreviewLabel \? " collectionContractActions--longLabels" : ""\}`/);
   assert.match(card, /\{showTopic && <span className="marketTopicTag">/, "Culture topic chips should be optional in contexts where the category is already clear");
   assert.match(lobby, /<CollectionMarketCard[\s\S]*?onPick=\{\(contractId, side\) => onOpenMarket\(market\.id, \{ contractId, side \}\)\}/);
-  assert.match(lobby, /<CollectionMarketCard[^>]*showTopic=\{!isSingleMarket\}/, "a one-card Culture lobby should not repeat its sole topic in a chip");
+  assert.match(lobby, /<CollectionMarketCard[^>]*showTopic=\{demoPhase >= SEARCH_FOUNDATION_PHASE && !isSingleMarket\}/, "Culture category chips should remain hidden until Search and stay absent in a one-card lobby");
+  assert.match(page, /<MarketCollectionLobby section="more"[\s\S]{0,320}demoPhase=\{demoPhase\}/, "The shipping Culture lobby should receive the cumulative phase gate");
+  assert.match(card, /showTopic = false/, "Culture cards should fail closed when a caller does not provide the Search-phase topic gate");
   assert.match(lobby, /className=\{`collectionGrid\$\{isSingleMarket \? " collectionGrid--single collectionGrid--oneMarket" : markets\.length === 2 \? " collectionGrid--twoCards" : ""\}\$\{isMentions \? "" : " collectionGrid--culture"\}`\}/);
   assert.match(css, /\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/);
   assert.match(css, /\.collectionCard__copy > span \{ margin-top: 8px;/, "Culture card titles and subtitles should use the compact 8px gap");
