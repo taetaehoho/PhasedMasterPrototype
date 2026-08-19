@@ -4,7 +4,7 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 
 ## Candidate boundary
 
-- Verified Phase 10 application boundary: `a0c93921` (`Complete Phase 10 engineering handoff`)
+- Verified application boundary: `ae4d2a29` (`Preserve combos in market activity`)
 - Tracking branch: `origin/codex/transaction-history-review-20260816`
 - Remote: `https://github.com/kia-xyz/PhasedMasterPrototype.git`
 - Published prototype: https://longshot-sports-markets.kia1400.chatgpt.site/?phase=10
@@ -25,7 +25,7 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - The Phase 10 contract now separates resolved product behavior from production integration: authoritative Social APIs, persistence rollback, pagination, stable IDs, and live market-driven revalidation are engineering wiring, not open product decisions.
 - Culture-card category/topic chips stay hidden through Phase 10 and first appear with Search foundation in Phase 11.
 - Phase 13 introduces a public, market-specific Culture and Mentions prediction feed immediately above Chat on market detail pages.
-- Activity rows identify who predicted which outcome and side while omitting private stake and payout information.
+- Activity preserves the authored public entry shape: singles show one outcome/side, while combos show their derived pick count and multiplier plus every outcome/side inline, following the existing Crypto activity contract without exposing private stake or payout information.
 - The new phase opens directly on a Culture market for review; NHL, NBA, Advanced search, Popular players, Your updates, and the final audit move to Phases 14–19 without leaking future inventory backward.
 - Search intentionally keeps the same inventory in Phase 13, then adds NHL in Phase 14 and NBA in Phase 15.
 
@@ -36,7 +36,8 @@ This is the current GitHub-preparation record for `codex/transaction-history-rev
 - [x] Production build passed; the existing large-chunk warning remains informational.
 - [x] Full release suite passed: **385 tests passed, 0 failed**.
 - [x] Desktop, responsive 768px, and mobile 390px browser review passed for feed diversity/ranking, profile routing, follower totals, tab keyboard behavior, connection-list scroll completion, modal focus entry/trap/return, and horizontal overflow.
-- [x] The verified Phase 10 application boundary is committed at `a0c93921`.
+- [x] The long-string Moderna Activity feed was reviewed with one 3-pick combo, one single, and one 2-pick combo at desktop and 390px; every selection remained inline and horizontal overflow stayed at zero.
+- [x] The verified application boundary is committed at `ae4d2a29`.
 - [x] GitHub remote and tracking branch are configured.
 - [ ] The local commits represented by this final handoff boundary have not been pushed to GitHub.
 - [ ] No pull request has been opened.
