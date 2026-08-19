@@ -11729,7 +11729,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Tail & fade feed */
-.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
@@ -11750,7 +11750,9 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeEmpty .secondaryButton { margin-top: 8px; }
 
 .feedCard {
-  align-self: start;
+  /* Keep paired Community pick cards the same height; the footer remains pinned
+     to the bottom through its existing auto top margin. */
+  align-self: stretch;
   padding: 16px;
   display: flex;
   flex-direction: column;

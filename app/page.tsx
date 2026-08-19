@@ -6135,7 +6135,7 @@ function Slip({
      more. See the notice site below for why the order runs composition, then
      leg, then price. */
   const topSlipWarning = [
-    crossesProductVerticals && { id: "cross-vertical", title: "Picks can’t be combined", body: "Create separate entries by market type." },
+    crossesProductVerticals && { id: "cross-vertical", title: "These picks can’t be combined", body: `${slipVerticals.join(" and ")} picks need separate entries.` },
     cryptoWindowShapeConflict && { id: "crypto-window-shape", title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window. Remove one to continue." },
     spansGames && { id: "one-game", title: "One game per combo", body: "Remove picks until they’re all from the same game." },
     showsConflict && { id: "cannot-combine", title: "These picks can’t be combined", body: "Keep one and remove the rest." },
@@ -6143,7 +6143,7 @@ function Slip({
     demoState === "price-unavailable" && { id: "price-unavailable", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly." },
     needsPriceAcceptance && { id: "price-changed", title: "Your price changed", body: "Accept the new multiplier to submit." },
   ].find(Boolean) as { id: string; title: string; body: string } | undefined;
-  const highlightsPairConflict = topSlipWarning?.id === "cannot-combine" || topSlipWarning?.id === "crypto-window-shape";
+  const highlightsConflictingSelections = topSlipWarning?.id === "cannot-combine" || topSlipWarning?.id === "crypto-window-shape" || topSlipWarning?.id === "cross-vertical";
   // Repricing and submitting are the same thing to the footer: work is in flight
   // and the button is the one place that says so. Logged out, the button is a
   // sign-up prompt and no provider work is running behind it.
@@ -6212,9 +6212,10 @@ function Slip({
               </div>}
               {groupSelections.map((selection) => {
               const isAffected = affectedSelection?.id === selection.id;
-              // Yellow rings identify only the exact pair named by the visible notice.
-              // Cross-market composition is a slip-level problem, so no single vertical is singled out.
-              const isConflicting = highlightsPairConflict && (conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
+              // Yellow rings identify every pick involved in the visible conflict.
+              // A cross-category entry cannot proceed with any of its current picks,
+              // so each one receives the same warning treatment.
+              const isConflicting = highlightsConflictingSelections && (topSlipWarning?.id === "cross-vertical" || conflictPick?.id === selection.id || conflictAgainst?.id === selection.id);
               const isSuspended = isAffected && demoState === "suspended";
               const stateClass = isConflicting ? " slipLeg--conflict" : isSuspended ? " slipLeg--suspended" : "";
               const legTitle = slipLegTitle(selection);
