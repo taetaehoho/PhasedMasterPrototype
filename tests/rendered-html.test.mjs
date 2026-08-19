@@ -259,9 +259,13 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
   assert.match(specimen, /function PhaseCultureLongLabelRuleSpecimen\(\)/);
-  assert.match(specimen, /id: "component-culture-long-labels",[\s\S]*?topic: "Basketball",[\s\S]*?tag: "Sports",/);
-  assert.match(specimen, /Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time\?/);
-  assert.match(specimen, /<strong>Aug 18 rule<\/strong><span>Over 28 characters: one full-width selector per row, maximum two shown\. Spaces and punctuation count\.<\/span>/);
+  assert.match(specimen, /DETAIL_MARKETS\.find\(\(item\) => item\.id === "more-moderna-events"\)/);
+  assert.match(page, /id: "more-moderna-events",[\s\S]*?title: "What Moderna-related events will occur by end of week\?"/);
+  assert.match(page, /id: "moderna-trump-post", label: "Will Donald Trump post on Truth Social or X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results\?"/);
+  assert.match(page, /id: "moderna-rfk-post", label: "Will Robert F\. Kennedy Jr\. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results\?"/);
+  assert.match(page, /id: "moderna-stock-friday", label: "Will Moderna’s stock price finish higher on Friday, August 21, than its previous market close\?"/);
+  assert.match(page, /id: "moderna-evening-news"[\s\S]*?id: "moderna-more-data"/, "the long-string market should exercise five independently resolving outcomes");
+  assert.match(specimen, /<strong>Long-string market<\/strong><span>Over 28 characters: one full-width selector per row, maximum two shown\. Spaces and punctuation count\.<\/span>/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
   assert.match(css, /\.collectionContractActions--multi \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*pointer-events: none;/);
   assert.match(css, /\.collectionContractActions--multi\.collectionContractActions--longLabels \{ grid-template-columns: minmax\(0, 1fr\); \}/, "long Culture labels should move the card's selectors onto one full-width rail");
@@ -2394,9 +2398,9 @@ test("the Culture lobby demo control exposes every supported visible-card count"
   const phaseFourSelection = sliceBetween(phaseSelection, "else if (nextPhase === 4)", "else if (nextPhase === 5)");
   const openDetailMarket = sliceBetween(page, "const openDetailMarket", "const openSportsDetail");
 
-  assert.match(page, /type CultureMarketCount = 0 \| 1 \| 2 \| 3 \| 4;/);
-  assert.match(page, /const CULTURE_MARKET_COUNTS:[\s\S]*?count: 0[\s\S]*?count: 1[\s\S]*?count: 2[\s\S]*?count: 3[\s\S]*?count: 4/);
-  assert.match(page, /useState<CultureMarketCount>\(4\)/, "the shipping Culture lobby should still default to all four markets");
+  assert.match(page, /type CultureMarketCount = 0 \| 1 \| 2 \| 3 \| 4 \| 5;/);
+  assert.match(page, /const CULTURE_MARKET_COUNTS:[\s\S]*?count: 0[\s\S]*?count: 1[\s\S]*?count: 2[\s\S]*?count: 3[\s\S]*?count: 4[\s\S]*?count: 5/);
+  assert.match(page, /useState<CultureMarketCount>\(5\)/, "the shipping Culture lobby should default to all five markets");
   assert.match(page, /const cultureMarketsAvailable = demoPhase >= 4 && cultureMarketCount > 0;/, "Culture navigation must require at least one open market");
   assert.match(page, /market\.category === "More"\)\.slice\(0, cultureMarketCount\)/, "the review control must limit only the rendered Culture collection");
   assert.match(phaseFourSelection, /setActivePage\("Markets"\);\s*setMarketSection\(cultureMarketCount > 0 \? "more" : availableMentionCount > 0 \? "mentions" : "crypto"\);/, "selecting Phase 4 should land on Culture only when inventory exists");
@@ -2410,7 +2414,7 @@ test("the Culture lobby demo control exposes every supported visible-card count"
   assert.match(controls, /Available Culture markets/);
   assert.match(controls, /id="demo-culture-market-count"/);
   assert.match(controls, /onCultureMarketCount\(CULTURE_MARKET_COUNTS\[Number\(event\.target\.value\)\]\?\.count \?\? 0\)/);
-  assert.match(css, /\.mentionMarketSlider--culture \.mentionMarketSlider__labels \{ grid-template-columns: repeat\(5, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /\.mentionMarketSlider--culture \.mentionMarketSlider__labels \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); \}/);
 });
 
 test("Phases 1 through 5 use the flat desktop navigation and gate future destinations", async () => {

@@ -172,7 +172,7 @@ type SportsDemoAuthState = "logged-in" | "logged-out";
 type InviteDemoState = "has-invites" | "no-invites";
 type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-changed" | "suspended" | "repricing";
 type PhaseFiveMentionState = "none" | "one" | "two" | "overflow";
-type CultureMarketCount = 0 | 1 | 2 | 3 | 4;
+type CultureMarketCount = 0 | 1 | 2 | 3 | 4 | 5;
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
 type MoreDemoMarketState = "scheduled" | "resolved";
 type XLinkState = "unlinked" | "linked";
@@ -214,6 +214,7 @@ const CULTURE_MARKET_COUNTS: Array<{ count: CultureMarketCount; label: string; s
   { count: 2, label: "2", summary: "Two Culture markets are visible in the lobby." },
   { count: 3, label: "3", summary: "Three Culture markets are visible in the lobby." },
   { count: 4, label: "4", summary: "All four Culture markets are visible in the lobby." },
+  { count: 5, label: "5", summary: "All five Culture markets are visible in the lobby, including the long-string Moderna fixture." },
 ];
 
 const LINKED_X_ACCOUNT = {
@@ -1534,6 +1535,32 @@ const DETAIL_MARKETS: DetailMarket[] = [
     contracts: [{ id: "ai-model-launch", label: "Flagship model launches", chance: 60, yes: 1.68, no: 2.14, volume: "$1.1M" }],
     rules: ["Resolves Yes if a major AI company makes a new flagship model generally available before the deadline.", "Private previews, waitlists, and research papers do not qualify."],
     context: "Several labs have teased updated model families, but none has confirmed a general-availability date.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "more-moderna-events",
+    category: "More",
+    topic: "Culture",
+    tag: "Health and science",
+    title: "What Moderna-related events will occur by end of week?",
+    description: "Moderna announced positive Phase 3 results for a personalized cancer vaccine. Predict who will discuss the results and what will happen next.",
+    closes: "Aug 23 • 11pm CT",
+    resolvedDate: "Aug 23, 2026",
+    volume: "$486K volume",
+    image: { src: "/assets/markets/culture-thumb-technology.jpg", alt: "Abstract blue scientific and digital architecture" },
+    contracts: [
+      { id: "moderna-trump-post", label: "Will Donald Trump post on Truth Social or X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chance: 22, yes: 4.55, no: 1.09, volume: "$118K" },
+      { id: "moderna-rfk-post", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chance: 22, yes: 4.55, no: 1.09, volume: "$104K" },
+      { id: "moderna-stock-friday", label: "Will Moderna’s stock price finish higher on Friday, August 21, than its previous market close?", chance: 53, yes: 1.89, no: 1.89, volume: "$96K" },
+      { id: "moderna-evening-news", label: "Will a major U.S. broadcast network lead an evening news segment with Moderna’s personalized cancer vaccine trial results?", chance: 31, yes: 3.23, no: 1.45, volume: "$89K" },
+      { id: "moderna-more-data", label: "Will Moderna publish additional efficacy or safety details for the Phase 3 individualized neoantigen therapy trial before the deadline?", chance: 38, yes: 2.63, no: 1.61, volume: "$79K" },
+    ],
+    rules: [
+      "Each outcome resolves independently using the named public account, official market close, network broadcast, or company publication described in that outcome.",
+      "Reposts, quoted third-party posts, previews, and unaired promotional clips do not qualify unless the outcome explicitly names them.",
+      "The relevant public post, closing-price record, broadcast archive, or Moderna publication must be timestamped before the deadline.",
+    ],
+    context: "This market intentionally uses sentence-length outcomes to validate wrapping, selector height, activity rows, slips, and small-screen behavior.",
     resolutionSource: "Longshot",
   },
   {
@@ -3450,7 +3477,7 @@ export default function Home() {
   const [inviteDemoState, setInviteDemoState] = useState<InviteDemoState>("has-invites");
   const [slipDemoState, setSlipDemoState] = useState<SlipDemoState>("normal");
   const [phaseFiveMentionState, setPhaseFiveMentionState] = useState<PhaseFiveMentionState>("overflow");
-  const [cultureMarketCount, setCultureMarketCount] = useState<CultureMarketCount>(4);
+  const [cultureMarketCount, setCultureMarketCount] = useState<CultureMarketCount>(5);
   const [mentionDemoCallState, setMentionDemoCallState] = useState<MentionDemoCallState>("scheduled");
   const [mentionEntryDemoState, setMentionEntryDemoState] = useState<SportsDemoEntryState>("placed");
   const [moreDemoMarketState, setMoreDemoMarketState] = useState<MoreDemoMarketState>("scheduled");
@@ -10255,6 +10282,7 @@ function MentionReviewExplanation({ market, contract }: { market: DetailMarket; 
 const CULTURE_SELECTION_ARTWORK: Record<string, string> = {
   "more-bieber-baby": "/assets/markets/culture-thumb-family.jpg",
   "more-ai-model-release": "/assets/markets/culture-thumb-technology.jpg",
+  "more-moderna-events": "/assets/markets/culture-thumb-technology.jpg",
   "more-city-record": "/assets/markets/culture-thumb-chicago.jpg",
   "award-1": "/assets/markets/film-poster-north-star.jpg",
   "award-2": "/assets/markets/film-poster-afterlight.jpg",
@@ -14984,25 +15012,10 @@ function PhaseMarketCardSpecimen({ section, variant, singleMarket = false }: { s
 }
 
 function PhaseCultureLongLabelRuleSpecimen() {
-  const sourceMarket = phaseMarketFor("more", "multi");
-  const market: DetailMarket = {
-    ...sourceMarket,
-    id: "component-culture-long-labels",
-    topic: "Basketball",
-    tag: "Sports",
-    title: "What WNBA-related events will occur by end of week?",
-    description: "A current sentence-length market used to review the Aug 18 selector layout rule.",
-    closes: "Aug 23 • 11pm ET",
-    contracts: [
-      { ...sourceMarket.contracts[0], id: "component-enes-kanter-x", label: "Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time?" },
-      { ...sourceMarket.contracts[1], id: "component-wnba-format", label: "Will the WNBA announce format changes?" },
-      { ...sourceMarket.contracts[2], id: "component-nba-alumni", label: "Will a third NBA alum join the debate?" },
-      ...sourceMarket.contracts.slice(3),
-    ],
-  };
+  const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events") ?? phaseMarketFor("more", "multi");
   const [selections, setSelections] = useState<TradeSelection[]>([]);
   return <div className="phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-more phaseActualComponent--market-card-long-label">
-    <p className="phaseMarketRuleNote"><strong>Aug 18 rule</strong><span>Over 28 characters: one full-width selector per row, maximum two shown. Spaces and punctuation count.</span></p>
+    <p className="phaseMarketRuleNote"><strong>Long-string market</strong><span>Over 28 characters: one full-width selector per row, maximum two shown. Spaces and punctuation count.</span></p>
     <CollectionMarketCard
       market={market}
       selections={selections}
@@ -17432,7 +17445,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
-    {actualCard("Culture selector · Aug 18 long-label rule", <PhaseCultureLongLabelRuleSpecimen />, "The additive long-label Culture specimen. It keeps the original short-label multi-outcome specimen intact and demonstrates the one-button-per-row threshold with the current 71-character option.")}
+    {actualCard("Culture selector · long-string market", <PhaseCultureLongLabelRuleSpecimen />, "The shipping Moderna multi-outcome market keeps the original short-label specimen intact and demonstrates the one-button-per-row threshold with sentence-length outcomes.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
     {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}
