@@ -14840,6 +14840,35 @@ function PhaseMarketCardSpecimen({ section, variant, singleMarket = false }: { s
     : <div className={`phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-${section}`}>{card}</div>;
 }
 
+function PhaseCultureLongLabelRuleSpecimen() {
+  const sourceMarket = phaseMarketFor("more", "multi");
+  const market: DetailMarket = {
+    ...sourceMarket,
+    id: "component-culture-long-labels",
+    topic: "Culture",
+    tag: "Culture",
+    title: "What WNBA-related events will occur by end of week?",
+    description: "A current sentence-length Culture market used to review the Aug 18 selector layout rule.",
+    closes: "Aug 23 • 11pm ET",
+    contracts: [
+      { ...sourceMarket.contracts[0], id: "component-enes-kanter-x", label: "Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time?" },
+      { ...sourceMarket.contracts[1], id: "component-wnba-format", label: "Will the WNBA announce format changes?" },
+      { ...sourceMarket.contracts[2], id: "component-nba-alumni", label: "Will a third NBA alum join the debate?" },
+      ...sourceMarket.contracts.slice(3),
+    ],
+  };
+  const [selections, setSelections] = useState<TradeSelection[]>([]);
+  return <div className="phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-more phaseActualComponent--market-card-long-label">
+    <p className="phaseMarketRuleNote"><strong>Aug 18 rule</strong><span>Over 28 characters: one full-width selector per row. Spaces and punctuation count.</span></p>
+    <CollectionMarketCard
+      market={market}
+      selections={selections}
+      onOpen={() => {}}
+      onPick={(contractId, side) => setSelections((current) => nextTradeSelections(current, { marketId: market.id, contractId, side }))}
+    />
+  </div>;
+}
+
 function PhaseMarketHeaderSpecimen({ section }: { section: "mentions" | "more" }) {
   const [state, setState] = useState<MarketLifecycle>(() => initialComponentState(MARKET_HEADER_LIFECYCLES[section], "scheduled"));
   const market = { ...phaseMarketFor(section, "multi"), lifecycle: state };
@@ -17252,6 +17281,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
+    {actualCard("Culture selector · Aug 18 long-label rule", <PhaseCultureLongLabelRuleSpecimen />, "The additive long-label Culture specimen. It keeps the original short-label multi-outcome specimen intact and demonstrates the one-button-per-row threshold with the current 71-character option.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
     {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}

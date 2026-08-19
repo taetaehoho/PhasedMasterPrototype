@@ -251,6 +251,9 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.match(css, /\.collectionCard__head \{ display: flex; align-items: flex-start;/, "Culture topic chips should align to the top edge of the market identity");
   assert.match(specimen, /nextTradeSelections\(current, \{ marketId: market\.id, contractId, side \}\)/);
   assert.match(specimen, /<CollectionMarketCard market=\{market\} selections=\{selections\}/);
+  assert.match(specimen, /function PhaseCultureLongLabelRuleSpecimen\(\)/);
+  assert.match(specimen, /Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time\?/);
+  assert.match(specimen, /<strong>Aug 18 rule<\/strong><span>Over 28 characters: one full-width selector per row\. Spaces and punctuation count\.<\/span>/);
   assert.match(css, /\.collectionContractAction \{[\s\S]*?height: 44px;[\s\S]*?min-height: 44px;[\s\S]*?flex-direction: row;[\s\S]*?border-radius: var\(--radius-pill\);/);
   assert.match(css, /\.collectionContractActions--multi \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*pointer-events: none;/);
   assert.match(css, /\.collectionContractActions--multi\.collectionContractActions--longLabels \{ grid-template-columns: minmax\(0, 1fr\); \}/, "long Culture labels should move the card's selectors onto one full-width rail");
@@ -266,6 +269,7 @@ test("Culture collection cards reuse the shared outcome selector without nested 
   assert.doesNotMatch(css, /\.collectionContractAction > strong \{[^}]*(?:color|font-size|font-weight):/);
   assert.match(css, /\.collectionCard__open::after \{ content: ""; position: absolute; inset: 0;/);
   assert.match(css, /\.phaseActualComponent--market-card > \.collectionCard \{ width: 100%; height: 100%; \}/);
+  assert.match(css, /\.phaseActualComponent--market-card-long-label \{ max-width: 640px; display: flex; flex-direction: column; gap: 12px; \}/);
   assert.match(css, /\.collectionGrid--culture \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*\}/);
   assert.match(css, /\.collectionGrid--culture\.collectionGrid--single \{\s*grid-template-columns: minmax\(0, 1fr\);\s*\}/, "a single Culture card must override the ordinary two-column Culture grid");
   assert.match(css, /\.collectionGrid--oneMarket \.collectionCard \{\s*min-height: 0;\s*height: auto;/);

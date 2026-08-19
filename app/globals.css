@@ -7206,6 +7206,20 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--market-card-more { min-height: 272px; }
 .phaseActualComponent--market-card > .mentionCollectionCard,
 .phaseActualComponent--market-card > .collectionCard { width: 100%; height: 100%; }
+.phaseActualComponent--market-card-long-label { max-width: 640px; display: flex; flex-direction: column; gap: 12px; }
+.phaseActualComponent--market-card-long-label > .collectionCard { height: auto; }
+.phaseMarketRuleNote {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--color-border-strong);
+  background: var(--color-surface-base);
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.phaseMarketRuleNote > strong { color: var(--color-text-secondary); font-weight: 650; }
 .phaseActualComponent--market-main { width: 100%; max-width: 848px; }
 .phaseActualComponent--market-main.contractRows { margin-top: 0; }
 .phaseActualComponent--market-main > .relatedMarkets > div:last-child { margin-top: 0; }
