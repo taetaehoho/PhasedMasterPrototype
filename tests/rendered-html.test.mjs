@@ -2607,6 +2607,7 @@ test("Phase 6 restores the Markets parent and Phase 14 onward splits launched sp
   assert.match(css, /\.topNav__inner \{[\s\S]{0,300}flex-wrap: nowrap;/, "the desktop top navigation should stay on one row");
   assert.match(css, /@media \(max-width: 1500px\) \{[\s\S]{0,220}\.desktopNav \.navLink:nth-child\(n\+5\):nth-child\(-n\+7\) \{ display: none; \}/, "optional market sub-navigation should yield before Search at the intermediate desktop width");
   assert.doesNotMatch(css, /@media \(min-width: 1100px\) and \(max-width: 1500px\) \{[\s\S]{0,180}\.globalSearch,[\s\S]{0,80}\.depositMatchNav \{ display: none; \}/, "Search must remain available at the required 1440px desktop review width");
+  assert.match(css, /@media \(max-width: 1099px\) \{[\s\S]*?\.globalSearch \{ width: 44px; flex: none; margin-left: auto; margin-right: 0; \}/, "mobile Search must join the top-right action cluster rather than sit beside the left navigation");
   assert.match(css, /\.navLinkGroup--open::before \{[\s\S]{0,240}left: calc\(var\(--desktop-nav-gap\) \/ -2\);[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;/, "a leading hairline should sit before Markets");
   assert.match(css, /\.navSubLinks::after \{[\s\S]{0,180}width: 1px;[\s\S]{0,180}height: 24px;[\s\S]{0,180}background: var\(--color-border-default\);[\s\S]{0,80}opacity: \.45;/, "a trailing hairline should close the market categories");
   assert.match(css, /\.navSubLinks--closed \{[^}]*max-width: 0;[^}]*opacity: 0;/, "the separator must collapse with the Markets subnavigation");

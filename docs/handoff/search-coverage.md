@@ -72,7 +72,7 @@ The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen 
 
 ## Overlay interaction and review
 
-Search remains visible in the shared desktop header at the 1440px review width and compresses its optional navigation before the product moves to its compact shell. At responsive and mobile widths, the Search trigger is at least 44×44px.
+Search remains visible in the shared desktop header at the 1440px review width and compresses its optional navigation before the product moves to its compact shell. At responsive and mobile widths, the Search trigger is at least 44×44px and sits in the top-right action cluster immediately before account or authentication controls; the menu and Longshot wordmark remain grouped on the left.
 
 Opening Search moves focus to the field, locks background scrolling, and contains Tab/Shift+Tab within the overlay. Escape and the visible close action clear the query, close the overlay, and return focus to the invoking Search control. Result rows retain combobox/listbox active-descendant navigation: Arrow Up/Down changes the active row, Enter selects it, Arrow Right alone accepts a predictive completion, and Tab keeps its normal exit behavior.
 
