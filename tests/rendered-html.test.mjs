@@ -2781,7 +2781,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.feedCard--refreshed \{ animation: none; \}/);
   assert.match(css, /\.tailFadeList \{[^}]*align-items: start;/, "Community cards should keep their natural content height in the shared grid");
   assert.match(css, /\.feedCard \{[^}]*align-self: start;/, "Community cards should not stretch to match a taller adjacent card");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.followButton--sm \{ min-height: 44px; \}[\s\S]*?\.reactionChip \{ height: 44px;[\s\S]*?\.feedCopyButton \{ min-height: 44px; \}/, "Community card controls must provide 44px touch targets at tablet and mobile widths");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.followButton--sm \{ min-height: 44px; \}[\s\S]*?\.reactionChip \{[\s\S]*?height: 44px;[\s\S]*?\.reactionChip::before \{[\s\S]*?inset: 7px 0;[\s\S]*?\.feedCopyButton \{ min-height: 44px; \}/, "Community card controls must provide 44px touch targets while reactions retain a compact 30px painted pill");
+  assert.match(css, /\.feedShareMenu--header \{[\s\S]*?margin-right: -12px;[\s\S]*?\}/, "The mobile share glyph should align with the card's trailing content edge while retaining its 44px target");
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
   assert.match(css, /\.feedEntry__mark \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Non-sports Community entries should retain the same identity-mark footprint as sports");

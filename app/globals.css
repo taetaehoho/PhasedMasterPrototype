@@ -12081,9 +12081,35 @@ h1, h2, h3, p { margin: 0; }
    widths; expanded pseudo-elements alone do not provide a visible target. */
 @media (max-width: 900px) {
   .followButton--sm { min-height: 44px; }
-  .reactionChip { height: 44px; border-radius: 22px; }
+  /* Keep the required 44px touch target without visually inflating the
+     reaction pill beyond its compact 30px desktop geometry. */
+  .reactionChip {
+    position: relative;
+    height: 44px;
+    border-radius: 22px;
+    background: transparent;
+  }
+  .reactionChip::before {
+    content: "";
+    position: absolute;
+    inset: 7px 0;
+    z-index: 0;
+    border-radius: 15px;
+    background: var(--color-surface-subtle);
+    transition: background var(--motion-micro) var(--ease-standard);
+  }
+  .reactionChip:hover,
+  .reactionChip--mine { background: transparent; }
+  .reactionChip:hover::before,
+  .reactionChip--mine::before { background: var(--color-surface-inset); }
+  .reactionChip > * { position: relative; z-index: 1; }
   .reactionAdd { width: 44px; height: 44px; border-radius: 22px; }
   .feedCopyButton { min-height: 44px; }
+  .feedShareMenu--header {
+    /* The transparent half of the 44px hit target may extend into the card's
+       trailing padding so the 20px share glyph aligns with the content edge. */
+    margin-right: -12px;
+  }
   .feedShareMenu--header .sharePageTrigger { width: 44px; height: 44px; }
 }
 .reactionPicker {
