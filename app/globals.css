@@ -14205,8 +14205,12 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
   background: var(--color-surface-canvas);
   color: var(--color-text-primary);
+  font-family: var(--type-desktop-default-sm-font-family);
   font-size: var(--type-desktop-default-sm-font-size);
+  font-style: var(--type-desktop-default-sm-font-style);
+  font-weight: var(--type-desktop-default-sm-font-weight);
   line-height: var(--type-desktop-default-sm-line-height);
+  letter-spacing: var(--type-desktop-default-sm-letter-spacing);
   container-type: inline-size;
 }
 
@@ -14218,7 +14222,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .appendixFrame__banner { display: flex; justify-content: center; padding: var(--space-12) var(--space-24); background: #d92d20; }
-.appendixFrame__banner p { max-width: 1060px; font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixFrame__banner p { max-width: 1060px; font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
 .appendixFrame__banner u { text-underline-offset: 2px; }
 
 .appendixFrame__nav {
@@ -14235,8 +14239,8 @@ h1, h2, h3, p { margin: 0; }
 .appendixFrame__navLeft { gap: var(--space-32); min-width: 0; }
 .appendixFrame__navLinks { gap: var(--space-24); min-width: 0; overflow: hidden; }
 .appendixFrame__navRight { gap: var(--space-12); }
-.appendixFrame__balance { font-size: var(--type-desktop-default-sm-font-size); font-weight: 500; }
-.appendixFrame__addFunds { width: auto; min-height: 40px; padding: 0 var(--space-16); flex: 0 0 auto; gap: var(--space-8); border-radius: var(--radius-pill); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); }
+.appendixFrame__balance { font: var(--type-desktop-data-sm-font-style) var(--type-desktop-data-sm-font-weight) var(--type-desktop-data-sm-font-size)/var(--type-desktop-data-sm-line-height) var(--type-desktop-data-sm-font-family); letter-spacing: var(--type-desktop-data-sm-letter-spacing); }
+.appendixFrame__addFunds { width: auto; min-height: 40px; padding: 0 var(--space-16); flex: 0 0 auto; gap: var(--space-8); border-radius: var(--radius-pill); font: var(--type-desktop-emphasis-sm-font-style) var(--type-desktop-emphasis-sm-font-weight) var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--type-desktop-emphasis-sm-font-family); letter-spacing: var(--type-desktop-emphasis-sm-letter-spacing); }
 .appendixFrame__addFunds .libraryIcon { width: 16px; height: 16px; }
 .appendixFrame__avatar { flex: none; }
 
@@ -14245,7 +14249,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .appendixContest { padding: var(--space-32) var(--page-gutter) var(--space-48); }
-.appendixContest__back { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-md-font-size); line-height: var(--type-desktop-default-md-line-height); }
+.appendixContest__back { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-text-secondary); font: var(--type-desktop-default-md-font-style) var(--type-desktop-default-md-font-weight) var(--type-desktop-default-md-font-size)/var(--type-desktop-default-md-line-height) var(--type-desktop-default-md-font-family); letter-spacing: var(--type-desktop-default-md-letter-spacing); }
 
 .appendixContest__hero { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-24); }
 /* Production loads a per-contest hero from the pool-images API. The record keeps
@@ -14260,16 +14264,16 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--radius-12);
   background: #76b900;
 }
-.appendixContest__heroTile b { color: var(--color-text-inverse); font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+.appendixContest__heroTile b { color: var(--color-text-inverse); font-size: var(--type-desktop-emphasis-sm-font-size); font-weight: 800; letter-spacing: .02em; }
 .appendixContest__heroText { min-width: 0; flex: 1; }
-.appendixContest__heroText h3 { font-family: var(--type-desktop-heading-md-font-family); font-size: var(--type-desktop-heading-md-font-size); font-weight: var(--type-desktop-heading-md-font-weight); line-height: var(--type-desktop-heading-md-line-height); letter-spacing: var(--type-desktop-heading-md-letter-spacing); }
-.appendixContest__heroText p { margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixContest__heroText h3 { font-family: var(--type-desktop-heading-md-font-family); font-size: var(--type-desktop-heading-md-font-size); font-style: var(--type-desktop-heading-md-font-style); font-weight: var(--type-desktop-heading-md-font-weight); line-height: var(--type-desktop-heading-md-line-height); letter-spacing: var(--type-desktop-heading-md-letter-spacing); }
+.appendixContest__heroText p { margin-top: var(--space-4); color: var(--color-text-secondary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
 .appendixContest__share { flex: none; color: var(--color-icon-primary); font-size: 20px; }
 
 .appendixContest__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-24); margin-top: var(--space-32); }
 .appendixContest__stat { display: flex; flex-direction: column; gap: var(--space-4); }
-.appendixContest__stat strong { font-size: 22px; font-weight: 500; line-height: 28px; }
-.appendixContest__stat > span { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-tertiary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixContest__stat strong { font: var(--type-desktop-data-md-font-style) var(--type-desktop-data-md-font-weight) var(--type-desktop-data-md-font-size)/var(--type-desktop-data-md-line-height) var(--type-desktop-data-md-font-family); letter-spacing: var(--type-desktop-data-md-letter-spacing); }
+.appendixContest__stat > span { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-tertiary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
 /* Production dots the pool value to mark it as an estimate that can still grow. */
 .appendixContest__poolValue { text-decoration: underline dotted color-mix(in srgb, var(--color-text-primary) 40%, transparent); text-underline-offset: 5px; }
 .appendixContest__poolValue sup { font-size: .6em; vertical-align: super; }
@@ -14282,34 +14286,34 @@ h1, h2, h3, p { margin: 0; }
 @container (max-width: 860px) {
   .appendixContest__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .appendixContest__grid { grid-template-columns: minmax(0, 1fr); }
-  .appendixContest__heroText h3 { font-size: 24px; line-height: 30px; }
+  .appendixContest__heroText h3 { font: var(--type-mobile-heading-md-font-style) var(--type-mobile-heading-md-font-weight) var(--type-mobile-heading-md-font-size)/var(--type-mobile-heading-md-line-height) var(--type-mobile-heading-md-font-family); letter-spacing: var(--type-mobile-heading-md-letter-spacing); }
 }
 
 .appendixEntry { display: flex; flex-direction: column; }
 .appendixEntry__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-20); padding: var(--space-20) var(--space-16) var(--space-16); }
-.appendixEntry__head h4 { font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
-.appendixEntry__head > span { color: var(--color-text-secondary); font-size: 22px; font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; }
+.appendixEntry__head h4 { font: var(--type-desktop-heading-xs-font-style) var(--type-desktop-heading-xs-font-weight) var(--type-desktop-heading-xs-font-size)/var(--type-desktop-heading-xs-line-height) var(--type-desktop-heading-xs-font-family); letter-spacing: var(--type-desktop-heading-xs-letter-spacing); }
+.appendixEntry__head > span { color: var(--color-text-secondary); font: var(--type-desktop-data-md-font-style) var(--type-desktop-data-md-font-weight) var(--type-desktop-data-md-font-size)/var(--type-desktop-data-md-line-height) var(--type-desktop-data-md-font-family); letter-spacing: var(--type-desktop-data-md-letter-spacing); font-variant-numeric: tabular-nums; }
 
 .appendixEntry__row { display: grid; grid-template-columns: minmax(0, 1fr) 248px; align-items: center; gap: var(--space-16); min-height: 60px; padding: var(--space-8) var(--space-16); }
-.appendixEntry__label { font-size: var(--type-desktop-default-md-font-size); line-height: var(--type-desktop-default-md-line-height); }
+.appendixEntry__label { font: var(--type-desktop-default-md-font-style) var(--type-desktop-default-md-font-weight) var(--type-desktop-default-md-font-size)/var(--type-desktop-default-md-line-height) var(--type-desktop-default-md-font-family); letter-spacing: var(--type-desktop-default-md-letter-spacing); }
 .appendixEntry__choice { display: grid; grid-template-columns: repeat(2, 120px); gap: var(--space-8); }
 /* The production pair now uses the shared outcome-selector component and its
    complete default, hover, pressed, selected, focus, and disabled contract. */
 .outcomeSelector.appendixEntry__side { width: 100%; min-height: 44px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-8); background: var(--color-surface-subtle); }
 .outcomeSelector.appendixEntry__side:hover:not(:disabled) { background: var(--color-surface-inset); }
-.outcomeSelector.appendixEntry__side > span:not(.srOnly) { font-size: var(--tab-label-font-size); line-height: var(--tab-label-line-height); }
+.outcomeSelector.appendixEntry__side > span:not(.srOnly) { font: var(--type-desktop-emphasis-sm-font-style) var(--type-desktop-emphasis-sm-font-weight) var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--type-desktop-emphasis-sm-font-family); letter-spacing: var(--type-desktop-emphasis-sm-letter-spacing); }
 .outcomeSelector.appendixEntry__side--selected { background: var(--color-action-secondary-bg); }
 
 .appendixEntry__tiebreaker { display: flex; align-items: center; justify-content: space-between; gap: var(--space-20); margin-top: var(--space-20); padding: 0 var(--space-16); }
-.appendixEntry__tiebreakerTag { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-tertiary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
-.appendixEntry__tiebreaker strong { display: block; max-width: 420px; margin-top: var(--space-4); font-size: var(--type-desktop-default-md-font-size); font-weight: 600; line-height: 22px; }
-.appendixEntry__tiebreakerField { display: grid; place-items: center start; flex: none; width: 100px; height: 48px; padding: 0 var(--space-16); border: 1px solid var(--color-divider-default); border-radius: var(--radius-8); background: var(--color-surface-base); color: var(--color-text-disabled); font-size: var(--type-desktop-default-md-font-size); }
+.appendixEntry__tiebreakerTag { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-tertiary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
+.appendixEntry__tiebreaker strong { display: block; max-width: 420px; margin-top: var(--space-4); font: var(--type-desktop-emphasis-md-font-style) var(--type-desktop-emphasis-md-font-weight) var(--type-desktop-emphasis-md-font-size)/var(--type-desktop-emphasis-md-line-height) var(--type-desktop-emphasis-md-font-family); letter-spacing: var(--type-desktop-emphasis-md-letter-spacing); }
+.appendixEntry__tiebreakerField { display: grid; place-items: center start; flex: none; width: 100px; height: 48px; padding: 0 var(--space-16); border: 1px solid var(--color-divider-default); border-radius: var(--radius-8); background: var(--color-surface-base); color: var(--color-text-disabled); font: var(--type-desktop-default-md-font-style) var(--type-desktop-default-md-font-weight) var(--type-desktop-default-md-font-size)/var(--type-desktop-default-md-line-height) var(--type-desktop-default-md-font-family); letter-spacing: var(--type-desktop-default-md-letter-spacing); }
 
-.appendixEntry__cta { width: auto; max-width: none; flex: none; min-height: 44px; margin: var(--space-24) var(--space-16) var(--space-20); padding: 0 var(--space-20); gap: var(--space-8); border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); cursor: not-allowed; }
+.appendixEntry__cta { width: auto; max-width: none; flex: none; min-height: 44px; margin: var(--space-24) var(--space-16) var(--space-20); padding: 0 var(--space-20); gap: var(--space-8); border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); font: var(--type-desktop-emphasis-sm-font-style) var(--type-desktop-emphasis-sm-font-weight) var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--type-desktop-emphasis-sm-font-family); letter-spacing: var(--type-desktop-emphasis-sm-letter-spacing); cursor: not-allowed; }
 
 .appendixRules { overflow: hidden; }
 .appendixRules summary { min-height: 76px; }
-.appendixRules summary > span { font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
+.appendixRules summary > span { font: var(--type-desktop-heading-xs-font-style) var(--type-desktop-heading-xs-font-weight) var(--type-desktop-heading-xs-font-size)/var(--type-desktop-heading-xs-line-height) var(--type-desktop-heading-xs-font-family); letter-spacing: var(--type-desktop-heading-xs-letter-spacing); }
 
 @container (max-width: 560px) {
   .appendixEntry__row { grid-template-columns: minmax(0, 1fr); }
@@ -14323,44 +14327,44 @@ h1, h2, h3, p { margin: 0; }
 
 .appendixPanel__body { padding: var(--space-24); }
 .appendixPanel__body--placeholder { min-height: 220px; }
-.appendixPanel__loading { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-md-font-size); }
+.appendixPanel__loading { color: var(--color-text-tertiary); font: var(--type-desktop-default-md-font-style) var(--type-desktop-default-md-font-weight) var(--type-desktop-default-md-font-size)/var(--type-desktop-default-md-line-height) var(--type-desktop-default-md-font-family); letter-spacing: var(--type-desktop-default-md-letter-spacing); }
 
 .appendixPayout { display: grid; gap: var(--space-16); }
 .appendixPayout__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
-.appendixPayout__place { display: inline-flex; align-items: center; gap: var(--space-12); font-size: var(--type-desktop-default-md-font-size); line-height: var(--type-desktop-default-md-line-height); }
+.appendixPayout__place { display: inline-flex; align-items: center; gap: var(--space-12); font: var(--type-desktop-default-md-font-style) var(--type-desktop-default-md-font-weight) var(--type-desktop-default-md-font-size)/var(--type-desktop-default-md-line-height) var(--type-desktop-default-md-font-family); letter-spacing: var(--type-desktop-default-md-letter-spacing); }
 /* One TrophyFill mask, three tints. The mask paints from currentColor, so the
    rank colour is set on the icon itself and does not leak into the row label. */
 .appendixPayout__trophy { font-size: 20px; }
 .appendixPayout__trophy--gold { color: #e8b53a; }
 .appendixPayout__trophy--silver { color: #c3c9d1; }
 .appendixPayout__trophy--bronze { color: #c07b46; }
-.appendixPayout__row b { font-size: var(--type-desktop-default-md-font-size); font-weight: 500; }
+.appendixPayout__row b { font: var(--type-desktop-data-sm-font-style) var(--type-desktop-data-sm-font-weight) var(--type-desktop-data-sm-font-size)/var(--type-desktop-data-sm-line-height) var(--type-desktop-data-sm-font-family); letter-spacing: var(--type-desktop-data-sm-letter-spacing); }
 
 .appendixPerfect { display: flex; align-items: center; gap: var(--space-20); margin-top: var(--space-24); padding: var(--space-20); border-radius: var(--radius-16); background: var(--color-surface-raised); }
-.appendixPerfect strong { flex: none; color: var(--color-positive-content); font-family: var(--font-brand); font-size: 28px; font-weight: 600; line-height: 32px; }
-.appendixPerfect b { display: block; font-size: var(--type-desktop-default-md-font-size); font-weight: 600; line-height: 22px; }
-.appendixPerfect p { margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixPerfect strong { flex: none; color: var(--color-positive-content); font: var(--type-desktop-data-lg-font-style) var(--type-desktop-data-lg-font-weight) var(--type-desktop-data-lg-font-size)/var(--type-desktop-data-lg-line-height) var(--type-desktop-data-lg-font-family); letter-spacing: var(--type-desktop-data-lg-letter-spacing); }
+.appendixPerfect b { display: block; font: var(--type-desktop-emphasis-md-font-style) var(--type-desktop-emphasis-md-font-weight) var(--type-desktop-emphasis-md-font-size)/var(--type-desktop-emphasis-md-line-height) var(--type-desktop-emphasis-md-font-family); letter-spacing: var(--type-desktop-emphasis-md-letter-spacing); }
+.appendixPerfect p { margin-top: var(--space-4); color: var(--color-text-secondary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
 .appendixPerfect p b { display: inline; color: var(--color-text-primary); font-size: inherit; }
 
 .appendixPanel__body--chat { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-24); min-height: 320px; }
 .appendixChat__empty { display: grid; justify-items: center; gap: var(--space-8); margin: auto 0; color: var(--color-text-tertiary); }
 .appendixChat__empty .libraryIcon { font-size: 22px; }
-.appendixChat__empty strong { color: var(--color-text-primary); font-size: var(--type-desktop-default-md-font-size); font-weight: 600; }
-.appendixChat__empty p { font-size: var(--type-desktop-default-sm-font-size); }
-.appendixChat__composer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); height: 48px; padding: 0 var(--space-12) 0 var(--space-20); border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-tertiary); }
+.appendixChat__empty strong { color: var(--color-text-primary); font: var(--type-desktop-emphasis-md-font-style) var(--type-desktop-emphasis-md-font-weight) var(--type-desktop-emphasis-md-font-size)/var(--type-desktop-emphasis-md-line-height) var(--type-desktop-emphasis-md-font-family); letter-spacing: var(--type-desktop-emphasis-md-letter-spacing); }
+.appendixChat__empty p { font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
+.appendixChat__composer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); height: 48px; padding: 0 var(--space-12) 0 var(--space-20); border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-tertiary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
 .appendixChat__accessories { display: inline-flex; align-items: center; gap: var(--space-12); }
-.appendixChat__accessories i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
-.appendixChat__send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-icon-primary); font-size: 15px; }
+.appendixChat__accessories i { font-style: normal; font-size: var(--type-micro-font-size); font-weight: 700; line-height: var(--type-desktop-default-xs-line-height); letter-spacing: .04em; }
+.appendixChat__send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-icon-primary); font-size: var(--type-desktop-default-md-font-size); }
 
 .appendixTimeline { padding: var(--space-24); }
-.appendixTimeline h4 { font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
+.appendixTimeline h4 { font: var(--type-desktop-heading-xs-font-style) var(--type-desktop-heading-xs-font-weight) var(--type-desktop-heading-xs-font-size)/var(--type-desktop-heading-xs-line-height) var(--type-desktop-heading-xs-font-family); letter-spacing: var(--type-desktop-heading-xs-letter-spacing); }
 .appendixTimeline ol { margin-top: var(--space-20); }
 .appendixTimeline__step { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-16); padding-bottom: var(--space-24); }
 .appendixTimeline__step:last-child { padding-bottom: 0; }
 /* The connector is drawn from the marker down rather than as a shared spine, so
    a step can grow to two lines without the rule falling short of the next dot. */
 .appendixTimeline__step:not(:last-child)::before { content: ""; position: absolute; top: 30px; bottom: 6px; left: 13px; width: 1px; background: var(--color-divider-default); }
-.appendixTimeline__marker { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-pill); background: var(--color-surface-inset); color: var(--color-text-secondary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 600; }
+.appendixTimeline__marker { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-pill); background: var(--color-surface-inset); color: var(--color-text-secondary); font: var(--type-desktop-emphasis-xs-font-style) var(--type-desktop-emphasis-xs-font-weight) var(--type-desktop-emphasis-xs-font-size)/var(--type-desktop-emphasis-xs-line-height) var(--type-desktop-emphasis-xs-font-family); letter-spacing: var(--type-desktop-emphasis-xs-letter-spacing); }
 .appendixTimeline__step--current .appendixTimeline__marker { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
-.appendixTimeline__step strong { display: block; font-size: var(--type-desktop-default-md-font-size); font-weight: 600; line-height: 24px; }
-.appendixTimeline__step p { margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixTimeline__step strong { display: block; font: var(--type-desktop-emphasis-md-font-style) var(--type-desktop-emphasis-md-font-weight) var(--type-desktop-emphasis-md-font-size)/var(--type-desktop-emphasis-md-line-height) var(--type-desktop-emphasis-md-font-family); letter-spacing: var(--type-desktop-emphasis-md-letter-spacing); }
+.appendixTimeline__step p { margin-top: var(--space-4); color: var(--color-text-secondary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
