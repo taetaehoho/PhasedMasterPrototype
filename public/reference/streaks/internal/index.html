@@ -3828,7 +3828,9 @@
         return () => window.removeEventListener('scroll', onScroll);
       }, []);
 
-      const effectiveMode  = (streak === 0 || streak === 25) ? "normal" : mode;
+      const effectiveMode  = hasSubmittedPick
+        ? "locked"
+        : (streak === 0 || streak === 25) ? "normal" : mode;
       const modesDisabled  = streak === 0 || streak === 25;
       const streakLabel    = streak === 0 ? "Default" : streak === 25 ? "Complete" : `${streak} / 25`;
       const pct            = (streak / 25) * 100;
