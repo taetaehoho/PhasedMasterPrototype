@@ -2709,6 +2709,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__identityLine \{ min-height: 0; \}/, "Linked and unlinked mobile identities should share the same compact text-row height");
   assert.doesNotMatch(css, /\.portfolioViewer__identityLine--linked/, "The linked-X state should not reserve extra identity-row height");
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
+  assert.match(css, /\.portfolioViewer__chart \{[^}]*border-bottom: 1px solid var\(--divider\);/, "The Portfolio performance chart should use the darker shared divider below the graph");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__social \{[^}]*margin: 4px 0 0;[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\) auto;[^}]*gap: 8px;/, "The mobile profile actions should stay inside the viewport gutter with clear separation from the identity subtitle");
