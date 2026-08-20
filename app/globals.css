@@ -4482,7 +4482,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools > button:first-child { width: 38px; }
 .eventChat__tools > button:first-child .libraryIcon { width: 38px; height: 21px; }
 .eventChat__tools > .eventChat__send { width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); box-shadow: none; transition: background-color var(--motion-micro) var(--ease-standard); }
-.eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
+.eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
 .eventChat__tools > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
 .eventChat__composer--loggedOut {
