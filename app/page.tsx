@@ -6751,7 +6751,7 @@ const FEATURED_CONTEST_SETS: Array<[FeaturedContestSet, string]> = [
   ["outcast-roster", "Outcast + roster"],
 ];
 
-function ContestFeaturedCards({ featuredSet, showActions = true, card, onOpenContest }: { featuredSet: FeaturedContestSet; showActions?: boolean; card?: FeaturedContestCardVariant; onOpenContest?: () => void }) {
+function ContestFeaturedCards({ featuredSet, showActions = true, card, onOpenContest, onOpenCryptoContest }: { featuredSet: FeaturedContestSet; showActions?: boolean; card?: FeaturedContestCardVariant; onOpenContest?: () => void; onOpenCryptoContest?: () => void }) {
   // Mobile shortens the action to "View" with an arrow; the card's title already
   // says what is being viewed, so the word "contest" is only worth its width on
   // the wider layout.
@@ -6826,7 +6826,13 @@ function ContestFeaturedCards({ featuredSet, showActions = true, card, onOpenCon
       </>}
 
       {["crypto", "crypto-culture", "outcast-roster", "appendix"].includes(featuredSet) && <>
-      {["crypto", "crypto-culture", "appendix"].includes(featuredSet) && shows("crypto-prediction") && <article className="homeContestCard">
+      {["crypto", "crypto-culture", "appendix"].includes(featuredSet) && shows("crypto-prediction") && <article
+        className={featuredSet === "appendix" ? "homeContestCard homeContestCard--interactive" : "homeContestCard"}
+        role={featuredSet === "appendix" ? "link" : undefined}
+        tabIndex={featuredSet === "appendix" ? 0 : undefined}
+        onClick={featuredSet === "appendix" ? onOpenCryptoContest : undefined}
+        onKeyDown={featuredSet === "appendix" ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenCryptoContest?.(); } } : undefined}
+      >
         <div className="homeContestCard__header">
           <img className="homeContestCard__badge" src="/assets/contests/badge-btc-daily.png" alt="" />
           <div className="homeContestCard__titles">
@@ -6839,7 +6845,7 @@ function ContestFeaturedCards({ featuredSet, showActions = true, card, onOpenCon
         </div>
         <div className="homeContestCard__footer">
           <div className="homeContestCard__prize"><span>Closest prediction wins</span><strong>$125 credits</strong></div>
-          {showActions && <button type="button" className="homeContestCard__cta">{contestCta}</button>}
+          {showActions && <button type="button" className="homeContestCard__cta" onClick={featuredSet === "appendix" ? onOpenCryptoContest : undefined}>{contestCta}</button>}
         </div>
       </article>}
 
@@ -6945,7 +6951,7 @@ function ContestDirectoryRow({ contest, isLoggedOut, state }: { contest: Contest
   );
 }
 
-function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks, onOpenFeaturedContest }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet; searchTarget?: { id: string; state: ContestLobbyState } | null; onOpenStreaks?: () => void; onOpenFeaturedContest?: () => void }) {
+function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks, onOpenFeaturedContest, onOpenCryptoContest }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet; searchTarget?: { id: string; state: ContestLobbyState } | null; onOpenStreaks?: () => void; onOpenFeaturedContest?: () => void; onOpenCryptoContest?: () => void }) {
   const [state, setState] = useState<ContestLobbyState>(searchTarget?.state ?? "open");
   const visibleContests = CONTEST_LOBBY_ITEMS.filter((contest) => contest.state === state);
 
@@ -6971,7 +6977,7 @@ function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks, 
         <div className="contestLobbySection__head contestLobbySection__head--featured">
           <h1 id="contests-featured-title">Featured contests</h1>
         </div>
-        <ContestFeaturedCards featuredSet={featuredSet} onOpenContest={onOpenFeaturedContest} />
+        <ContestFeaturedCards featuredSet={featuredSet} onOpenContest={onOpenFeaturedContest} onOpenCryptoContest={onOpenCryptoContest} />
       </section>
 
       <section className={`contestLobbySection contestDirectory contestDirectory--${state}`} aria-labelledby="more-contests-title">
@@ -13072,7 +13078,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
 
 type AppendixContestPanel = "Prize payout" | "Leaderboard" | "Chat";
 type AppendixContestChoice = "Yes" | "No";
-type AppendixView = "contest" | "lobby" | "streaks";
+type AppendixView = "contest" | "crypto-dailies" | "lobby" | "streaks";
 
 const APPENDIX_CONTEST_SELECTIONS = [
   "Gaming",
@@ -13266,7 +13272,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
   const [view, setView] = useState<AppendixView>(() => {
     if (typeof window === "undefined") return "contest";
     const appendix = new URLSearchParams(window.location.search).get("appendix");
-    return appendix === "streaks-internal" ? "streaks" : appendix === "streaks" ? "lobby" : "contest";
+    return appendix === "streaks-internal" ? "streaks" : appendix === "crypto-dailies" ? "crypto-dailies" : appendix === "streaks" ? "lobby" : "contest";
   });
   const [panel, setPanel] = useState<AppendixContestPanel>("Prize payout");
   const [selections, setSelections] = useState<Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>>({});
@@ -13279,6 +13285,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
     const url = new URL(window.location.href);
     if (view === "lobby") url.searchParams.set("appendix", "streaks");
     else if (view === "streaks") url.searchParams.set("appendix", "streaks-internal");
+    else if (view === "crypto-dailies") url.searchParams.set("appendix", "crypto-dailies");
     else url.searchParams.delete("appendix");
     window.history.replaceState({}, "", url);
   }, [view]);
@@ -13288,6 +13295,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
       if (event.origin !== window.location.origin) return;
       if (event.data?.type === "longshot:open-contest-lobby") setView("lobby");
       if (event.data?.type === "longshot:open-featured-contest") setView("contest");
+      if (event.data?.type === "longshot:open-crypto-dailies") setView("crypto-dailies");
     };
     window.addEventListener("message", handleAppendixNavigation);
     return () => window.removeEventListener("message", handleAppendixNavigation);
@@ -13329,9 +13337,11 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
                 </div>
               </div>
             </header>
-            <main className="page contestsPage"><ContestsLobby isLoggedOut={false} featuredSet="appendix" onOpenStreaks={() => setView("streaks")} onOpenFeaturedContest={() => setView("contest")} /></main>
+            <main className="page contestsPage"><ContestsLobby isLoggedOut={false} featuredSet="appendix" onOpenStreaks={() => setView("streaks")} onOpenFeaturedContest={() => setView("contest")} onOpenCryptoContest={() => setView("crypto-dailies")} /></main>
           </div>
-        : <iframe ref={streaksFrameRef} className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" onLoad={syncStreaksDemoState} />}
+        : view === "crypto-dailies"
+          ? <iframe className="appendixCatalog__frame" src="/reference/crypto-dailies/index.html" title="Crypto Dailies contest page" />
+          : <iframe ref={streaksFrameRef} className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" onLoad={syncStreaksDemoState} />}
   </div>;
 }
 
