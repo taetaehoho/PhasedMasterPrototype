@@ -317,10 +317,11 @@ html.social-header-external .profile{display:none}
 .sp-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface-overlay);border-radius:12px;
   padding:4px;min-width:160px;z-index:40;display:none;box-shadow:0 8px 32px rgba(0,0,0,.45)}
 .sp-menu.open{display:block}
-.sp-menu button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;
+.sp-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:10px 14px;border-radius:8px;
   font:400 14px/20px Inter;color:var(--text-primary)}
 .sp-menu button:hover{background:var(--surface-subtle)}
 .sp-menu button.on{font-weight:600}
+.sp-menu-check{display:none;width:20px;height:20px;flex:none}
 .sp-range:hover{background:var(--surface-subtle)}
 .sp-range-scrim{display:none}
 .sp-chart{display:flex;flex-direction:column}
@@ -1351,7 +1352,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     padding:12px 16px max(20px,env(safe-area-inset-bottom));background:var(--surface-overlay);
     box-shadow:0 -12px 36px rgba(0,0,0,.42)}
   .sp-menu.open::before{content:"";display:block;width:40px;height:4px;margin:0 auto 12px;border-radius:999px;background:var(--text-tile-label)}
-  .sp-menu button{min-height:48px;padding:12px 14px;border-radius:12px;font-size:16px;line-height:24px}
+  .sp-menu button{min-height:56px;padding:12px 14px;border-radius:12px;font-size:16px;line-height:24px}
+  .sp-menu button.on .sp-menu-check{display:block}
   /* ---- mobile card reflow (Figma Mobile Portfolio, node 4002:3471) ----
      header, then body, then a spread metric row, then a full-width CTA.
      display:contents lifts .fid/.fmeta into the .fcard flex column so we can order them. */
@@ -1656,11 +1658,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="sp-head">
         <div><span class="k">Profit / Loss</span><span class="v">+$972.37</span></div>
         <button class="btn btn-lg sp-range js-range" onclick="toggleRangeMenu(this)"><span class="js-range-label">Last 7 days</span> <img class="ic" src="assets/figma/caret-down.svg" alt="" /></button>
-         <div class="sp-menu js-range-menu">
-           <button onclick="setPnlRange(this,'Last 24 hours')">Last 24 hours</button>
-           <button class="on" onclick="setPnlRange(this,'Last 7 days')">Last 7 days</button>
-           <button onclick="setPnlRange(this,'Last 30 days')">Last 30 days</button>
-           <button onclick="setPnlRange(this,'All time')">All time</button>
+         <div class="sp-menu js-range-menu" role="radiogroup" aria-label="Performance range">
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 24 hours')"><span>Last 24 hours</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button class="on" role="radio" aria-checked="true" onclick="setPnlRange(this,'Last 7 days')"><span>Last 7 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 30 days')"><span>Last 30 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'All time')"><span>All time</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
          </div>
          <button class="sp-range-scrim js-range-scrim" aria-label="Close date range menu" onclick="closeRangeMenus()"></button>
       </div>
@@ -3593,11 +3595,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
        <div class="sp-head">
          <div><span class="k">Profit / Loss</span><span class="v">+$972.37</span></div>
          <button class="btn btn-lg sp-range js-range" onclick="toggleRangeMenu(this)"><span class="js-range-label">Last 7 days</span> <img class="ic" src="assets/figma/caret-down.svg" alt="" /></button>
-         <div class="sp-menu js-range-menu">
-           <button onclick="setPnlRange(this,'Last 24 hours')">Last 24 hours</button>
-           <button class="on" onclick="setPnlRange(this,'Last 7 days')">Last 7 days</button>
-           <button onclick="setPnlRange(this,'Last 30 days')">Last 30 days</button>
-           <button onclick="setPnlRange(this,'All time')">All time</button>
+         <div class="sp-menu js-range-menu" role="radiogroup" aria-label="Performance range">
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 24 hours')"><span>Last 24 hours</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button class="on" role="radio" aria-checked="true" onclick="setPnlRange(this,'Last 7 days')"><span>Last 7 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 30 days')"><span>Last 30 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'All time')"><span>All time</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
          </div>
          <button class="sp-range-scrim js-range-scrim" aria-label="Close date range menu" onclick="closeRangeMenus()"></button>
        </div>
@@ -5918,7 +5920,11 @@ function setPnlRange(item,label){
     panel.querySelector('.js-range-label').textContent=label;
     panel.querySelector('.sp-head .v').textContent=r.v;
     const pl=panel.querySelector('.sum-chart polyline'); if(pl)pl.setAttribute('points',r.pts);
-    panel.querySelectorAll('.js-range-menu button').forEach(b=>b.classList.toggle('on',b.textContent===label));
+    panel.querySelectorAll('.js-range-menu button').forEach(b=>{
+      const selected=b.textContent.trim()===label;
+      b.classList.toggle('on',selected);
+      b.setAttribute('aria-checked',String(selected));
+    });
   });
   closeRangeMenus();
 }

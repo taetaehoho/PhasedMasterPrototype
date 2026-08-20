@@ -1905,6 +1905,9 @@ test("Popular player cards defer social-proof counts while retaining the upper-r
 test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
+  const cryptoDropdown = await readFile(new URL("../app/crypto/full/components/Dropdown.jsx", import.meta.url), "utf8");
+  const cryptoDropdownCss = await readFile(new URL("../app/crypto/full/components/Dropdown.module.css", import.meta.url), "utf8");
   const handoff = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
   const scope = await readFile(new URL("../docs/handoff/scope-and-sequencing.md", import.meta.url), "utf8");
   const foundation = sliceBetween(page, "function PhaseOverlayFoundation", "function LobbyIntro");
@@ -1913,7 +1916,7 @@ test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", asyn
   assert.match(foundation, /className="mobileSheet phaseOverlayFoundation__sheet"[\s\S]*?Universal bottom sheet/, "the mobile specimen must use the shared bottom-sheet shell");
   assert.match(foundation, /<MobileSheetHandle onDismiss=/, "the bottom sheet must use the universal grab handle");
   assert.match(foundation, /className="dialogActions"><button type="button" className="primaryButton"/, "the modal action must use the shared desktop dialog-button geometry");
-  assert.match(foundation, /phaseOverlayFoundation__sheetBody[\s\S]*?className="primaryButton"/, "the sheet action must use the shared full-width mobile button geometry");
+  assert.match(foundation, /phaseOverlayFoundation__choices" role="radiogroup"[\s\S]*?role="radio" aria-checked=\{sheetChoice === choice\}[\s\S]*?LibraryIcon name="Check"/, "Phase 0 must visibly document the universal single-choice sheet row");
   assert.doesNotMatch(foundation, /phaseSystemButton phaseSystemButton--primary[\s\S]*?>Done</, "overlay actions must not reuse the incomplete Phase 0 state-only swatch class");
   const universalButtonStyles = css.match(/\.primaryButton, \.secondaryButton \{[^}]+\}/)?.[0] ?? "";
   assert.match(universalButtonStyles, /font-family: var\(--font-ui\)/);
@@ -1927,7 +1930,13 @@ test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", asyn
   assert.doesNotMatch(sheet, /LibraryIcon name="X"/, "bottom sheets must not add a redundant close X");
   assert.match(handoff, /## Universal overlays[\s\S]*?### Modal[\s\S]*?### Bottom sheet/);
   assert.match(handoff, /focus enters and remains contained[\s\S]*?focus returns to the launcher/);
+  assert.match(handoff, /chooses exactly one value[\s\S]*?56px row[\s\S]*?Icon Library `Check` at 20px[\s\S]*?role="radiogroup"[\s\S]*?aria-checked/, "The universal bottom-sheet documentation must define selection geometry, iconography, and semantics");
   assert.match(scope, /Own modal and bottom-sheet shells as universal Phase 0 overlay components/);
+  assert.match(portfolio, /sp-menu js-range-menu" role="radiogroup" aria-label="Performance range"[\s\S]*?class="on" role="radio" aria-checked="true"[\s\S]*?sp-menu-check[\s\S]*?longshot-icon-Check\.svg/, "Portfolio range sheets must use the shared trailing Check selection row");
+  assert.match(portfolio, /@media \(max-width:768px\)\{[\s\S]*?\.sp-menu button\{min-height:56px;[\s\S]*?\.sp-menu button\.on \.sp-menu-check\{display:block\}/, "Portfolio choice sheets must use the universal mobile row height and selected-check treatment");
+  assert.match(cryptoDropdown, /sheetTitle && <p[\s\S]*?role="option"[\s\S]*?aria-selected=\{selected\}[\s\S]*?selected && <IconAsset name="Check" size=\{20\}/, "Crypto asset and timeframe sheets must share the titled selected-check pattern");
+  assert.doesNotMatch(cryptoDropdown, /sheetPlain/, "Mobile Crypto choice sheets must not retain a no-check exception");
+  assert.match(cryptoDropdownCss, /\.sheetItem \{[\s\S]*?min-height: 56px;/, "Crypto choice rows must share the universal 56px mobile geometry");
 });
 
 test("mobile customer pages keep one universal 32px content-to-footer gap", async () => {

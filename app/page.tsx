@@ -13005,6 +13005,7 @@ function DemoPhaseSpecimen() {
 function PhaseOverlayFoundation() {
   const [modalOpen, setModalOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetChoice, setSheetChoice] = useState("Last 7 days");
   const modalFocus = useBottomSheetFocus(modalOpen, () => setModalOpen(false));
   const sheetFocus = useBottomSheetFocus(sheetOpen, () => setSheetOpen(false));
 
@@ -13036,6 +13037,7 @@ function PhaseOverlayFoundation() {
             <div><dt>Dismiss</dt><dd>Handle · scrim · Escape</dd></div>
             <div><dt>Chrome</dt><dd>Grab handle · no X</dd></div>
             <div><dt>Insets</dt><dd>Safe-area aware</dd></div>
+            <div><dt>Single choice</dt><dd>Trailing Check</dd></div>
           </dl>
         </article>
       </div>
@@ -13051,7 +13053,13 @@ function PhaseOverlayFoundation() {
         <button type="button" className="dialogScrim" aria-label="Close foundation bottom sheet" onClick={() => setSheetOpen(false)} />
         <section ref={sheetFocus.ref} tabIndex={-1} className="mobileSheet phaseOverlayFoundation__sheet" role="dialog" aria-modal="true" aria-labelledby="foundation-sheet-title" onKeyDown={sheetFocus.onKeyDown}>
           <MobileSheetHandle onDismiss={() => setSheetOpen(false)} />
-          <div className="phaseOverlayFoundation__sheetBody"><h2 id="foundation-sheet-title">Universal bottom sheet</h2><p>Mobile disclosure uses the shared handle and never adds a redundant close X.</p><button type="button" className="primaryButton" onClick={() => setSheetOpen(false)}>Done</button></div>
+          <div className="phaseOverlayFoundation__sheetBody">
+            <h2 id="foundation-sheet-title">Universal bottom sheet</h2>
+            <p>Single-choice sheets use one trailing Check for the current value and dismiss after selection.</p>
+            <div className="phaseOverlayFoundation__choices" role="radiogroup" aria-label="Example time range">
+              {["Last 24 hours", "Last 7 days", "Last 30 days"].map((choice) => <button type="button" key={choice} role="radio" aria-checked={sheetChoice === choice} onClick={() => { setSheetChoice(choice); setSheetOpen(false); }}><span>{choice}</span>{sheetChoice === choice && <LibraryIcon name="Check" />}</button>)}
+            </div>
+          </div>
         </section>
       </div>}
     </section>

@@ -192,6 +192,7 @@ Modal and bottom-sheet shells are Phase 0 foundations. Product phases own the in
 - Bottom sheets never add a redundant top-right X. Dismissal belongs to the scrim, downward handle gesture, Escape/back behavior, and an explicit completion or cancel action when the task needs one.
 - The same focus contract applies: focus enters and remains contained, the page behind is inert to keyboard and scroll, and focus returns to the launcher on close.
 - Adjacent controls on one mobile toolbar use one disclosure model. If one filter opens a bottom sheet, peer filters use the same sheet family rather than mixing a portaled sheet with an inline absolute listbox.
+- A bottom sheet that chooses exactly one value uses the universal single-choice row: a full-width 56px row, label on the left, and the Icon Library `Check` at 20px on the right for the current value. The group exposes `role="radiogroup"`; every row exposes `role="radio"` and truthful `aria-checked`. Selecting a value commits it and dismisses the sheet. Do not substitute a radio circle, filled row, bold-only label, or missing indicator. Action sheets, multi-select sheets, detail sheets, and completion forms do not add this check because they are not single-choice controls.
 
 ## Live Mention audio
 

@@ -6639,6 +6639,10 @@ h1, h2, h3, p { margin: 0; }
 .phaseOverlayFoundation__sheetBody { max-height: calc(92dvh - 12px); padding: 12px 24px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; }
 .phaseOverlayFoundation__sheetBody h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; }
 .phaseOverlayFoundation__sheetBody p { margin: 12px 0 24px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.phaseOverlayFoundation__choices { display: grid; }
+.phaseOverlayFoundation__choices button { min-height: 56px; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 0; border-bottom: 1px solid var(--divider); background: transparent; color: var(--color-text-primary); font: 600 16px/24px var(--font-ui); text-align: left; cursor: pointer; }
+.phaseOverlayFoundation__choices button:last-child { border-bottom: 0; }
+.phaseOverlayFoundation__choices .libraryIcon { width: 20px; height: 20px; flex: none; }
 .phaseLobbyHeaderFoundation__preview,
 .phaseTabFoundation__preview { min-width: 0; padding: 20px 24px; border: 1px solid var(--divider); border-radius: var(--radius-16); background: var(--color-surface-canvas); }
 .phaseLobbyHeaderFoundation__label,

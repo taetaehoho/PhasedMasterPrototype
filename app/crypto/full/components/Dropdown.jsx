@@ -13,9 +13,11 @@ import IconAsset from "./IconAsset.jsx";
  * chart, matching the design-system sheet-tray pattern.
  *
  *   options, value, onChange, getKey, render(option), sheetTitle
- *   sheetPlain – mobile sheet with no title/check and right-aligned rows (assets)
+ *
+ * Every mobile single-choice sheet uses the universal title + trailing-check
+ * row contract, including asset and timeframe selection.
  */
-export default function Dropdown({ options, value, onChange, getKey, render, sheetTitle, sheetPlain }) {
+export default function Dropdown({ options, value, onChange, getKey, render, sheetTitle }) {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
   const ref = useRef(null);
@@ -61,7 +63,7 @@ export default function Dropdown({ options, value, onChange, getKey, render, she
 
       {isMobile ? (
         <Sheet open={open} onClose={() => setOpen(false)} ariaLabel={sheetTitle || "Select"}>
-          {!sheetPlain && sheetTitle && <p className={styles.sheetTitle}>{sheetTitle}</p>}
+          {sheetTitle && <p className={styles.sheetTitle}>{sheetTitle}</p>}
           <div className={styles.sheetList} role="listbox">
             {options.map((opt) => {
               const k = getKey(opt);
@@ -72,13 +74,11 @@ export default function Dropdown({ options, value, onChange, getKey, render, she
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className={`${styles.sheetItem} ${sheetPlain ? styles.sheetItemRight : ""} ${
-                    selected ? styles.sheetItemSelected : ""
-                  }`}
+                  className={`${styles.sheetItem} ${selected ? styles.sheetItemSelected : ""}`}
                   onClick={() => select(opt)}
                 >
                   <span className={styles.sheetItemContent}>{render(opt)}</span>
-                  {!sheetPlain && selected && <IconAsset name="Check" size={18} className={styles.sheetCheck} />}
+                  {selected && <IconAsset name="Check" size={20} className={styles.sheetCheck} />}
                 </button>
               );
             })}
