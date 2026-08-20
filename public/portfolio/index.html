@@ -7,9 +7,12 @@
 <script>
 const embeddedPortfolioParams=new URLSearchParams(location.search);
 const portfolioDemoPhase=Number(embeddedPortfolioParams.get('phase')||'19');
+const portfolioContentState=['empty-active','empty-resolved','empty-record'].includes(embeddedPortfolioParams.get('portfolioState'))?embeddedPortfolioParams.get('portfolioState'):'populated';
+document.documentElement.dataset.portfolioState=portfolioContentState;
 if(embeddedPortfolioParams.has('embed'))document.documentElement.classList.add('embed');
 if(embeddedPortfolioParams.has('socialHeader'))document.documentElement.classList.add('social-header-external');
 if(embeddedPortfolioParams.has('externalSummary'))document.documentElement.classList.add('summary-external');
+if(embeddedPortfolioParams.has('profile'))document.documentElement.classList.add('portfolio-public-profile');
 if(embeddedPortfolioParams.get('viewport')==='mobile')document.documentElement.classList.add('mobile-preview');
 if(embeddedPortfolioParams.get('viewport')==='responsive')document.documentElement.classList.add('responsive-preview','sidepanel-preview');
 if(embeddedPortfolioParams.get('viewport')==='desktop')document.documentElement.classList.add('desktop-preview','sidepanel-preview');
@@ -23,6 +26,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(Number(node.dataset.minPhase)>portfolioDemoPhase)node.dataset.phaseHidden='true';
   });
   portfolioPruneHiddenZeroOutcomeMetrics(document);
+  if(portfolioContentState==='empty-record'){
+    document.querySelectorAll('.sum-perf .sp-head .v').forEach(node=>node.textContent='+$0');
+    document.querySelectorAll('.sum-perf .sum-chart polyline').forEach(node=>node.setAttribute('points','1,70 299,70'));
+    document.querySelectorAll('.sum-perf .sp-stats').forEach(stats=>{
+      const values=stats.querySelectorAll('.v');
+      if(values[0])values[0].textContent='0';
+      if(values[1])values[1].textContent='—';
+      if(values[2])values[2].textContent='—';
+    });
+  }
   const profileName=embeddedPortfolioParams.get('profile');
   const profileHandle=embeddedPortfolioParams.get('handle');
   const profileAvatar=embeddedPortfolioParams.get('avatar');
@@ -54,7 +67,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   /* foundation — canonical values from Design System / Color via prototype-kit/tokens.css */
   --surface-canvas:#0C0C0E; --surface-base:#111215; --surface-raised:#16181C;
   --surface-subtle:#202228; --surface-inset:#2A2D32; --surface-overlay:#1A1B20; --surface-strong:#3A3D41;
-  --divider:#1A1B20; --border-subtle:#2A2D32; --border-strong:#3A3D41;
+  --divider:#1A1B20; --border-subtle:#2A2D32; --border-strong:#3A3D41; --color-border-focus:#F5F7FA;
   --text-primary:#F5F7FA; --text-secondary:#A8B0BC; --text-tertiary:#8F98A4;
   /* NEEDS DECISION: portfolio-frame grey drift — node uses #AFB5C0 (card subtitles), #BFC7D3 (leg time),
      #D6DCE9 (sidebar labels), #98A1AD (price-range open). Matched locally below; shared tokens stay canonical. */
@@ -121,7 +134,7 @@ html.specimen .card[data-specimen-hidden]{display:none}
 html:not(.specimen) .card[data-doc-only]{display:none}
 html.specimen.specimen-panel .wrap{display:none}
 html.specimen.specimen-panel .panel{position:static;width:100%;max-width:none;height:auto;
-  margin:0;transform:none;opacity:1;visibility:visible;box-shadow:none;border-radius:var(--r-16)}
+  margin:0;transform:none;opacity:1;visibility:visible;box-shadow:none;border-radius:var(--r-md)}
 html.specimen.specimen-panel .scrim{display:none}
 /* Share-card and toast overlays live in the document at all times; a specimen
    frames one component, so nothing else may paint over it. */
@@ -282,8 +295,8 @@ body.nav-collapsed .hamburger{display:flex}
 .profile{display:flex;align-items:center;gap:16px;padding:24px 0 18px}
 .profile-settings-link{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .profile-settings-link:hover .t-heading-sm{text-decoration:underline;text-decoration-color:var(--text-tertiary);text-underline-offset:4px}
-.profile-settings-link:focus-visible{outline:2px solid var(--brand-accent);outline-offset:4px;border-radius:var(--r-sm)}
-.profile .t-heading-sm{font-family:"Steradian",Inter,sans-serif;letter-spacing:-.02em}
+.profile-settings-link:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:4px;border-radius:var(--r-sm)}
+.profile .t-heading-sm{font-family:"Steradian",Inter,sans-serif;font-weight:500;letter-spacing:-.02em}
 .profile .pic{width:56px;height:56px;overflow:hidden;border-radius:var(--r-pill);background:linear-gradient(135deg,#ff7a3c,#ff4f8b);
   display:grid;place-items:center;font-weight:500;font-size:22px;color:#fff}
 .profile .pic img{width:100%;height:100%;display:block;object-fit:cover}
@@ -376,6 +389,7 @@ html.social-header-external .profile{display:none}
   background:var(--surface-overlay);transition:transform var(--motion-tab) cubic-bezier(.4,0,.2,1)}
 .catbar[data-cat-index="1"]::before{transform:translateX(calc(100% + var(--tab-track-gap)))}
 .catbar[data-cat-index="2"]::before{transform:translateX(calc(200% + var(--tab-track-gap) + var(--tab-track-gap)))}
+.catbar.catbar--empty{display:none}
 .catpill{position:relative;z-index:1;min-width:0;height:var(--tab-segmented-height);padding:0 16px;border-radius:var(--r-pill);
   font:var(--tab-label-weight) var(--tab-label-size)/var(--tab-label-line-height) Inter;
   background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -393,9 +407,23 @@ html.social-header-external .profile{display:none}
 
 /* ---------- entry cards ---------- */
 .cards{display:flex;flex-direction:column;gap:16px;padding-bottom:64px}
+.portfolio-empty{display:none;min-height:336px;padding:48px 24px;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:transparent;color:var(--text-secondary)}
+.portfolio-empty p{font-size:16px;line-height:24px}
+.portfolio-empty__actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px}
+.portfolio-empty .btn{background:var(--text-primary);color:var(--surface-canvas);border-color:transparent}
+html.portfolio-public-profile .portfolio-empty__self-copy,
+html.portfolio-public-profile .portfolio-empty__self-action{display:none}
+html[data-portfolio-state="empty-active"] #screen-active>.card,
+html[data-portfolio-state="empty-resolved"] #screen-resolved>.card,
+html[data-portfolio-state="empty-record"] #screen-active>.card,
+html[data-portfolio-state="empty-record"] #screen-resolved>.card{display:none!important}
+html[data-portfolio-state="empty-active"] #screen-active>.portfolio-empty,
+html[data-portfolio-state="empty-resolved"] #screen-resolved>.portfolio-empty,
+html[data-portfolio-state="empty-record"] #screen-active>.portfolio-empty,
+html[data-portfolio-state="empty-record"] #screen-resolved>.portfolio-empty{display:flex}
 .card{background:var(--surface-base);border-radius:var(--r-md);overflow:hidden;position:relative}
 .mobile-card-details-trigger{display:none;position:absolute;inset:0;z-index:2;border:0;border-radius:inherit;background:transparent;color:transparent;font-size:0;pointer-events:none}
-.mobile-card-details-trigger:focus-visible{outline:2px solid var(--text-primary);outline-offset:-3px}
+.mobile-card-details-trigger:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:-3px}
 html.mobile-preview .mobile-card-details-trigger{display:block}
 .card[data-demo]{display:none}
 .card.sv-hidden{display:none!important}
@@ -817,7 +845,7 @@ svg.wide{overflow:hidden}
 /* overflow indicator (Figma "+1 more"): plain text chip, no outline */
 .optchip.more{border:none;padding:0 4px;color:var(--text-tertiary)}
 button.optchip.more{cursor:pointer}
-button.optchip.more:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
+button.optchip.more:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:2px}
 
 /* live-focus strip (large btc summary) */
 .focus{border-top:1px solid var(--divider);display:flex;align-items:center;gap:24px;padding:16px 24px}
@@ -919,7 +947,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-x{width:20px;height:20px;display:grid;place-items:center}
 .pv-x:disabled{opacity:.22;cursor:default}
 .pv-x img{width:20px;height:20px;display:block}
-.pv-x:focus-visible{outline:2px solid var(--text-primary);outline-offset:3px;border-radius:var(--r-sm)}
+.pv-x:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:3px;border-radius:var(--r-sm)}
 .pv-copy{font:400 14px/20px Inter;color:var(--text-primary);width:100%}
 .pv-ctatop{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;margin-top:16px}
 .pv-ctatop .pv-btn{height:44px}
@@ -1325,7 +1353,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 @media (max-width:768px){
   /* The mobile overview is supporting context above the entry tabs, not a
      second dashboard. Keep the same information while tightening its rhythm. */
-  .tabrow{order:0}
+  .tabrow{order:0;background:var(--surface-canvas);backdrop-filter:none;-webkit-backdrop-filter:none}
   .tab-record{display:flex}
   .tabrow.record-active .catbar{display:none}
   .mobile-summary{display:none;order:1;margin:16px 0 24px}
@@ -1342,7 +1370,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .mobile-summary .sp-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
   .mobile-summary .sp-stats .ps{min-width:0;padding:10px;gap:0}
   .mobile-summary .sp-stats .ps.full{grid-column:1/-1;width:auto}
-  .mobile-summary .sp-stats .k{font-size:13px;line-height:18px}
+  .mobile-summary .sp-stats .k{font-size:var(--type-default-sm-size);line-height:20px}
   .mobile-summary .sp-stats .v{font-size:18px;line-height:24px}
   /* Range choices use the same mobile sheet pattern as other constrained
      controls: a full-width, scrim-dismissible surface rather than a menu
@@ -1700,6 +1728,13 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
   <!-- ============ ACTIVE SCREEN ============ -->
   <div class="cards" id="screen-active">
+    <div class="portfolio-empty" aria-label="Empty Active portfolio">
+      <p>No active entries.<span class="portfolio-empty__self-copy"> Pick a market or enter a contest to get started.</span></p>
+      <div class="portfolio-empty__actions portfolio-empty__self-action">
+        <button class="btn btn-primary btn-lg" type="button" onclick="window.parent.postMessage({type:'portfolio-view-markets'},location.origin)">View markets</button>
+        <button class="btn btn-primary btn-lg" type="button" onclick="window.parent.postMessage({type:'portfolio-view-contests'},location.origin)">View contests</button>
+      </div>
+    </div>
 
     <!-- STATE • NBA Daily Mention Contest • live (node 4002:1985) -->
     <div class="card crow" data-cat="contest" data-priority="2" data-panel="nba-live">
@@ -2664,6 +2699,9 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
   <!-- ============ RESULTED SCREEN ============ -->
   <div class="cards hidden" id="screen-resolved">
+    <div class="portfolio-empty" aria-label="Empty Resolved portfolio">
+      <p>No resolved entries yet. Finished entries will appear here.</p>
+    </div>
 
     <!-- Earnings-call multi-term entry • settled win. Phase 3 launches this
          complete Portfolio lifecycle with the earnings market itself. -->
@@ -3884,9 +3922,13 @@ window.addEventListener('resize',()=>{
 /* ---------- category filter (All / Contests / Markets) ---------- */
 let currentCat='all';
 const visibleScreen=()=>document.querySelector('#screen-active:not(.hidden), #screen-resolved:not(.hidden)');
+const portfolioScreenForcedEmpty=screen=>portfolioContentState==='empty-record'
+  || portfolioContentState==='empty-active'&&screen?.id==='screen-active'
+  || portfolioContentState==='empty-resolved'&&screen?.id==='screen-resolved';
 const catCountable=c=>!c.hasAttribute('data-demo')          // hidden demo cards don't count
   && !c.classList.contains('sv-hidden')                     // hidden streak variants don't count
-  && c.dataset.phaseHidden!=='true';                        // later market launches don't leak into earlier phases
+  && c.dataset.phaseHidden!=='true'                         // later market launches don't leak into earlier phases
+  && !portfolioScreenForcedEmpty(c.parentElement);          // explicit empty-state reviews report zero entries
 function applyCat(){
   const scr=visibleScreen(); if(!scr)return;
   scr.querySelectorAll(':scope > .card').forEach(c=>
@@ -3900,6 +3942,7 @@ function updateActiveEntries(){
 function updateCatCounts(){
   updateActiveEntries();
   const scr=visibleScreen(); if(!scr)return;
+  document.getElementById('catbar')?.classList.toggle('catbar--empty',![...scr.querySelectorAll(':scope > .card')].some(catCountable));
   let total=0;
   ['contest','market'].forEach(cat=>{
     const n=[...scr.querySelectorAll(`:scope > .card[data-cat="${cat}"]`)].filter(catCountable).length;
@@ -5889,10 +5932,12 @@ setStreakVariant('ready');
 setCat('all');
 /* winning resolved rows get the premium shimmer */
 document.querySelectorAll('.rrow').forEach(r=>{ if(r.querySelector('.rshare.btn-primary')) r.classList.add('winner'); });
-if(location.hash==='#resolved') showTab('resolved');
+if(portfolioContentState==='empty-resolved')showTab('resolved');
+else if(portfolioContentState==='empty-record'&&window.innerWidth<=768)showTab('record');
+else if(location.hash==='#resolved') showTab('resolved');
 window.addEventListener('message',event=>{
   if(event.origin!==window.location.origin||event.data?.type!=='portfolio-select-tab')return;
-  const tab=event.data.tab==='resolved'?'resolved':'active';
+  const tab=event.data.tab==='resolved'?'resolved':event.data.tab==='record'?'record':'active';
   showTab(tab);
 });
 /* P/L time ranges (behavior spec node 4005:4733): 24h / 7d / 30d / All time, default 7d */

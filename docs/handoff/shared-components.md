@@ -9,11 +9,11 @@ type AsyncState = "idle" | "loading" | "ready" | "empty" | "error";
 type InteractionState = "default" | "hover" | "focus" | "pressed" | "selected" | "disabled" | "locked";
 type GameState = "pregame" | "live" | "final";
 type AuthState = "logged-in" | "logged-out";
-type EntryState = "none" | "placed";
-type EntryShape = "single" | "multiple";
+type SportsDemoEntryState = "none" | "placed" | "multiple";
+type CultureDemoEntryState = "none" | "placed";
 ```
 
-`EntryState` records whether the customer has placed an entry; it does not encode composition. Surfaces that expose a Multiple fixture pair `entryState="placed"` with `entryShape="multiple"` and the applicable `entryCount`. A no-entry state has no entry shape or count. This keeps placement, composition, and quantity as separate axes.
+The current prototype encodes Sports demo composition in `SportsDemoEntryState`: `placed` is the one-entry fixture and `multiple` is the multiple-entry fixture. Culture exposes only `none` and `placed`; its fixture and entry count provide the visible composition. There is no shipping `EntryShape` prop today. Engineering may separate placement, composition, and quantity later, but handoff must implement the behavior above rather than an aspirational API.
 
 Every selectable component must expose a visible focus state, a programmatic selected/pressed state, disabled reasoning when relevant, and reduced-motion behavior.
 
@@ -52,16 +52,14 @@ The Phase 0 mobile drawer is one shared shell across every cumulative phase. Dra
 
 ```ts
 type TopicIconProps = {
-  topic: "nfl" | "nba" | "nhl" | "crypto" | "culture" | "politics" | "mentions" | "profile";
-  size?: "sm" | "md";
-  tone?: "secondary" | "brand" | "identity";
+  topic: string;
 };
 ```
 
-- Use semantic, non-star icons for topics.
-- Topic icons use the secondary icon tone unless the icon is identity imagery such as a user avatar. Weather uses the same current-color mask treatment as Film and Technology rather than exposing the source SVG's hard-coded fill.
-- Crypto must use a recognizable crypto/Bitcoin glyph, not a blank circle.
-- Search, lobby cards, and topic filters share the same mapping.
+- `TopicIcon` normalizes the string and resolves these shipping families: NFL/football, NBA/basketball, NHL/hockey, Bitcoin/Crypto/Ethereum/Solana, television, weather, film, technology, health/science, energy, industrial, politics, and culture/music.
+- The component does not accept size or tone props. Its consumer owns geometry; mask icons inherit the consumer's current color. Television remains an image export, while Weather, Film, and Technology use the current-color mask treatment.
+- Crypto uses the recognizable Bitcoin glyph. Unknown or temporary taxonomy alone falls back to Star.
+- Search, lobby cards, topic filters, and the Phase 12 icon guide share this mapping.
 
 ## Underline tabs
 
@@ -92,6 +90,7 @@ type ContestCardProps = {
 
 - Card is one pointer/keyboard destination.
 - Use 24px padding and 12px chip text.
+- The featured-card Perfect Slate chip keeps the compact chip geometry and approved double-check asset, then adds the production-matched 1px conic-gradient rail. The rail rotates once every 4.8 seconds; reduced motion preserves the rail at its initial angle without animation. The rail color is the explicitly approved reference value `rgb(122, 232, 0)`, not the label color and not a shared semantic token. Directory-row bonus chips remain static.
 - Free entry uses the green/accent label and designated free medallion.
 - Avoid elevation-based hover.
 - Customer-facing featured sections render at most two cards.
@@ -406,15 +405,17 @@ type SlipProviderNoticeProps = {
 ```
 
 - One renderer for every message the slip raises. The slip and the Components-tab catalogue both go through it, so the catalogue cannot drift from the shipped treatment; only the copy is supplied per call, because live copy counts games and names the affected leg.
-- `warning` fills with `--color-warning-bg`, colours its whole message `--color-warning-content`, announces as `role="alert"`, and carries the Icon Library `WarningFill` mark. **The test is whether submission is blocked**, not whether the customer caused it: picks spanning more than one fixture, picks that cannot be combined, an unavailable price, a suspended market, and a price change that has not been accepted — the action reads `Accept new price` and will not submit until it is pressed. That action takes the **secondary** treatment (confirmed 2026-08-07): accepting is a confirmation of someone else's change, not the entry itself, so the filled button stays reserved for the submit that follows it.
-- One mark for the whole family (decision 2026-08-06). Per-case glyphs were reviewed against the Icon Library — `LockSimple` for suspended, `CloudSlash` for an unavailable price, `ArrowsSplit` for a multi-fixture slip — and rejected: the tint already carries the severity, and five different marks would leave none of them reading as *warning*.
+- `warning` fills with `--color-warning-bg`, colours its whole message `--color-warning-content`, announces as `role="alert"`, and carries the Icon Library `WarningFill` mark. **The test is whether submission is blocked**, not whether the customer caused it: picks spanning product verticals, incompatible Crypto window shapes, picks spanning more than one fixture, picks that cannot be combined, an unavailable price, a suspended market, and a price change that has not been accepted. Price acceptance uses the secondary treatment so the filled button stays reserved for the submit that follows it.
+- One mark for the whole seven-warning family (decision 2026-08-06). Per-case glyphs were rejected because tint and copy already carry severity and resolution.
 - `status` keeps the neutral surface with a primary-tone title and secondary-tone body, announces as `role="status"`, and carries no mark. **No slip message currently uses it.** A notice exists only while submission is blocked; once it is unblocked the notice is removed rather than restated in a calmer tone. Accepting a price change is the case that proved it — the button already flips to `Submit entry` and the payout row already carries the new figure, so a `New price accepted` card said the same thing a third time. The acceptance is announced through the visually hidden live region beside the button instead. The tone stays in the component for a future message that genuinely does not block.
 - **One message at a time.** Several conditions can be true at once, but the slip shows only the highest-ranked; fixing it reveals the next. Stacking them asked the customer to hold several fixes at once, and the lower ones were usually moot — there is no point pricing a combo that is not yet a legal combo. The ranking, most blocking first, is composition → leg → price:
-  1. `One game per combo` — picks span more than one fixture
-  2. `These picks can't be combined` — picks conflict inside one fixture
-  3. `Market suspended` — one sports pick is holding up the rest; in Mentions this customer-facing title is `Temporarily unavailable`
-  4. `Price unavailable` — no price came back
-  5. `Your price changed` — a price came back and needs accepting
+  1. `These picks can't be combined` — picks span product verticals and need separate entries
+  2. `Choose one Crypto window type` — single-asset and multi-asset window shapes conflict
+  3. `One game per combo` — Sports picks span more than one fixture
+  4. `These picks can't be combined` — picks conflict inside one fixture
+  5. `Market suspended` — one sports pick is holding up the rest; in Mentions this customer-facing title is `Temporarily unavailable`
+  6. `Price unavailable` — no price came back
+  7. `Your price changed` — a price came back and needs accepting
 - Copy is one line: the title carries the rule, the body carries the fix, and neither restates what the leg list above already shows. No counts (`picks from 2 games`) — the list groups by game. Phrase conflicts for any number of picks: `Keep one and remove the rest`, not `Remove one to continue`, because three mutually exclusive picks need two removed.
 - The mark sits outside the copy and centres against the whole message; it does not ride the title line.
 - The warning treatment is the Deposit & Withdraw project's `.warn` callout at the slip's scale: `--color-warning-bg` fill, whole message in `--color-warning-content`, mark outside the copy — run at 12/16 with a 16px mark because the slip column is 320px wide, where the callout's 14/20 and 20px mark suit its 432px sheet. Keep the two in step if either moves.
@@ -525,7 +526,7 @@ type RecentWinnerCardProps = {
 - Contest cards never repeat rank. Roster puts total points in the subheader; Survivor uses the concise completion summary; Classic lineups and Crypto Twitter use normalized chips plus written `of` accuracy copy; Crypto Dailies shows prediction/final/difference without a redundant `Closest prediction` heading.
 - Phase 4 adds the settled Bieber binary Culture fixture and the multi-selection awards fixture to the shared data set. Both become customer-visible when Recent Winners launches in Phase 7. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
 - Use normalized dark surfaces without internal hairline dividers.
-- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 10 and Search in Phase 11.
+- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 10 and Search in Phase 12.
 
 ## Player search destination
 
@@ -547,7 +548,7 @@ type PlayerSearchDestinationProps = {
 };
 ```
 
-- Phase 16 player results open this destination instead of a generic market row.
+- Phase 17 player results open this destination instead of a generic market row.
 - Show every currently open prop and all available thresholds for the player.
 - Keep the next matchup and injury or availability status visible even when no prop is playable.
 - Out, unavailable, or game-less states explain why and offer relevant alternatives instead of ending the flow.

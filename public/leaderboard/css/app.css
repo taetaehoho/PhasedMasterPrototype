@@ -197,7 +197,7 @@
 .nav__link:focus-visible,
 .pill:focus-visible,
 .lb-row:focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -250,7 +250,7 @@
 .avatar {
   position: relative;
   flex: none;
-  border-radius: var(--radius-full, 999px);
+  border-radius: var(--radius-pill);
   overflow: visible;
   transition: filter var(--motion-micro, 160ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
 }
@@ -258,7 +258,7 @@
 .avatar__bg {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-full, 999px);
+  border-radius: var(--radius-pill);
   object-fit: cover;
   width: 100%;
   height: 100%;
@@ -2660,7 +2660,7 @@
 .home-lb__headlink:hover ~ .home-lb__head--tabbed .link-arrow { transform: translateX(3px); }
 
 .home-lb:focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 8px;
   border-radius: 8px;
 }
@@ -2795,7 +2795,7 @@
 }
 
 .nav__menu:focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -2979,7 +2979,7 @@
 .footer__link:hover { color: var(--color-text-primary); }
 
 .footer__link:focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -3244,7 +3244,7 @@
 }
 
 .proto-criteria__btn:focus-visible {
-  outline: 2px solid var(--color-text-primary, #f5f7fa);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
@@ -3337,7 +3337,7 @@
   white-space: nowrap;
   cursor: pointer;
   /* Label colour eases (120-180ms); the background is the sliding indicator. */
-  transition: color var(--motion-label, 150ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+  transition: color var(--motion-micro) var(--ease-standard);
 }
 
 /* Short label by default; the long one only on the Home card's full-width
@@ -3349,7 +3349,7 @@
 .contest-tab.is-active { color: var(--color-text-primary); }
 
 .contest-tab:focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
 }
 
@@ -3379,7 +3379,7 @@
   text-decoration: none;
 }
 .home-lb__headlink:focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 6px;
 }
 /* Tabs must sit above the overlay so they remain independently clickable. */

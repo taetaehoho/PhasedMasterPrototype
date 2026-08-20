@@ -67,12 +67,12 @@ test("the visible-feed pipeline applies launch phase, eligibility, retirement, r
   assert.deepEqual(afterRefresh.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
   assert.ok(afterRefresh.every(({ introducedInPhase }) => introducedInPhase <= 10));
 
-  const phaseFifteen = selectVisibleSocialFeed({
+  const phaseSixteen = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,
     following: ["combopapi"],
-    phase: 15,
+    phase: 16,
   });
-  assert.equal(phaseFifteen[0].id, "feed-sga");
+  assert.equal(phaseSixteen[0].id, "feed-sga");
 
   const failedEligibility = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,
@@ -120,7 +120,7 @@ test("Social auth restoration and connection empty states remain truthful", () =
   assert.match(page, /You don’t have any followers yet\./);
   assert.match(page, /\$\{profile\.name\} isn’t following anyone yet\./);
   assert.match(contract, /Community card headers above the 720px compact breakpoint/);
-  assert.match(contract, /At 390px the card gives its constrained header to identity and Share while keeping Follow directly available/);
+  assert.match(contract, /At compact widths the card gives its constrained header to identity and Share; identity opens the public profile, which owns the Follow action/);
   assert.match(contract, /signing back in rehydrates this canonical seed/);
   assert.match(contract, /Relative timestamps are deterministic fixture strings/);
 });
