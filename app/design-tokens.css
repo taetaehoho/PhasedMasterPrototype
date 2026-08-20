@@ -55,6 +55,7 @@
   --color-warning-border: color-mix(in srgb, var(--color-warning-content) 48%, var(--color-border-default));
   --color-positive-content: var(--color-text-accent);
   --color-positive-bg: var(--color-market-up-bg);
+  --color-performance-positive: #67e556;
   --color-market-up-content: #46ffdd;
   --color-market-up-bg: #192a29;
   --color-market-down-content: #ff9641;

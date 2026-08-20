@@ -110,7 +110,7 @@ from the lobby.
 
 ### Phase 6 — NFL market launch • September 9, 2026
 
-- Add NFL discovery with working event destinations. Phase 6 replaces the early flat header with the Markets parent and inline market hierarchy. Do not show a parent Sports filter while NFL is the only launched league; that label arrives with the second league in Phase 14.
+- Add NFL discovery with working event destinations. Phase 6 replaces the early flat header with the Markets parent and inline market hierarchy. Do not show a parent Sports filter while NFL is the only launched league; that label arrives with the second league in Phase 15.
 - Ship the full week-1 slate: 16 matchups across all 32 clubs, dated Sep 10-14, with kickoffs spread across the real windows (Thursday night, Sunday 12pm, 3:05pm, 3:25pm, and 7:20pm, Monday night) rather than a single time.
 - Add NFL event headers for pregame, live, final, delayed, suspended, rescheduled, no contest, postponed, and canceled; ship the win-probability chart, core and alternate lines, player/game props with a Milestones / O-U surface toggle, L5, DNP, lineups/injuries, per-matchup chat, rules, and matching entry consequences. Settlement pending and stat correction remain entry/Portfolio statuses.
 - Mobile presents the event page as tabbed sections rather than one long scroll; desktop keeps the single scroll.
@@ -170,47 +170,56 @@ from the lobby.
 - `10.b In context`: Home Community Picks and linked public profiles.
 - The normative Phase 10 scenario and interaction source is [Social scenarios](./social-scenarios.md); these sequencing bullets do not replace it.
 
-### Phase 11 — Search foundation
+### Phase 11 — Your updates (Personalized home section)
+
+- Add a change digest to Home that summarizes the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
+- Select one primary story and at most two supporting stories. Rank action due before live risk/material delta, then achievement, result, and reminder. Streak continuation leads Action due; live Markets lead live contests; the user's own loss or elimination remains outside the v1 Home digest. Never fill a vacancy with generic discovery.
+- Assemble one story per stable object, aggregate multiple owned entries, and supersede obsolete intermediate events with the latest useful state.
+- `11.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
+- `11.b In context`: **Your updates** on Home using the Mixed priority, One highlight, Two highlights, Contest coverage, Market coverage, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
+- Preserve source-product financial and lifecycle semantics, especially projected versus realized values. The full scenario matrix is [Your updates scenarios](./your-updates-scenarios.md).
+
+### Phase 12 — Search foundation
 
 - Reveal Culture collection-card category/topic chips in multi-card lobbies now that Search makes the taxonomy useful for discovery; keep them hidden in Phases 4–10 and in a one-card Culture lobby.
-- Introduce the search bar and overlay, recent and suggested searches, and canonical results for content launched through Phase 11: NFL, games/events, markets, specific contests, topics, and aliases.
+- Introduce the search bar and overlay, recent and suggested searches, and canonical results for content launched through Phase 12: NFL, games/events, markets, specific contests, topics, and aliases.
 - Provide semantic icons, useful no-result states, keyboard navigation, and focus behavior.
 - Include useful historical content with explicit Resolved/Settled non-actionable treatment and valid detail/results destinations.
 - Treat contracts, outcomes, thresholds, assets, organizations, and subjects as aliases that open their canonical parent without preselecting a side.
-- Gate sports queries by launch phase: NFL is searchable in Phase 11, NHL joins in Phase 14, and NBA joins in Phase 15.
+- Gate sports queries by launch phase: NFL is searchable in Phase 12, NHL joins in Phase 15, and NBA joins in Phase 16.
 - Include both launched Culture market shapes in the source-derived candidate inventory without fabricating unknown timing.
 - Do not index profiles, teams, players, or aggregate concepts yet; those arrive in Advanced Search.
-- Before Phase 11, Search is absent rather than disabled or faded.
-- `11.a Components`: representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard, and recovery specimens, followed by the complete generated Phase 11 coverage audit.
-- `11.b In context`: overlay, keyboard flow, and destination opening.
+- Before Phase 12, Search is absent rather than disabled or faded.
+- `12.a Components`: representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard, and recovery specimens, followed by the complete generated Phase 12 coverage audit.
+- `12.b In context`: overlay, keyboard flow, and destination opening.
 
-### Phase 12 — Trending markets
+### Phase 13 — Trending markets
 
 - Add one shared mixed-domain Trending markets module to Home and the Markets lobby immediately after Search foundation.
 - Add the same ranked destinations to the focused, empty-query Search results.
-- `12.a Components`: shared Trending markets rail and focused Search treatment.
-- `12.b In context`: Home, Markets, and Search use the same ranked source without destination or content drift.
+- `13.a Components`: shared Trending markets rail and focused Search treatment.
+- `13.b In context`: Home, Markets, and Search use the same ranked source without destination or content drift.
 
-### Phase 13 — Culture and mentions activity feed
+### Phase 14 — Culture and mentions activity feed
 
 - Add one public Activity / Chat tab panel on Culture and Mention market pages, defaulting to Activity.
 - Each feed item must identify the person, relative time, and the complete public entry. A single shows one exact outcome and Yes/No side; a combo names its pick count and derived multiplier, then shows every outcome and side inline without a modal. Never infer activity from private entry data.
 - Keep the feed market-specific, ordered newest first, and visible to signed-in and signed-out viewers wherever the corresponding market is public.
 - On desktop and mobile, Activity and Chat share one support panel with two tabs. Activity is selected first; Chat is the second tab and retains its message feed and composer when selected.
-- `13.a Components`: Culture and Mention prediction-activity specimens using the same shipping renderer.
-- `13.b In context`: open Culture and Mention market details with the Activity-first Activity / Chat panel in the shipping support location.
+- `14.a Components`: Culture and Mention prediction-activity specimens using the same shipping renderer.
+- `14.b In context`: open Culture and Mention market details with the Activity-first Activity / Chat panel in the shipping support location.
 
-### Phase 14 — NHL market launch • September 29, 2026
+### Phase 15 — NHL market launch • September 29, 2026
 
 - Introduce the parent Sports filter with NFL and NHL league controls only when NHL destinations work.
 - Extend the shared sports event foundation for NHL terminology, markets, props, lifecycle, L5, slip, and Portfolio states without inheriting football-only possession, down-and-distance, field position, or timeout bars.
 - Demonstrate period/clock, manpower and independent penalty clocks, empty net, intermission, regular-season versus playoff overtime, shootout, Final/Final OT/Final SO, expanded/collapsed scoreboards, and every downstream market/slip/Portfolio consequence defined in `scoreboard-scenarios.md`.
 - Add NHL leagues, events, teams-as-event-aliases, and markets to the foundational Search inventory only from this phase onward.
 - Omit obvious indoor-weather copy.
-- `14.a Components`: NHL matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
-- `14.b In context`: NHL Markets, event, slip, and Portfolio slice.
+- `15.a Components`: NHL matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
+- `15.b In context`: NHL Markets, event, slip, and Portfolio slice.
 
-### Phase 15 — NBA market launch • October 20, 2026 projected
+### Phase 16 — NBA market launch • October 20, 2026 projected
 
 - Add NBA to the Sports filter and Markets lobby only when its destinations work.
 - Add NBA leagues, events, teams-as-event-aliases, and markets to the foundational Search inventory only from this phase onward.
@@ -218,10 +227,10 @@ from the lobby.
 - Demonstrate quarter/clock, basketball possession, numeric timeouts, shot-clock urgency, bonus and team fouls, quarter breaks, halftime, OT/2OT, Final/Final OT/Final 2OT, expanded/collapsed scoreboards, and every downstream market/slip/Portfolio consequence defined in `scoreboard-scenarios.md`.
 - Omit obvious indoor-weather copy.
 - October 20 is a planning projection until the NBA confirms 2026–27 Opening Night.
-- `15.a Components`: NBA matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
-- `15.b In context`: NBA Markets, event, slip, and Portfolio slice.
+- `16.a Components`: NBA matchup, markets, player L5, complete scoreboard scenario controls, slip, and Portfolio variants.
+- `16.b In context`: NBA Markets, event, slip, and Portfolio slice.
 
-### Phase 16 — Advanced search
+### Phase 17 — Advanced search
 
 - Suggest complete queries as the user types.
 - Player searches open a player-specific page with every open prop, all available thresholds, the next matchup, team/position context, and current injury or availability status.
@@ -233,24 +242,15 @@ from the lobby.
 - Ordinary result rows omit redundant trailing kind labels. Preserve meaningful historical lifecycle states, concise contest metadata, and the basketball glyph for Basketball Daily Roster.
 - A healthy player with zero playable markets reads **No open options**; do not pair **Available** with a zero-option count.
 - Demo Controls expose clickable example queries that populate/open Search and collapse the controls for immediate review.
-- `16.a Components`: representative predictive, team ambiguity, player availability, profile follow, market concept, dynamic recent, recovery, player destination, and aggregate destination specimens, followed by the cumulative generated Phase 16 coverage audit.
-- `16.b In context`: player, team, aggregate-market, and people-search flows.
+- `17.a Components`: representative predictive, team ambiguity, player availability, profile follow, market concept, dynamic recent, recovery, player destination, and aggregate destination specimens, followed by the cumulative generated Phase 17 coverage audit.
+- `17.b In context`: player, team, aggregate-market, and people-search flows.
 
-### Phase 17 — Popular players
+### Phase 18 — Popular players
 
 - Home and the Markets lobby add a Popular players section highlighting six player lines with the most action across the open slate.
 - The league lobby's `On a hot streak` rail — players clearing their line in four of their last five games — launches in the same phase. Both are prop-discovery rails driven by aggregate play, so neither ships before the other.
-- `17.a Components`: the popular-player line card and the hot-streak card.
-- `17.b In context`: both sections on Home and on the Markets lobby.
-
-### Phase 18 — Your updates (Personalized home section)
-
-- Add a change digest to Home that summarizes the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
-- Select one primary story and at most two supporting stories. Rank action due before live risk/material delta, then result, achievement, and reminder; never fill a vacancy with generic discovery.
-- Assemble one story per stable object, aggregate multiple owned entries, and supersede obsolete intermediate events with the latest useful state.
-- `18.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
-- `18.b In context`: **Your updates** on Home using the Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
-- Preserve source-product financial and lifecycle semantics, especially projected versus realized values. The full scenario matrix is [Your updates scenarios](./your-updates-scenarios.md).
+- `18.a Components`: the popular-player line card and the hot-streak card.
+- `18.b In context`: both sections on Home and on the Markets lobby.
 
 ### Phase 19 — Final
 
@@ -259,16 +259,21 @@ from the lobby.
 - Use the Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. Framed states are URL-backed and reachable from the outer toolbar; the intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
 - Confirm phase flags do not expose unavailable routes, filters, search results, portfolio types, or Home modules.
 
+### Phase 20 — Appendix (production reference)
+
+- Preserve current-production Contest and Streaks screens as review references where the cumulative prototype has no current representation.
+- Keep the appendix outside the cumulative 0–19 product sequence; it adds no route, capability, or launch commitment and is excluded from Final.
+
 ## Shell and cumulative-phase rules
 
-- In signed-in product context for Phases 1–5, the desktop header is one flat row. With open Mention and Culture inventory, Phase 3 uses `Contests / Crypto / Mentions / Portfolio / Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. With zero open Mention or Culture markets, omit the affected destination from the row and return an active unavailable category to the next available market destination. Logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is absent through Phase 4, so Contests remains the default; Home launches and becomes the default in Phase 5.
-- Mentions is absent before Phase 3 and whenever zero Mention markets are open. Culture is absent before Phase 4 and whenever zero Culture markets are open. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 14; both children remain governed by their open-inventory gates. Leading and trailing hairlines enclose that group, and the Phase 11 Search field yields width so the desktop header remains one row.
-- Search is absent before Phase 11. Without Search, Deposit Match and the profile avatar remain right-aligned as one action group.
+- In signed-in product context for Phases 1–5, the desktop header is one flat row and keeps the available market destinations ahead of Contests. With open Mention and Culture inventory, Phase 3 uses `Crypto / Mentions / Contests / Portfolio / Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 prepends Home to produce `Home / Crypto / Mentions / Culture / Contests / Portfolio / Leaderboard`. With zero open Mention or Culture markets, omit the affected destination from the row and return an active unavailable category to the next available market destination. Logged-out navigation omits Portfolio, and Phase 0 hides the product header. Home is absent through Phase 4, so Contests remains the default; Home launches and becomes the default in Phase 5.
+- Mentions is absent before Phase 3 and whenever zero Mention markets are open. Culture is absent before Phase 4 and whenever zero Culture markets are open. Phase 6 replaces the early flat market labels with the Markets parent and inline market categories through Phase 15; both children remain governed by their open-inventory gates. Leading and trailing hairlines enclose that group, and the Phase 12 Search field yields width so the desktop header remains one row.
+- Search is absent before Phase 12. Without Search, Deposit Match and the profile avatar remain right-aligned as one action group.
 - Refer & Earn is not a top-navigation item. It remains available from the account panel and footer.
-- Footer destinations are capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 under that name only while open inventory exists; Novel/Culture appears at Phase 4; NFL appears at Phase 6 and becomes Sports at Phase 14.
+- Footer destinations are capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 under that name only while open inventory exists; Novel/Culture appears at Phase 4; NFL appears at Phase 6 and becomes Sports at Phase 15.
 - Customer-facing phases expose logged-in/logged-out controls whenever authentication changes the experience.
 - Demo-only controls are contextual: featured Contest variants live only in Demo Controls; the current sports/league slip state appears only while the slip is visible and expanded; invite count appears only while the account panel is expanded.
-- Context phases 3, 4, 6, 8, and 11 provide a Markets/Portfolio switch. Transaction history and Social do not use that market-surface switch.
+- Context phases 3, 4, 6, 8, and 12 provide a Markets/Portfolio switch. Transaction history, Social, and Your updates do not use that market-surface switch.
 - Demo fixtures follow phase and inventory gates. Do not inject routes, navigation labels, sports selections, Search results, Portfolio types, footer links, or Home modules before their owning phase, and do not retain a Mentions destination when zero Mention markets are open.
 - Mobile product surfaces use 16px left/right margins. Tap targets are at least 44×44px.
 
@@ -283,4 +288,4 @@ from the lobby.
 | Portfolio | Existing with Crypto | Each new market taxonomy and its refreshed active/live/terminal presentation ships with that market launch; terminal entries retain explicit Won/Lost/Void result language where applicable |
 | Settings | Existing | UI refresh and hierarchy changes; non-blocking after foundations |
 | Account panel | Existing | Referral invite count sidepanel card only |
-| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Trending markets in Phase 12, Popular players in Phase 17, and personalized Your updates in Phase 18 |
+| Home | Net new | Home Lobby in Phase 5, NFL modules in Phase 6, Recent Winners in Phase 7, Trending markets in Phase 13, Popular players in Phase 18, and personalized Your updates in Phase 11 |

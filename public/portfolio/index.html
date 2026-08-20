@@ -12,6 +12,7 @@ document.documentElement.dataset.portfolioState=portfolioContentState;
 if(embeddedPortfolioParams.has('embed'))document.documentElement.classList.add('embed');
 if(embeddedPortfolioParams.has('socialHeader'))document.documentElement.classList.add('social-header-external');
 if(embeddedPortfolioParams.has('externalSummary'))document.documentElement.classList.add('summary-external');
+if(embeddedPortfolioParams.has('profile'))document.documentElement.classList.add('portfolio-public-profile');
 if(embeddedPortfolioParams.get('viewport')==='mobile')document.documentElement.classList.add('mobile-preview');
 if(embeddedPortfolioParams.get('viewport')==='responsive')document.documentElement.classList.add('responsive-preview','sidepanel-preview');
 if(embeddedPortfolioParams.get('viewport')==='desktop')document.documentElement.classList.add('desktop-preview','sidepanel-preview');
@@ -388,6 +389,7 @@ html.social-header-external .profile{display:none}
   background:var(--surface-overlay);transition:transform var(--motion-tab) cubic-bezier(.4,0,.2,1)}
 .catbar[data-cat-index="1"]::before{transform:translateX(calc(100% + var(--tab-track-gap)))}
 .catbar[data-cat-index="2"]::before{transform:translateX(calc(200% + var(--tab-track-gap) + var(--tab-track-gap)))}
+.catbar.catbar--empty{display:none}
 .catpill{position:relative;z-index:1;min-width:0;height:var(--tab-segmented-height);padding:0 16px;border-radius:var(--r-pill);
   font:var(--tab-label-weight) var(--tab-label-size)/var(--tab-label-line-height) Inter;
   background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -405,9 +407,12 @@ html.social-header-external .profile{display:none}
 
 /* ---------- entry cards ---------- */
 .cards{display:flex;flex-direction:column;gap:16px;padding-bottom:64px}
-.portfolio-empty{display:none;min-height:336px;padding:48px 24px;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:var(--surface-base);border-radius:var(--r-md);color:var(--text-secondary)}
+.portfolio-empty{display:none;min-height:336px;padding:48px 24px;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:transparent;color:var(--text-secondary)}
 .portfolio-empty p{font-size:16px;line-height:24px}
-.portfolio-empty .btn{margin-top:28px;background:var(--text-primary);color:var(--surface-canvas);border-color:transparent}
+.portfolio-empty__actions{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px}
+.portfolio-empty .btn{background:var(--text-primary);color:var(--surface-canvas);border-color:transparent}
+html.portfolio-public-profile .portfolio-empty__self-copy,
+html.portfolio-public-profile .portfolio-empty__self-action{display:none}
 html[data-portfolio-state="empty-active"] #screen-active>.card,
 html[data-portfolio-state="empty-resolved"] #screen-resolved>.card,
 html[data-portfolio-state="empty-record"] #screen-active>.card,
@@ -1724,8 +1729,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   <!-- ============ ACTIVE SCREEN ============ -->
   <div class="cards" id="screen-active">
     <div class="portfolio-empty" aria-label="Empty Active portfolio">
-      <p>No active entries. Enter a contest or make a market pick to get started.</p>
-      <button class="btn btn-primary btn-lg" type="button" onclick="window.parent.postMessage({type:'portfolio-view-contests'},location.origin)">View contests</button>
+      <p>No active entries.<span class="portfolio-empty__self-copy"> Pick a market or enter a contest to get started.</span></p>
+      <div class="portfolio-empty__actions portfolio-empty__self-action">
+        <button class="btn btn-primary btn-lg" type="button" onclick="window.parent.postMessage({type:'portfolio-view-markets'},location.origin)">View markets</button>
+        <button class="btn btn-primary btn-lg" type="button" onclick="window.parent.postMessage({type:'portfolio-view-contests'},location.origin)">View contests</button>
+      </div>
     </div>
 
     <!-- STATE • NBA Daily Mention Contest • live (node 4002:1985) -->
@@ -3934,6 +3942,7 @@ function updateActiveEntries(){
 function updateCatCounts(){
   updateActiveEntries();
   const scr=visibleScreen(); if(!scr)return;
+  document.getElementById('catbar')?.classList.toggle('catbar--empty',![...scr.querySelectorAll(':scope > .card')].some(catCountable));
   let total=0;
   ['contest','market'].forEach(cat=>{
     const n=[...scr.querySelectorAll(`:scope > .card[data-cat="${cat}"]`)].filter(catCountable).length;

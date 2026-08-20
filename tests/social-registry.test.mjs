@@ -67,12 +67,12 @@ test("the visible-feed pipeline applies launch phase, eligibility, retirement, r
   assert.deepEqual(afterRefresh.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
   assert.ok(afterRefresh.every(({ introducedInPhase }) => introducedInPhase <= 10));
 
-  const phaseFifteen = selectVisibleSocialFeed({
+  const phaseSixteen = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,
     following: ["combopapi"],
-    phase: 15,
+    phase: 16,
   });
-  assert.equal(phaseFifteen[0].id, "feed-sga");
+  assert.equal(phaseSixteen[0].id, "feed-sga");
 
   const failedEligibility = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,

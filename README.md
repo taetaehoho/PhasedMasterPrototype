@@ -15,23 +15,18 @@ This repository contains the cumulative Longshot product prototype for the Conte
 8. Settings UI refresh (Can pick up whenever)
 9. Transaction history
 10. Following profiles and community picks (social)
-11. Search foundation
-12. Trending markets
-13. Culture and mentions activity feed
-14. NHL market launch • Sep 29
-15. NBA market launch • Oct 20 projected
-16. Advanced search
-17. Popular players
-18. Your updates (Personalized home section)
+11. Your updates (Personalized home section)
+12. Search foundation
+13. Trending markets
+14. Culture and mentions activity feed
+15. NHL market launch • Sep 29
+16. NBA market launch • Oct 20 projected
+17. Advanced search
+18. Popular players
 19. Final
+20. Appendix (production reference; not cumulative)
 
-Outside the cumulative order:
-
-20. Appendix (production reference)
-
-The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–2, where Mentions remains visible but disabled until its Phase 3 launch. Culture is absent before Phase 4 and Home is absent through Phase 4; Phase 5 prepends Home to produce the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
-
-Phase 20 is an appendix, not a build step. It records screens that already ship in production and have no up-to-date representation in the prototype, reproduced with production's own values so the record stays accurate as the prototype's surfaces move on. Appendix material is never cumulative and never appears inside Phases 0-19; it is excluded from the `FINAL_DEMO_PHASE` boundary that every cumulative gate reads, so `Next phase` still stops at 19 and the appendix is reached from the phase list or `?phase=20`. The first entry is the contest detail page.
+Phases 0–19 are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. Mentions is absent before Phase 3 and Culture is absent before Phase 4; either inventory-backed destination is also omitted whenever it has no open markets. Home is absent through Phase 4. Phase 5 prepends Home and keeps the available market group ahead of Contests, producing `Home / Crypto / Mentions / Culture / Contests / Portfolio / Leaderboard` with open inventory. Phase 6 replaces the direct market labels with the Markets parent and orders the primary destinations `Home / Markets / Contests / Portfolio / Leaderboard` as NFL launches. Phase 0 remains a private component catalogue with no product header. Phase 20 is a non-cumulative production-reference appendix and does not introduce product scope.
 
 ## Documentation
 
