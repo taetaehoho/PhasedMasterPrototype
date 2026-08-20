@@ -2797,7 +2797,7 @@
       );
     }
 
-    function DialogButton({ label, primary, onClick, grow = false }) {
+    function DialogButton({ label, primary, onClick, grow = false, icon = null }) {
       const [hov, setHov] = React.useState(false);
       return (
         <button
@@ -2813,12 +2813,15 @@
             transition: 'background 0.15s ease',
           }}
         >
-          {label}
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            {label}
+            {icon && <FigmaIcon src={icon} inset="0%" size={18} alt="" />}
+          </span>
         </button>
       );
     }
 
-    function ConfirmDialog({ dialog, selectedPick, onClose, onConfirm, isMobile = false }) {
+    function ConfirmDialog({ dialog, selectedPick, onClose, onConfirm, onShare, isMobile = false }) {
       // Animate in — hooks must run unconditionally (before the null return)
       const [visible, setVisible] = React.useState(false);
       React.useEffect(() => {
@@ -2828,16 +2831,18 @@
 
       if (!dialog) return null;
 
-      const isCommunitySelected = selectedPick && !!selectedPick.communityPick;
-      const currentCP   = isCommunitySelected ? selectedPick.communityPick : null;
-      const currentCard = !isCommunitySelected && selectedPick ? MARKET_CARDS.find(c => c.id === selectedPick.cardId) : null;
-      const currentOption = currentCard ? currentCard.options.find(o => o.id === selectedPick.optionId) : null;
+      const displayedPick = dialog.type === 'submitted' ? dialog.pick : selectedPick;
+      const isCommunitySelected = displayedPick && !!displayedPick.communityPick;
+      const currentCP   = isCommunitySelected ? displayedPick.communityPick : null;
+      const currentCard = !isCommunitySelected && displayedPick ? MARKET_CARDS.find(c => c.id === displayedPick.cardId) : null;
+      const currentOption = currentCard ? currentCard.options.find(o => o.id === displayedPick.optionId) : null;
 
       const close = () => { setVisible(false); setTimeout(onClose, 200); };
       const confirm = () => { setVisible(false); setTimeout(onConfirm, 200); };
 
       const isReplace         = dialog.type === 'replace';
       const isCommunityCopy   = dialog.type === 'confirm-community';
+      const isSubmitted       = dialog.type === 'submitted';
 
       return (
         <div
@@ -2874,11 +2879,13 @@
               <div style={isMobile
                 ? { fontFamily: "'Inter',sans-serif", fontSize: 18, fontWeight: 600, lineHeight: '26px', color: '#f5f7fa', textAlign: 'center' }
                 : { fontFamily: "'Inter',sans-serif", fontSize: 24, fontWeight: 600, lineHeight: '32px', color: '#f5f7fa' }}>
-                {isReplace ? 'Replace your current pick?' : 'Add this pick to your streak?'}
+                {isSubmitted ? 'Your Streaks pick is in' : (isReplace ? 'Replace your current pick?' : 'Add this pick to your streak?')}
               </div>
               {!isMobile && (
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 16, fontWeight: 400, lineHeight: '24px', color: '#bfc7d3' }}>
-                  {isReplace
+                  {isSubmitted
+                    ? 'Your pick is locked. Share your entry or come back tomorrow to see if your streak continues.'
+                    : isReplace
                     ? 'You already have a selection in your entry slip.'
                     : "Once you submit, your pick is locked in and can't be changed."}
                 </div>
@@ -2888,7 +2895,9 @@
             {/* Mobile subtext — sits above the selection card per Figma */}
             {isMobile && (
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 16, fontWeight: 400, lineHeight: '20px', color: '#a8b0bc', marginTop: -4 }}>
-                {isReplace
+                {isSubmitted
+                  ? 'Your pick is locked. Share your entry or come back tomorrow to see if your streak continues.'
+                  : isReplace
                   ? 'You already have a selection in your entry slip.'
                   : 'Once you submit, your pick is locked in and can’t be changed.'}
               </div>
@@ -2930,7 +2939,7 @@
                 )}
               </div>
               {/* Settlement rules — mobile sheet shows it under the selection card */}
-              {isMobile && (
+              {isMobile && !isSubmitted && (
                 <a href="#" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 400, lineHeight: '20px', color: '#a8b0bc', textDecoration: 'none' }}>
                   Settlement rules
                 </a>
@@ -2939,8 +2948,17 @@
 
             {/* Actions — full-width 50/50 split on mobile */}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <DialogButton label={isReplace ? 'Keep current' : 'Cancel'} primary={false} onClick={close} grow={isMobile} />
-              <DialogButton label={isReplace ? 'Replace pick' : 'Add to streak'} primary={true} onClick={confirm} grow={isMobile} />
+              {isSubmitted ? (
+                <>
+                  <DialogButton label="Done" primary={false} onClick={close} grow={isMobile} />
+                  <DialogButton label="Share your entry" icon={imgShareFatFill} primary={true} onClick={onShare} grow={isMobile} />
+                </>
+              ) : (
+                <>
+                  <DialogButton label={isReplace ? 'Keep current' : 'Cancel'} primary={false} onClick={close} grow={isMobile} />
+                  <DialogButton label={isReplace ? 'Replace pick' : 'Add to streak'} primary={true} onClick={confirm} grow={isMobile} />
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -3702,13 +3720,26 @@
 
       const handleDialogConfirm = React.useCallback(() => {
         setSubmittedPick(selectedPick);
+        setDialog({ type: 'submitted', pick: selectedPick });
         setSelectedPick(null);
-        setDialog(null);
         setHasSubmittedPick(true);
         window.parent.postMessage({ type: 'longshot:streaks-pick-submitted' }, window.location.origin);
       }, [selectedPick]);
 
       const handleDialogClose = React.useCallback(() => setDialog(null), []);
+      const handleShareSubmittedPick = React.useCallback(async () => {
+        const shareData = {
+          title: 'My Longshot Streaks pick',
+          text: `I locked in my ${ordinal(streak + 1)} Longshot Streaks pick.`,
+          url: window.location.href,
+        };
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else if (navigator.clipboard) await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        } catch (error) {
+          if (error?.name !== 'AbortError') console.warn('Unable to share Streaks pick', error);
+        }
+      }, [streak]);
       const [collapsed,  setCollapsed]  = React.useState(false);
       const marketsRef  = React.useRef(null);
 
@@ -4203,6 +4234,7 @@
             selectedPick={selectedPick}
             onClose={handleDialogClose}
             onConfirm={handleDialogConfirm}
+            onShare={handleShareSubmittedPick}
             isMobile={isMobile}
           />
         </>
