@@ -2706,6 +2706,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.doesNotMatch(css, /\.portfolioViewer__xLink:hover \{[^}]*background:/, "The X hover state should not add a second filled container around the canonical tile asset");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__id strong \{ font-size: 20px; line-height: 26px; \}/, "Mobile profile display names should step down without shrinking the handle or touch controls");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__who \{[^}]*flex-direction: column;[^}]*align-items: flex-start;[^}]*gap: 10px;/, "Mobile profile identity should stack the avatar above the display-name and subtitle group");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__stat \{[^}]*flex-direction: row;[^}]*align-items: baseline;[^}]*gap: 6px;[^}]*white-space: nowrap;/, "Mobile follower and following metrics should keep each value and label on one line");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__identityLine \{ min-height: 0; \}/, "Linked and unlinked mobile identities should share the same compact text-row height");
   assert.doesNotMatch(css, /\.portfolioViewer__identityLine--linked/, "The linked-X state should not reserve extra identity-row height");
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");

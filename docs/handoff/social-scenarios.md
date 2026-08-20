@@ -32,6 +32,7 @@ Eligibility is fail-closed: the entry's `introducedInPhase` is at or before the 
 ## Followers and Following
 
 - `SOCIAL_CONNECTIONS_BY_HANDLE` owns independent Followers and Following seed lists for every named Social profile. North Star is explicitly registered; its Followers and Following fixtures must not be identical.
+- On mobile, the Followers value and label share one line, and the Following value and label share one line. The two metrics remain separate equal-width, 44px-safe controls rather than collapsing into unlabelled counts.
 - `SOCIAL_DEFAULT_FOLLOWING` is the canonical signed-in seed for the owned account. The owned profile's Following total is derived from that array rather than maintained as a second scalar. Logging out clears private session state; signing back in rehydrates this canonical seed instead of leaving the account with an accidental empty following list.
 - Generated people reached from a long connection list use the registry's deterministic fallback rotation. The fallback produces different Followers and Following seeds and never relies on `DEFAULT_FOLLOWING` or a shared hardcoded list.
 - Profile counts are totals; the prototype materializes at most 100 rows. The list's accessible name states **Followers/Following, showing N of total**, and a visible **Showing the first N of total** description appears whenever rows are capped.
