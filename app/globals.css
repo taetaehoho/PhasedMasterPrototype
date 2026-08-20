@@ -11900,13 +11900,14 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Tail & fade feed */
-.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
 .feedCard__followMobile { display: none; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
-  .tailFadeList { grid-template-columns: minmax(0, 1fr); }
+  .tailFadeList { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .feedCard { height: auto; }
   /* The profile opens from the identity block, so on the narrow Community card
      the follow action yields header space to the person and share link. The
      same shared control remains directly available in the card footer. */
@@ -11927,7 +11928,7 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeEmpty .secondaryButton { margin-top: 8px; }
 
 .feedCard {
-  align-self: start;
+  height: 100%;
   padding: 16px;
   display: flex;
   flex-direction: column;

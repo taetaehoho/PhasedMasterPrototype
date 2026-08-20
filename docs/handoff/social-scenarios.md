@@ -45,6 +45,7 @@ Eligibility is fail-closed: the entry's `introducedInPhase` is at or before the 
 ## Card and copy contract
 
 - A Community card exposes identity, timestamp, share, reactions, selections, the shared interactive Follow/Following toggle, and one multiplier/copy control. Above 720px Follow appears in the header; at compact widths it moves beside the footer copy control instead of crowding the header. It never becomes a separate non-interactive Following badge.
+- On desktop, the two-column Community grid stretches both cards in each row to the height of the taller card. Card contents remain top-aligned and reaction/copy actions pin to the bottom edge so adjacent actions align. At the compact single-column breakpoint, cards return to their natural content height.
 - The supported reaction picker is exactly 🔥, 💀, 💯, 😂, 🚀, and 👍. A card may also demonstrate the explicit no-reactions state.
 - Three picks remain visible. `+N more` opens the complete authored entry in a modal titled **1 pick**, **N pick combo**, or **Multi-asset pick**; copying remains atomic across all missing selections.
 - Logged-out cards remove the viewer's seeded reaction from the displayed count and send reaction attempts to authentication. Relative timestamps are deterministic fixture strings for this prototype and do not advance with wall-clock time.
