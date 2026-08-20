@@ -205,7 +205,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 11 • Your updates MVP — Ready for handoff
 
-- One compact live-market card family for eligible owned Sports, Mentions, and Culture markets.
+- One compact live-market ticker family for eligible owned Sports, Mentions, and Culture markets: one card by default, two maximum, with a visible live dot and no status chip.
 - Explicit **MVP · Live markets** and **MVP · Hidden** states. The section is omitted when no eligible live market exists or when logged out.
 - Live contests, Crypto, generic discovery, and filler content are excluded.
 

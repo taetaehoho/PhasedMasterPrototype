@@ -11,9 +11,11 @@ This document is the source of truth for the personalized **Your updates** secti
 - Render at the top of Home only for a signed-in user who owns at least one currently live Sports, Mentions, or Culture market.
 - Hide the entire section for logged-out users and when no eligible owned live market exists; do not render a placeholder, empty card, or discovery recommendation.
 - Exclude contests, Crypto, completed results, reminders, achievements, generic recommendations, and any market the user does not own.
+- Render a compact ticker row, not the fast-follow digest grid. Default to the single highest-priority eligible market and cap the section at two cards when two simultaneous live markets qualify.
+- Use a visible animated live dot and a brief value-roll animation for live changes. Do not wrap the live indicator in a status chip or pill; honor reduced-motion preferences by showing the same state without animation.
 - Preserve the source market's lifecycle and financial language. Do not present projected value as realized value.
 - Use the canonical `mvp-live-markets` and `mvp-hidden` feeds from `app/updates/registry.ts`; the registry is the fixture source of truth.
-- Keep the primary card and action keyboard reachable, visibly focused, and routed to the documented product destination at desktop, tablet, and mobile widths.
+- Keep every ticker card keyboard reachable, visibly focused, and routed to the documented product destination at desktop, tablet, and mobile widths.
 
 - Show the section at the top of Home only when the signed-in user owns an eligible live Sports, Mentions, or Culture market.
 - Hide the entire section when no eligible live market exists, including logged-out state. Do not substitute contests, Crypto, discovery, or generic recommendations.

@@ -6663,6 +6663,23 @@ function YourUpdateCard({ scenario, prominence = "compact", onOpen }: { scenario
   </button>;
 }
 
+function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenario; onOpen: () => void }) {
+  const evidence = scenario.evidence.kind === "delta" ? scenario.evidence : null;
+  return <button type="button" className="yourUpdateTickerCard" onClick={onOpen}>
+    <span className="yourUpdateTickerCard__live" aria-label="Live market"><i aria-hidden="true" /></span>
+    <YourUpdateArtwork artwork={scenario.artwork} />
+    <span className="yourUpdateTickerCard__copy">
+      <span className="yourUpdateTickerCard__eyebrow">Live market <i aria-hidden="true">•</i> {scenario.timestamp}</span>
+      <strong>{scenario.headline}</strong>
+      <small>{scenario.context}</small>
+    </span>
+    {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`${evidence.from} to ${evidence.to}, ${evidence.change}`}>
+      <small>Then</small><b>{evidence.from}</b><i aria-hidden="true">→</i><small>Now</small><b className="yourUpdateTickerCard__ticker" key={evidence.to}>{evidence.to}</b><em>{evidence.change}</em>
+    </span>}
+    <LibraryIcon name="ArrowRight" />
+  </button>;
+}
+
 function YourUpdatesLoggedOutCard({ onSignIn }: { onSignIn: () => void }) {
   return <article className="yourUpdatesStateCard yourUpdatesStateCard--loggedOut">
     <span className="yourUpdatesStateCard__icon" aria-hidden="true"><LibraryIcon name="LockSimple" /></span>
@@ -6698,6 +6715,16 @@ function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinat
   const isMvpFeed = feedId === "mvp-live-markets" || feedId === "mvp-hidden";
   if (isMvpFeed && (isLoggedOut || stories.length === 0)) return null;
   if (!isLoggedOut && stories.length === 0) return null;
+  if (isMvpFeed) {
+    const liveMarkets = stories.filter((story) => story.variant === "live-delta" && (story.destination === "activity" || story.destination === "sports")).slice(0, 2);
+    if (liveMarkets.length === 0) return null;
+    return <section className="yourUpdates yourUpdates--mvp" aria-labelledby="your-updates-title" data-feed={feedId}>
+      <SectionHeader title="Your updates" headingId="your-updates-title" />
+      <div className={`yourUpdatesTicker yourUpdatesTicker--count-${liveMarkets.length}`}>
+        {liveMarkets.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} onOpen={yourUpdateDestination(scenario, destinations)} />)}
+      </div>
+    </section>;
+  }
   const visibleStoryCount = isLoggedOut ? 1 : stories.length;
   return <section className="yourUpdates" aria-labelledby="your-updates-title" data-feed={feedId}>
     <SectionHeader title="Your updates" description="What changed since your last visit" headingId="your-updates-title" actionLabel={isLoggedOut ? undefined : "View activity"} onAction={isLoggedOut ? undefined : destinations.onOpenActivity} />

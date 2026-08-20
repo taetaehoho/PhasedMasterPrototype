@@ -431,7 +431,7 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
 ];
 
 export const YOUR_UPDATES_FEEDS: YourUpdatesFeed[] = [
-  { id: "mvp-live-markets", label: "MVP · Live markets", summary: "Shown at the top of Home only while an owned Sports, Mentions, or Culture market is live.", scenarioIds: ["combo-performance-climb", "mention-market-live", "culture-market-live"] },
+  { id: "mvp-live-markets", label: "MVP · Live markets", summary: "Shown at the top of Home only while an owned Sports, Mentions, or Culture market is live. Defaults to the single highest-priority market and never renders more than two.", scenarioIds: ["mention-market-live"] },
   { id: "mvp-hidden", label: "MVP · Hidden", summary: "No eligible live Sports, Mentions, or Culture market; the section is omitted from Home.", scenarioIds: [] },
   { id: "mixed", label: "Mixed priority", summary: "The default return state: one highest-priority story and two supporting updates.", scenarioIds: ["survivor-pick-due", "roster-payout-crossing", "positive-pnl-week"] },
   { id: "live", label: "Live changes", summary: "Meaningful positive or adverse movement, boundary risk, and unresolved live performance.", scenarioIds: ["outcast-boundary", "crypto-position-moved-away", "combo-performance-climb", "crypto-position-closer", "survivor-result-pending"] },
