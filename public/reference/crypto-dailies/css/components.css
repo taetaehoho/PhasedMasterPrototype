@@ -798,6 +798,12 @@ input.rail__value:focus { color: var(--text-primary); }
 .next-play-card__copy span { color: var(--text-tertiary); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .next-play-card__copy strong { overflow: hidden; color: var(--text-primary); font-size: 16px; line-height: 22px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .next-play-card__copy small { color: var(--text-secondary); font-size: 14px; line-height: 20px; }
+.next-play-card--market .next-play-card__copy strong { white-space: normal; }
+.next-play-market__rows { grid-column: 1 / -1; display: grid; gap: var(--space-8); }
+.next-play-market__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); padding: 10px var(--space-12); border-radius: 14px; background: var(--surface-subtle); }
+.next-play-market__row strong { color: var(--text-primary); font-size: 13px; line-height: 18px; font-weight: 600; }
+.next-play-market__row span { flex: 0 0 auto; color: var(--text-secondary); font-size: 13px; line-height: 18px; }
+.next-play-market__more { color: var(--text-tertiary); font-size: 12px; line-height: 16px; }
 .next-play-card__action { grid-column: 1 / -1; width: 100%; }
 
 /* Leaderboard sidebar */
