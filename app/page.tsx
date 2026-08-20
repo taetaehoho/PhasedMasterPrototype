@@ -6741,7 +6741,7 @@ function ContestDirectoryBadge({ badge }: { badge: string }) {
 }
 
 type FeaturedContestSet = "core" | "crypto" | "culture" | "crypto-culture" | "outcast-roster" | "appendix";
-type FeaturedContestCardVariant = "core-roster" | "core-survivor" | "crypto-prediction" | "crypto-outcast" | "culture-tweet" | "culture-mentions";
+type FeaturedContestCardVariant = "appendix-lineups" | "core-roster" | "core-survivor" | "crypto-prediction" | "crypto-outcast" | "culture-tweet" | "culture-mentions";
 
 const FEATURED_CONTEST_SETS: Array<[FeaturedContestSet, string]> = [
   ["core", "Roster & survivor"],
@@ -6765,7 +6765,7 @@ function ContestFeaturedCards({ featuredSet, showActions = true, card, onOpenCon
 
   return (
     <div className={card ? "homeContestGrid homeContestGrid--single" : "homeContestGrid"}>
-      {featuredSet === "appendix" && <article
+      {featuredSet === "appendix" && shows("appendix-lineups") && <article
         className="homeContestCard homeContestCard--standardVariant homeContestCard--interactive"
         role="link"
         tabIndex={0}
@@ -13269,6 +13269,9 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
 
 function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStreaksDemoState }) {
   const streaksFrameRef = useRef<HTMLIFrameElement>(null);
+  const appendixRevision = typeof window === "undefined" ? "latest" : new URLSearchParams(window.location.search).get("revision") ?? "latest";
+  const [streaksFrameReady, setStreaksFrameReady] = useState(false);
+  const [streaksSubmitted, setStreaksSubmitted] = useState(false);
   const [view, setView] = useState<AppendixView>(() => {
     if (typeof window === "undefined") return "contest";
     const appendix = new URLSearchParams(window.location.search).get("appendix");
@@ -13296,6 +13299,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
       if (event.data?.type === "longshot:open-contest-lobby") setView("lobby");
       if (event.data?.type === "longshot:open-featured-contest") setView("contest");
       if (event.data?.type === "longshot:open-crypto-dailies") setView("crypto-dailies");
+      if (event.data?.type === "longshot:streaks-pick-submitted") setStreaksSubmitted(true);
     };
     window.addEventListener("message", handleAppendixNavigation);
     return () => window.removeEventListener("message", handleAppendixNavigation);
@@ -13303,6 +13307,19 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
 
   const syncStreaksDemoState = () => {
     streaksFrameRef.current?.contentWindow?.postMessage({ type: "longshot:streaks-demo-state", ...streaksDemoState }, window.location.origin);
+  };
+
+  const prepareStreaksFrame = () => {
+    const frameDocument = streaksFrameRef.current?.contentDocument;
+    if (frameDocument && !frameDocument.head.querySelector('[data-parent-design-system]')) {
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((stylesheet) => {
+        const clone = stylesheet.cloneNode(true) as HTMLLinkElement;
+        clone.dataset.parentDesignSystem = "true";
+        frameDocument.head.prepend(clone);
+      });
+    }
+    setStreaksFrameReady(true);
+    syncStreaksDemoState();
   };
 
   useEffect(() => {
@@ -13341,7 +13358,24 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
           </div>
         : view === "crypto-dailies"
           ? <iframe className="appendixCatalog__frame" src="/reference/crypto-dailies/index.html" title="Crypto Dailies contest page" />
-          : <iframe ref={streaksFrameRef} className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" onLoad={syncStreaksDemoState} />}
+          : <>
+              <iframe ref={streaksFrameRef} className="appendixCatalog__frame" src={`/reference/streaks/internal/index.html?revision=${encodeURIComponent(appendixRevision)}`} title="Internal Streaks page" onLoad={prepareStreaksFrame} />
+              {streaksFrameReady && streaksSubmitted && streaksDemoState.crossSellEnabled && (() => {
+                const mount = streaksFrameRef.current?.contentDocument?.getElementById("appendix-streaks-cross-sell-root");
+                const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events");
+                if (!mount || !market) return null;
+                return createPortal(
+                  <section className="appendixStreaksCrossSell" aria-labelledby="appendix-streaks-cross-sell-title">
+                    <h2 id="appendix-streaks-cross-sell-title">While you wait</h2>
+                    <div className="appendixStreaksCrossSell__grid">
+                      <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
+                      <FeaturedMarketCard market={market} onOpenMarket={() => undefined} />
+                    </div>
+                  </section>,
+                  mount,
+                );
+              })()}
+            </>}
   </div>;
 }
 

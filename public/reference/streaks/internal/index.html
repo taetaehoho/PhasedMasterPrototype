@@ -3708,13 +3708,12 @@
       }, []);
 
       const handleDialogConfirm = React.useCallback(() => {
-        const shouldShowCrossSell = crossSellEnabled && !hasSubmittedPick;
         setSubmittedPick(selectedPick);
         setSelectedPick(null);
         setDialog(null);
         setHasSubmittedPick(true);
-        if (shouldShowCrossSell) setTimeout(() => setCrossSellOpen(true), 180);
-      }, [crossSellEnabled, hasSubmittedPick, selectedPick]);
+        window.parent.postMessage({ type: 'longshot:streaks-pick-submitted' }, window.location.origin);
+      }, [selectedPick]);
 
       const handleDialogClose = React.useCallback(() => setDialog(null), []);
       const [collapsed,  setCollapsed]  = React.useState(false);
@@ -4136,15 +4135,7 @@
                         ? 'Choose your first pick from the slate below to start your streak.'
                         : 'Choose your next pick from the slate below to keep your streak alive.'}
                   </p>
-                  <PostSubmissionCrossSell
-                    open={crossSellOpen}
-                    onFeaturedContest={() => {
-                      setCrossSellOpen(false);
-                      window.parent.postMessage({ type: 'longshot:open-featured-contest' }, window.location.origin);
-                    }}
-                    onPaidMarket={scrollToMarkets}
-                    isMobile={isMobile}
-                  />
+                  <div id="appendix-streaks-cross-sell-root" />
                 </div>
                 )}
 
