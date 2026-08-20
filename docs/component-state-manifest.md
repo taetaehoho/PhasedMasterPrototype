@@ -135,12 +135,14 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 11 • Your updates
 
+- **MVP:** render the section at the top of Home only when the signed-in user owns a live Sports, Mention, or Culture market. If none are live, omit the entire section with no empty, signed-out, result, contest, reminder, or discovery state.
+- **Fast follow:** expand the same system to contest updates, results, achievements, reminders, multi-entry summaries, logged-out recovery, and broader personalization after the MVP ships.
 - One shared update-card shell with six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement.
 - The Components subpage documents shared anatomy, eligibility, priority, lifetime, deduplication, supersession, and projected-versus-realized financial language.
 - The In Context subpage selects one first-ranked story and at most two supporting stories from the namespaced `YOUR_UPDATE_SCENARIOS` registry. Desktop uses a balanced row rather than a double-height lead card, and status appears once in the metadata line rather than a duplicate top chip.
 - The exact selector order is eligibility → supersession → lifecycle family → tone → priority → numeric rank → object dedupe → one-to-three-story cap. Action due outranks live risk or material delta, followed by result, achievement, and strong-intent reminder. Within a family, the user's positive progress leads comparable live/neutral, urgent, and negative stories; priority and numeric rank follow. The user's own loss or elimination is never escalated into the lead position. One- and two-story states collapse naturally with no filler.
 - One contest, entry set, position, streak, matchup intent, or reporting period produces at most one visible story; a later state replaces earlier events for the same object.
-- Logged-out users receive an explicit sign-in recovery treatment with no fabricated history. When no signed-in candidate clears the meaningful-change threshold, the section is omitted so the rest of Home moves up.
+- The MVP has no logged-out treatment: it is simply absent. Fast follow may add signed-out recovery. When no eligible owned live market exists, the section is omitted so the rest of Home moves up.
 - All canonical triggers, copy, actions, ranking families, and lifetimes are documented in [Your updates scenarios](./handoff/your-updates-scenarios.md) and sourced from `app/updates/registry.ts`.
 
 ### 12 • Search foundation
@@ -209,7 +211,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 - No new component inventory. This phase validates responsive behavior, accessibility, motion, lifecycle coverage, and regression checks across the previous phases.
 
-### 20 • Appendix (production reference)
+### 20 • Completed contest nudge (Ready for handoff)
 
 - Review-only current-production Contest and Streaks references for surfaces without an up-to-date prototype representation.
 - This appendix is not cumulative, does not propose new components, and is excluded from Phase 19 Final validation.

@@ -417,7 +417,7 @@ broadcasts move to Phase 4.
 - No earlier phase leaks a later phase when selected in the demo control.
 - Rollback behavior returns users to the last complete phase without broken links or incompatible persisted slip/portfolio state.
 
-### Appendix (production reference) — Phase 20
+### Completed contest nudge (Ready for handoff) — Phase 20
 
 - The Appendix records current-production Contest and Streaks screens only when the cumulative prototype has no current representation.
 - It is explicitly non-cumulative, adds no route or launch requirement, and is excluded from Final acceptance.

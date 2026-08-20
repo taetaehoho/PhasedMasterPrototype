@@ -391,6 +391,18 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 **Change type:** net-new personalized Home section at Phase 11.
 
+### MVP
+
+- Show **Your updates** at the top of Home only while the signed-in user owns at least one live market.
+- Initial eligible market families are **Sports, Mentions, and Culture**. Live contests, Crypto, Streaks, results, achievements, reminders, recommendations, and inactive market states are excluded.
+- If no eligible market is live, do not render the section, header, placeholder, empty state, or signed-out prompt. The next Home module moves into the top position.
+- Keep the MVP intentionally simple: rank the eligible owned live markets, show the strongest update first, and allow at most two supporting live-market cards.
+
+### Fast follow
+
+- Extend the registry and ranking model to contests, results, achievements, reminders, multi-entry summaries, logged-out recovery, and broader personalized return states.
+- The detailed rules below describe the fast-follow target unless a bullet explicitly says MVP.
+
 - Summarize the highest-priority meaningful changes since the user's last visit. A candidate must be newly actionable, materially changed, newly resolved, newly earned, or a strong-intent reminder; static account summaries and ordinary discovery do not qualify.
 - Give positive material movement in an owned live Market position the lead-story override, including ahead of an open Streak continuation. After that override, rank eligible stories by the registry's explicit `rankingFamily`: action due; live risk, boundary crossing, or material delta; achievement; result; strong-intent reminder. Within Action due, an open Streak continuation leads other contest actions. Within Live change, an owned Market change leads a live contest change. Then prefer positive progress before live/neutral context, urgent negative context, and negative outcomes before using explicit priority and numeric rank. The user's own loss or elimination remains modeled for future coverage and visible in Portfolio or Activity, but is ineligible for the v1 Home digest. Other entrants' elimination may be positive only when it materially advances the user. Presentation variant is independent—a reminder may still use the Action evidence shell.
 - Render one first-ranked story and at most two supporting stories in a balanced desktop row. Ordering and restrained headline emphasis communicate priority; the first story must not span two rows or become a billboard. One or two qualifying stories are complete states: collapse unused grid tracks and do not backfill an empty slot with generic discovery, a weak page-view reminder, unchanged Portfolio information, placeholders, or duplicate objects.

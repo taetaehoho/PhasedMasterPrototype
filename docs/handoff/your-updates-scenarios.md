@@ -2,9 +2,22 @@
 
 This document is the Phase 11 source of truth for the personalized **Your updates** section on Home. It mirrors the canonical fixtures in `app/updates/registry.ts`; the registry owns rendered fixture values, while this document owns their product meaning, selection policy, and review expectations. The matrix may expand as new return-state families are discovered.
 
+## Delivery split
+
+### MVP
+
+- Render **Your updates** at the top of Home only when a signed-in user owns a live **Sports, Mention, or Culture market**.
+- Exclude contests, Crypto, Streaks, settled results, achievements, reminders, recommendations, and inactive market states.
+- Show one primary live-market story and at most two supporting live-market stories.
+- When no eligible market is live—or when the user is signed out—render nothing. There is no placeholder or empty-state card.
+
+### Fast follow
+
+The broader change digest, ranking system, six evidence variants, contest coverage, results, achievements, reminders, multi-entry aggregation, logged-out recovery, and recommendation-adjacent behavior documented below are the fast-follow target.
+
 ## Purpose
 
-**Your updates** catches a returning user up on the highest-priority meaningful changes since their last visit. It is a small change digest, not a chronological notification feed, a second Portfolio, a duplicate Activity view, or a discovery rail.
+For MVP, **Your updates** is a narrow live-market resumption surface. In fast follow, it becomes a broader digest of the highest-priority meaningful changes since the user's last visit. It is never a chronological notification feed, a second Portfolio, a duplicate Activity view, or a discovery rail.
 
 A story is eligible only when it is:
 
