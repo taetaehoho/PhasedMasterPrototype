@@ -3423,6 +3423,7 @@ export default function Home() {
   const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(requestedPortfolioProfile);
   const [portfolioPanelOpen, setPortfolioPanelOpen] = useState(false);
   const [portfolioSocialCollapsed, setPortfolioSocialCollapsed] = useState(false);
+  const [portfolioDemoState, setPortfolioDemoState] = useState<PortfolioDemoState>("populated");
   const [marketSection, setMarketSection] = useState<MarketSection>("all");
   const [selectedLeagues, setSelectedLeagues] = useState<LeagueId[]>(LEAGUES);
   const [view, setView] = useState<ViewId>("games");
@@ -3540,6 +3541,11 @@ export default function Home() {
         setSportsDetailGameId(null);
         setActivePage("Settings");
       }
+      if (data?.type === "portfolio-view-contests") {
+        setPortfolioPanelOpen(false);
+        setPortfolioProfile(undefined);
+        setActivePage("Contests");
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -3548,13 +3554,13 @@ export default function Home() {
   useEffect(() => {
     if (activePage !== "Portfolio") return;
     const syncPortfolioTab = () => {
-      const tab = window.location.hash === "#resolved" ? "resolved" : "active";
+      const tab = portfolioDemoState === "empty-resolved" ? "resolved" : portfolioDemoState === "empty-record" ? "record" : window.location.hash === "#resolved" ? "resolved" : "active";
       portfolioFrameRef.current?.contentWindow?.postMessage({ type: "portfolio-select-tab", tab }, window.location.origin);
     };
     window.addEventListener("hashchange", syncPortfolioTab);
     syncPortfolioTab();
     return () => window.removeEventListener("hashchange", syncPortfolioTab);
-  }, [activePage, demoPhase, portfolioProfile]);
+  }, [activePage, demoPhase, portfolioProfile, portfolioDemoState]);
 
   useEffect(() => {
     if (activePage !== "Portfolio") {
@@ -4825,10 +4831,10 @@ export default function Home() {
               <iframe
                 ref={portfolioFrameRef}
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
-                src={`/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=${demoPhase}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
+                src={`/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=${demoPhase}&portfolioState=${portfolioDemoState}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
                 title={isSelf ? "Portfolio" : `${profile.name}'s portfolio`}
                 onLoad={() => {
-                  const tab = window.location.hash === "#resolved" ? "resolved" : "active";
+                  const tab = portfolioDemoState === "empty-resolved" ? "resolved" : portfolioDemoState === "empty-record" ? "record" : window.location.hash === "#resolved" ? "resolved" : "active";
                   portfolioFrameRef.current?.contentWindow?.postMessage({ type: "portfolio-select-tab", tab }, window.location.origin);
                 }}
               />
@@ -4837,12 +4843,12 @@ export default function Home() {
             <div className="portfolioViewer">
               <iframe
                 className={portfolioPanelOpen ? "portfolioFrame portfolioFrame--panelOpen" : "portfolioFrame"}
-                src={`/portfolio/index.html?embed&phase=${demoPhase}&profile=${encodeURIComponent(portfolioProfile.name)}&handle=${encodeURIComponent(portfolioProfile.handle)}&avatar=${encodeURIComponent(portfolioProfile.avatar)}&joined=${encodeURIComponent(portfolioProfile.joined)}`}
+                src={`/portfolio/index.html?embed&phase=${demoPhase}&portfolioState=${portfolioDemoState}&profile=${encodeURIComponent(portfolioProfile.name)}&handle=${encodeURIComponent(portfolioProfile.handle)}&avatar=${encodeURIComponent(portfolioProfile.avatar)}&joined=${encodeURIComponent(portfolioProfile.joined)}`}
                 title={`${portfolioProfile.name}'s portfolio`}
               />
             </div>
           ) : (
-            <iframe className={portfolioPanelOpen ? "portfolioFrame portfolioFrame--panelOpen" : "portfolioFrame"} src={`/portfolio/index.html?embed&phase=${demoPhase}`} title="Portfolio" />
+            <iframe className={portfolioPanelOpen ? "portfolioFrame portfolioFrame--panelOpen" : "portfolioFrame"} src={`/portfolio/index.html?embed&phase=${demoPhase}&portfolioState=${portfolioDemoState}`} title="Portfolio" />
           )
         ) : activePage === "Leaderboard" ? (
           <iframe className="leaderboardFrame" src="/leaderboard/leaderboard.html?embed&criteria=both#weekly" title="Leaderboard" />
@@ -5108,7 +5114,7 @@ export default function Home() {
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} showNotifications={demoPhase >= 10} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} onOpenFollower={(profile) => { setAccountOpen(false); setAccountClosing(false); openProfile(profile); }} />}
 
-      {!isComponentReviewEmbed && <SportsDemoControls transactionState={transactionDemoState} onTransactionState={setTransactionDemoState} phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} yourUpdatesFeed={yourUpdatesFeed} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onYourUpdatesFeed={setYourUpdatesFeed} onExampleSearch={(query) => { setActivePage("Home"); setDetailMarketId(null); setSportsDetailGameId(null); setAggregateSearchId(null); setPlayerSearchTarget(null); setSearchQuery(query); setActiveSearchOptionIndex(-1); setSearchOpen(true); setDemoControlsMinimized(true); window.setTimeout(() => searchInputRef.current?.focus(), 0); }} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
+      {!isComponentReviewEmbed && <SportsDemoControls portfolioState={portfolioDemoState} onPortfolioState={setPortfolioDemoState} transactionState={transactionDemoState} onTransactionState={setTransactionDemoState} phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} yourUpdatesFeed={yourUpdatesFeed} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onYourUpdatesFeed={setYourUpdatesFeed} onExampleSearch={(query) => { setActivePage("Home"); setDetailMarketId(null); setSportsDetailGameId(null); setAggregateSearchId(null); setPlayerSearchTarget(null); setSearchQuery(query); setActiveSearchOptionIndex(-1); setSearchOpen(true); setDemoControlsMinimized(true); window.setTimeout(() => searchInputRef.current?.focus(), 0); }} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
 
       {detailMarket && detailTradeLegs.length > 0 && displayedMarketAcceptsTrades && (
         <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileTradeOpen(true)} aria-label="Open slip" aria-expanded={mobileTradeOpen}>
@@ -12843,7 +12849,7 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
   );
 }
 
-function SportsDemoControls({ transactionState, onTransactionState, phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onExampleSearch, onMinimize, onClose, onOpen }: { transactionState: TransactionDemoState; onTransactionState: (state: TransactionDemoState) => void; phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onExampleSearch: (query: string) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
+function SportsDemoControls({ portfolioState, onPortfolioState, transactionState, onTransactionState, phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onExampleSearch, onMinimize, onClose, onOpen }: { portfolioState: PortfolioDemoState; onPortfolioState: (state: PortfolioDemoState) => void; transactionState: TransactionDemoState; onTransactionState: (state: TransactionDemoState) => void; phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onExampleSearch: (query: string) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
   if (!visible) return <button className="sportsDemoFab" onClick={onOpen}>Demo</button>;
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const currentPhaseStatusClass = currentPhase.status.toLowerCase().replaceAll(" ", "-");
@@ -12958,6 +12964,7 @@ function SportsDemoControls({ transactionState, onTransactionState, phase, phase
         {section === "context" && [6, 14].includes(phase) && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
         {section === "context" && phase === 16 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
         {section === "context" && phase === 9 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Transaction state</span><div>{(["loaded", "empty", "loading", "error"] as TransactionDemoState[]).map((state) => <button key={state} aria-pressed={transactionState === state} onClick={() => onTransactionState(state)}>{state === "loading" ? "Skeleton loader" : state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
+        {section === "context" && activePage === "Portfolio" && <div className="sportsDemoControls__row"><span>Portfolio state</span><div>{PORTFOLIO_DEMO_STATE_OPTIONS.map((state) => <button key={state.key} aria-pressed={portfolioState === state.key} onClick={() => onPortfolioState(state.key)}>{state.label}</button>)}</div></div>}
         {section === "context" && authState === "logged-in" && [3, 4, 6, 8, 11].includes(phase) && <div className="sportsDemoControls__row"><span>Surface</span><div><button aria-pressed={activePage === "Markets"} onClick={() => onSurface("markets")}>Markets</button><button aria-pressed={activePage === "Portfolio"} onClick={() => onSurface("portfolio")}>Portfolio</button></div></div>}
         {section === "context" && [6, 9, 11].includes(phase) && activePage === "Markets" && !showSportsStates && <div className="sportsDemoControls__scenario">
           <strong>{phaseLeague} event states</strong>
@@ -15090,6 +15097,14 @@ type CryptoEntryReview = "multi-asset" | "single-asset";
 type SocialConnectionsListReview = "followers" | "following";
 type SocialConnectionCountReview = "populated" | "no-followers" | "no-following";
 type SocialXLinkReview = "linked" | "unlinked";
+type PortfolioDemoState = "populated" | "empty-active" | "empty-resolved" | "empty-record";
+
+const PORTFOLIO_DEMO_STATE_OPTIONS: Array<{ key: PortfolioDemoState; label: string }> = [
+  { key: "populated", label: "Populated" },
+  { key: "empty-active", label: "Empty Active" },
+  { key: "empty-resolved", label: "Empty Resolved" },
+  { key: "empty-record", label: "Empty Record" },
+];
 const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
   { key: "sports", label: "Sports" },
   { key: "crypto", label: "Crypto" },
@@ -15157,7 +15172,7 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   </div>;
 }
 
-function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState }: { reviewState?: string; countState: SocialConnectionCountReview; xLinkState: SocialXLinkReview }) {
+function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState, portfolioState }: { reviewState?: string; countState: SocialConnectionCountReview; xLinkState: SocialXLinkReview; portfolioState: PortfolioDemoState }) {
   const account = reviewState === "your-account" || reviewState === "someone-else"
     ? reviewState
     : initialComponentState(["someone-else", "your-account"] as const, "someone-else");
@@ -15172,7 +15187,7 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState }: {
   useEffect(() => setConnectionFollowing(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []), [isSelf, zeroFollowing]);
   const followingCount = zeroFollowing ? 0 : isSelf ? connectionFollowing.length : profile.following ?? 0;
   const followerCount = zeroFollowers ? 0 : isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following ? [profile.handle] : []);
-  const portfolioSrc = `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10${!isSelf ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`;
+  const portfolioSrc = `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10&portfolioState=${portfolioState}${!isSelf ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`;
   return <div className="phaseActualComponent phaseActualComponent--portfolio-follow">
     <div className="portfolioViewer phasePortfolioFollowContext">
       <PortfolioProfileFollowBar
@@ -17610,6 +17625,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [connectionListReview, setConnectionListReview] = useSpecimenUrlState("connectionList", SOCIAL_CONNECTION_LIST_OPTIONS);
   const [connectionCountReview, setConnectionCountReview] = useSpecimenUrlState("connectionCount", SOCIAL_CONNECTION_COUNT_OPTIONS);
   const [profileXLinkReview, setProfileXLinkReview] = useSpecimenUrlState("profileX", SOCIAL_X_LINK_OPTIONS);
+  const [portfolioStateReview, setPortfolioStateReview] = useSpecimenUrlState("portfolioState", PORTFOLIO_DEMO_STATE_OPTIONS);
   const [transactionRowReview, setTransactionRowReview] = useSpecimenUrlState("transactionRow", TRANSACTION_ROW_REVIEW_OPTIONS);
   const [transactionDetailReview, setTransactionDetailReview] = useSpecimenUrlState("transactionDetail", TRANSACTION_DETAIL_REVIEW_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -17784,7 +17800,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, and populated, zero-Followers, and zero-Following connection counts.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} portfolioState={portfolioStateReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, populated or empty entry tabs, and populated, zero-Followers, and zero-Following connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 10 account notification that identifies the new follower and opens that person’s Portfolio. It reuses the shipping account-notification row rather than introducing a separate toast or feed pattern.")}
@@ -18148,6 +18164,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               <span>Linked account</span>
               {SOCIAL_X_LINK_OPTIONS.map((item) => (
                 <button key={item.key} type="button" aria-pressed={profileXLinkReview.key === item.key} onClick={() => setProfileXLinkReview(item)}>{item.label}</button>
+              ))}
+            </div>}
+            {isPortfolioFollowReview && <div className="phaseComponentReviewConnectionControls">
+              <span>Portfolio state</span>
+              {PORTFOLIO_DEMO_STATE_OPTIONS.map((item) => (
+                <button key={item.key} type="button" aria-pressed={portfolioStateReview.key === item.key} onClick={() => setPortfolioStateReview(item)}>{item.label}</button>
               ))}
             </div>}
             {isCommunityPickReview && <>

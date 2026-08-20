@@ -2075,14 +2075,21 @@ test("component specimens use a single-card tab browser", async () => {
 });
 
 test("portfolio follow documentation renders the shipping Portfolio composition in context", async () => {
-  const [page, css] = await Promise.all([
+  const [page, css, portfolio] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8"),
   ]);
   const specimen = sliceBetween(page, "function PhasePortfolioFollowSpecimen", "function PhaseSocialConnectionsSpecimen");
   assert.match(specimen, /className="portfolioViewer phasePortfolioFollowContext"/);
   assert.match(specimen, /<PortfolioProfileFollowBar[\s\S]*?<iframe className="portfolioFrame portfolioFrame--withBar"/, "The profile bar must be reviewed above the shipping Portfolio document rather than as an isolated fragment");
   assert.match(specimen, /embed&socialHeader=1&externalSummary=1&phase=10/, "The in-context document must use the same external social-header and performance-summary contract as product");
+  assert.match(page, /PORTFOLIO_DEMO_STATE_OPTIONS[\s\S]*?Empty Active[\s\S]*?Empty Resolved[\s\S]*?Empty Record/);
+  assert.match(specimen, /portfolioState=\$\{portfolioState\}/);
+  assert.match(portfolio, /data-portfolio-state="empty-active"[\s\S]*?#screen-active>.portfolio-empty/);
+  assert.match(portfolio, /No active entries\. Enter a contest or make a market pick to get started\./);
+  assert.match(portfolio, /No resolved entries yet\. Finished entries will appear here\./);
+  assert.match(portfolio, /portfolioContentState==='empty-record'/);
   assert.match(css, /\.phaseActualComponent--portfolio-follow \.phasePortfolioFollowContext \{ height: 720px; min-height: 0; \}/);
   assert.doesNotMatch(css, /\.phaseActualComponent--portfolio-follow \.portfolioViewer__summary \{[\s\S]*?position: static;/, "Documentation must not override the shipping summary placement");
 });

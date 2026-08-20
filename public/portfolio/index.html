@@ -7,6 +7,8 @@
 <script>
 const embeddedPortfolioParams=new URLSearchParams(location.search);
 const portfolioDemoPhase=Number(embeddedPortfolioParams.get('phase')||'19');
+const portfolioContentState=['empty-active','empty-resolved','empty-record'].includes(embeddedPortfolioParams.get('portfolioState'))?embeddedPortfolioParams.get('portfolioState'):'populated';
+document.documentElement.dataset.portfolioState=portfolioContentState;
 if(embeddedPortfolioParams.has('embed'))document.documentElement.classList.add('embed');
 if(embeddedPortfolioParams.has('socialHeader'))document.documentElement.classList.add('social-header-external');
 if(embeddedPortfolioParams.has('externalSummary'))document.documentElement.classList.add('summary-external');
@@ -23,6 +25,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(Number(node.dataset.minPhase)>portfolioDemoPhase)node.dataset.phaseHidden='true';
   });
   portfolioPruneHiddenZeroOutcomeMetrics(document);
+  if(portfolioContentState==='empty-record'){
+    document.querySelectorAll('.sum-perf .sp-head .v').forEach(node=>node.textContent='+$0');
+    document.querySelectorAll('.sum-perf .sum-chart polyline').forEach(node=>node.setAttribute('points','1,70 299,70'));
+    document.querySelectorAll('.sum-perf .sp-stats').forEach(stats=>{
+      const values=stats.querySelectorAll('.v');
+      if(values[0])values[0].textContent='0';
+      if(values[1])values[1].textContent='—';
+      if(values[2])values[2].textContent='—';
+    });
+  }
   const profileName=embeddedPortfolioParams.get('profile');
   const profileHandle=embeddedPortfolioParams.get('handle');
   const profileAvatar=embeddedPortfolioParams.get('avatar');
@@ -393,6 +405,17 @@ html.social-header-external .profile{display:none}
 
 /* ---------- entry cards ---------- */
 .cards{display:flex;flex-direction:column;gap:16px;padding-bottom:64px}
+.portfolio-empty{display:none;min-height:336px;padding:48px 24px;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:var(--surface-base);border-radius:var(--r-md);color:var(--text-secondary)}
+.portfolio-empty p{font-size:16px;line-height:24px}
+.portfolio-empty .btn{margin-top:28px;background:var(--text-primary);color:var(--surface-canvas);border-color:transparent}
+html[data-portfolio-state="empty-active"] #screen-active>.card,
+html[data-portfolio-state="empty-resolved"] #screen-resolved>.card,
+html[data-portfolio-state="empty-record"] #screen-active>.card,
+html[data-portfolio-state="empty-record"] #screen-resolved>.card{display:none!important}
+html[data-portfolio-state="empty-active"] #screen-active>.portfolio-empty,
+html[data-portfolio-state="empty-resolved"] #screen-resolved>.portfolio-empty,
+html[data-portfolio-state="empty-record"] #screen-active>.portfolio-empty,
+html[data-portfolio-state="empty-record"] #screen-resolved>.portfolio-empty{display:flex}
 .card{background:var(--surface-base);border-radius:var(--r-md);overflow:hidden;position:relative}
 .mobile-card-details-trigger{display:none;position:absolute;inset:0;z-index:2;border:0;border-radius:inherit;background:transparent;color:transparent;font-size:0;pointer-events:none}
 .mobile-card-details-trigger:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:-3px}
@@ -1700,6 +1723,10 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
   <!-- ============ ACTIVE SCREEN ============ -->
   <div class="cards" id="screen-active">
+    <div class="portfolio-empty" aria-label="Empty Active portfolio">
+      <p>No active entries. Enter a contest or make a market pick to get started.</p>
+      <button class="btn btn-primary btn-lg" type="button" onclick="window.parent.postMessage({type:'portfolio-view-contests'},location.origin)">View contests</button>
+    </div>
 
     <!-- STATE • NBA Daily Mention Contest • live (node 4002:1985) -->
     <div class="card crow" data-cat="contest" data-priority="2" data-panel="nba-live">
@@ -2664,6 +2691,9 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 
   <!-- ============ RESULTED SCREEN ============ -->
   <div class="cards hidden" id="screen-resolved">
+    <div class="portfolio-empty" aria-label="Empty Resolved portfolio">
+      <p>No resolved entries yet. Finished entries will appear here.</p>
+    </div>
 
     <!-- Earnings-call multi-term entry • settled win. Phase 3 launches this
          complete Portfolio lifecycle with the earnings market itself. -->
@@ -3884,9 +3914,13 @@ window.addEventListener('resize',()=>{
 /* ---------- category filter (All / Contests / Markets) ---------- */
 let currentCat='all';
 const visibleScreen=()=>document.querySelector('#screen-active:not(.hidden), #screen-resolved:not(.hidden)');
+const portfolioScreenForcedEmpty=screen=>portfolioContentState==='empty-record'
+  || portfolioContentState==='empty-active'&&screen?.id==='screen-active'
+  || portfolioContentState==='empty-resolved'&&screen?.id==='screen-resolved';
 const catCountable=c=>!c.hasAttribute('data-demo')          // hidden demo cards don't count
   && !c.classList.contains('sv-hidden')                     // hidden streak variants don't count
-  && c.dataset.phaseHidden!=='true';                        // later market launches don't leak into earlier phases
+  && c.dataset.phaseHidden!=='true'                         // later market launches don't leak into earlier phases
+  && !portfolioScreenForcedEmpty(c.parentElement);          // explicit empty-state reviews report zero entries
 function applyCat(){
   const scr=visibleScreen(); if(!scr)return;
   scr.querySelectorAll(':scope > .card').forEach(c=>
@@ -5889,10 +5923,12 @@ setStreakVariant('ready');
 setCat('all');
 /* winning resolved rows get the premium shimmer */
 document.querySelectorAll('.rrow').forEach(r=>{ if(r.querySelector('.rshare.btn-primary')) r.classList.add('winner'); });
-if(location.hash==='#resolved') showTab('resolved');
+if(portfolioContentState==='empty-resolved')showTab('resolved');
+else if(portfolioContentState==='empty-record'&&window.innerWidth<=768)showTab('record');
+else if(location.hash==='#resolved') showTab('resolved');
 window.addEventListener('message',event=>{
   if(event.origin!==window.location.origin||event.data?.type!=='portfolio-select-tab')return;
-  const tab=event.data.tab==='resolved'?'resolved':'active';
+  const tab=event.data.tab==='resolved'?'resolved':event.data.tab==='record'?'record':'active';
   showTab(tab);
 });
 /* P/L time ranges (behavior spec node 4005:4733): 24h / 7d / 30d / All time, default 7d */
