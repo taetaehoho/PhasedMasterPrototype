@@ -14283,26 +14283,30 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .appendixEntry { display: flex; flex-direction: column; }
-.appendixEntry__head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 20px 16px 16px; }
+.appendixEntry__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-20); padding: var(--space-20) var(--space-16) var(--space-16); }
 .appendixEntry__head h4 { font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
-.appendixEntry__head > span { font-size: 22px; font-weight: 500; line-height: 28px; }
+.appendixEntry__head > span { color: var(--color-text-secondary); font-size: 22px; font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; }
 
-.appendixEntry__row { display: grid; grid-template-columns: minmax(0, 1fr) 248px; align-items: center; gap: 16px; min-height: 60px; padding: 8px 16px; }
-.appendixEntry__label { font-size: 16px; line-height: 20px; }
-.appendixEntry__choice { display: grid; grid-template-columns: repeat(2, 120px); gap: 8px; }
-/* Inert by design: the appendix records the control, it does not offer it. */
-.appendixEntry__side { display: grid; place-items: center; height: 44px; border-radius: 8px; background: #202228; font-size: 14px; font-weight: 600; line-height: 14px; }
+.appendixEntry__row { display: grid; grid-template-columns: minmax(0, 1fr) 248px; align-items: center; gap: var(--space-16); min-height: 60px; padding: var(--space-8) var(--space-16); }
+.appendixEntry__label { font-size: var(--type-desktop-default-md-font-size); line-height: var(--type-desktop-default-md-line-height); }
+.appendixEntry__choice { display: grid; grid-template-columns: repeat(2, 120px); gap: var(--space-8); }
+/* The production pair now uses the shared outcome-selector component and its
+   complete default, hover, pressed, selected, focus, and disabled contract. */
+.outcomeSelector.appendixEntry__side { width: 100%; min-height: 44px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.outcomeSelector.appendixEntry__side:hover:not(:disabled) { background: var(--color-surface-inset); }
+.outcomeSelector.appendixEntry__side > span:not(.srOnly) { font-size: var(--tab-label-font-size); line-height: var(--tab-label-line-height); }
+.outcomeSelector.appendixEntry__side--selected { background: var(--color-action-secondary-bg); }
 
-.appendixEntry__tiebreaker { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 20px; padding: 0 16px; }
-.appendixEntry__tiebreakerTag { display: inline-flex; align-items: center; gap: 6px; color: #98a1ad; font-size: 14px; line-height: 20px; }
-.appendixEntry__tiebreaker strong { display: block; max-width: 420px; margin-top: 4px; font-size: 16px; font-weight: 600; line-height: 22px; }
-.appendixEntry__tiebreakerField { display: grid; place-items: center start; flex: none; width: 100px; height: 48px; padding: 0 16px; border: 1px solid #2a2d32; border-radius: 8px; background: #111215; color: #71767d; font-size: 16px; }
+.appendixEntry__tiebreaker { display: flex; align-items: center; justify-content: space-between; gap: var(--space-20); margin-top: var(--space-20); padding: 0 var(--space-16); }
+.appendixEntry__tiebreakerTag { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-tertiary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixEntry__tiebreaker strong { display: block; max-width: 420px; margin-top: var(--space-4); font-size: var(--type-desktop-default-md-font-size); font-weight: 600; line-height: 22px; }
+.appendixEntry__tiebreakerField { display: grid; place-items: center start; flex: none; width: 100px; height: 48px; padding: 0 var(--space-16); border: 1px solid var(--color-divider-default); border-radius: var(--radius-8); background: var(--color-surface-base); color: var(--color-text-disabled); font-size: var(--type-desktop-default-md-font-size); }
 
-.appendixEntry__cta { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: 24px 16px 20px; border-radius: 999px; background: #2f3135; color: #8f98a4; font-size: 14px; font-weight: 600; }
+.appendixEntry__cta { width: auto; max-width: none; flex: none; min-height: 44px; margin: var(--space-24) var(--space-16) var(--space-20); padding: 0 var(--space-20); gap: var(--space-8); border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); cursor: not-allowed; }
 
-.appendixRules { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; }
-.appendixRules h4 { font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
-.appendixRules .libraryIcon { font-size: 20px; color: #98a1ad; }
+.appendixRules { overflow: hidden; }
+.appendixRules summary { min-height: 76px; }
+.appendixRules summary > span { font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
 
 @container (max-width: 560px) {
   .appendixEntry__row { grid-template-columns: minmax(0, 1fr); }
@@ -14312,55 +14316,48 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .appendixPanel { display: flex; flex-direction: column; }
-.appendixPanel__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #1e2025; }
-.appendixPanel__tab { display: grid; place-items: center; padding: 16px 8px; border: 0; background: transparent; color: #98a1ad; font-size: 14px; line-height: 20px; cursor: pointer; }
-.appendixPanel__tab:hover { color: #f5f7fa; }
-.appendixPanel__tab:focus-visible { outline: 2px solid #f5f7fa; outline-offset: -4px; }
-/* The 2px rule sits on the tab, not the container, so it stays inside the card's
-   24px radius the way production draws it. */
-.appendixPanel__tab--active { position: relative; color: #f5f7fa; font-weight: 600; }
-.appendixPanel__tab--active::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #f5f7fa; }
+.appendixPanel__tabs { flex: none; }
 
-.appendixPanel__body { padding: 24px; }
+.appendixPanel__body { padding: var(--space-24); }
 .appendixPanel__body--placeholder { min-height: 220px; }
-.appendixPanel__loading { color: #98a1ad; font-size: 16px; }
+.appendixPanel__loading { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-md-font-size); }
 
-.appendixPayout { display: grid; gap: 14px; }
-.appendixPayout__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.appendixPayout__place { display: inline-flex; align-items: center; gap: 12px; font-size: 16px; line-height: 24px; }
+.appendixPayout { display: grid; gap: var(--space-16); }
+.appendixPayout__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.appendixPayout__place { display: inline-flex; align-items: center; gap: var(--space-12); font-size: var(--type-desktop-default-md-font-size); line-height: var(--type-desktop-default-md-line-height); }
 /* One TrophyFill mask, three tints. The mask paints from currentColor, so the
    rank colour is set on the icon itself and does not leak into the row label. */
 .appendixPayout__trophy { font-size: 20px; }
 .appendixPayout__trophy--gold { color: #e8b53a; }
 .appendixPayout__trophy--silver { color: #c3c9d1; }
 .appendixPayout__trophy--bronze { color: #c07b46; }
-.appendixPayout__row b { font-size: 16px; font-weight: 500; }
+.appendixPayout__row b { font-size: var(--type-desktop-default-md-font-size); font-weight: 500; }
 
-.appendixPerfect { display: flex; align-items: center; gap: 20px; margin-top: 24px; padding: 20px; border-radius: 16px; background: #16181c; }
-.appendixPerfect strong { flex: none; color: #79f373; font-family: var(--font-brand); font-size: 28px; font-weight: 600; line-height: 32px; }
-.appendixPerfect b { display: block; font-size: 16px; font-weight: 600; line-height: 22px; }
-.appendixPerfect p { margin-top: 4px; color: #a8b0bc; font-size: 14px; line-height: 20px; }
-.appendixPerfect p b { display: inline; color: #f5f7fa; font-size: inherit; }
+.appendixPerfect { display: flex; align-items: center; gap: var(--space-20); margin-top: var(--space-24); padding: var(--space-20); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.appendixPerfect strong { flex: none; color: var(--color-positive-content); font-family: var(--font-brand); font-size: 28px; font-weight: 600; line-height: 32px; }
+.appendixPerfect b { display: block; font-size: var(--type-desktop-default-md-font-size); font-weight: 600; line-height: 22px; }
+.appendixPerfect p { margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixPerfect p b { display: inline; color: var(--color-text-primary); font-size: inherit; }
 
-.appendixPanel__body--chat { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 320px; }
-.appendixChat__empty { display: grid; justify-items: center; gap: 6px; margin: auto 0; color: #98a1ad; }
+.appendixPanel__body--chat { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-24); min-height: 320px; }
+.appendixChat__empty { display: grid; justify-items: center; gap: var(--space-8); margin: auto 0; color: var(--color-text-tertiary); }
 .appendixChat__empty .libraryIcon { font-size: 22px; }
-.appendixChat__empty strong { color: #f5f7fa; font-size: 16px; font-weight: 600; }
-.appendixChat__empty p { font-size: 14px; }
-.appendixChat__composer { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; padding: 0 12px 0 20px; border-radius: 999px; background: #16181c; color: #98a1ad; }
-.appendixChat__accessories { display: inline-flex; align-items: center; gap: 12px; }
+.appendixChat__empty strong { color: var(--color-text-primary); font-size: var(--type-desktop-default-md-font-size); font-weight: 600; }
+.appendixChat__empty p { font-size: var(--type-desktop-default-sm-font-size); }
+.appendixChat__composer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); height: 48px; padding: 0 var(--space-12) 0 var(--space-20); border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-tertiary); }
+.appendixChat__accessories { display: inline-flex; align-items: center; gap: var(--space-12); }
 .appendixChat__accessories i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
-.appendixChat__send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #2f3135; color: #f5f7fa; font-size: 15px; }
+.appendixChat__send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-icon-primary); font-size: 15px; }
 
-.appendixTimeline { padding: 24px; }
+.appendixTimeline { padding: var(--space-24); }
 .appendixTimeline h4 { font-family: var(--font-brand); font-size: 22px; font-weight: 500; line-height: 28px; }
-.appendixTimeline ol { margin-top: 20px; }
-.appendixTimeline__step { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 16px; padding-bottom: 24px; }
+.appendixTimeline ol { margin-top: var(--space-20); }
+.appendixTimeline__step { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-16); padding-bottom: var(--space-24); }
 .appendixTimeline__step:last-child { padding-bottom: 0; }
 /* The connector is drawn from the marker down rather than as a shared spine, so
    a step can grow to two lines without the rule falling short of the next dot. */
-.appendixTimeline__step:not(:last-child)::before { content: ""; position: absolute; top: 30px; bottom: 6px; left: 13px; width: 1px; background: #2a2d32; }
-.appendixTimeline__marker { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #2a2d32; color: #a8b0bc; font-size: 12px; font-weight: 600; }
-.appendixTimeline__step--current .appendixTimeline__marker { background: #f5f7fa; color: #0c0c0e; }
-.appendixTimeline__step strong { display: block; font-size: 16px; font-weight: 600; line-height: 24px; }
-.appendixTimeline__step p { margin-top: 4px; color: #a8b0bc; font-size: 14px; line-height: 20px; }
+.appendixTimeline__step:not(:last-child)::before { content: ""; position: absolute; top: 30px; bottom: 6px; left: 13px; width: 1px; background: var(--color-divider-default); }
+.appendixTimeline__marker { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-pill); background: var(--color-surface-inset); color: var(--color-text-secondary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 600; }
+.appendixTimeline__step--current .appendixTimeline__marker { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
+.appendixTimeline__step strong { display: block; font-size: var(--type-desktop-default-md-font-size); font-weight: 600; line-height: 24px; }
+.appendixTimeline__step p { margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }

@@ -51,8 +51,9 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const catalog = sliceBetween(page, "const DEMO_PHASES", "function readComponentReviewLocation");
-  const actual = [...catalog.matchAll(/\{ id: (\d+), name: "([^"]+)"/g)]
+  const phases = [...catalog.matchAll(/\{ id: (\d+), name: "([^"]+)"/g)]
     .map(([, id, name]) => [Number(id), name]);
+  const actual = phases.filter(([id]) => id <= 19);
 
   assert.deepEqual(actual, [
     [0, "Universal foundations"],
@@ -76,10 +77,12 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
     [18, "Your updates (Personalized home section)"],
     [19, "Final"],
   ]);
+  assert.deepEqual(phases.filter(([id]) => id > 19), [[20, "Appendix (production reference)"]]);
 
   assert.deepEqual(
     [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|Ready for review|Ready for handoff|WIP)" \}/g)]
-      .map(([, id, status]) => [Number(id), status]),
+      .map(([, id, status]) => [Number(id), status])
+      .filter(([id]) => id <= 19),
     [
       [0, "WIP"],
       [1, "Complete"],
@@ -103,6 +106,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [19, "WIP"],
     ],
   );
+  assert.match(catalog, /\{ id: 20, name: "Appendix \(production reference\)"[\s\S]*?status: "Complete" \}/);
   assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\}/);
   assert.match(page, /currentPhase\.status\.toLowerCase\(\)\.replaceAll\(" ", "-"\)/);
   assert.match(page, /sportsDemoControls__phaseStatus--\$\{currentPhaseStatusClass\}/);

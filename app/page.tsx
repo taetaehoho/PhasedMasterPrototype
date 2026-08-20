@@ -13012,12 +13012,10 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
    leaving the prototype. Nothing here is a proposal, and nothing here is
    cumulative: appendix material never appears inside Phases 0-19.
 
-   The contest detail page is the first entry. Production values are reproduced
-   literally rather than remapped onto the denser Phase 1 contest system, so the
-   record stays accurate as the prototype's own contest surfaces move on. The
-   surface is a static specimen: controls render every visual state but do not
-   respond, because the appendix documents a page rather than proposing an
-   interaction. */
+   The contest detail page is the first entry. Its content stays faithful to the
+   production reference, while universal behavior comes from the prototype's
+   shared navigation, outcome-selector, tab, disclosure, focus, and motion
+   contracts so the appendix does not maintain a second design system. */
 
 type AppendixContestPanel = "Prize payout" | "Leaderboard" | "Chat";
 type AppendixContestChoice = "Yes" | "No";
