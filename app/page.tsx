@@ -13019,6 +13019,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
 
 type AppendixContestPanel = "Prize payout" | "Leaderboard" | "Chat";
 type AppendixContestChoice = "Yes" | "No";
+type AppendixView = "contest" | "streaks";
 
 const APPENDIX_CONTEST_SELECTIONS = [
   "Gaming",
@@ -13208,8 +13209,16 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
 }
 
 function AppendixSpecimen() {
+  const [view, setView] = useState<AppendixView>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("appendix") === "streaks" ? "streaks" : "contest");
   const [panel, setPanel] = useState<AppendixContestPanel>("Prize payout");
   const [selections, setSelections] = useState<Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>>({});
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (view === "streaks") url.searchParams.set("appendix", "streaks");
+    else url.searchParams.delete("appendix");
+    window.history.replaceState({}, "", url);
+  }, [view]);
 
   const selectChoice = (label: typeof APPENDIX_CONTEST_SELECTIONS[number], choice: AppendixContestChoice) => {
     setSelections((current) => current[label] === choice
@@ -13217,7 +13226,15 @@ function AppendixSpecimen() {
       : { ...current, [label]: choice });
   };
 
-  return <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} />;
+  return <div className="appendixCatalog">
+    <div className={view === "streaks" ? "viewTabs viewTabs--second appendixCatalog__switcher" : "viewTabs appendixCatalog__switcher"} role="tablist" aria-label="Appendix page">
+      <button type="button" role="tab" className={view === "contest" ? "viewTab viewTab--active" : "viewTab"} aria-selected={view === "contest"} onClick={() => setView("contest")}>Contest detail</button>
+      <button type="button" role="tab" className={view === "streaks" ? "viewTab viewTab--active" : "viewTab"} aria-selected={view === "streaks"} onClick={() => setView("streaks")}>Internal Streaks</button>
+    </div>
+    {view === "contest"
+      ? <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} />
+      : <iframe className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" />}
+  </div>;
 }
 
 function DemoPhaseSpecimen() {
