@@ -143,7 +143,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
 ];
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
-const sportsLeagueForPhase = (phase: number): LeagueId => phase === 14 ? "NHL" : phase === 15 ? "NBA" : "NFL";
+const sportsLeagueForPhase = (phase: number): LeagueId => phase === 17 ? "NHL" : phase === 18 ? "NBA" : "NFL";
 const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
@@ -266,20 +266,18 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
-  { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure are ready for engineering handoff; saved visual baselines and named assistive-technology checks remain release gates.", status: "Ready for handoff" },
-  { id: 11, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
-  { id: 12, name: "Trending markets", summary: "A shared mixed-domain Trending markets module extends Search foundation across Home, the Markets lobby, and the focused Search state.", status: "WIP" },
-  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add a public activity feed above Chat showing who made each prediction and which outcome they chose.", status: "WIP" },
-  { id: 14, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
-  { id: 15, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
-  { id: 16, name: "Advanced search", summary: "Search suggests complete queries as you type. Player searches show every open prop, the next matchup, and injury status. Team searches show the next scheduled game or another relevant game when none is available. Searches such as “passing yards” or “winner” show matching options across every game. People can also be found by name or handle.", status: "WIP" },
-  { id: 17, name: "Popular players", summary: "Home and the Markets lobby add Popular players and On a hot streak sections across the open slate.", status: "WIP" },
-  { id: 18, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
-  { id: 19, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
-  // The appendix is not a build step. It records screens that already ship in
-  // production but have no current representation in the prototype, so it is
-  // excluded from FINAL_DEMO_PHASE and from every cumulative gate below.
-  { id: 20, name: "Completed contest nudge", summary: "Post-submission cross-sell patterns for completed Contest and Crypto Dailies entries, documented as a handoff-ready production reference.", status: "Ready for handoff" },
+  { id: 10, name: "Completed contest nudge", summary: "Post-submission cross-sell patterns for completed Contest and Crypto Dailies entries, documented as a handoff-ready production reference.", status: "Ready for handoff" },
+  { id: 11, name: "Your updates • MVP", summary: "Shown at the top of Home only while an owned Sports, Mentions, or Culture market is live; otherwise hidden.", status: "WIP" },
+  { id: 12, name: "Your updates • Fast follow", summary: "Adds ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.", status: "WIP" },
+  { id: 13, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff" },
+  { id: 14, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP" },
+  { id: 15, name: "Trending markets", summary: "A shared mixed-domain Trending markets module across Home, Markets, and Search.", status: "WIP" },
+  { id: 16, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat.", status: "WIP" },
+  { id: 17, name: "NHL market launch • Sep 29", summary: "NHL discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
+  { id: 18, name: "NBA market launch • Oct 20 projected", summary: "NBA discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
+  { id: 19, name: "Advanced search", summary: "Predictive, player, team, profile, and aggregate search expand the foundation.", status: "WIP" },
+  { id: 20, name: "Popular players", summary: "Home and Markets add Popular players and On a hot streak sections.", status: "WIP" },
+  { id: 21, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks.", status: "WIP" },
 ];
 
 function readComponentReviewLocation() {
@@ -557,11 +555,11 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
   },
 };
 
-const APPENDIX_DEMO_PHASE = 20;
+const APPENDIX_DEMO_PHASE = 10;
 // Every cumulative gate reads FINAL_DEMO_PHASE as "everything launched", so the
 // appendix must not become the last phase; it is filtered out here rather than
 // hard-coded so a future Phase 20 still moves the boundary.
-const FINAL_DEMO_PHASE = DEMO_PHASES.filter((item) => item.id !== APPENDIX_DEMO_PHASE).at(-1)?.id ?? 19;
+const FINAL_DEMO_PHASE = DEMO_PHASES.filter((item) => item.id !== APPENDIX_DEMO_PHASE).at(-1)?.id ?? 21;
 
 function TopicIcon({ topic }: { topic: string }) {
   const normalizedTopic = topic.toLowerCase();
@@ -3520,7 +3518,7 @@ export default function Home() {
   const linkedXAccount = xLinkState === "linked" ? LINKED_X_ACCOUNT : null;
   const availableMentionCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   const [featuredContestSet, setFeaturedContestSet] = useState<FeaturedContestSet>("crypto-culture");
-  const [yourUpdatesFeed, setYourUpdatesFeed] = useState<YourUpdatesFeedId>("mixed");
+  const [yourUpdatesFeed, setYourUpdatesFeed] = useState<YourUpdatesFeedId>("mvp-live-markets");
   const [demoPhase, setDemoPhase] = useState(FINAL_DEMO_PHASE);
   // Mentions and Culture are inventory-backed destinations, not permanent shell
   // labels. Keep every entry point on the same gate so zero open markets removes
@@ -3615,7 +3613,7 @@ export default function Home() {
     window.history.replaceState({}, "", url);
   }, [componentReviewRouteResolved, demoPhase, demoSection, isComponentReviewEmbed]);
 
-  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 14 : demoPhase >= 15);
+  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 17 : demoPhase >= 18);
   const games = useMemo(() => gamesByStart(GAMES.filter((game) => selectedLeagues.includes(game.league) && availableLeagues.includes(game.league))), [selectedLeagues, demoPhase]);
 
   // Desktop accordion for the Player props spotlights: one card expanded at a
@@ -3690,7 +3688,7 @@ export default function Home() {
   const displayedSlipMultiplier = slipDemoState === "price-changed" ? Math.max(1, Math.round(slipMultiplier * 0.94 * 100) / 100) : slipMultiplier;
   const displayedPayout = Math.round(stake * displayedSlipMultiplier * 100) / 100;
   const normalizedSearchQuery = normalizeSearchText(searchQuery);
-  const advancedSearchEnabled = demoPhase >= 16;
+  const advancedSearchEnabled = demoPhase >= 19;
   const aggregateSearchPredictions = advancedSearchEnabled ? aggregateSearchPredictionsFor(searchQuery) : [];
   const typeaheadSearch = aggregateSearchPredictions[0];
   const typeaheadSuffix = typeaheadSearch && searchQuery === searchQuery.trim() && typeaheadSearch.label.toLowerCase().startsWith(normalizedSearchQuery)
@@ -3727,7 +3725,7 @@ export default function Home() {
   const recentSearchResults = recentSearchIds
     .map((id) => phaseSearchEntities.find((result) => result.id === id))
     .filter((result): result is SearchResult => Boolean(result));
-  const trendingSearchResults = demoPhase >= 12 ? trendingSearchResultsForPhase(demoPhase, unavailableTrendingMarketIds) : [];
+  const trendingSearchResults = demoPhase >= 15 ? trendingSearchResultsForPhase(demoPhase, unavailableTrendingMarketIds) : [];
   const showSearchSuggestions = !normalizedSearchQuery || (searchResults.length === 0 && aggregateSearchPredictions.length === 0);
   const searchKeyboardRows: Array<{ key: string; result?: SearchResult; definition?: AggregateSearchDefinition }> = [
     ...(normalizedSearchQuery ? aggregateSearchPredictions.map((definition) => ({ key: `aggregate:${definition.id}`, definition })) : []),
@@ -3782,7 +3780,7 @@ export default function Home() {
   // slice beneath a Markets parent and keeps its categories on the same desktop
   // row through Phase 14. Phase 11 adds global search, which yields width before
   // the market group drops to a second tier.
-  const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 14;
+  const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 17;
   const showNavMarketSections = usesInlineMarketNav && activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch;
   /* Annotated rather than inferred: from a mixed literal TypeScript builds one
      element type with every property optional, so `"group" in item` narrowed
@@ -6688,6 +6686,8 @@ function yourUpdateDestination(scenario: YourUpdateScenario, destinations: YourU
 
 function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinations }: { feedId: YourUpdatesFeedId; isLoggedOut?: boolean; onSignIn?: () => void } & YourUpdateDestinations) {
   const stories = selectYourUpdates(feedId);
+  const isMvpFeed = feedId === "mvp-live-markets" || feedId === "mvp-hidden";
+  if (isMvpFeed && (isLoggedOut || stories.length === 0)) return null;
   if (!isLoggedOut && stories.length === 0) return null;
   const visibleStoryCount = isLoggedOut ? 1 : stories.length;
   return <section className="yourUpdates" aria-labelledby="your-updates-title" data-feed={feedId}>
@@ -8721,21 +8721,21 @@ function HomeOverview({
   cultureMarketsAvailable: boolean;
   unavailableTrendingMarketIds: readonly string[];
 }) {
-  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 14) || (game.league === "NBA" && demoPhase >= 15));
+  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 17) || (game.league === "NBA" && demoPhase >= 18));
   return (
     <div className="homeOverview">
-      {demoPhase >= 18 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
+      {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase === 11 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
 
-      {demoPhase >= 12 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
+      {demoPhase >= 15 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 17 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
+      {demoPhase >= 20 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
 
       {demoPhase >= 7 && <RecentSportsWins
-        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 14 : demoPhase >= 15)}
+        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 17 : demoPhase >= 18)}
         mixedCategories
         includeContestWinners
         onViewLeaderboard={onOpenLeaderboard}
@@ -8744,17 +8744,17 @@ function HomeOverview({
 
       {demoPhase >= 5 && <HomeDepositOffer />}
 
-      {demoPhase >= 15 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 18 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 10 && <TailFadeFeed following={following} demoPhase={demoPhase} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
+      {demoPhase >= 13 && <TailFadeFeed following={following} demoPhase={demoPhase} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
-      {demoPhase >= 17 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
+      {demoPhase >= 20 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
 
       {!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner />}
 
-      {demoPhase >= 14 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 17 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
     </div>
@@ -8852,7 +8852,7 @@ function TrendingMarkets({
 }
 
 function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt, unavailableTrendingMarketIds }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void; unavailableTrendingMarketIds: readonly string[] }) {
-  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 14 : demoPhase >= 15);
+  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 17 : demoPhase >= 18);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
   // multi-term earnings calls only; standalone phrase markets do not enter
@@ -8866,7 +8866,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   }).slice(0, 3);
   return (
     <>
-      {demoPhase >= 12 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
+      {demoPhase >= 15 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       <div className="sportsLeagueSections" aria-label="Sports markets by league">
         {launchedLeagues.map((league) => <SportsLeaguePreview key={league} league={league} onOpenLeague={onOpenSportsLeague} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} />)}
@@ -9055,7 +9055,7 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
 const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;
 const CULTURE_DEFAULT_PREVIEW_LIMIT = 3;
 const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;
-const SEARCH_FOUNDATION_PHASE = 11;
+const SEARCH_FOUNDATION_PHASE = 14;
 
 function CollectionMarketCard({ market, selections = [], showTopic = false, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
   const firstContract = market.contracts[0];
@@ -10571,7 +10571,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   // the shared detail renderer so every desktop and mobile rail inherits it.
   const visibleEntries = authState === "logged-out" ? [] : entries;
   const showMarketChat = market.category !== "Mention";
-  const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
+  const showPredictionActivity = demoPhase >= 16 && (isMentionMarket || isCultureMarket);
   const showMarketActivity = market.category !== "Mention" && visibleEntries.length > 0;
   const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity);
   const outcomeHelper = isClosedMention
@@ -12964,7 +12964,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
           </div>
         </>}
         {phase === 16 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
-        {section === "context" && phase === 18 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
+        {section === "context" && (phase === 11 || phase === 12) && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
             {YOUR_UPDATES_FEED_OPTIONS.map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}

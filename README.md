@@ -14,24 +14,22 @@ This repository contains the cumulative Longshot product prototype for the Conte
 7. Market lobby + Recent winners section
 8. Settings UI refresh (Can pick up whenever)
 9. Transaction history
-10. Following profiles and community picks (social)
-11. Search foundation
-12. Trending markets
-13. Culture and mentions activity feed
-14. NHL market launch • Sep 29
-15. NBA market launch • Oct 20 projected
-16. Advanced search
-17. Popular players
-18. Your updates (Personalized home section)
-19. Final
-
-Outside the cumulative order:
-
-20. Completed contest nudge (Ready for handoff)
+10. Completed contest nudge (Ready for handoff)
+11. Your updates • MVP
+12. Your updates • Fast follow
+13. Following profiles and community picks (social)
+14. Search foundation
+15. Trending markets
+16. Culture and mentions activity feed
+17. NHL market launch • Sep 29
+18. NBA market launch • Oct 20 projected
+19. Advanced search
+20. Popular players
+21. Final
 
 The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–2, where Mentions remains visible but disabled until its Phase 3 launch. Culture is absent before Phase 4 and Home is absent through Phase 4; Phase 5 prepends Home to produce the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
 
-Phase 20 is an appendix, not a build step. It records screens that already ship in production and have no up-to-date representation in the prototype, reproduced with production's own values so the record stays accurate as the prototype's surfaces move on. Appendix material is never cumulative and never appears inside Phases 0-19; it is excluded from the `FINAL_DEMO_PHASE` boundary that every cumulative gate reads, so `Next phase` still stops at 19 and the appendix is reached from the phase list or `?phase=20`. The first entry is the contest detail page.
+Phase 10 is the completed-contest nudge production reference. Phase 11 is the deliberately small Your updates MVP: it appears at the top of Home only for eligible live Sports, Mentions, or Culture markets and is otherwise hidden. Phase 12 is the fast follow with ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.
 
 ## Documentation
 

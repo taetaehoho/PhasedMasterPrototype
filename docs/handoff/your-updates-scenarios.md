@@ -1,6 +1,16 @@
 # Your updates scenario contract
 
-This document is the Phase 18 source of truth for the personalized **Your updates** section on Home. It mirrors the canonical fixtures in `app/updates/registry.ts`; the registry owns rendered fixture values, while this document owns their product meaning, selection policy, and review expectations. The matrix may expand as new return-state families are discovered.
+This document is the source of truth for the personalized **Your updates** section on Home, split into Phase 11 MVP and Phase 12 fast follow. It mirrors the canonical fixtures in `app/updates/registry.ts`; the registry owns rendered fixture values, while this document owns their product meaning, selection policy, and review expectations.
+
+## Phase 11 MVP
+
+- Show the section at the top of Home only when the signed-in user owns an eligible live Sports, Mentions, or Culture market.
+- Hide the entire section when no eligible live market exists, including logged-out state. Do not substitute contests, Crypto, discovery, or generic recommendations.
+- The demo control exposes explicit **MVP · Live markets** and **MVP · Hidden** states.
+
+## Phase 12 fast follow
+
+Add the broader ranked digest documented below: results, reminders, achievements, multi-entry summaries, dedupe, supersession, and return-state coverage.
 
 ## Purpose
 

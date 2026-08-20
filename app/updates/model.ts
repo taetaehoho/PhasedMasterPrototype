@@ -45,7 +45,7 @@ export type YourUpdateScenario = {
   projected?: boolean;
 };
 
-export type YourUpdatesFeedId = "mixed" | "live" | "results" | "celebrations" | "reminders" | "multi-entry" | "empty";
+export type YourUpdatesFeedId = "mvp-live-markets" | "mvp-hidden" | "mixed" | "live" | "results" | "celebrations" | "reminders" | "multi-entry" | "empty";
 
 export type YourUpdatesFeed = {
   id: YourUpdatesFeedId;
