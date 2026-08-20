@@ -195,7 +195,13 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - The popular-player line card, on Home and on the Markets lobby.
 - The hot-streak card, on Home and on the Markets lobby.
 
-### 18 • Your updates
+### 11 • Your updates MVP
+
+- One compact live-market card family for eligible owned Sports, Mentions, and Culture markets.
+- Explicit **MVP · Live markets** and **MVP · Hidden** states. The section is omitted when no eligible live market exists or when logged out.
+- Live contests, Crypto, generic discovery, and filler content are excluded.
+
+### 12 • Your updates fast follow
 
 - One shared update-card shell with six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement.
 - The Components subpage documents shared anatomy, eligibility, priority, lifetime, deduplication, supersession, and projected-versus-realized financial language.
@@ -205,6 +211,6 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Logged-out users receive an explicit sign-in recovery treatment with no fabricated history. When no signed-in candidate clears the meaningful-change threshold, the section is omitted so the rest of Home moves up.
 - All canonical triggers, copy, actions, ranking families, and lifetimes are documented in [Your updates scenarios](./handoff/your-updates-scenarios.md) and sourced from `app/updates/registry.ts`.
 
-### 19 • Final
+### 21 • Final
 
 - No new component inventory. This phase validates responsive behavior, accessibility, motion, lifecycle coverage, and regression checks across the previous phases.

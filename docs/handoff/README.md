@@ -38,7 +38,7 @@ This folder is the implementation source of truth for the UI expansion represent
 - [Portfolio state conservation](./portfolio-state-conservation.md): no-loss policy, existing family inventory, URL compatibility, and product decisions that require explicit approval.
 - [Portfolio documentation conservation](./portfolio-documentation-conservation.md): comprehensive Markdown-source inventory, canonical ownership, and conflict/consolidation rules.
 - [Portfolio drift and self-review](./portfolio-drift-and-self-review.md): conservation results, cross-category drift boundaries, decision flags, and repeatable verification gates.
-- [Your updates scenarios](./your-updates-scenarios.md): canonical Phase 18 triggers, ranking families, evidence variants, lifetimes, dedupe, supersession, and in-context feeds.
+- [Your updates scenarios](./your-updates-scenarios.md): canonical Phase 11 MVP eligibility/hidden states and Phase 12 fast-follow ranking, evidence, lifetime, dedupe, and supersession rules.
 - [Accessibility verification](./accessibility-verification.md): live announcements, transcript and price updates, sheet focus, reduced motion, and recovery-state checks.
 - [Visual regression matrix](./visual-regression-matrix.md): required desktop, responsive, and mobile screenshot baselines across phase and shared-scenario routes.
 - [Verification evidence](./evidence/verification-ledger.md): dated automated, visual, keyboard, and assistive-technology results.
@@ -89,10 +89,10 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 - Account-panel routing, sign out, session expiration, focus handling, and responsive behavior already exist.
 - Deposit Match is owned by an earlier project and is consumed here as an upstream dependency.
 - Earnings-call Mentions launch first in Phase 3 as a complete vertical slice: discovery, detail, outcome, slip, live audio, and Portfolio lifecycle support.
-- The wider Mention category plus Novel/Culture markets launch in Phase 4, immediately after earnings-call Mentions. Home follows in Phase 5 with only already-launched Contest, Crypto, Mention, and Culture inventory. NFL follows in Phase 6 as a complete Markets vertical slice. Social moves to Phase 10, Search foundation to Phase 11, Trending markets to Phase 12, and Culture/Mentions prediction activity to Phase 13. The parent Sports filter appears with NHL in Phase 14, when the hierarchy has more than one supported league; NBA follows in Phase 15 using the same complete-slice contract.
+- The wider Mention category plus Novel/Culture markets launch in Phase 4, Home in Phase 5, NFL in Phase 6, the completed-contest nudge in Phase 10, Your updates MVP in Phase 11, and its fast follow in Phase 12. Social follows in Phase 13, Search foundation in Phase 14, Trending markets in Phase 15, Culture/Mentions activity in Phase 16, NHL in Phase 17, and NBA in Phase 18.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
 - Settings is shown at Phase 8 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
-- Phase 12 adds one shared mixed-domain Trending markets source to Home, Markets, and focused Search. Phase 13 combines public market-specific prediction activity and Chat in one Activity-first tab panel on Culture and Mention details. Phase 17 introduces two companion player-prop sections on Home and the Markets lobby. Your updates is the personalized Home section that follows in Phase 18.
+- Phase 11 is intentionally limited to eligible owned live Sports, Mentions, and Culture markets and otherwise hides the section. Phase 12 adds the broader ranked digest. Phase 15 adds Trending markets, Phase 16 adds market-specific Activity, and Phase 20 introduces the companion player-prop sections.
 
 ## Required feature-spec format
 

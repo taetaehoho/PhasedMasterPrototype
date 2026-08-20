@@ -147,7 +147,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.
 - Confirm phases before 13 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
 
-### Your updates — Phase 18
+### Your updates MVP and fast follow — Phases 11–12
 
 - Capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at 1440px, 768px, and 390px. The contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list, including an active Streaks action, an adverse live delta, and an ordinary settled loss.
 - Capture every In Context feed: Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change. Freeze dynamic time, rank, price, probability, and countdown evidence at the registry values.

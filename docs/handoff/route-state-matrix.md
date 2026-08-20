@@ -33,7 +33,8 @@ The viewport query is part of every copied Components review link and preserves 
 | Player/team/aggregate search | Net new | 16 | Player pages, team recovery, cross-game market results, and predictive queries | No change |
 | People in Search | Net new | 16 | Searches Phase 10 profiles by name or handle | No change |
 | Popular players | Net new Home and Markets section | 17 | Six highest-action player lines across the open slate | No change |
-| Your updates | Net new Home section | 18 | Personalized highest-priority change digest; one primary plus at most two supporting stories; omitted when no signed-in candidate qualifies; logged-out sign-in recovery does not fabricate activity | No change |
+| Your updates MVP | Net new Home section | 11 | Eligible owned live Sports, Mentions, and Culture markets only; section omitted when none qualifies or when logged out | No change |
+| Your updates fast follow | Expanded Home section | 12 | Ranked results, reminders, achievements, multi-entry summaries, dedupe, and supersession | No change |
 | Final release-readiness audit | Validation-only Components route | 19 | `?phase=19&section=components`; no customer navigation entry | No change |
 | Portfolio | Existing | Each taxonomy's launch | Crypto remains baseline; each new market type includes lifecycle support at launch | No change |
 
@@ -251,6 +252,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 15 | NBA market launch • Oct 20 projected — Markets | Uses the existing Markets/Portfolio switch; NBA event, slip, Portfolio, and Search states |
 | 16 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
 | 17 | Popular players — Home and Markets lobby | Six highest-action open player lines plus the On a hot streak companion rail for qualifying 4-of-last-5 form; both expose default and selected states |
-| 18 | Your updates (Personalized home section) — Home | Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, No meaningful change, and logged-out recovery; six card variants; 19 canonical scenarios in an extensible registry; object-level dedupe/supersession; projected versus realized financial language |
+| 11 | Your updates MVP — Home | Live Sports, Mentions, and Culture market updates plus explicit hidden state |
+| 12 | Your updates fast follow — Home | Mixed priority, Results, Celebrations, Actions & reminders, Multi-entry, No meaningful change, and logged-out recovery; shared card variants and registry rules |
 | 19 | Final | Responsive, keyboard, reduced motion, error, loading, empty, live, and resolved release matrix |
 | 20 | Completed contest nudge — no product route | Handoff-ready post-submission Contest and Crypto Dailies cross-sell reference outside the cumulative order. Adds no route and no route state; excluded from `FINAL_DEMO_PHASE` so no phase gate can reach it. Reached from the phase list or `?phase=20` |

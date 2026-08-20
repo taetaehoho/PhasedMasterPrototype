@@ -394,7 +394,12 @@ broadcasts move to Phase 4.
 - Every item opens its canonical sports event or market destination; no unavailable, settled, stale, or duplicate destination is ranked. If no eligible items remain, the entire rail is absent.
 - The ranked source covers Sports, Crypto, Mentions, and Culture without requiring every domain in the three-card snapshot. Desktop, 768px, and 390px preserve readable hierarchy, valid imagery, keyboard order, and touch targets.
 
-### Your updates (Personalized home section) — Phase 18
+### Your updates MVP — Phase 11
+
+- The section appears first on Home only for eligible owned live Sports, Mentions, or Culture markets.
+- The section is completely absent when no eligible market exists or the user is logged out.
+
+### Your updates fast follow — Phase 12
 
 - The section contains only meaningful changes since the user's last visit: required action, material live risk/delta, newly certified result, earned achievement, or strong-intent reminder.
 - A certified result explicitly marked `escalated` may lead when delaying an unseen elimination or settlement would mislead. Otherwise candidates rank action due → live risk/boundary/material delta → result → achievement → reminder, with priority then numeric rank resolving order within a family.

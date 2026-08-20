@@ -321,7 +321,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Before Phase 10, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 15.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth. In particular, Home league previews assemble `CompactMatchupCard` directly rather than maintaining a Home-only matchup renderer or responsive anatomy.
-- Following profiles and Community Picks launch together in Phase 10. Trending markets launches in Phase 12 after Search foundation; Culture/Mentions prediction activity follows in Phase 13; and Your updates remains a separate personalized section in Phase 18.
+- Your updates launches as a live-market-only MVP in Phase 11 and expands in Phase 12. Following profiles and Community Picks launch in Phase 13, Search foundation in Phase 14, Trending markets in Phase 15, and Culture/Mentions prediction activity in Phase 16.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners
@@ -388,7 +388,10 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 ## Your updates
 
-**Change type:** net-new personalized Home section at Phase 18.
+**Change type:** net-new personalized Home section split across Phase 11 MVP and Phase 12 fast follow.
+
+- **Phase 11 MVP:** show the section at the top of Home only when the signed-in user owns an eligible live Sports, Mentions, or Culture market. Hide the section entirely when no eligible market exists or the user is logged out. Do not substitute live contests, Crypto, discovery, or generic recommendations.
+- **Phase 12 fast follow:** add the broader ranked digest, including results, reminders, achievements, multi-entry summaries, dedupe, supersession, and return-state coverage described below.
 
 - Summarize the highest-priority meaningful changes since the user's last visit. A candidate must be newly actionable, materially changed, newly resolved, newly earned, or a strong-intent reminder; static account summaries and ordinary discovery do not qualify.
 - Escalate only a certified result carrying the explicit `escalated` flag, reserved for an unseen elimination or settlement whose delay would mislead. Otherwise rank eligible stories by the registry's explicit `rankingFamily`: action due; live risk, boundary crossing, or material delta; result; achievement; strong-intent reminder. Within a family, explicit priority precedes numeric rank. Presentation variant is independent—a reminder may still use the Action evidence shell.
@@ -406,7 +409,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 ## Following profiles and Community Picks
 
-**Change type:** consolidated Social phase at Phase 10.
+**Change type:** consolidated Social phase at Phase 13.
 
 - Add public profiles, public activity, profile statistics, follow/unfollow state, and Community Picks together.
 - Give profiles with an explicitly linked X account one external-link action beside the display name. On mobile, stack the avatar above the display-name/X row and its handle/joined subtitle. The visible X tile is 32px inside a 44px target, it opens the canonical X profile in a new tab, and it is absent without an empty placeholder when no linked handle is provided. A Longshot handle alone never implies an X account.
