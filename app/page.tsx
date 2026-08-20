@@ -6465,7 +6465,7 @@ function StreaksIcon({ name }: { name: StreaksIconName }) {
   return <img className={`homeStreaks__icon homeStreaks__icon--${name}`} src={STREAKS_ICON_ASSETS[name]} alt="" aria-hidden="true" />;
 }
 
-function HomeStreaksBanner({ isLoggedOut = false }: { isLoggedOut?: boolean }) {
+function HomeStreaksBanner({ isLoggedOut = false, onOpenStreaks }: { isLoggedOut?: boolean; onOpenStreaks?: () => void }) {
   const streakCount = isLoggedOut ? 0 : HOME_STREAK_COUNT;
   const streakCta = isLoggedOut ? "Start for free" : `Make your ${streakCount + 1}th streaks pick`;
   const railItems = Array.from({ length: 25 }, (_, index) => {
@@ -6486,7 +6486,7 @@ function HomeStreaksBanner({ isLoggedOut = false }: { isLoggedOut?: boolean }) {
         {railItems.map((item, index) => {
           if (item.slot === streakCount + 1) {
             return (
-              <button type="button" className={`homeStreaks__railCta homeStreaks__railSweep${isLoggedOut ? " homeStreaks__railCta--start" : ""}`} style={{ animationDelay: `${index * 19}ms` }} key={item.slot}>
+              <button type="button" className={`homeStreaks__railCta homeStreaks__railSweep${isLoggedOut ? " homeStreaks__railCta--start" : ""}`} style={{ animationDelay: `${index * 19}ms` }} key={item.slot} onClick={onOpenStreaks}>
                 {streakCta}
                 {!isLoggedOut && <StreaksIcon name="arrow" />}
               </button>
@@ -6530,7 +6530,7 @@ function HomeStreaksBanner({ isLoggedOut = false }: { isLoggedOut?: boolean }) {
         {railItems.slice(0, HOME_STREAK_MOBILE_SLOTS).map((item) => {
           if (item.slot === streakCount + 1) {
             return (
-              <button type="button" className={`homeStreaks__mobileCta${isLoggedOut ? " homeStreaks__mobileCta--start" : ""}`} key={item.slot}>
+              <button type="button" className={`homeStreaks__mobileCta${isLoggedOut ? " homeStreaks__mobileCta--start" : ""}`} key={item.slot} onClick={onOpenStreaks}>
                 {isLoggedOut ? "Start for free" : `Make your ${streakCount + 1}th pick`}
                 {!isLoggedOut && <StreaksIcon name="arrow" />}
               </button>
@@ -6901,7 +6901,7 @@ function ContestDirectoryRow({ contest, isLoggedOut, state }: { contest: Contest
   );
 }
 
-function ContestsLobby({ isLoggedOut, featuredSet, searchTarget }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet; searchTarget?: { id: string; state: ContestLobbyState } | null }) {
+function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet; searchTarget?: { id: string; state: ContestLobbyState } | null; onOpenStreaks?: () => void }) {
   const [state, setState] = useState<ContestLobbyState>(searchTarget?.state ?? "open");
   const visibleContests = CONTEST_LOBBY_ITEMS.filter((contest) => contest.state === state);
 
@@ -6921,7 +6921,7 @@ function ContestsLobby({ isLoggedOut, featuredSet, searchTarget }: { isLoggedOut
 
   return (
     <div className="contestsLobby">
-      <HomeStreaksBanner isLoggedOut={isLoggedOut} />
+      <HomeStreaksBanner isLoggedOut={isLoggedOut} onOpenStreaks={onOpenStreaks} />
 
       <section className="contestLobbySection" aria-labelledby="contests-featured-title">
         <div className="contestLobbySection__head contestLobbySection__head--featured">
@@ -13019,7 +13019,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
 
 type AppendixContestPanel = "Prize payout" | "Leaderboard" | "Chat";
 type AppendixContestChoice = "Yes" | "No";
-type AppendixView = "contest" | "streaks";
+type AppendixView = "contest" | "lobby" | "streaks";
 
 const APPENDIX_CONTEST_SELECTIONS = [
   "Gaming",
@@ -13209,16 +13209,29 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
 }
 
 function AppendixSpecimen() {
-  const [view, setView] = useState<AppendixView>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("appendix") === "streaks" ? "streaks" : "contest");
+  const [view, setView] = useState<AppendixView>(() => {
+    if (typeof window === "undefined") return "contest";
+    const appendix = new URLSearchParams(window.location.search).get("appendix");
+    return appendix === "streaks-internal" ? "streaks" : appendix === "streaks" ? "lobby" : "contest";
+  });
   const [panel, setPanel] = useState<AppendixContestPanel>("Prize payout");
   const [selections, setSelections] = useState<Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>>({});
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (view === "streaks") url.searchParams.set("appendix", "streaks");
+    if (view === "lobby") url.searchParams.set("appendix", "streaks");
+    else if (view === "streaks") url.searchParams.set("appendix", "streaks-internal");
     else url.searchParams.delete("appendix");
     window.history.replaceState({}, "", url);
   }, [view]);
+
+  useEffect(() => {
+    const handleAppendixNavigation = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && event.data?.type === "longshot:open-contest-lobby") setView("lobby");
+    };
+    window.addEventListener("message", handleAppendixNavigation);
+    return () => window.removeEventListener("message", handleAppendixNavigation);
+  }, []);
 
   const selectChoice = (label: typeof APPENDIX_CONTEST_SELECTIONS[number], choice: AppendixContestChoice) => {
     setSelections((current) => current[label] === choice
@@ -13228,8 +13241,27 @@ function AppendixSpecimen() {
 
   return <div className="appendixCatalog">
     {view === "contest"
-      ? <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} onOpenContestLobby={() => setView("streaks")} />
-      : <iframe className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" />}
+      ? <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} onOpenContestLobby={() => setView("lobby")} />
+      : view === "lobby"
+        ? <div className="appendixLobby">
+            <header className="topNav appendixLobby__nav">
+              <div className="topNav__inner">
+                <div className="topNav__left">
+                  <span className="brandLogo">longshot</span>
+                  <nav className="desktopNav" aria-label="Primary navigation">
+                    {["Contests", "Markets", "Portfolio", "Vault", "Leaderboard", "Refer & Earn"].map((label) => <button key={label} type="button" className={label === "Contests" ? "navLink navLink--active" : "navLink"} aria-current={label === "Contests" ? "page" : undefined}>{label}</button>)}
+                  </nav>
+                </div>
+                <div className="topNav__right">
+                  <span className="appendixLobby__balance">$0.00</span>
+                  <button type="button" className="depositMatchNav appendixLobby__addFunds"><LibraryIcon name="Plus" />Add funds</button>
+                  <button type="button" className="avatar" aria-label="Account"><span className="avatar__initial">A</span><span className="avatar__status" /></button>
+                </div>
+              </div>
+            </header>
+            <main className="page contestsPage"><ContestsLobby isLoggedOut={false} featuredSet="crypto" onOpenStreaks={() => setView("streaks")} /></main>
+          </div>
+        : <iframe className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" />}
   </div>;
 }
 

@@ -3530,10 +3530,10 @@
     }
 
     function App() {
-      // ── Page routing — lobby (contests home) ⇄ streaks page ──
-      const [page, setPage] = React.useState('lobby');
+      // ── Page routing — the current prototype owns the lobby; this file owns Streaks. ──
+      const [page, setPage] = React.useState('streaks');
       const goStreaks = React.useCallback(() => { setPage('streaks'); window.scrollTo(0, 0); }, []);
-      const goLobby   = React.useCallback(() => { setPage('lobby');   window.scrollTo(0, 0); }, []);
+      const goLobby   = React.useCallback(() => { window.parent.postMessage({ type: 'longshot:open-contest-lobby' }, window.location.origin); }, []);
 
       const [streak,          setStreak]          = React.useState(3);
       const [mode,            setMode]            = React.useState("normal");
