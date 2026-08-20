@@ -141,22 +141,22 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Community Pick Sports, Crypto, Mentions, and Culture cards in collapsed, full-entry dialog, copied-to-slip, governed reactions, no-reaction, and deterministic replacement states.
 - Community feed zero-eligible suppression, logged-in/out behavior, reduced motion, public-profile routing, and desktop/768px/390px ownership.
 
-### 11 • Search foundation
+### 14 • Search foundation
 
 - Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
 - Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
 - `PhaseTopicChipIconSpecimen` documents the semantic topic-to-icon mapping from the Figma Icon Library. Health and science uses `Atom`; `Star` is restricted to unknown or temporary taxonomy.
 - Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
 - Functional keyboard navigation and empty-result recovery.
-- `PhaseSearchCoverageSpecimen phase={11}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 12, Phase 13 conserves the same Search inventory, NHL queries join in Phase 14, and NBA queries join in Phase 15.
+- `PhaseSearchCoverageSpecimen phase={14}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 15, Phase 16 conserves the same Search inventory, NHL queries join in Phase 17, and NBA queries join in Phase 18.
 
-### 12 • Trending markets
+### 15 • Trending markets
 
 - One ranked mixed-domain source feeds Home, the Markets lobby, and focused Search.
 - Home and Markets use the shared visual market-card rail; Search uses the same order and destinations in compact result rows.
 - Sports, Crypto, Mentions, and Culture are represented without unavailable or duplicate destinations.
 
-### 13 • Culture and Mentions activity
+### 16 • Culture and Mentions activity
 
 - Public market-specific prediction activity and Chat share one two-tab panel on Culture and Mention detail pages; Activity is selected first and Chat is the second tab.
 - `UnifiedTabs` owns Activity / Chat, mobile event sections, and Rules / Market context. All tabs follow the mobile equal-flex, full-width underline pattern; phase-local tab styling is unsupported.
@@ -166,7 +166,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - In the desktop market rail, the slip is natural-height and `MarketSocialPanel` flexes into the remaining sticky viewport. Unified tabs and the Chat composer remain visible; the active Activity/Chat feed owns the internal scroll and the rail does not crop the card.
 - Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer inside the accessible `MarketSocialPanel` tab contract.
 
-### 14 • NHL differences
+### 17 • NHL differences
 
 - Hockey records and coverage, puck lines and totals, hockey player metrics, and hockey lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, even-strength live play, power play, multiple penalties, empty net, intermission, regular-season overtime, playoff overtime/2OT+, shootout, Final, Final OT, Final SO, and the shared exceptional-event states.
@@ -174,9 +174,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NHL probability history uses asynchronous event-driven jumps, pauses at intermission, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NHL-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NHL live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 14.a exposes them with NHL data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 17.a exposes them with NHL data and terminology for acceptance.
 
-### 15 • NBA differences
+### 18 • NBA differences
 
 - Basketball records and coverage, spreads and totals, basketball player metrics, and basketball lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, live, one-team bonus, both teams in bonus, end of quarter, end of third, halftime, OT, 2OT, Final, Final OT, Final 2OT, and the shared exceptional-event states.
@@ -184,9 +184,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NBA probability history uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NBA live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 15.a exposes them with NBA data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 18.a exposes them with NBA data and terminology for acceptance.
 
-### 16 • Advanced search
+### 19 • Advanced search
 
 - Predictive-completion and representative market-concept result states.
 - Profile result and Follow/Following state; dynamic player/team/concept recent-history states.
@@ -198,7 +198,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - `PhaseSearchCoverageSpecimen phase={16}` is the cumulative generated Search coverage audit and proves that Phase 16 additions do not leak into the Phase 11 foundation.
 - No-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
 
-### 17 • Popular players
+### 20 • Popular players
 
 - The popular-player line card, on Home and on the Markets lobby.
 - The hot-streak card, on Home and on the Markets lobby.

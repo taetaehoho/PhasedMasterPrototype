@@ -12,7 +12,7 @@ This folder is the implementation source of truth for the UI expansion represent
 
 - [Current GitHub handoff — 2026-08-19](./github-handoff-2026-08-19.md): verified Phase 10 engineering-ready boundary, full browser and automated review, production-integration contract, and GitHub preflight status. It does not claim a GitHub push or pull request.
 - [Tuesday GitHub handoff — 2026-08-18](./github-handoff-2026-08-18.md): historical local candidate boundary retained as evidence.
-- **Current published prototype:** [Longshot markets](https://longshot-sports-markets.kia1400.chatgpt.site), with Trending markets in Phase 12 and an Activity-first Culture/Mentions Activity / Chat panel in Phase 13; NHL, NBA, Advanced search, and Popular players occupy Phases 14–17.
+- **Current published prototype:** [Longshot markets](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&revision=39), with Completed contest nudge in Phase 10, Your updates in Phases 11–12, Social in Phase 13, Search in Phase 14, Trending in Phase 15, Activity in Phase 16, NHL/NBA in Phases 17–18, Advanced search in Phase 19, and Popular players in Phase 20.
 - [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): historical Sites version 571 boundary retained without rewriting its original phase evidence.
 - [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): historical private Sites application and documentation version 517, Transaction history, granular component specimens, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
 - [Friday published handoff — 2026-08-14](./github-handoff-2026-08-14.md): historical private Sites version 462 and its cumulative release record.

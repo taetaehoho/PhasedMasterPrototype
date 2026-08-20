@@ -141,31 +141,31 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Search is absent before this phase and indexes only launched content.
 - Foundation covers the overlay, typed destinations, semantic result kinds, useful historical results, parent-market aliases, the persisted four-item recent-search limit, keyboard behavior and recovery.
-- The generated Phase 11 audit accounts for every indexed or explicitly excluded candidate. Trending joins in Phase 12; NHL and NBA queries remain absent until Phases 14 and 15.
+- The generated Phase 14 audit accounts for every indexed or explicitly excluded candidate. Trending joins in Phase 15; NHL and NBA queries remain absent until Phases 17 and 18.
 
-### Phase 12 — Trending markets
+### Phase 15 — Trending markets
 
 - Owns one ranked mixed-domain market source shared by Home, Markets, and focused Search.
 - Home and Markets retain the same order, content, assets, and destinations; Search adapts only the presentation to its compact result-row pattern.
 - The fixture includes Sports, Crypto, Mentions, and Culture and excludes stale, settled, unavailable, or duplicate destinations.
 
-### Phase 13 — Culture and Mentions activity
+### Phase 16 — Culture and Mentions activity
 
 - Owns the public Activity / Chat tab panel on Culture and Mention market pages, with Activity selected first.
 - Items use one shared renderer and identify the person and time. Singles expose one exact outcome/side; combos preserve the authored entry and expose their derived pick count/multiplier plus every outcome/side inline without exposing private entry data.
 - The feed seeds more than one viewport of records, scrolls within the panel, and prepends simulated updates newest-first. Incoming rows preserve the reader's scroll anchor away from the top and are announced politely; production substitutes an authoritative paginated activity source for the 12-second prototype timer.
 
-### Phase 14 — NHL
+### Phase 17 — NHL
 
 - Reuses the sports renderer while proving hockey-specific periods, power play, penalty, goalie, overtime and shootout semantics.
 - NHL launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
 
-### Phase 15 — NBA
+### Phase 18 — NBA
 
 - Reuses the sports renderer while proving basketball-specific possession, numeric timeouts, shot clock, bonus, fouls, period breaks and overtime.
 - NBA launch includes discovery, event, slip, Portfolio, and cumulative Search support together.
 
-### Phase 16 — Advanced search
+### Phase 19 — Advanced search
 
 - Adds predictive, profile, first-class team, player and aggregate-concept queries plus ambiguous-team handling and dynamic recent history.
 - Out/unavailable players and no-upcoming-game conditions explain the constraint and preserve useful recovery.
@@ -173,7 +173,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Phase 16 Demo Controls include runnable example-query chips that populate and open Search.
 - Component documentation uses representative advanced rows and destination states. The cumulative Phase 16 audit accounts for the complete profile, team, player and concept inventory without leaking those kinds into Phase 15.
 
-### Phase 17 — Popular players
+### Phase 20 — Popular players
 
 - Owns two distinct companion rails: **Popular players** for the six highest-action open lines and **On a hot streak** for qualifying 4-of-last-5 form.
 - Both use the same selectable player-prop renderer and destination contract as launched sports surfaces. Hot streak cards keep one neutral 4-of-5 performance summary and omit duplicate badges, charts, and average rows.

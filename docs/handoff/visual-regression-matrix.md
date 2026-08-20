@@ -42,7 +42,7 @@ At minimum, every phase includes:
 - Phase 1 proves Home, Mentions, and Culture are absent. Phase 3 captures both Mention inventory states: at one or more open markets, Mentions is enabled while Home and Culture remain absent; at zero, Mentions is removed from desktop and mobile navigation and the closing hairline moves to Crypto. Phase 4 captures Culture at one or more markets and at zero: the zero state removes Culture from the early desktop row, responsive inline categories, mobile drawer, and footer, then routes an active Culture lobby to Mentions when available or Crypto otherwise. Phase 5 proves Home appears first and active by default in both desktop navigation and the mobile drawer, and no NFL content leaks into the product.
 - At Phase 6 and every later cumulative Home capture, compare the Home NFL matchup rail with the Phase 6 **Compact matchup card** specimen. Both surfaces must use `CompactMatchupCard` and retain the same horizontal mobile team/time/team header, quick-pick controls, spacing, selection state, and card width; a Home-only stacked or taller renderer is drift.
 - Capture the Phase 1 logged-out shell with Portfolio omitted and the remaining item order unchanged. Phase 0 component-catalogue captures must not contain the product header.
-- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row, the Markets parent returns with NFL and its inline category group, and leading/trailing hairlines enclose that group through Phase 14. Phase 11 captures the full one-row header at constrained desktop widths and proves Search shrinks without wrapping or displacing a market category.
+- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row and the Markets parent returns with NFL and its inline category group. Phase 11 proves Markets precedes Contests. Phase 14 captures the full one-row header at constrained desktop widths and proves Search shrinks without wrapping or displacing a market category.
 
 ### Slip scenarios
 
@@ -135,13 +135,13 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture Mention inventory at exact 0, 1, 2, and 3-card stops. The two-card standalone collection fills two equal columns with no empty third track; the three-card state returns to three columns. In the combined Markets layout, zero expands the crypto chart, one/two fill the adjacent rail, and only the third card moves to More mention markets.
 - Capture Phase 12 binary and multi-outcome Culture collection cards at 1440px, 768px, and 390px in default, keyboard-focus, and selected specimen states. Verify the compact 8px title-to-subtitle gap, shared 44px selector height, and compact 14px card labels at every size; verify aligned outcome rows for dated and intentionally undated peers at 1440px and 768px, and verify that a binary pair aligns with the final row of a multi-outcome card beside it. At 390px, cards retain their natural one-column flow without an added timing or bottom-alignment gap. Also verify separate whole-card/open and outcome targets, binary Yes/No pairing, three visible multi-outcome Yes shortcuts, plain `+N more` overflow text with no pill or focus stop, label truncation, and no nested-button or page-overflow regression. In context, each shortcut must open the matching detail with the same contract and side visibly selected.
 
-### Trending markets — Phase 12
+### Trending markets — Phase 15
 
 - Capture Home, Markets, and focused empty-query Search at 1440px, 768px, and 390px.
 - Verify identical rank, domain mix, assets, copy, and destination identity across all three surfaces; only the Search row layout may adapt.
 - Verify Sports, Crypto, Mentions, and Culture coverage; exclude stale, settled, unavailable, and duplicate destinations.
 
-### Culture and Mentions activity — Phase 13
+### Culture and Mentions activity — Phase 16
 
 - Capture one Culture and one Mention detail at 1440px, 768px, and 390px with the shared Activity / Chat panel. Capture Activity as the default and Chat after switching tabs.
 - Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.

@@ -54,7 +54,7 @@ The viewport query is part of every copied Components review link and preserves 
 - Home is absent before Phase 5, then appears first in both desktop navigation and the mobile drawer. Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4 and whenever zero Culture markets are open. These inventory gates also remove the mobile-drawer, inline-category, and footer destinations; if an active category becomes unavailable, route to the next available market destination while preserving the zero-inventory review control. Contests remains the default through Phase 4; Home appears and becomes the default in Phase 5.
 - Logged-out navigation preserves the same early order but omits Portfolio. Phase 0 is a private component catalogue and does not render the product header.
 - Phase 6 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 14. A leading hairline precedes Markets and a trailing hairline closes the category group.
-- Search appears only from Phase 11. At constrained desktop widths the Search field shrinks before navigation wraps, keeping Markets, its categories, Search, Deposit Match, and the avatar on one row. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
+- Search appears only from Phase 14. At constrained desktop widths the Search field shrinks before navigation wraps, keeping Markets, its categories, Search, Deposit Match, and the avatar on one row. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
 - Refer & Earn is excluded from top navigation.
 - Beginning in Phase 11, Markets precedes Contests in both desktop navigation and the mobile drawer. Search remains hidden until Phase 14.
 
@@ -186,8 +186,8 @@ The detailed content and parity rules are maintained in [Portfolio scenario cont
 | Mentions (speeches, press conferences) | Phase 4 | Phase 4 | Phase 11 | Phase 4 | Phase 7+ |
 | Novel/Culture | Phase 4 | Phase 4 | Phase 11 | Phase 4 | Phase 7+ |
 | NFL | Phase 6 | Phase 6 | Phase 11 | Phase 6 | Phase 7+ |
-| NHL | Phase 14 | Phase 14 | Phase 14 | Phase 14 | Phase 14+ |
-| NBA | Phase 15 | Phase 15 | Phase 15 | Phase 15 | Phase 15+ |
+| NHL | Phase 17 | Phase 17 | Phase 17 | Phase 17 | Phase 17+ |
+| NBA | Phase 18 | Phase 18 | Phase 18 | Phase 18 | Phase 18+ |
 
 NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lifecycle states are league-specific. The canonical expanded/collapsed, desktop/mobile, probability-motion, market, slip, and Portfolio acceptance matrix is maintained in [NHL and NBA scoreboard scenarios](./scoreboard-scenarios.md).
 
@@ -245,7 +245,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 7 | Market lobby + Recent winners — Markets and Home | Four component tabs: Winner card, Section preview, Winner detail modal, Analytics & metrics. Winner card switches Market/Contest families; market review covers Sports/Mentions/Crypto/Culture plus dependent Crypto/Culture formats, while contest review covers five supported contest types. Customer sections render at most three cards; market lobbies remain market-only and Home may mix one contest winner. |
 | 8 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
 | 9 | Transaction history — Account | All/Deposits/Withdrawals/Credits/Markets/Contests filters; completed, pending, failed, expired, entered, and won rows; transfer, Credits, Market, and Contest details; loading, filtered-empty, and error/retry states |
-| 10 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
+| 13 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
 | 11 | Search foundation — Home/Search | NFL and launched-domain results, recent/suggested results, keyboard flow, destinations, and no-result recovery |
 | 12 | Trending markets — Home, Markets, Search | Shared Sports, Crypto, Mentions, and Culture ranking on Home and Markets; focused Search uses the same order and destinations |
 | 13 | Culture and Mentions activity — market detail | Activity-first Activity / Chat panel in the desktop support rail and mobile Chat section |

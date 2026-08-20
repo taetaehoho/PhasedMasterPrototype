@@ -64,7 +64,7 @@ Recent history stores stable canonical result IDs, keeps at most four items, mov
 
 ## Component documentation
 
-Phase 11 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 11 coverage audit. Phase 12 adds the shared Trending source, Phase 13 conserves the same Search inventory, and the registry expands at Phase 14 for NHL and Phase 15 for NBA; unsupported future-league queries return no result rather than leaking inventory.
+Phase 14 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 14 coverage audit. Phase 15 adds the shared Trending source, Phase 16 conserves the same Search inventory, and the registry expands at Phase 17 for NHL and Phase 18 for NBA; unsupported future-league queries return no result rather than leaking inventory.
 
 Phase 16 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 16 coverage audit. Demo Controls also expose runnable example queries for player availability, ambiguous teams, aggregate concepts, profiles, and contests; choosing one collapses the controls and opens the populated Search overlay.
 
@@ -87,11 +87,11 @@ Phase 11 review captures are required at 1440px, 768px, and 390px: an empty/focu
 - Every exclusion has a reason.
 - Every indexed result has a valid destination.
 - Phases 11–14 contain no first-class Team, Player, Profile, or Concept results.
-- Phase 11 contains NFL but not NHL or NBA league/event inventory; Phase 12 adds Trending destinations, Phase 13 adds no Search entities, Phase 14 adds NHL, and Phase 15 adds NBA.
+- Phase 14 contains NFL but not NHL or NBA league/event inventory; Phase 15 adds Trending destinations, Phase 16 adds no Search entities, Phase 17 adds NHL, and Phase 18 adds NBA.
 - Phase 16 is cumulative.
 - Historical results are visibly non-actionable.
 - Every alias resolves to one canonical parent.
 - Specific contest results preserve the selected contest and lifecycle.
 - The generated audit has zero unexplained missing entities.
 - Keyboard review verifies combobox/listbox semantics, active descendant, Arrow Up/Down, Enter, Escape, and normal Tab exit.
-- The Phase 11 Search review records 1440px, 768px, and 390px evidence before engineering handoff.
+- The Phase 14 Search review records 1440px, 768px, and 390px evidence before engineering handoff.
