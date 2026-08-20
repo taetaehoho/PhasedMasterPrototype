@@ -736,8 +736,8 @@ input.rail__value:focus { color: var(--text-primary); }
 /* row gap already contributes 32px; trim its own margin so the total ~= space-48 */
 .contest-grid > .wait-section { grid-column: 1; grid-row: 2; margin-top: var(--space-16); }
 .state-title-stack { position: relative; min-height: 40px; margin: 0 0 var(--space-16); }
-.state-title { font-family: var(--font-brand); font-weight: 500; font-size: 40px; line-height: 40px; letter-spacing: -0.8px; margin: 0; }
-.state-subtitle { max-width: 680px; margin: -4px 0 var(--space-24); color: var(--text-secondary); font-size: 16px; line-height: 24px; }
+.state-title { font-family: var(--font-brand); font-weight: 500; font-size: 32px; line-height: 40px; letter-spacing: -0.64px; margin: 0; }
+.state-subtitle { max-width: none; margin: -4px 0 var(--space-24); color: var(--text-secondary); font-size: 16px; line-height: 24px; white-space: nowrap; }
 
 /* Pre-submit prediction card */
 .predict-card { background: var(--surface-raised); border-radius: var(--radius-lg); padding: var(--space-32); }
@@ -770,7 +770,7 @@ input.rail__value:focus { color: var(--text-primary); }
 /* While you wait */
 .wait-section { margin-top: var(--space-48); }
 .wait-section__head { margin-bottom: var(--space-24); }
-.wait-section__title { font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: -0.48px; margin: 0; }
+.wait-section__title { font-family: var(--font-brand); font-weight: 500; font-size: 24px; line-height: 32px; letter-spacing: -0.48px; margin: 0; }
 .wait-section__sub { font-size: 14px; color: var(--text-tertiary); margin: 8px 0 0; }
 .wait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); }
 .mini-contest { position: relative; background: var(--surface-raised); border-radius: var(--radius-md); padding: var(--space-20); }
@@ -1674,6 +1674,7 @@ body[data-state="done"] .predict-card.predict-card--compact {
 }
 
 @media (max-width: 720px) {
+  .state-subtitle { white-space: normal; }
   .top-nav { height: 64px; }
   .top-nav__inner {
     height: 64px;

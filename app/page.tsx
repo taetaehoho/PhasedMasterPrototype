@@ -6998,7 +6998,7 @@ function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks, 
   );
 }
 
-function FeaturedMarketCard({ market, onOpenMarket }: { market: DetailMarket; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void }) {
+function FeaturedMarketCard({ market, onOpenMarket, contractLimit = 5 }: { market: DetailMarket; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; contractLimit?: number }) {
   const contract = market.contracts[0];
   const metadata = market.closes ? [market.tag ? market.topic : undefined, market.closes].filter(Boolean).join(" • ") : market.description;
   return (
@@ -7013,8 +7013,8 @@ function FeaturedMarketCard({ market, onOpenMarket }: { market: DetailMarket; on
       </span>
       {market.contracts.length > 1 ? (
         <span className="featuredMarketCard__chips">
-          {market.contracts.slice(0, 5).map((item) => <span key={item.id}>{item.label}</span>)}
-          {market.contracts.length > 5 && <small>+{market.contracts.length - 5} more</small>}
+          {market.contracts.slice(0, contractLimit).map((item) => <span key={item.id}>{item.label}</span>)}
+          {market.contracts.length > contractLimit && <small>+{market.contracts.length - contractLimit} more</small>}
         </span>
       ) : (
         <span className="featuredMarketCard__outcomes">
@@ -13402,7 +13402,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
                 return createPortal(
                   <div className="appendixStreaksCrossSell__grid">
                     <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
-                    <FeaturedMarketCard market={market} onOpenMarket={() => undefined} />
+                    <FeaturedMarketCard market={market} contractLimit={3} onOpenMarket={() => undefined} />
                   </div>,
                   mount,
                 );
@@ -13419,7 +13419,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
                     <h2 id="appendix-streaks-cross-sell-title">While you wait</h2>
                     <div className="appendixStreaksCrossSell__grid">
                       <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
-                      <FeaturedMarketCard market={market} onOpenMarket={() => undefined} />
+                      <FeaturedMarketCard market={market} contractLimit={3} onOpenMarket={() => undefined} />
                     </div>
                   </section>,
                   mount,
