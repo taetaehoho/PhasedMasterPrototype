@@ -6,40 +6,47 @@ This document is the Phase 10 source of truth for public Portfolio profiles, fol
 
 - Phase 10 launches public profiles, follow state, follower/following lists, and Community Picks together. Profile search remains out of scope until Advanced Search.
 - A public profile is the shipping Portfolio document loaded as `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10&profile=…&handle=…&avatar=…&joined=…`. `socialHeader=1` suppresses the iframe's duplicate identity header; the parent Phase 10 shell owns the visible identity, counts, and Follow control.
+- A profile with an explicitly linked X account shows a compact external-link action beside the display name. Bob Combos and Fourth and Long are the populated linked-account fixtures. On mobile, identity stacks as avatar, then the display-name/X row, then the handle/joined subtitle, with 16px of separation before the follower/action row. The action opens the canonical `https://x.com/{xHandle}` destination in a new tab, names the destination as **Open @handle on X**, and uses a 32px visible tile inside a 44px target at every viewport. Its target stays transparent; hover and focus raise the tile opacity instead of adding a second filled container around the asset. It is omitted without reserving space when `xHandle` is absent; never infer an X account from the Longshot handle.
 - The selected identity must drive the Portfolio entries and summary. Phase-gated league data cannot leak through the embedded document.
+- Public identities remain Portfolio destinations wherever they appear. In the market Activity feed, the avatar, display name, and prediction summary form one keyboard- and touch-operable link to that person's Portfolio; the timestamp and pick details remain outside the link.
 - Community Picks is a mixed-domain authored-entry feed, not a feed filtered only to people already followed and not a second Your updates surface. Eligible entries from followed profiles rank ahead of other entries so those picks remain easy to see.
 
 ## Canonical Community feed
 
 The customer feed shows four eligible registry entries. It stable-ranks followed profiles first, preserves source order within followed and unfollowed groups, and selects one Sports, Crypto, Mentions, and Culture entry before using any duplicate-domain inventory. Following or unfollowing a profile reranks the visible feed immediately; it never hides all unfollowed discovery. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
 
-| Order | Scenario ID | Domain | Purpose |
-| --- | --- | --- | --- |
-| 01 | `feed-mahomes` | sports | Visible Sports combo and deterministic unavailable-entry refresh trigger |
-| 02 | `feed-crypto` | crypto | Visible complete BTC + ETH + SOL window |
-| 03 | `feed-mentions` | mentions | Visible two-phrase authored entry |
-| 04 | `feed-culture` | culture | Visible binary Culture entry |
-| 05 | `feed-crypto-single` | crypto | Eligible single-asset replacement inventory |
-| 06 | `feed-hurts` | sports | Four-pick progressive-disclosure and full-entry dialog |
-| 07 | `feed-sga` | sports | Basketball fixture after its launch phase |
-| 08 | `feed-jokic` | sports | Additional basketball replacement inventory |
-| 09 | `feed-mcdavid` | sports | Hockey replacement inventory and no-reactions state |
+| Order | Scenario ID | Domain | Launch phase | Purpose |
+| --- | --- | --- | --- | --- |
+| 01 | `feed-mahomes` | sports | 10 | Visible Sports combo and deterministic unavailable-entry refresh trigger |
+| 02 | `feed-crypto` | crypto | 10 | Visible complete BTC + ETH + SOL window |
+| 03 | `feed-mentions` | mentions | 10 | Visible two-phrase authored entry |
+| 04 | `feed-culture` | culture | 10 | Visible binary Culture entry |
+| 05 | `feed-crypto-single` | crypto | 10 | Eligible single-asset replacement inventory |
+| 06 | `feed-hurts` | sports | 10 | Four-pick progressive-disclosure and full-entry dialog |
+| 07 | `feed-sga` | sports | 15 | Basketball fixture after NBA launch |
+| 08 | `feed-jokic` | sports | 15 | Additional basketball replacement inventory |
+| 09 | `feed-mcdavid` | sports | 14 | Hockey replacement inventory and no-reactions state |
 
-Eligibility is fail-closed: every selection ID resolves, no selection is suspended, all selections share one domain, Sports legs share one event, and Crypto windows are at least 15 minutes. The prototype revalidates the deterministic first fixture after 10 seconds. It announces **Refreshing an unavailable combo…**, replaces the card with the first eligible non-visible, non-retired entry whose domain is not already visible, then announces **Community picks refreshed**. Reduced motion removes movement but not the state change or announcements.
+Eligibility is fail-closed: the entry's `introducedInPhase` is at or before the active review phase, every selection ID resolves, no selection is suspended, all selections share one domain, Sports legs share one event, and Crypto windows are at least 15 minutes. Phase filtering happens before followed-first ranking and domain diversity, so following, unfollowing, retirement, and replacement can never promote NBA or NHL inventory before those leagues launch. The shared market model calls the internal domain `mention`; the Social boundary normalizes it to the registry domain `mentions` before eligibility and diversity checks. The prototype revalidates the deterministic first fixture after 10 seconds. It announces **Refreshing an unavailable combo…**, replaces the card with the first eligible non-visible, non-retired entry whose domain is not already visible, then announces **Community picks refreshed**. Reduced motion removes movement but not the state change or announcements.
 
 ## Followers and Following
 
 - `SOCIAL_CONNECTIONS_BY_HANDLE` owns independent Followers and Following seed lists for every named Social profile. North Star is explicitly registered; its Followers and Following fixtures must not be identical.
+- `SOCIAL_DEFAULT_FOLLOWING` is the canonical signed-in seed for the owned account. The owned profile's Following total is derived from that array rather than maintained as a second scalar. Logging out clears private session state; signing back in rehydrates this canonical seed instead of leaving the account with an accidental empty following list.
 - Generated people reached from a long connection list use the registry's deterministic fallback rotation. The fallback produces different Followers and Following seeds and never relies on `DEFAULT_FOLLOWING` or a shared hardcoded list.
 - Profile counts are totals; the prototype materializes at most 100 rows. The list's accessible name states **Followers/Following, showing N of total**, and a visible **Showing the first N of total** description appears whenever rows are capped.
-- Followers and Following are tabs controlling one labelled `role="list"`. Each person is a `role="listitem"` with an independently operable profile destination and Follow, Following, or Follow back action.
+- A public profile's scalar follower total is seeded with the canonical relationship already reflected. Toggling that relationship adjusts the total by exactly one relative to the canonical seed, and the profile header and open Followers dialog always show the same adjusted total. The owned handle is filtered from every rendered connection list without changing the disclosed total.
+- Followers and Following use the standard two-tab keyboard contract: one tab stop, Left/Right and Home/End navigation, explicit tab-to-panel relationships, and one labelled `role="list"` inside the selected tabpanel. Each person is a `role="listitem"` with an independently operable profile destination and Follow, Following, or Follow back action.
 - Follow back appears only on the owned account's Followers tab for a person the owner does not already follow. The shared interactive Follow/Following toggle is not a separate status badge.
+- The shared `FollowButton` appears in Community card headers above the 720px compact breakpoint, the Community card footer at compact widths, the public Portfolio profile bar, connection-list rows, and—once Phase 16 launches—profile Search rows. At 390px the card gives its constrained header to identity and Share while keeping Follow directly available beside the copy control. All surfaces read and update the same in-memory session state.
+- Empty copy is tab- and ownership-aware: Followers never says the viewer is not following anyone, and a public profile's empty state names that profile rather than addressing the viewer.
 
 ## Card and copy contract
 
-- A Community card exposes identity, timestamp, the shared interactive Follow/Following toggle, share, reactions, selections, and one multiplier/copy control. It never adds a separate non-interactive Following badge.
+- A Community card exposes identity, timestamp, share, reactions, selections, the shared interactive Follow/Following toggle, and one multiplier/copy control. Above 720px Follow appears in the header; at compact widths it moves beside the footer copy control instead of crowding the header. It never becomes a separate non-interactive Following badge.
 - The supported reaction picker is exactly 🔥, 💀, 💯, 😂, 🚀, and 👍. A card may also demonstrate the explicit no-reactions state.
-- Three picks remain visible. `+N more` opens the complete authored entry in a modal; copying remains atomic across all missing selections.
+- Three picks remain visible. `+N more` opens the complete authored entry in a modal titled **1 pick**, **N pick combo**, or **Multi-asset pick**; copying remains atomic across all missing selections.
+- Logged-out cards remove the viewer's seeded reaction from the displayed count and send reaction attempts to authentication. Relative timestamps are deterministic fixture strings for this prototype and do not advance with wall-clock time.
 - A complete BTC + ETH + SOL window stays one visual group and counts as three copied picks. Same-interval multi-asset and single-asset Crypto windows remain incompatible under the shared slip contract.
 - Distinct Mention phrases remain distinct selections even when their submitted outcome is the same.
 - Zero eligible entries suppress the complete Community section.
@@ -53,16 +60,26 @@ Every Phase 10 surface with `aria-modal="true"` follows the same contract as the
 3. Escape, the scrim, and the visible close control dismiss the desktop modal. Supported mobile sheet dismissal remains available at its documented breakpoint.
 4. Dismissal restores focus to the exact connected invoking control.
 
-This applies to both the Community `+N more` full-entry dialog and the Followers/Following Social connections dialog. A scrim and `aria-modal="true"` without focus entry, containment, return, and scroll locking fails Phase 10 acceptance.
+This applies to both the Community `+N more` full-entry dialog and the Followers/Following Social connections dialog. A shipping scrim and `aria-modal="true"` without focus entry, containment, return, and background scroll locking fails Phase 10 acceptance. The contained component-stage specimen keeps the focus contract but intentionally leaves the outer documentation page scrollable.
 
 ## Scenario and viewport coverage
 
-- Public account and owned account; Follow, Following, and Follow back.
-- Followers and Following tabs with populated, 0 Followers, 0 Following, and both-zero counts.
+- Public account and owned account; Follow, Following, Follow back, linked X, and no-linked-X states.
+- Followers and Following tabs with populated, 0 Followers, 0 Following, and both-zero counts. The profile header hides the counter pair when both are zero; public profiles still expose Follow, while owned profiles retain only a linked-X action when one exists and otherwise omit the empty social row.
 - Community collapsed, full-entry dialog, copied, no reactions, deterministic refresh, and zero-eligible suppression.
 - Logged-in and logged-out behavior, reduced motion, desktop, responsive 768px, and mobile 390px.
-- Public-profile routing, embedded identity conservation, follower/following scroll completion, modal focus entry/trap/return, and no background focus leakage.
+- Public-profile routing, embedded identity conservation, follower/following scroll completion, modal focus entry/trap/return, no background focus leakage, and direct mobile Follow access.
+
+## Engineering integration boundary
+
+- The fixture registry, generated connection people, 100-row cap, static relative times, and 10-second revalidation are prototype mechanisms, not production data requirements.
+- Production profile data must provide stable handles, authoritative follower/following totals, paginated connection rows, and the viewer's relationship state from one Social API boundary. Do not recreate follower totals by comparing two independently fetched client fixtures.
+- Production Follow/Unfollow should optimistically update every mounted surface from one shared relationship store, prevent duplicate requests, and roll back both the control and follower total with an announced error if persistence fails. Logged-out attempts route to authentication and must not mutate cached relationship state.
+- Production Community data must provide stable entry and selection IDs plus created timestamps. Eligibility is recalculated from current market availability; a subscription or normal revalidation replaces the scripted timer. Ranking preserves followed-first visibility and supported-domain diversity without trusting authored display labels as domain identifiers.
+- The complete-entry and connections dialogs reuse the shared focus-managed overlay primitive; engineering should not fork their keyboard, scroll-lock, or dismissal behavior.
 
 ## Acceptance and change rule
 
-`app/social/registry.ts`, this scenario table, the shipping Phase 10 surfaces, and `tests/social-registry.test.mjs` change atomically. The registry validator must pass, every registry ID/domain/order row must match this table, every named profile must own two non-identical connection fixtures, generated fallbacks must keep the two lists distinct, the reaction set must match, the initial visible domains must remain Sports/Crypto/Mentions/Culture, and replacement inventory must remain available beyond the four visible cards.
+`app/social/registry.ts`, this scenario table, the shipping Phase 10 surfaces, and `tests/social-registry.test.mjs` change atomically. The registry validator must pass, every registry ID/domain/launch-phase/order row must match this table, every named profile must own two non-identical connection fixtures, generated fallbacks must keep the two lists distinct, the reaction set must match, the Phase 10 visible domains must remain Sports/Crypto/Mentions/Culture after eligibility and retirement, no entry may render before its launch phase, and replacement inventory must remain available beyond the four visible cards.
+
+Phase 10 is **Ready for engineering handoff**. Product behavior, responsive ownership, fixtures, and acceptance states are resolved. Saved visual-regression artifacts and named assistive-technology runs remain downstream release evidence; production API, persistence, pagination, and live-market wiring remain engineering integration work rather than open product decisions.

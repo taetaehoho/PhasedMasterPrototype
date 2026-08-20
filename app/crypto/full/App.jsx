@@ -480,7 +480,6 @@ export default function App() {
       onChange={(a) => selectMarket(a.id === "multi" ? "multi" : a.id)}
       getKey={(a) => a.id}
       sheetTitle="Assets"
-      sheetPlain
       render={(a) =>
         a.id === "multi" ? (
           <>

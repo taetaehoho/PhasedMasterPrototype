@@ -67,13 +67,17 @@ import {
 } from "./updates/registry";
 import type { YourUpdateScenario, YourUpdatesFeedId } from "./updates/model";
 import {
+  SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_FEED_SCENARIOS,
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
   SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_START_MESSAGE,
+  SOCIAL_SELF_HANDLE,
   SOCIAL_VISIBLE_FEED_LIMIT,
-  rankSocialFeedForFollowing,
+  selectVisibleSocialFeed,
   socialConnectionsFor,
+  socialDomainForSelection,
+  socialFollowerCount,
 } from "./social/registry";
 import type { SocialFeedScenario } from "./social/model";
 
@@ -139,7 +143,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
 ];
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
-const sportsLeagueForPhase = (phase: number): LeagueId => phase === 13 ? "NHL" : phase === 14 ? "NBA" : "NFL";
+const sportsLeagueForPhase = (phase: number): LeagueId => phase === 14 ? "NHL" : phase === 15 ? "NBA" : "NFL";
 const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
@@ -172,7 +176,7 @@ type SportsDemoAuthState = "logged-in" | "logged-out";
 type InviteDemoState = "has-invites" | "no-invites";
 type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-changed" | "suspended" | "repricing";
 type PhaseFiveMentionState = "none" | "one" | "two" | "overflow";
-type CultureMarketCount = 0 | 1 | 2 | 3 | 4;
+type CultureMarketCount = 0 | 1 | 2 | 3 | 4 | 5;
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
 type MoreDemoMarketState = "scheduled" | "resolved";
 type XLinkState = "unlinked" | "linked";
@@ -214,6 +218,7 @@ const CULTURE_MARKET_COUNTS: Array<{ count: CultureMarketCount; label: string; s
   { count: 2, label: "2", summary: "Two Culture markets are visible in the lobby." },
   { count: 3, label: "3", summary: "Three Culture markets are visible in the lobby." },
   { count: 4, label: "4", summary: "All four Culture markets are visible in the lobby." },
+  { count: 5, label: "5", summary: "All five Culture markets are visible in the lobby, including the long-string Moderna fixture." },
 ];
 
 const LINKED_X_ACCOUNT = {
@@ -252,15 +257,16 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
-  { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, follow states, social pick cards, and progressive disclosure launch together.", status: "WIP" },
+  { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure are ready for engineering handoff; saved visual baselines and named assistive-technology checks remain release gates.", status: "Ready for handoff" },
   { id: 11, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
   { id: 12, name: "Trending markets", summary: "A shared mixed-domain Trending markets module extends Search foundation across Home, the Markets lobby, and the focused Search state.", status: "WIP" },
-  { id: 13, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
-  { id: 14, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
-  { id: 15, name: "Advanced search", summary: "Search suggests complete queries as you type. Player searches show every open prop, the next matchup, and injury status. Team searches show the next scheduled game or another relevant game when none is available. Searches such as “passing yards” or “winner” show matching options across every game. People can also be found by name or handle.", status: "WIP" },
-  { id: 16, name: "Popular players", summary: "Home and the Markets lobby add Popular players and On a hot streak sections across the open slate.", status: "WIP" },
-  { id: 17, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
-  { id: 18, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
+  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add a public activity feed above Chat showing who made each prediction and which outcome they chose.", status: "WIP" },
+  { id: 14, name: "NHL market launch • Sep 29", summary: "The 2026–27 NHL regular season starts September 29. NHL discovery, events, slip support, and NHL Portfolio states launch together.", status: "WIP" },
+  { id: 15, name: "NBA market launch • Oct 20 projected", summary: "The 2026–27 NBA regular season is projected to start October 20; the league has not yet confirmed opening night. NBA discovery, events, slip support, and NBA Portfolio states launch together.", status: "WIP" },
+  { id: 16, name: "Advanced search", summary: "Search suggests complete queries as you type. Player searches show every open prop, the next matchup, and injury status. Team searches show the next scheduled game or another relevant game when none is available. Searches such as “passing yards” or “winner” show matching options across every game. People can also be found by name or handle.", status: "WIP" },
+  { id: 17, name: "Popular players", summary: "Home and the Markets lobby add Popular players and On a hot streak sections across the open slate.", status: "WIP" },
+  { id: 18, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
+  { id: 19, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
 ];
 
 function readComponentReviewLocation() {
@@ -407,7 +413,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Account panel → history open rate", "Transaction detail open rate", "Explorer-link use rate", "Self-service resolution rate"],
     guardrails: ["Ledger load failure rate", "Row/detail mismatch rate", "Status-staleness rate", "Never send wallet addresses, Transaction IDs, or full hashes to analytics"],
   },
-  12: {
+  14: {
     objective: "Measure NHL adoption and the league-specific differences relative to the NFL foundation.",
     events: [
       { name: "sports_matchup_impression", trigger: "An NHL matchup card is visible." },
@@ -434,7 +440,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Profile view → follow conversion", "Community-card expansion rate", "Copy-to-slip rate", "Copied-entry submit conversion", "7-day follower retention"],
     guardrails: ["Immediate unfollow rate", "Duplicate reaction rate", "Unavailable copied-pick rate", "Never send private profile or entry data"],
   },
-  13: {
+  15: {
     objective: "Measure NBA adoption and the league-specific differences relative to the NFL foundation.",
     events: [
       { name: "sports_matchup_impression", trigger: "An NBA matchup card is visible." },
@@ -475,7 +481,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Search use rate", "Result click-through rate", "Zero-result rate", "Median time to first relevant result", "Keyboard selection success rate"],
     guardrails: ["Search response latency", "Search abandonment rate", "Wrong-destination recovery rate", "Do not send raw query text or PII"],
   },
-  14: {
+  16: {
     objective: "Measure whether predictive, player, team, profile, and aggregate search complete high-intent tasks.",
     events: [
       { name: "search_suggestion_accepted", trigger: "A predictive completion is accepted." },
@@ -489,7 +495,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Suggestion acceptance rate", "Player search → prop selection rate", "Team search → matchup open rate", "Aggregate search → selection rate", "Search-assisted submit conversion"],
     guardrails: ["Injury-status freshness", "No-matchup recovery failure rate", "Stale-result rate", "Do not send raw query text, names, handles, or PII"],
   },
-  15: {
+  17: {
     objective: "Measure whether surfacing the most-backed player lines drives prop discovery and slip adds.",
     events: [
       { name: "popular_players_impression", trigger: "The Popular players section is visible." },
@@ -502,7 +508,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Section impression → slip add rate", "Props opened per session from the section", "Share of prop adds sourced here", "Repeat engagement with the section"],
     guardrails: ["Stale or settled line rate", "Suspended line impression rate", "Duplicate line rate across surfaces"],
   },
-  16: {
+  12: {
     objective: "Measure whether a consistent cross-domain trending module improves market discovery from Home, Markets, and Search.",
     events: [
       { name: "trending_markets_impression", trigger: "The Trending markets module is visible." },
@@ -513,7 +519,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Module impression → market open rate", "Trending-assisted market selection rate", "Cross-domain discovery rate", "Search empty-state engagement rate"],
     guardrails: ["Stale market rate", "Unavailable destination rate", "Duplicate market rate", "Domain concentration"],
   },
-  17: {
+  18: {
     objective: "Measure whether prioritized Your updates stories help people understand and act on meaningful changes since their last visit.",
     events: [
       { name: "updates_module_impression", trigger: "The personalized module is visible with at least one eligible story." },
@@ -526,9 +532,19 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Story open rate by priority", "Action-start rate", "Action completion rate", "Median time to understand or act", "7-day repeat participation"],
     guardrails: ["Stale-story rate", "Duplicate-object rate", "Unavailable destination rate", "Projected-as-realized language rate", "Personalization opt-out rate"],
   },
+  13: {
+    objective: "Measure whether prediction activity helps people discover useful Culture and Mention positions before joining Chat.",
+    events: [
+      { name: "market_prediction_activity_impression", trigger: "The activity feed above market Chat is visible." },
+      { name: "market_prediction_activity_row_impression", trigger: "A named public entry becomes visible." },
+    ],
+    properties: ["market_id", "market_domain", "entry_shape", "pick_count", "entry_multiplier", "outcome_ids", "prediction_sides", "activity_rank", "viewport"],
+    successMetrics: ["Activity visibility rate", "Activity-assisted market selection rate", "Chat engagement after activity exposure"],
+    guardrails: ["Missing-profile rate", "Missing-outcome rate", "Flattened-combo rate", "Stale or unavailable prediction rate", "Never expose private entries"],
+  },
 };
 
-const FINAL_DEMO_PHASE = DEMO_PHASES.at(-1)?.id ?? 18;
+const FINAL_DEMO_PHASE = DEMO_PHASES.at(-1)?.id ?? 19;
 
 function TopicIcon({ topic }: { topic: string }) {
   const normalizedTopic = topic.toLowerCase();
@@ -572,6 +588,10 @@ function TopicIcon({ topic }: { topic: string }) {
     return maskedIcon("/assets/icons/longshot-icon-Circuitry.svg");
   }
 
+  if (normalizedTopic.includes("health") || normalizedTopic.includes("science")) {
+    return maskedIcon("/assets/icons/Atom.svg");
+  }
+
   if (normalizedTopic.includes("energy")) {
     // Lightning, not CloudLightning: the cloud variant is a weather component
     // and reads as a thunderstorm rather than the energy sector.
@@ -593,7 +613,7 @@ function TopicIcon({ topic }: { topic: string }) {
   return maskedIcon("/assets/icons/longshot-icon-Star.svg");
 }
 
-const CANONICAL_ICON_REVISION = "20260805-3";
+const CANONICAL_ICON_REVISION = "20260819-4";
 
 function LibraryIcon({ name, className = "", rotate = 0 }: { name: string; className?: string; rotate?: number }) {
   const source = `/assets/icons/longshot-icon-${name}.svg?v=${CANONICAL_ICON_REVISION}`;
@@ -839,6 +859,7 @@ type Prebuilt = {
 type BinaryContract = {
   id: string;
   label: string;
+  chartLabel?: string;
   chance: number;
   yes: number;
   no: number;
@@ -963,7 +984,7 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
       ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`
       : `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
     aliases: [{ value: recommended ? "recommended alternative game" : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`, role: "team" }],
-    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 13 : 14,
+    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 14 : 15,
     lifecycle: "open",
     actionable: true,
     destination: { type: "sports-game", gameId: game.id },
@@ -986,7 +1007,7 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
     title: target.name,
     meta: status === "Available" ? `${team.abbr} ${team.name} • ${optionCopy}` : `${team.abbr} ${team.name}`,
     aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
-    introducedInPhase: 15,
+    introducedInPhase: 16,
     actionable: status === "Available" && availableOptionCount > 0,
     destination: { type: "player", name: target.name, teamKey: target.team },
     source: "TEAM_AVAILABILITY",
@@ -1523,6 +1544,32 @@ const DETAIL_MARKETS: DetailMarket[] = [
     contracts: [{ id: "ai-model-launch", label: "Flagship model launches", chance: 60, yes: 1.68, no: 2.14, volume: "$1.1M" }],
     rules: ["Resolves Yes if a major AI company makes a new flagship model generally available before the deadline.", "Private previews, waitlists, and research papers do not qualify."],
     context: "Several labs have teased updated model families, but none has confirmed a general-availability date.",
+    resolutionSource: "Longshot",
+  },
+  {
+    id: "more-moderna-events",
+    category: "More",
+    topic: "Culture",
+    tag: "Health and science",
+    title: "What Moderna-related events will occur by end of week?",
+    description: "Moderna announced positive Phase 3 results for a personalized cancer vaccine. Predict who will discuss the results and what will happen next.",
+    closes: "Aug 23 • 11pm CT",
+    resolvedDate: "Aug 23, 2026",
+    volume: "$486K volume",
+    image: { src: "/assets/markets/moderna-logo.png", alt: "Moderna logo" },
+    contracts: [
+      { id: "moderna-trump-post", label: "Will Donald Trump post on Truth Social or X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chartLabel: "Trump posts", chance: 22, yes: 4.55, no: 1.09, volume: "$118K" },
+      { id: "moderna-rfk-post", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?", chartLabel: "RFK Jr. posts", chance: 22, yes: 4.55, no: 1.09, volume: "$104K" },
+      { id: "moderna-stock-friday", label: "Will Moderna’s stock price finish higher on Friday, August 21, than its previous market close?", chartLabel: "Stock closes higher", chance: 53, yes: 1.89, no: 1.89, volume: "$96K" },
+      { id: "moderna-evening-news", label: "Will a major U.S. broadcast network lead an evening news segment with Moderna’s personalized cancer vaccine trial results?", chartLabel: "Evening news lead", chance: 31, yes: 3.23, no: 1.45, volume: "$89K" },
+      { id: "moderna-more-data", label: "Will Moderna publish additional efficacy or safety details for the Phase 3 individualized neoantigen therapy trial before the deadline?", chartLabel: "More trial data", chance: 38, yes: 2.63, no: 1.61, volume: "$79K" },
+    ],
+    rules: [
+      "Each outcome resolves independently using the named public account, official market close, network broadcast, or company publication described in that outcome.",
+      "Reposts, quoted third-party posts, previews, and unaired promotional clips do not qualify unless the outcome explicitly names them.",
+      "The relevant public post, closing-price record, broadcast archive, or Moderna publication must be timestamped before the deadline.",
+    ],
+    context: "This market intentionally uses sentence-length outcomes to validate wrapping, selector height, activity rows, slips, and small-screen behavior.",
     resolutionSource: "Longshot",
   },
   {
@@ -3422,9 +3469,13 @@ export default function Home() {
      moneyline, press Done, and the panel showed a player prop. */
   const [placedEntry, setPlacedEntry] = useState<PlacedSportsEntry | null>(null);
   const [sportsDemoAuthState, setSportsDemoAuthState] = useState<SportsDemoAuthState>("logged-in");
+  const signInDemo = () => {
+    setSportsDemoAuthState("logged-in");
+    if (sportsDemoAuthState === "logged-out") setFollowing(DEFAULT_FOLLOWING);
+  };
   const toggleFollow = (handle: string) => {
     if (sportsDemoAuthState === "logged-out") {
-      setSportsDemoAuthState("logged-in");
+      signInDemo();
       return;
     }
     setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]);
@@ -3439,7 +3490,7 @@ export default function Home() {
   const [inviteDemoState, setInviteDemoState] = useState<InviteDemoState>("has-invites");
   const [slipDemoState, setSlipDemoState] = useState<SlipDemoState>("normal");
   const [phaseFiveMentionState, setPhaseFiveMentionState] = useState<PhaseFiveMentionState>("overflow");
-  const [cultureMarketCount, setCultureMarketCount] = useState<CultureMarketCount>(4);
+  const [cultureMarketCount, setCultureMarketCount] = useState<CultureMarketCount>(5);
   const [mentionDemoCallState, setMentionDemoCallState] = useState<MentionDemoCallState>("scheduled");
   const [mentionEntryDemoState, setMentionEntryDemoState] = useState<SportsDemoEntryState>("placed");
   const [moreDemoMarketState, setMoreDemoMarketState] = useState<MoreDemoMarketState>("scheduled");
@@ -3537,7 +3588,7 @@ export default function Home() {
     window.history.replaceState({}, "", url);
   }, [componentReviewRouteResolved, demoPhase, demoSection, isComponentReviewEmbed]);
 
-  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 13 : demoPhase >= 14);
+  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 14 : demoPhase >= 15);
   const games = useMemo(() => gamesByStart(GAMES.filter((game) => selectedLeagues.includes(game.league) && availableLeagues.includes(game.league))), [selectedLeagues, demoPhase]);
 
   // Desktop accordion for the Player props spotlights: one card expanded at a
@@ -3612,7 +3663,7 @@ export default function Home() {
   const displayedSlipMultiplier = slipDemoState === "price-changed" ? Math.max(1, Math.round(slipMultiplier * 0.94 * 100) / 100) : slipMultiplier;
   const displayedPayout = Math.round(stake * displayedSlipMultiplier * 100) / 100;
   const normalizedSearchQuery = normalizeSearchText(searchQuery);
-  const advancedSearchEnabled = demoPhase >= 15;
+  const advancedSearchEnabled = demoPhase >= 16;
   const aggregateSearchPredictions = advancedSearchEnabled ? aggregateSearchPredictionsFor(searchQuery) : [];
   const typeaheadSearch = aggregateSearchPredictions[0];
   const typeaheadSuffix = typeaheadSearch && searchQuery === searchQuery.trim() && typeaheadSearch.label.toLowerCase().startsWith(normalizedSearchQuery)
@@ -3702,9 +3753,9 @@ export default function Home() {
     });
   // The Home launch closes the early flat-nav era. Phase 6 introduces the NFL
   // slice beneath a Markets parent and keeps its categories on the same desktop
-  // row through Phase 13. Phase 11 adds global search, which yields width before
+  // row through Phase 14. Phase 11 adds global search, which yields width before
   // the market group drops to a second tier.
-  const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 13;
+  const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 14;
   const showNavMarketSections = usesInlineMarketNav && activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch;
   /* Annotated rather than inferred: from a mixed literal TypeScript builds one
      element type with every property optional, so `"group" in item` narrowed
@@ -3725,11 +3776,11 @@ export default function Home() {
         { label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
         ...(demoPhase >= 6
           ? [{
-              label: demoPhase >= 13 ? "Sports markets" : "NFL markets",
+              label: demoPhase >= 14 ? "Sports markets" : "NFL markets",
               active: activePage === "Markets" && marketSection === "sports",
               onSelect: () => {
                 selectMarketSection("sports");
-                setSelectedLeagues(demoPhase >= 13 ? availableLeagues : ["NFL"]);
+                setSelectedLeagues(demoPhase >= 14 ? availableLeagues : ["NFL"]);
                 setDrawerOpen(false);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               },
@@ -4041,7 +4092,7 @@ export default function Home() {
     if (state === "normal") return;
     const game = sportsDetailGame ?? GAMES.find((item) => item.league === "NFL") ?? GAMES[0];
     if (!game) return;
-    setSportsDemoAuthState("logged-in");
+    signInDemo();
     setSportsDemoGameState("pregame");
     setSportsDemoEntryState("none");
     setPlacedEntry(null);
@@ -4094,7 +4145,7 @@ export default function Home() {
      and nothing on the event page to show for it. */
   const submitSportsEntry = () => {
     if (isLoggedOut) {
-      setSportsDemoAuthState("logged-in");
+      signInDemo();
       return;
     }
     setSlipDemoState("normal");
@@ -4104,7 +4155,8 @@ export default function Home() {
   };
 
   const selectSportsDemoAuthState = (state: SportsDemoAuthState) => {
-    setSportsDemoAuthState(state);
+    if (state === "logged-in") signInDemo();
+    else setSportsDemoAuthState(state);
     setDrawerOpen(false);
     if (state === "logged-out") {
       setSlipDemoState("normal");
@@ -4441,7 +4493,7 @@ export default function Home() {
     const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(FINAL_DEMO_PHASE, phaseId));
     setDemoPhase(nextPhase);
     setDemoSection(nextPhase === 0 ? "components" : "context");
-    if (nextPhase >= 17) setYourUpdatesFeed("mixed");
+    if (nextPhase >= 18) setYourUpdatesFeed("mixed");
     setSearchOpen(false);
     setSearchQuery("");
     setAggregateSearchId(null);
@@ -4455,8 +4507,17 @@ export default function Home() {
     setDrawerOpen(false);
     clearEntry();
 
-    if (nextPhase === 6 || nextPhase === 13 || nextPhase === 14) {
-      const league = nextPhase === 6 ? "NFL" : nextPhase === 13 ? "NHL" : "NBA";
+    if (nextPhase === 13) {
+      const activityMarket = DETAIL_MARKETS.find((item) => item.category === "More" && marketAvailable(item, nextPhase));
+      setActivePage("Markets");
+      setMarketSection("more");
+      setDetailMarketId(activityMarket?.id ?? null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (nextPhase === 6 || nextPhase === 14 || nextPhase === 15) {
+      const league = nextPhase === 6 ? "NFL" : nextPhase === 14 ? "NHL" : "NBA";
       const game = GAMES.find((item) => item.league === league);
       if (game) {
         setActivePage("Markets");
@@ -4497,12 +4558,12 @@ export default function Home() {
       setSearchOpen(true);
       setSearchQuery("");
       window.setTimeout(() => searchInputRef.current?.focus(), 0);
-    } else if (nextPhase === 14) {
+    } else if (nextPhase === 16) {
       setActivePage("Home");
       setSearchOpen(true);
       setSearchQuery("Fourth and Long");
       window.setTimeout(() => searchInputRef.current?.focus(), 0);
-    } else if (nextPhase >= 15) {
+    } else if (nextPhase >= 17) {
       setActivePage("Home");
     } else {
       setActivePage("Contests");
@@ -4547,7 +4608,7 @@ export default function Home() {
   const isComponentCatalogView = demoPhase === 0 || (demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE);
 
   // The server has no access to the review URL. Hold the product tree until
-  // the browser resolves it so a phase link never briefly renders Phase 18.
+  // the browser resolves it so a phase link never briefly renders Phase 19.
   if (!componentReviewRouteResolved) {
     return <div className="appShell appShell--routeResolving" aria-busy="true" />;
   }
@@ -4600,7 +4661,7 @@ export default function Home() {
                           aria-label="Market categories"
                           aria-hidden={!showNavMarketSections}
                         >
-                          {demoPhase >= 6 && (demoPhase >= 13 ? availableLeagues : ["NFL"]).map((league) => {
+                          {demoPhase >= 6 && (demoPhase >= 14 ? availableLeagues : ["NFL"]).map((league) => {
                             const activeLeague = marketSection === "sports" && selectedLeagues.length === 1 && selectedLeagues[0] === league;
                             return <button key={league} role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={activeLeague} className={activeLeague ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues([league]); }}>{league}</button>;
                           })}
@@ -4754,11 +4815,10 @@ export default function Home() {
           <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} searchTarget={contestSearchTarget} />
         ) : activePage === "Portfolio" ? (
           demoPhase >= 10 ? (() => {
-            const profile: Person = portfolioProfile ?? SELF_PROFILE;
+            const profile: Person = portfolioProfile ?? { ...SELF_PROFILE, xHandle: linkedXAccount?.handle };
             const isSelf = !portfolioProfile;
             const followsProfile = following.includes(profile.handle);
-            const wasFollowingByDefault = DEFAULT_FOLLOWING.includes(profile.handle);
-            const followerCount = (profile.followers ?? 0) + (!isSelf && followsProfile !== wasFollowingByDefault ? (followsProfile ? 1 : -1) : 0);
+            const followerCount = isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following);
             const followingCount = isSelf ? following.length : profile.following ?? 0;
             return <div className={`portfolioViewer${portfolioPanelOpen ? " portfolioViewer--panelOpen" : ""}`}>
               <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
@@ -4797,7 +4857,7 @@ export default function Home() {
         {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* Multi-league phases retain this richer switcher on compact layouts;
             desktop keeps the categories in one top-nav row through Phase 12. */}
-        {demoPhase >= 13 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
+        {demoPhase >= 14 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
         <div className={usesInlineMarketNav ? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"} data-ds-node="2307:443">
           <div className="marketPrimaryRow">
             <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
@@ -4819,7 +4879,7 @@ export default function Home() {
                   </button>
                 </div>
               )}
-              {demoPhase >= 13 && <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
+              {demoPhase >= 14 && <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
                 <button role="tab" aria-selected={marketSection === "sports"} className="marketSportsTab" onClick={() => selectMarketSection("sports")}>Sports</button>
                 <div className={marketSection === "sports" ? "marketLeagueExpand" : "marketLeagueExpand marketLeagueExpand--closed"} role="group" aria-label="Sports leagues" aria-hidden={marketSection !== "sports"}>
                   {availableLeagues.map((item) => (
@@ -4866,7 +4926,7 @@ export default function Home() {
         ) : displayedDetailMarket
           && (displayedDetailMarket.category !== "Mention" || mentionMarketsAvailable)
           && (displayedDetailMarket.category !== "More" || cultureMarketsAvailable) ? (
-          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} />
+          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onOpenProfile={openProfile} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} />
         ) : sportsDetailGame ? (
           <div className="matchupDetailPage">
           <div className="matchupBreadcrumb">
@@ -4901,8 +4961,8 @@ export default function Home() {
 
         {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} />}
 
-        {demoPhase >= 16 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
-        {demoPhase >= 16 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
+        {demoPhase >= 17 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
+        {demoPhase >= 17 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
 
         <section className="sportsMarketList marketsBlock" aria-labelledby="games-title" data-ds-node="4240:40941">
               <div className="marketListHead">
@@ -5722,7 +5782,7 @@ const BOTTOM_SHEET_FOCUSABLE = [
 
 /** Keep a modal sheet self-contained for keyboard users, while preserving the
     launcher as the destination when the sheet is dismissed. */
-function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boolean, onDismiss: () => void) {
+function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boolean, onDismiss: () => void, { lockPageScroll = true }: { lockPageScroll?: boolean } = {}) {
   const ref = useRef<T | null>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const dismissRef = useRef(onDismiss);
@@ -5735,18 +5795,18 @@ function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boole
     if (!open) return;
     previouslyFocused.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (lockPageScroll) document.body.style.overflow = "hidden";
     const frame = window.requestAnimationFrame(() => {
       const first = ref.current?.querySelector<HTMLElement>(BOTTOM_SHEET_FOCUSABLE);
       (first ?? ref.current)?.focus();
     });
     return () => {
       window.cancelAnimationFrame(frame);
-      document.body.style.overflow = previousOverflow;
+      if (lockPageScroll) document.body.style.overflow = previousOverflow;
       const launcher = previouslyFocused.current;
       if (launcher?.isConnected) window.requestAnimationFrame(() => launcher.focus());
     };
-  }, [open]);
+  }, [lockPageScroll, open]);
 
   const onKeyDown = (event: ReactKeyboardEvent<T>) => {
     if (event.key === "Escape") {
@@ -6170,7 +6230,8 @@ function Slip({
   // Repricing and submitting are the same thing to the footer: work is in flight
   // and the button is the one place that says so. Logged out, the button is a
   // sign-up prompt and no provider work is running behind it.
-  const isBusy = submitting || Boolean(interruption?.busy) || (authState === "logged-in" && demoState === "repricing");
+  const isLoggedOut = authState === "logged-out";
+  const isBusy = !isLoggedOut && (submitting || Boolean(interruption?.busy) || demoState === "repricing");
   // A stale multiplier reads as the live one. While the provider has no price -
   // still working, or failed outright - the figures are replaced by skeletons.
   /* Submitting is not an unknown price - the prices are settled and the entry is
@@ -6179,9 +6240,9 @@ function Slip({
      about to be charged. Repricing and a failed price genuinely have nothing to
      show. */
   const priceUnknown = authState === "logged-in" && (demoState === "repricing" || demoState === "price-unavailable");
-  const submitLabel = interruption?.actionLabel ?? (authState === "logged-out"
+  const submitLabel = isLoggedOut
     ? "Sign up to submit entry"
-    : demoState === "repricing"
+    : interruption?.actionLabel ?? (demoState === "repricing"
       ? "Checking price…"
       : crossesProductVerticals || Boolean(cryptoWindowShapeConflict) || spansGames || demoState === "cannot-combine"
         ? "Remove picks to continue"
@@ -6193,12 +6254,12 @@ function Slip({
               ? "Accept new price"
               : "Submit entry");
   const handlePrimaryAction = () => {
-    if (interruption) {
-      interruption.onAction?.();
+    if (isLoggedOut) {
+      onAuth();
       return;
     }
-    if (authState === "logged-out") {
-      onAuth();
+    if (interruption) {
+      interruption.onAction?.();
       return;
     }
     if (needsPriceAcceptance) {
@@ -6322,7 +6383,7 @@ function Slip({
             leaves the filled button for the submit that follows it. */}
         <button
           className={isBusy ? "primaryButton primaryButton--loading" : !interruption && needsPriceAcceptance ? "secondaryButton" : "primaryButton"}
-          disabled={interruption ? Boolean(interruption.actionDisabled) : isBusy || !selections.length || stake <= 0 || (authState === "logged-in" && blocksSubmission)}
+          disabled={!isLoggedOut && (interruption ? Boolean(interruption.actionDisabled) : isBusy || !selections.length || stake <= 0 || blocksSubmission)}
           aria-busy={isBusy}
           onClick={handlePrimaryAction}
         >{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitting ? "Submitting" : submitLabel}</> : submitLabel}</button>
@@ -6926,11 +6987,11 @@ function FeaturedMarketRail({ onOpenMarket, demoPhase = FINAL_DEMO_PHASE, mentio
 // ─── Social layer: people registry, following, recent winners, tail & fade ───
 // Handles/avatars are reused from the Profile search results so a person reads
 // consistently wherever they appear (search, winners, feed, portfolio).
-type Person = { name: string; handle: string; avatar: string; joined: string; followers?: number; following?: number };
+type Person = { name: string; handle: string; avatar: string; joined: string; followers?: number; following?: number; xHandle?: string };
 
 const SOCIAL_USERS: Person[] = [
-  { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026", followers: 842, following: 63 },
-  { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026", followers: 1240, following: 91 },
+  { name: "Bob Combos", handle: "bobcombos", avatar: "/assets/avatars/portrait-stylized.png", joined: "Joined Feb 2026", followers: 842, following: 63, xHandle: "bobcombos" },
+  { name: "Fourth and Long", handle: "fourthandlong", avatar: "/assets/avatars/portrait-duotone.png", joined: "Joined Mar 2026", followers: 1240, following: 91, xHandle: "fourthandlong" },
   { name: "Line Watcher", handle: "linewatcher", avatar: "/assets/avatars/portrait-silhouette.png", joined: "Joined Jan 2026", followers: 517, following: 38 },
   { name: "Combo Papi", handle: "combopapi", avatar: "/assets/avatars/crypto-frog.png", joined: "Joined Apr 2026", followers: 376, following: 52 },
   { name: "North Star", handle: "northstar", avatar: "/assets/avatars/cat-pop.png", joined: "Joined Feb 2026", followers: 694, following: 74 },
@@ -6938,7 +6999,7 @@ const SOCIAL_USERS: Person[] = [
   { name: "Kai", handle: "kai_btc", avatar: "/assets/avatars/crypto-raccoon.png", joined: "Joined May 2026", followers: 1080, following: 46 },
 ];
 
-const SELF_PROFILE: Person = { name: "gambloor", handle: "gambloor", avatar: "", joined: "Joined Apr 2026", followers: 128, following: 4 };
+const SELF_PROFILE: Person = { name: "gambloor", handle: SOCIAL_SELF_HANDLE, avatar: "", joined: "Joined Apr 2026", followers: 128, following: SOCIAL_DEFAULT_FOLLOWING.length, xHandle: LINKED_X_ACCOUNT.handle };
 
 const uniqueSearchAliases = (aliases: SearchAlias[]) => aliases.filter((alias, index, rows) => {
   const normalized = normalizeSearchText(alias.value);
@@ -6994,7 +7055,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: league,
       meta: `${sportName[league][0].toUpperCase()}${sportName[league].slice(1)} in Markets`,
       aliases: [{ value: `${league} ${sportName[league]} sports league markets`, role: "synonym" }],
-      introducedInPhase: league === "NFL" ? 11 : league === "NHL" ? 13 : 14,
+      introducedInPhase: league === "NFL" ? 11 : league === "NHL" ? 14 : 15,
       actionable: true,
       destination: { type: "league", league },
       icon: sportsIcon[league],
@@ -7018,7 +7079,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
         ...marketAliases.map((value) => ({ value, role: "outcome" as const })),
         { value: `${game.away.name} ${game.home.name} ${game.league} matchup game event`, role: "synonym" },
       ]),
-      introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 13 : 14,
+      introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 14 : 15,
       lifecycle: "open",
       actionable: true,
       destination: { type: "sports-game", gameId: game.id },
@@ -7125,7 +7186,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: `${team.city} ${team.name}`,
       meta: nextGame ? `${nextGame.league} team • Next: ${nextGame.away.city} at ${nextGame.home.city}` : `${league ?? "Sports"} team • No listed matchup`,
       aliases: uniqueSearchAliases([team.city, team.name, team.abbr, `${team.city} ${team.name}`].map((value) => ({ value, role: "team" as const }))),
-      introducedInPhase: 15,
+      introducedInPhase: 16,
       actionable: Boolean(nextGame),
       destination: { type: "team", teamKey: team.key, league },
       icon: league ? sportsIcon[league] : undefined,
@@ -7163,7 +7224,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: name,
       meta: "Player profile",
       aliases: [{ value: `${name} player props`, role: "synonym" }],
-      introducedInPhase: 15,
+      introducedInPhase: 16,
       actionable: false,
       source: "PLAYER_PROFILES",
       sourceId: name,
@@ -7179,7 +7240,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
     title: profile.name,
     meta: `@${profile.handle}`,
     aliases: [{ value: `@${profile.handle}`, role: "handle" }, { value: `${profile.name} user profile`, role: "synonym" }],
-    introducedInPhase: 15,
+    introducedInPhase: 16,
     actionable: true,
     destination: { type: "profile", handle: profile.handle },
     icon: profile.avatar,
@@ -7198,7 +7259,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: definition.label,
       meta: optionCount > 0 ? `${optionCount} available options across current matchups` : "No open matching options",
       aliases: definition.aliases.map((value) => ({ value, role: "synonym" })),
-      introducedInPhase: 15,
+      introducedInPhase: 16,
       lifecycle: optionCount > 0 ? "open" : "unavailable",
       actionable: optionCount > 0,
       destination: { type: "concept", definitionId: definition.id },
@@ -7216,7 +7277,7 @@ if (!SEARCH_REGISTRY_VALIDATION.valid) {
   throw new Error(`Search registry validation failed:\n${SEARCH_REGISTRY_VALIDATION.errors.join("\n")}`);
 }
 const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 11).map((candidate) => ({ ...candidate, score: 0 }));
-const ADVANCED_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 15).map((candidate) => ({ ...candidate, score: 0 }));
+const ADVANCED_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 16).map((candidate) => ({ ...candidate, score: 0 }));
 function trendingSearchResultsForPhase(phase: number, excludedMarketIds: readonly string[] = []): SearchResult[] {
   const availableResults = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, phase).map((candidate) => ({ ...candidate, score: 0 }));
   return TRENDING_MARKETS.flatMap((entry) => {
@@ -7235,7 +7296,7 @@ const PEOPLE = new Map(SOCIAL_USERS.map((person) => [person.handle, person]));
 function personFor(handle: string): Person {
   return PEOPLE.get(handle) ?? { name: handle, handle, avatar: PROFILE_AVATARS[0], joined: "", followers: 0, following: 0 };
 }
-const DEFAULT_FOLLOWING = socialConnectionsFor(SELF_PROFILE.handle).following;
+const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING;
 
 const CONNECTION_FIRST_NAMES = ["Avery", "Blake", "Cameron", "Drew", "Emery", "Frankie", "Gray", "Harper", "Jordan", "Kai", "Logan", "Morgan"];
 const CONNECTION_LAST_NAMES = ["Lines", "Parlays", "Picks", "Props", "Scores", "Slips", "Spreads", "Tickets"];
@@ -7305,18 +7366,25 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
   onToggleFollow: (handle: string) => void;
   onOpenConnections: (tab: "followers" | "following") => void;
 }) {
+  const showConnectionCounts = followerCount > 0 || followingCount > 0;
   return (
     <div className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
       <div className="portfolioViewer__barInner">
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
-          <span className="portfolioViewer__id"><strong>{profile.name}</strong><small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small></span>
+          <span className="portfolioViewer__id">
+            <span className={profile.xHandle ? "portfolioViewer__identityLine portfolioViewer__identityLine--linked" : "portfolioViewer__identityLine"}>
+              <strong>{profile.name}</strong>
+              {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
+            </span>
+            <small>@{profile.handle}{profile.joined ? ` • ${profile.joined}` : ""}</small>
+          </span>
         </div>
-        <div className="portfolioViewer__social" hidden={collapsed}>
-          <div className="portfolioViewer__counts">
+        <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && isSelf)}>
+          {showConnectionCounts && <div className="portfolioViewer__counts">
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
             <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
-          </div>
+          </div>}
           {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
         </div>
         <PortfolioPerformanceSummary />
@@ -7333,26 +7401,48 @@ function PortfolioPerformanceSummary() {
   </aside>;
 }
 
-function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClose, onToggleFollow, onOpenProfile }: {
+function SocialConnectionsDialog({ profile, initialTab, following, isSelf, lockPageScroll = true, onClose, onToggleFollow, onOpenProfile }: {
   profile: Person;
   initialTab: "followers" | "following";
   following: string[];
   isSelf: boolean;
+  lockPageScroll?: boolean;
   onClose: () => void;
   onToggleFollow: (handle: string) => void;
   onOpenProfile: (profile: Person) => void;
 }) {
   const [tab, setTab] = useState(initialTab);
-  const dialogFocus = useBottomSheetFocus<HTMLElement>(true, onClose);
+  const dialogFocus = useBottomSheetFocus<HTMLElement>(true, onClose, { lockPageScroll });
 
   const profileConnections = socialConnectionsFor(profile.handle);
   const fixtureHandles = profileConnections[tab];
   const handles = isSelf && tab === "following" ? following : fixtureHandles;
-  const count = tab === "followers" ? profile.followers ?? fixtureHandles.length : isSelf ? following.length : profile.following ?? fixtureHandles.length;
+  const followerTotal = isSelf
+    ? profile.followers ?? profileConnections.followers.length
+    : socialFollowerCount(profile.followers ?? profileConnections.followers.length, profile.handle, following);
+  const count = tab === "followers" ? followerTotal : isSelf ? following.length : profile.following ?? fixtureHandles.length;
   const seededPeople = handles.filter((handle) => handle !== SELF_PROFILE.handle).map(personFor);
   const visiblePeople = expandedConnectionPeople(seededPeople, count, profile.handle, tab);
   const visibleCountLabel = `${tab === "followers" ? "Followers" : "Following"}, showing ${visiblePeople.length} of ${count}`;
-  const partialDescriptionId = count > visiblePeople.length ? `social-connections-${tab}-partial` : undefined;
+  const tabId = `social-connections-${profile.handle}-${tab}-tab`;
+  const panelId = `social-connections-${profile.handle}-panel`;
+  const partialDescriptionId = count > visiblePeople.length ? `social-connections-${profile.handle}-${tab}-partial` : undefined;
+  const emptyConnectionsCopy = tab === "followers"
+    ? isSelf ? "You don’t have any followers yet." : `${profile.name} doesn’t have any followers yet.`
+    : isSelf ? "You aren’t following anyone yet." : `${profile.name} isn’t following anyone yet.`;
+  const onTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    const order = ["followers", "following"] as const;
+    const currentIndex = order.indexOf(tab);
+    const nextTab = event.key === "ArrowRight" ? order[(currentIndex + 1) % order.length]
+      : event.key === "ArrowLeft" ? order[(currentIndex - 1 + order.length) % order.length]
+        : event.key === "Home" ? order[0]
+          : event.key === "End" ? order[order.length - 1]
+            : null;
+    if (!nextTab) return;
+    event.preventDefault();
+    setTab(nextTab);
+    window.requestAnimationFrame(() => document.getElementById(`social-connections-${profile.handle}-${nextTab}-tab`)?.focus());
+  };
 
   return <div className="dialogLayer socialConnections" role="presentation">
     <button type="button" className="dialogScrim socialConnections__scrim" aria-label="Close connections" onClick={onClose} />
@@ -7362,18 +7452,20 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, onClo
         <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
       <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
-        <button type="button" role="tab" aria-selected={tab === "followers"} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(profile.followers ?? profileConnections.followers.length)}</span></button>
-        <button type="button" role="tab" aria-selected={tab === "following"} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? profileConnections.following.length)}</span></button>
+        <button id={`social-connections-${profile.handle}-followers-tab`} type="button" role="tab" aria-selected={tab === "followers"} aria-controls={panelId} tabIndex={tab === "followers" ? 0 : -1} onKeyDown={onTabKeyDown} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(followerTotal)}</span></button>
+        <button id={`social-connections-${profile.handle}-following-tab`} type="button" role="tab" aria-selected={tab === "following"} aria-controls={panelId} tabIndex={tab === "following" ? 0 : -1} onKeyDown={onTabKeyDown} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? profileConnections.following.length)}</span></button>
       </div>
-      <div className="socialConnections__list" role="list" aria-label={visibleCountLabel} aria-describedby={partialDescriptionId}>
-        {visiblePeople.length ? visiblePeople.map((person) => <div className="socialConnections__row" role="listitem" key={person.handle}>
-          <button type="button" className="socialConnections__person" onClick={() => { onOpenProfile(person); onClose(); }}>
-            <SocialAvatar profile={person} className="socialConnections__avatar" />
-            <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
-          </button>
-          <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
-        </div>) : <div className="socialConnections__empty">You aren’t following anyone yet.</div>}
-        {count > visiblePeople.length && <p className="socialConnections__partial" id={partialDescriptionId}>Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
+      <div id={panelId} className="socialConnections__panel" role="tabpanel" aria-labelledby={tabId}>
+        <div className="socialConnections__list" role="list" aria-label={visibleCountLabel} aria-describedby={partialDescriptionId}>
+          {visiblePeople.length ? visiblePeople.map((person) => <div className="socialConnections__row" role="listitem" key={person.handle}>
+            <button type="button" className="socialConnections__person" onClick={() => { onOpenProfile(person); onClose(); }}>
+              <SocialAvatar profile={person} className="socialConnections__avatar" />
+              <span><strong>{person.name}</strong><small>@{person.handle}</small></span>
+            </button>
+            <FollowButton handle={person.handle} following={following.includes(person.handle)} onToggle={onToggleFollow} size="sm" followLabel={isSelf && tab === "followers" ? "Follow back" : "Follow"} />
+          </div>) : <div className="socialConnections__empty">{emptyConnectionsCopy}</div>}
+          {count > visiblePeople.length && <p className="socialConnections__partial" id={partialDescriptionId}>Showing the first {visiblePeople.length} of {formatSocialCount(count)}</p>}
+        </div>
       </div>
     </section>
   </div>;
@@ -7543,11 +7635,14 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
 type FeedEntry = SocialFeedScenario;
 const FOLLOW_FEED: FeedEntry[] = SOCIAL_FEED_SCENARIOS;
 
-function rankedCommunityFeed(following: string[], retiredEntryIds: Set<string> = new Set()) {
-  return rankSocialFeedForFollowing(
-    FOLLOW_FEED.filter((entry) => communityEntryIsEligible(entry) && !retiredEntryIds.has(entry.id)),
+function rankedCommunityFeed(following: string[], phase: number, retiredEntryIds: Set<string> = new Set()) {
+  return selectVisibleSocialFeed({
+    scenarios: FOLLOW_FEED,
     following,
-  );
+    phase,
+    retiredEntryIds,
+    isEligible: communityEntryIsEligible,
+  });
 }
 
 function communityEntrySelections(entry: FeedEntry) {
@@ -7557,7 +7652,7 @@ function communityEntrySelections(entry: FeedEntry) {
 function communityEntryIsEligible(entry: FeedEntry) {
   const legs = communityEntrySelections(entry);
   if (legs.length !== entry.selectionIds.length || legs.some((leg) => leg.suspended)) return false;
-  const verticals = new Set(legs.map((leg) => leg.feed?.domain ?? "sports"));
+  const verticals = new Set(legs.map((leg) => socialDomainForSelection(leg.feed?.domain)));
   if (verticals.size !== 1) return false;
   if (Array.from(verticals)[0] !== entry.domain) return false;
   if (verticals.has("sports") && new Set(legs.map((leg) => leg.gameId)).size !== 1) return false;
@@ -7565,7 +7660,7 @@ function communityEntryIsEligible(entry: FeedEntry) {
 }
 
 function communityEntryDomain(entry: FeedEntry) {
-  const domains = new Set(communityEntrySelections(entry).map((leg) => leg.feed?.domain ?? "sports"));
+  const domains = new Set(communityEntrySelections(entry).map((leg) => socialDomainForSelection(leg.feed?.domain)));
   return domains.size === 1 ? Array.from(domains)[0] : null;
 }
 
@@ -7624,7 +7719,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         </div>
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><span className="feedCard__followMobile"><FollowButton handle={entry.handle} following={following} onToggle={onToggleFollow} size="sm" /></span><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
     {entryModalOpen && <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
@@ -7643,8 +7738,8 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
   );
 }
 
-function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
-  const [entries, setEntries] = useState(() => rankedCommunityFeed(following));
+function TailFadeFeed({ following, demoPhase, onToggleFollow, onOpenProfile, onCopySelections, selected, isLoggedOut, onAuth }: { following: string[]; demoPhase: number; onToggleFollow: (handle: string) => void; onOpenProfile: (profile: Person) => void; onCopySelections: (selections: Selection[]) => void; selected: Selection[]; isLoggedOut: boolean; onAuth: () => void }) {
+  const [entries, setEntries] = useState(() => rankedCommunityFeed(following, demoPhase));
   const [replacingEntryId, setReplacingEntryId] = useState<string | null>(null);
   const [refreshedEntryId, setRefreshedEntryId] = useState<string | null>(null);
   const [refreshMessage, setRefreshMessage] = useState("");
@@ -7656,10 +7751,10 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
 
   useEffect(() => {
     setEntries((current) => {
-      const ranked = rankedCommunityFeed(following, retiredEntryIds.current);
+      const ranked = rankedCommunityFeed(following, demoPhase, retiredEntryIds.current);
       return current.map((entry) => entry.id).join("|") === ranked.map((entry) => entry.id).join("|") ? current : ranked;
     });
-  }, [following]);
+  }, [demoPhase, following]);
 
   useEffect(() => {
     const expiringEntry = entries.find((entry) => entry.expiresAfterMs && !retiredEntryIds.current.has(entry.id));
@@ -7676,7 +7771,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
       replaceTimer = window.setTimeout(() => {
         retiredEntryIds.current.add(expiringEntry.id);
         const visibleIds = new Set(currentEntries.map((entry) => entry.id));
-        const nextEntries = rankedCommunityFeed(followingRef.current, retiredEntryIds.current);
+        const nextEntries = rankedCommunityFeed(followingRef.current, demoPhase, retiredEntryIds.current);
         const replacement = nextEntries.find((entry) => !visibleIds.has(entry.id));
         setEntries(nextEntries);
         setReplacingEntryId(null);
@@ -7692,7 +7787,7 @@ function TailFadeFeed({ following, onToggleFollow, onOpenProfile, onCopySelectio
       if (messageTimer !== null) window.clearTimeout(messageTimer);
       if (refreshedTimer !== null) window.clearTimeout(refreshedTimer);
     };
-  }, []);
+  }, [demoPhase]);
 
   if (entries.length === 0) return null;
   return (
@@ -8544,10 +8639,10 @@ function HomeOverview({
   cultureMarketsAvailable: boolean;
   unavailableTrendingMarketIds: readonly string[];
 }) {
-  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 13) || (game.league === "NBA" && demoPhase >= 14));
+  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 14) || (game.league === "NBA" && demoPhase >= 15));
   return (
     <div className="homeOverview">
-      {demoPhase >= 17 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
+      {demoPhase >= 18 && <YourUpdatesSection feedId={yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
 
       {demoPhase >= 12 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
@@ -8555,10 +8650,10 @@ function HomeOverview({
 
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 16 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
+      {demoPhase >= 17 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
 
       {demoPhase >= 7 && <RecentSportsWins
-        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 13 : demoPhase >= 14)}
+        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 14 : demoPhase >= 15)}
         mixedCategories
         includeContestWinners
         onViewLeaderboard={onOpenLeaderboard}
@@ -8567,17 +8662,17 @@ function HomeOverview({
 
       {demoPhase >= 5 && <HomeDepositOffer />}
 
-      {demoPhase >= 14 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 15 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 10 && <TailFadeFeed following={following} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
+      {demoPhase >= 10 && <TailFadeFeed following={following} demoPhase={demoPhase} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
-      {demoPhase >= 16 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
+      {demoPhase >= 17 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
 
       {!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner />}
 
-      {demoPhase >= 13 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 14 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
     </div>
@@ -8675,7 +8770,7 @@ function TrendingMarkets({
 }
 
 function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt, unavailableTrendingMarketIds }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void; unavailableTrendingMarketIds: readonly string[] }) {
-  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 13 : demoPhase >= 14);
+  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 14 : demoPhase >= 15);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
   // multi-term earnings calls only; standalone phrase markets do not enter
@@ -8713,9 +8808,9 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
 
       {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />}
 
-      {demoPhase >= 16 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
+      {demoPhase >= 17 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
-      {demoPhase >= 16 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
+      {demoPhase >= 17 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
 
     </>
   );
@@ -9834,7 +9929,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndp
 
         const rows = series.map(({ contract, history }, seriesIndex) => ({
           color: MULTI_LINE_COLORS[seriesIndex % MULTI_LINE_COLORS.length],
-          label: `${contract.label} ${history[pointIndex].toFixed(1)}%`,
+          label: `${contract.chartLabel ?? contract.label} ${history[pointIndex].toFixed(1)}%`,
           pointY: valueToY(history[pointIndex]),
           displayY: valueToY(history[pointIndex]),
         })).sort((left, right) => left.displayY - right.displayY);
@@ -9932,7 +10027,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndp
             onBlur={() => setLegendHighlightId(null)}
           >
             <i style={{ background: MULTI_LINE_COLORS[index % MULTI_LINE_COLORS.length] }} />
-            <span>{contract.label}</span>
+            <span>{contract.chartLabel ?? contract.label}</span>
             <strong>{contract.chance}%</strong>
           </button>
         ))}
@@ -10233,9 +10328,6 @@ function MentionReviewExplanation({ market, contract }: { market: DetailMarket; 
 }
 
 const CULTURE_SELECTION_ARTWORK: Record<string, string> = {
-  "more-bieber-baby": "/assets/markets/culture-thumb-family.jpg",
-  "more-ai-model-release": "/assets/markets/culture-thumb-technology.jpg",
-  "more-city-record": "/assets/markets/culture-thumb-chicago.jpg",
   "award-1": "/assets/markets/film-poster-north-star.jpg",
   "award-2": "/assets/markets/film-poster-afterlight.jpg",
   "award-3": "/assets/markets/film-poster-second-city.jpg",
@@ -10248,7 +10340,7 @@ const CULTURE_SELECTION_ARTWORK: Record<string, string> = {
 
 function MarketContractIdentity({ market, contract, showArtwork }: { market: DetailMarket; contract: BinaryContract; showArtwork: boolean }) {
   const artwork = showArtwork && market.category === "More"
-    ? CULTURE_SELECTION_ARTWORK[contract.id] ?? CULTURE_SELECTION_ARTWORK[market.id]
+    ? CULTURE_SELECTION_ARTWORK[contract.id]
     : undefined;
   return <span className={artwork ? "contractCopy contractCopy--withArtwork" : "contractCopy"}>
     {artwork && <img className="contractArtwork" src={artwork} alt="" loading="lazy" />}
@@ -10323,15 +10415,28 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
   );
 }
 
+type UnifiedTabItem<Key extends string> = { key: Key; label: string; count?: number; panelId?: string };
+
+function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel, idPrefix, className = "" }: { items: readonly UnifiedTabItem<Key>[]; activeKey: Key; onChange: (key: Key) => void; ariaLabel: string; idPrefix?: string; className?: string }) {
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : event.key === "ArrowLeft" ? (index - 1 + items.length) % items.length : (index + 1) % items.length;
+    const nextItem = items[nextIndex];
+    onChange(nextItem.key);
+    event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-unified-tab="${nextItem.key}"]`)?.focus();
+  };
+  return <div className={`unifiedTabs${className ? ` ${className}` : ""}`} role="tablist" aria-label={ariaLabel}>
+    {items.map((item, index) => <button key={item.key} type="button" role="tab" className={activeKey === item.key ? "unifiedTab unifiedTab--active" : "unifiedTab"} id={idPrefix ? `${idPrefix}-${item.key}-tab` : undefined} aria-controls={item.panelId} aria-selected={activeKey === item.key} tabIndex={activeKey === item.key ? 0 : -1} data-unified-tab={item.key} onClick={() => onChange(item.key)} onKeyDown={(event) => onKeyDown(event, index)}>{item.label}{item.count ? <span className="unifiedTab__count">{item.count}</span> : null}</button>)}
+  </div>;
+}
+
 function MarketInfoPanel({ market, activeTab, onChange }: { market: DetailMarket; activeTab: "rules" | "context"; onChange: (tab: "rules" | "context") => void }) {
   const showMarketContext = market.category !== "Mention";
   const visibleTab = showMarketContext ? activeTab : "rules";
   return (
     <section className="rulesSection" aria-labelledby="rules-title">
-      {showMarketContext && <div className="rulesTabs" role="tablist" aria-label="Market information">
-        <button role="tab" aria-selected={visibleTab === "rules"} className={visibleTab === "rules" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("rules")}>Rules</button>
-        <button role="tab" aria-selected={visibleTab === "context"} className={visibleTab === "context" ? "rulesTab rulesTab--active" : "rulesTab"} onClick={() => onChange("context")}>Market context</button>
-      </div>}
+      {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Market context" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
       {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">Market context</h2><p>{market.context}</p></div>}
     </section>
   );
@@ -10356,7 +10461,7 @@ const mentionSectionLabel = () => "Mentions";
 
 type MarketEventSectionKey = "markets" | "entries" | "info" | "chat";
 
-function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number }) {
+function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onOpenProfile, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number }) {
   const firstContract = market.contracts[0];
   const chartContract = market.contracts.find((contract) => contract.id === selections.at(-1)?.contractId) ?? firstContract;
   const pulseChartEndpoints = market.lifecycle !== "resolved";
@@ -10384,6 +10489,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   // the shared detail renderer so every desktop and mobile rail inherits it.
   const visibleEntries = authState === "logged-out" ? [] : entries;
   const showMarketChat = market.category !== "Mention";
+  const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
   const showMarketActivity = market.category !== "Mention" && visibleEntries.length > 0;
   const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity);
   const outcomeHelper = isClosedMention
@@ -10468,9 +10574,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 
         <nav ref={marketEventTabsRef} className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections">
           <div ref={marketEventTabsProbeRef} className="eventTabsProbe" aria-hidden="true" />
-          <div className="eventSectionTabs__inner" role="tablist">
-            {marketEventSections.map((item) => <button key={item.key} type="button" role="tab" aria-selected={activeMobileSection === item.key} className={activeMobileSection === item.key ? "eventSectionTab eventSectionTab--active" : "eventSectionTab"} onClick={() => selectMobileSection(item.key)}>{item.label}{item.count ? <span className="eventSectionTab__count">{item.count}</span> : null}</button>)}
-          </div>
+          <UnifiedTabs items={marketEventSections} activeKey={activeMobileSection} onChange={selectMobileSection} ariaLabel="Market event sections" />
         </nav>
 
         <div className="marketEventSection" data-section="markets">
@@ -10490,27 +10594,35 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
         </div>
 
-        <div className="marketEventSection marketEventSection--mobile" data-section="chat"><EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} /></div>
+        <div className="marketEventSection marketEventSection--mobile" data-section="chat">{showPredictionActivity
+          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} idSuffix="mobile" />
+          : <EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} />}</div>
 
-        {isScheduledMention && <div className="mentionEventChatPre"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} /></div>}
+        {isScheduledMention && <div className="mentionEventChatPre">{showPredictionActivity
+          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix="scheduled" />
+          : <EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} />}</div>}
       </div>
       <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showEntryActivity ? "Entries and chat" : isResolvedMarket || showMentionActivity ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity
-          ? <MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} presentation="rail" />
+          ? <MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} presentation="rail" predictionActivity={showPredictionActivity} />
           : isResolvedMarket
-            ? <MarketEventRail market={market} entries={visibleEntries} authState={authState} onAuth={onAuth} />
-          : <>
+            ? <MarketEventRail market={market} entries={visibleEntries} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} predictionActivity={showPredictionActivity} />
+            : <>
               <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
               {visibleEntries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={visibleEntries} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />)}
-              {showMarketChat && <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>}
+              {showMarketChat && (showPredictionActivity
+                ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={marketChatMessagesFor(market)} idSuffix="trade-rail" />
+                : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>)}
             </>}
       </aside>
     </div>
   );
 }
 
-function MarketEventRail({ market, entries, authState, onAuth }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void }) {
-  return <>{authState === "logged-in" && entries.length > 0 && <MarketEntriesPanel market={market} entries={entries} />}<div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div></>;
+function MarketEventRail({ market, entries, authState, onAuth, onOpenProfile, predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; predictionActivity?: boolean }) {
+  return <>{authState === "logged-in" && entries.length > 0 && <MarketEntriesPanel market={market} entries={entries} />}{predictionActivity
+    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={marketChatMessagesFor(market)} idSuffix="resolved-rail" />
+    : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>}</>;
 }
 
 function MarketEntriesPanel({ market, entries }: { market: DetailMarket; entries: MarketEntry[] }) {
@@ -10558,9 +10670,11 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
 
 type MentionEventRailPresentation = "rail" | "mobile-flow";
 
-function MentionEventRail({ market, entries, confirmedMentionIds = new Set<string>(), authState, onAuth, presentation = "rail" }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string>; authState: SportsDemoAuthState; onAuth: () => void; presentation?: MentionEventRailPresentation }) {
+function MentionEventRail({ market, entries, confirmedMentionIds = new Set<string>(), authState, onAuth, onOpenProfile, presentation = "rail", predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string>; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; presentation?: MentionEventRailPresentation; predictionActivity?: boolean }) {
   const mobileFlow = presentation === "mobile-flow";
-  return <>{authState === "logged-in" && entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />}<EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} /></>;
+  return <>{authState === "logged-in" && entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />}{predictionActivity
+    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix={mobileFlow ? "mention-mobile" : "mention-rail"} />
+    : <EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} />}</>;
 }
 
 function MentionEntriesPanel({ market, entries, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string> }) {
@@ -10703,21 +10817,25 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
   }, [swipeEnabled, firstLegId]);
   const share = useShareCard(legs.length, stake, stake * multiplier, undefined);
   if (state === "success" && !isEmpty) return <SlipSuccessState stake={stake} multiplier={multiplier} payout={stake * multiplier} share={share} onDone={onClear} className="slip tradeTicket" />;
+  const isLoggedOut = authState === "logged-out";
   const isRepricing = authState === "logged-in" && state === "repricing";
-  const isBusy = state === "submitting" || isRepricing || Boolean(interruption?.busy);
+  const isBusy = !isLoggedOut && (state === "submitting" || isRepricing || Boolean(interruption?.busy));
   const selectionLocked = Boolean(interruption?.lockEditing);
   const stakeLocked = selectionLocked || Boolean(interruption?.lockStake);
   const blocked = isBusy || state === "unavailable" || state === "suspended" || Boolean(interruption?.actionDisabled);
   const isMentionMarket = market.category === "Mention";
   const isCultureMarket = market.category === "More";
-  const submitLabel = interruption?.actionLabel ?? (authState === "logged-out" ? "Sign up to submit entry" : isRepricing ? "Checking price…" : state === "submitting" ? "Submitting…" : state === "unavailable" ? "Price unavailable" : state === "suspended" ? (isMentionMarket ? "Temporarily unavailable" : "Market suspended") : state === "price-changed" ? "Accept updated price" : "Submit entry");
+  const submitLabel = isLoggedOut ? "Sign up to submit entry" : interruption?.actionLabel ?? (isRepricing ? "Checking price…" : state === "submitting" ? "Submitting…" : state === "unavailable" ? "Price unavailable" : state === "suspended" ? (isMentionMarket ? "Temporarily unavailable" : "Market suspended") : state === "price-changed" ? "Accept updated price" : "Submit entry");
   const handlePrimary = () => {
+    if (isLoggedOut) {
+      onAuth();
+      return;
+    }
     if (interruption) {
       interruption.onAction?.();
       return;
     }
-    if (authState === "logged-out") onAuth();
-    else onSubmit?.();
+    onSubmit?.();
   };
   return (
     <div className={`${isEmpty ? "slip tradeTicket slip--empty" : "slip tradeTicket"}${isBusy ? " slip--busy" : ""}`} data-token-inspector-label="Market slip" data-token-inspector="Shared slip shell: --color-surface-base; Radius: --radius-24; Padding: --space-20; Border/shadow: none">
@@ -10764,7 +10882,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
         </div>
         {/* Same rule as the sports slip: the in-flight spinner lives in the
             button that is doing the work, not in a card above it. */}
-        <button className={isBusy ? "primaryButton primaryButton--loading" : "primaryButton"} disabled={isEmpty || stake <= 0 || blocked} aria-busy={isBusy} onClick={handlePrimary}>{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitLabel}</> : submitLabel}</button>
+        <button className={isBusy ? "primaryButton primaryButton--loading" : "primaryButton"} disabled={!isLoggedOut && (isEmpty || stake <= 0 || blocked)} aria-busy={isBusy} onClick={handlePrimary}>{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitLabel}</> : submitLabel}</button>
         <span className="srOnly" role="status" aria-live="polite">{interruption?.busy ? interruption.title : state === "submitting" ? "Submitting your prediction" : isRepricing ? "Checking the updated prediction price" : ""}</span>
       </div>
     </div>
@@ -11618,24 +11736,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
             pinned it is back inside. Nothing to keep in step with the flex gap
             or the row's own negative margin. */}
         <div ref={tabsProbeRef} className="eventTabsProbe" aria-hidden="true" />
-        <div className="eventSectionTabs__inner" role="tablist">
-          {eventSections.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={activeEventSection === item.key}
-              className={activeEventSection === item.key ? "eventSectionTab eventSectionTab--active" : "eventSectionTab"}
-              onClick={() => setMobileSection(item.key)}
-            >
-              {item.label}
-              {/* The count belongs on the tab, not inside it: two standing
-                  entries is the reason to open it, and reading that should not
-                  cost a tap. */}
-              {item.count ? <span className="eventSectionTab__count">{item.count}</span> : null}
-            </button>
-          ))}
-        </div>
+        <UnifiedTabs items={eventSections} activeKey={activeEventSection} onChange={setMobileSection} ariaLabel="Event sections" />
       </nav>
 
       {!sportsStateHidesAvailability(gameState) && <div className="eventSection" data-section="info"><LineupsAndInjuries game={game} confirmed={sportsStateHasLiveScore(gameState) || isFinal} /></div>}
@@ -11707,7 +11808,183 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   );
 }
 
-type EventChatMessage = { handle: string; when: string; body: string; replyTo?: string; gif?: string };
+type EventChatPosition = { side: TradeSide; label: string };
+type EventChatMessage = { handle: string; when: string; body: string; position?: EventChatPosition; replyTo?: string; gif?: string };
+
+function marketChatPosition(market: DetailMarket, contractIndex: number, side: TradeSide): EventChatPosition | undefined {
+  const contract = market.contracts[contractIndex];
+  return contract ? { side, label: contract.label } : undefined;
+}
+
+type MarketPredictionActivityItem = {
+  id: string;
+  handle: string;
+  ageSeconds: number;
+  selections: Array<{
+    contract: DetailMarket["contracts"][number];
+    side: TradeSide;
+  }>;
+};
+
+type MarketPredictionActivityFixture = {
+  handle: string;
+  ageSeconds: number;
+  picks: Array<{ contractIndex: number; side: TradeSide }>;
+};
+
+function buildMarketPredictionActivity(market: DetailMarket, fixtures: MarketPredictionActivityFixture[], idPrefix: string): MarketPredictionActivityItem[] {
+  const contracts = market.contracts.length > 0 ? market.contracts : [];
+  if (!contracts.length) return [];
+  return fixtures.map((fixture, fixtureIndex) => {
+    const seen = new Set<string>();
+    const selections = fixture.picks.flatMap((pick) => {
+      const contract = contracts[pick.contractIndex % contracts.length];
+      if (!contract || seen.has(contract.id)) return [];
+      seen.add(contract.id);
+      return [{ contract, side: pick.side }];
+    });
+    return { id: `${market.id}-${idPrefix}-${fixtureIndex}`, handle: fixture.handle, ageSeconds: fixture.ageSeconds, selections };
+  }).filter((item) => item.selections.length > 0);
+}
+
+function marketPredictionActivityFor(market: DetailMarket): MarketPredictionActivityItem[] {
+  const fixtures: MarketPredictionActivityFixture[] = market.category === "Mention"
+    ? [
+        { handle: "bobcombos", ageSeconds: 120, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+        { handle: "fourthandlong", ageSeconds: 300, picks: [{ contractIndex: 1, side: "yes" }] },
+        { handle: "linewatcher", ageSeconds: 660, picks: [{ contractIndex: 0, side: "no" }, { contractIndex: 2, side: "no" }] },
+        { handle: "kai_btc", ageSeconds: 840, picks: [{ contractIndex: 2, side: "yes" }] },
+        { handle: "northstar", ageSeconds: 1080, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "yes" }] },
+        { handle: "combopapi", ageSeconds: 1440, picks: [{ contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }, { contractIndex: 3, side: "no" }] },
+        { handle: "avery_lines_fan_1", ageSeconds: 1920, picks: [{ contractIndex: 0, side: "no" }] },
+        { handle: "blake_lines_fan_2", ageSeconds: 2460, picks: [{ contractIndex: 2, side: "no" }, { contractIndex: 3, side: "yes" }] },
+      ]
+    : [
+        { handle: "bobcombos", ageSeconds: 180, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+        { handle: "kai_btc", ageSeconds: 420, picks: [{ contractIndex: 0, side: "yes" }] },
+        { handle: "northstar", ageSeconds: 840, picks: [{ contractIndex: 1, side: "yes" }, { contractIndex: 2, side: "no" }] },
+        { handle: "fourthandlong", ageSeconds: 1080, picks: [{ contractIndex: 2, side: "yes" }] },
+        { handle: "linewatcher", ageSeconds: 1380, picks: [{ contractIndex: 0, side: "no" }, { contractIndex: 1, side: "yes" }] },
+        { handle: "combopapi", ageSeconds: 1860, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 2, side: "yes" }, { contractIndex: 3, side: "no" }] },
+        { handle: "avery_lines_fan_1", ageSeconds: 2280, picks: [{ contractIndex: 1, side: "no" }] },
+        { handle: "blake_lines_fan_2", ageSeconds: 2940, picks: [{ contractIndex: 2, side: "no" }, { contractIndex: 3, side: "yes" }] },
+      ];
+  return buildMarketPredictionActivity(market, fixtures, "history");
+}
+
+function marketPredictionUpdatesFor(market: DetailMarket): MarketPredictionActivityItem[] {
+  const fixtures: MarketPredictionActivityFixture[] = [
+    { handle: "fourthandlong", ageSeconds: 0, picks: [{ contractIndex: 0, side: "yes" }] },
+    { handle: "linewatcher", ageSeconds: 0, picks: [{ contractIndex: 1, side: "no" }, { contractIndex: 2, side: "yes" }] },
+    { handle: "kai_btc", ageSeconds: 0, picks: [{ contractIndex: 2, side: "no" }] },
+    { handle: "combopapi", ageSeconds: 0, picks: [{ contractIndex: 0, side: "yes" }, { contractIndex: 1, side: "yes" }, { contractIndex: 3, side: "no" }] },
+  ];
+  return buildMarketPredictionActivity(market, fixtures, "update");
+}
+
+function formatActivityAge(ageSeconds: number) {
+  if (ageSeconds < 10) return "now";
+  if (ageSeconds < 60) return `${ageSeconds}s`;
+  return `${Math.floor(ageSeconds / 60)}m`;
+}
+
+function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }: { market: DetailMarket; hideHeading?: boolean; onOpenProfile?: (profile: Person) => void }) {
+  const [items, setItems] = useState<MarketPredictionActivityItem[]>(() => marketPredictionActivityFor(market));
+  const [announcement, setAnnouncement] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const updateIndexRef = useRef(0);
+  const pendingScrollHeightRef = useRef<number | null>(null);
+  const headingId = `market-activity-${market.id}`;
+
+  useEffect(() => {
+    setItems(marketPredictionActivityFor(market));
+    setAnnouncement("");
+    updateIndexRef.current = 0;
+  }, [market]);
+
+  useEffect(() => {
+    const updates = marketPredictionUpdatesFor(market);
+    if (!updates.length) return;
+    const timer = window.setInterval(() => {
+      const list = listRef.current;
+      if (list && list.scrollTop > 4) pendingScrollHeightRef.current = list.scrollHeight;
+      const template = updates[updateIndexRef.current % updates.length];
+      const updateNumber = updateIndexRef.current + 1;
+      updateIndexRef.current = updateNumber;
+      const next = { ...template, id: `${template.id}-${updateNumber}`, ageSeconds: 0 };
+      setItems((current) => [next, ...current.map((item) => ({ ...item, ageSeconds: item.ageSeconds + 12 }))]);
+      const person = personFor(next.handle);
+      setAnnouncement(`${person.name} added ${next.selections.length > 1 ? `a ${next.selections.length}-pick entry` : "a prediction"}.`);
+    }, 12000);
+    return () => window.clearInterval(timer);
+  }, [market]);
+
+  useLayoutEffect(() => {
+    const previousHeight = pendingScrollHeightRef.current;
+    const list = listRef.current;
+    if (previousHeight === null || !list) return;
+    list.scrollTop += list.scrollHeight - previousHeight;
+    pendingScrollHeightRef.current = null;
+  }, [items]);
+
+  return (
+    <section className="marketPredictionActivity" aria-labelledby={hideHeading ? undefined : headingId} aria-label={hideHeading ? "Latest predictions" : undefined}>
+      {!hideHeading && <div className="marketPredictionActivity__head">
+        <h2 id={headingId}>Activity</h2>
+        <span>Latest predictions</span>
+      </div>}
+      <span className="srOnly" role="status" aria-live="polite">{announcement}</span>
+      <div className="marketPredictionActivity__list" ref={listRef} role="feed" aria-label="Latest public predictions" aria-busy="false">
+        {items.map((item) => {
+          const person = personFor(item.handle);
+          const multiplier = item.selections.reduce((total, selection) => total * selection.contract[selection.side], 1);
+          const isCombo = item.selections.length > 1;
+          return (
+            <article className={item.id.includes("-update-") ? "marketPredictionActivityRow marketPredictionActivityRow--entering" : "marketPredictionActivityRow"} key={item.id} aria-posinset={items.indexOf(item) + 1} aria-setsize={items.length}>
+              <div className="marketPredictionActivityRow__header">
+                <a className="marketPredictionActivityRow__identity" href={publicPortfolioHref(person.handle)} aria-label={`View ${person.name}'s portfolio`} onClick={(event) => { if (!onOpenProfile) return; event.preventDefault(); onOpenProfile(person); }}>
+                  <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
+                  <p><strong>{person.name}</strong> {isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
+                </a>
+                <time>{formatActivityAge(item.ageSeconds)}</time>
+              </div>
+              <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
+                {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>
+                  <span className={`marketPredictionActivityRow__side marketPredictionActivityRow__side--${side}`}>{side === "yes" ? "Yes" : "No"}</span>
+                  <span>{contract.label}</span>
+                </div>)}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+type MarketSocialTab = "activity" | "chat";
+
+function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages, idSuffix }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile?: (profile: Person) => void; messages: EventChatMessage[]; idSuffix: string }) {
+  const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
+  const panelId = `market-social-${market.id}-${idSuffix}`;
+  const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
+    { key: "activity", label: "Activity", panelId: `${panelId}-activity-panel` },
+    { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
+  ];
+  return (
+    <section className="marketSocialPanel" aria-label="Market activity and chat">
+      <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
+      <div className="marketSocialPanel__body">
+        <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
+          <MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} />
+        </div>
+        <div role="tabpanel" id={`${panelId}-chat-panel`} aria-labelledby={`${panelId}-chat-tab`} hidden={activeTab !== "chat"}>
+          <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 // Event chat follows the reference prototype's compact social anatomy: messages
 // can be replied to or reacted to, and the pinned composer supports emoji/GIFs.
@@ -11755,9 +12032,9 @@ function marketChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   }
   return [
     { handle: "linewatcher", when: "6m", body: `${lead.label} is sitting at ${lead.chance}%. Still deciding which side to take.` },
-    { handle: "fourthandlong", when: "4m", body: market.context },
-    { handle: "bobcombos", when: "2m", body: `The listed resolution source is ${market.resolutionSource}. Reading the qualifying criteria closely.` },
-    { handle: "combopapi", when: "1m", body: market.closes ? `Still open through ${market.closes}.` : "No exact event date is known yet. Watching for a confirmed result." },
+    { handle: "fourthandlong", when: "4m", body: market.context, position: marketChatPosition(market, 0, "yes") },
+    { handle: "bobcombos", when: "2m", body: `The listed resolution source is ${market.resolutionSource}. Reading the qualifying criteria closely.`, position: marketChatPosition(market, 1, "no") },
+    { handle: "combopapi", when: "1m", body: market.closes ? `Still open through ${market.closes}.` : "No exact event date is known yet. Watching for a confirmed result.", position: marketChatPosition(market, Math.min(2, market.contracts.length - 1), "yes") },
   ];
 }
 
@@ -11777,9 +12054,9 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
   if (market.lifecycle === "scheduled" || market.lifecycle === undefined) {
     const schedule = market.closes ? `is scheduled for ${market.closes}` : "is scheduled";
     return [
-      { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} ${schedule}. Watching for ${firstTerm.toLowerCase()}.` },
-      { handle: "linewatcher", when: "4m", body: `${secondTerm} feels most likely during prepared remarks.` },
-      { handle: "bobcombos", when: "2m", body: "The Q&A could be where the less obvious terms show up." },
+      { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} ${schedule}. Watching for ${firstTerm.toLowerCase()}.`, position: marketChatPosition(market, 0, "yes") },
+      { handle: "linewatcher", when: "4m", body: `${secondTerm} feels most likely during prepared remarks.`, position: marketChatPosition(market, 1, "yes") },
+      { handle: "bobcombos", when: "2m", body: "The Q&A could be where the less obvious terms show up.", position: marketChatPosition(market, 2, "no") },
       { handle: "combopapi", when: "1m", body: "Building my picks before the call starts." },
     ];
   }
@@ -11802,18 +12079,113 @@ function mentionChatMessagesFor(market: DetailMarket): EventChatMessage[] {
     ];
   }
   return [
-    { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} call is underway. Listening for ${firstTerm.toLowerCase()}.` },
-    { handle: "linewatcher", when: "4m", body: `${secondTerm} could come up during the prepared remarks.` },
-    { handle: "bobcombos", when: "2m", body: "Management is starting with the quarter. Q&A should move these outcomes." },
+    { handle: "earningswire", when: "6m", body: `${market.identity?.symbol ?? "The"} call is underway. Listening for ${firstTerm.toLowerCase()}.`, position: marketChatPosition(market, 0, "yes") },
+    { handle: "linewatcher", when: "4m", body: `${secondTerm} could come up during the prepared remarks.`, position: marketChatPosition(market, 1, "yes") },
+    { handle: "bobcombos", when: "2m", body: "Management is starting with the quarter. Q&A should move these outcomes.", position: marketChatPosition(market, 2, "no") },
     { handle: "combopapi", when: "1m", body: "The official call record will matter for the close calls." },
   ];
+}
+
+type ChatComposerPicker = "emoji" | "gif" | null;
+
+function ChatComposer({
+  isLoggedOut,
+  draft,
+  replyTo,
+  picker,
+  emojiQuery,
+  onAuth,
+  onDraftChange,
+  onReplyCancel,
+  onPickerChange,
+  onEmojiQueryChange,
+  onSend,
+}: {
+  isLoggedOut: boolean;
+  draft: string;
+  replyTo: string | null;
+  picker: ChatComposerPicker;
+  emojiQuery: string;
+  onAuth: () => void;
+  onDraftChange: (value: string) => void;
+  onReplyCancel: () => void;
+  onPickerChange: (value: ChatComposerPicker) => void;
+  onEmojiQueryChange: (value: string) => void;
+  onSend: (gif?: string) => void;
+}) {
+  if (isLoggedOut) {
+    return (
+      <div className="eventChat__composerWrap">
+        <button type="button" className="eventChat__composer eventChat__composer--loggedOut" onClick={onAuth} aria-label="Log in to say something">
+          <span className="eventChat__loginPrompt"><LibraryIcon name="LockSimple" /><span>Log in to say something</span></span>
+          <span className="eventChat__tools eventChat__tools--loggedOut" aria-hidden="true">
+            <span><LibraryIcon name="Gif" /></span>
+            <span><LibraryIcon name="Smiley" /></span>
+            <span className="eventChat__send"><LibraryIcon name="PaperPlaneRightFill" /></span>
+          </span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="eventChat__composerWrap">
+      {replyTo && <div className="eventChat__replyPreview"><span>Replying to <strong>@{replyTo}</strong></span><button type="button" onClick={onReplyCancel} aria-label="Cancel reply"><LibraryIcon name="X" /></button></div>}
+      {picker === "emoji" && (
+        <div className="eventChatPicker eventChatPicker--emoji" role="dialog" aria-label="Choose an emoji">
+          <div className="eventChatPicker__search">
+            <LibraryIcon name="MagnifyingGlass" />
+            <input value={emojiQuery} onChange={(event) => onEmojiQueryChange(event.target.value)} type="search" placeholder="Search emoji" aria-label="Search emoji" autoFocus />
+          </div>
+          <div className="eventChatPicker__scroll">
+            {(() => {
+              const query = emojiQuery.trim().toLowerCase();
+              const groups = query
+                ? EVENT_CHAT_EMOJI.map((group) => ({ ...group, emoji: group.emoji.filter(([, name]) => name.includes(query)) })).filter((group) => group.emoji.length)
+                : EVENT_CHAT_EMOJI;
+              if (!groups.length) return <p className="eventChatPicker__empty">No results.</p>;
+              return groups.map((group) => (
+                <Fragment key={group.label}>
+                  <span className="eventChatPicker__catLabel">{group.label}</span>
+                  <div className="eventChatPicker__grid">
+                    {group.emoji.map(([emoji, name]) => (
+                      <button type="button" key={`${group.label}-${emoji}`} aria-label={name} onClick={() => { onDraftChange(`${draft}${emoji}`); onPickerChange(null); onEmojiQueryChange(""); }}>{emoji}</button>
+                    ))}
+                  </div>
+                </Fragment>
+              ));
+            })()}
+          </div>
+        </div>
+      )}
+      {picker === "gif" && (
+        <div className="eventChatPicker eventChatPicker--gif" aria-label="Choose a GIF">
+          {["Let’s go", "Big win", "No way", "Lock it in"].map((gif) => <button type="button" key={gif} onClick={() => onSend(gif)}>{gif}</button>)}
+        </div>
+      )}
+      <div className="eventChat__composer">
+        <input
+          value={draft}
+          onChange={(event) => onDraftChange(event.target.value)}
+          onKeyDown={(event) => { if (event.key === "Enter") onSend(); }}
+          placeholder="Say something…"
+          aria-label="Send a message"
+        />
+        <div className="eventChat__tools">
+          <button type="button" className={picker === "gif" ? "is-active" : ""} onClick={() => onPickerChange(picker === "gif" ? null : "gif")} aria-label="Insert GIF"><LibraryIcon name="Gif" /></button>
+          <button type="button" className={picker === "emoji" ? "is-active" : ""} onClick={() => onPickerChange(picker === "emoji" ? null : "emoji")} aria-label="Insert emoji"><LibraryIcon name="Smiley" /></button>
+          <button type="button" className="eventChat__send" onClick={() => onSend()} disabled={!draft.trim()} aria-label="Send message"><LibraryIcon name="PaperPlaneRightFill" /></button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hideHeading = false, headingId = "event-chat-title" }: { authState: SportsDemoAuthState; onAuth: () => void; seedMessages?: EventChatMessage[]; hideHeading?: boolean; headingId?: string }) {
   const [draft, setDraft] = useState("");
   const [sent, setSent] = useState<EventChatMessage[]>([]);
   const [replyTo, setReplyTo] = useState<string | null>(null);
-  const [picker, setPicker] = useState<"emoji" | "gif" | null>(null);
+  const [picker, setPicker] = useState<ChatComposerPicker>(null);
   const [emojiQuery, setEmojiQuery] = useState("");
   const [reactions, setReactions] = useState<Record<number, Record<string, number>>>({ 0: { "👀": 2 }, 1: { "👍": 3 } });
   const feedRef = useRef<HTMLDivElement>(null);
@@ -11861,7 +12233,11 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
               <article className="eventChatRow" key={`${message.handle}-${index}`}>
                 <span className="eventChatRow__avatar"><img src={person.avatar} alt="" /></span>
                 <div className="eventChatRow__body">
-                  <p className="eventChatRow__head"><strong>{person.handle}</strong><time>{message.when}</time></p>
+                  <p className="eventChatRow__head">
+                    <strong>{person.handle}</strong>
+                    {message.position && <span className={`eventChatPosition eventChatPosition--${message.position.side}`} aria-label={`${message.position.side === "yes" ? "Yes" : "No"} position on ${message.position.label}`}><b>{message.position.side === "yes" ? "Yes" : "No"}</b><span>{message.position.label}</span></span>}
+                    <time>{message.when}</time>
+                  </p>
                   {message.replyTo && <p className="eventChatRow__replying">Replying to @{message.replyTo}</p>}
                   {message.body && <p className="eventChatRow__text">{message.body}</p>}
                   {message.gif && <div className="eventChatRow__gif" role="img" aria-label={`${message.gif} GIF`}><span>{message.gif}</span></div>}
@@ -11879,70 +12255,19 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
             );
           })}
         </div>
-        {isLoggedOut ? (
-          <div className="eventChat__composerWrap">
-            <button type="button" className="eventChat__composer eventChat__composer--loggedOut" onClick={onAuth} aria-label="Log in to say something">
-              <span className="eventChat__loginPrompt"><LibraryIcon name="LockSimple" /><span>Log in to say something</span></span>
-              <span className="eventChat__tools eventChat__tools--loggedOut" aria-hidden="true">
-                <span><LibraryIcon name="Gif" /></span>
-                <span><LibraryIcon name="Smiley" /></span>
-                <span className="eventChat__send"><LibraryIcon name="PaperPlaneRight" /></span>
-              </span>
-            </button>
-          </div>
-        ) : (
-          <div className="eventChat__composerWrap">
-            {replyTo && <div className="eventChat__replyPreview"><span>Replying to <strong>@{replyTo}</strong></span><button type="button" onClick={() => setReplyTo(null)} aria-label="Cancel reply"><LibraryIcon name="X" /></button></div>}
-                        {picker === "emoji" && (
-              <div className="eventChatPicker eventChatPicker--emoji" role="dialog" aria-label="Choose an emoji">
-                <div className="eventChatPicker__search">
-                  <LibraryIcon name="MagnifyingGlass" />
-                  <input value={emojiQuery} onChange={(event) => setEmojiQuery(event.target.value)} type="search" placeholder="Search emoji" aria-label="Search emoji" autoFocus />
-                </div>
-                <div className="eventChatPicker__scroll">
-                  {(() => {
-                    const query = emojiQuery.trim().toLowerCase();
-                    // Searching flattens the set: category labels stop being a
-                    // useful spine once most of their tiles are filtered out.
-                    const groups = query
-                      ? EVENT_CHAT_EMOJI.map((group) => ({ ...group, emoji: group.emoji.filter(([, name]) => name.includes(query)) })).filter((group) => group.emoji.length)
-                      : EVENT_CHAT_EMOJI;
-                    if (!groups.length) return <p className="eventChatPicker__empty">No results.</p>;
-                    return groups.map((group) => (
-                      <Fragment key={group.label}>
-                        <span className="eventChatPicker__catLabel">{group.label}</span>
-                        <div className="eventChatPicker__grid">
-                          {group.emoji.map(([emoji, name]) => (
-                            <button type="button" key={`${group.label}-${emoji}`} aria-label={name} onClick={() => { setDraft((value) => `${value}${emoji}`); setPicker(null); setEmojiQuery(""); }}>{emoji}</button>
-                          ))}
-                        </div>
-                      </Fragment>
-                    ));
-                  })()}
-                </div>
-              </div>
-            )}
-            {picker === "gif" && (
-              <div className="eventChatPicker eventChatPicker--gif" aria-label="Choose a GIF">
-                {["Let’s go", "Big win", "No way", "Lock it in"].map((gif) => <button type="button" key={gif} onClick={() => send(gif)}>{gif}</button>)}
-              </div>
-            )}
-            <div className="eventChat__composer">
-              <input
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => { if (event.key === "Enter") send(); }}
-                placeholder="Say something…"
-                aria-label="Send a message"
-              />
-              <div className="eventChat__tools">
-                <button type="button" className={picker === "gif" ? "is-active" : ""} onClick={() => setPicker((value) => value === "gif" ? null : "gif")} aria-label="Insert GIF"><LibraryIcon name="Gif" /></button>
-                <button type="button" className={picker === "emoji" ? "is-active" : ""} onClick={() => setPicker((value) => value === "emoji" ? null : "emoji")} aria-label="Insert emoji"><LibraryIcon name="Smiley" /></button>
-                <button type="button" className="eventChat__send" onClick={() => send()} disabled={!draft.trim()} aria-label="Send message"><LibraryIcon name="PaperPlaneRight" /></button>
-              </div>
-            </div>
-          </div>
-        )}
+        <ChatComposer
+          isLoggedOut={isLoggedOut}
+          draft={draft}
+          replyTo={replyTo}
+          picker={picker}
+          emojiQuery={emojiQuery}
+          onAuth={onAuth}
+          onDraftChange={setDraft}
+          onReplyCancel={() => setReplyTo(null)}
+          onPickerChange={setPicker}
+          onEmojiQueryChange={setEmojiQuery}
+          onSend={send}
+        />
       </div>
     </section>
   );
@@ -12541,8 +12866,8 @@ function SportsDemoControls({ transactionState, onTransactionState, phase, phase
         </div>
         {phase === 0 && <div className="sportsDemoControls__row"><span>Foundation section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • System foundations</button><button aria-pressed={section === "slips"} onClick={() => onSection("slips")}>b • Slip scenarios</button><button aria-pressed={section === "portfolio"} onClick={() => onSection("portfolio")}>c • Portfolio scenarios</button><button aria-pressed={section === "entries"} onClick={() => onSection("entries")}>d • My entries scenarios</button></div></div>}
         {phase > 0 && phase < FINAL_DEMO_PHASE && <div className="sportsDemoControls__row"><span>Phase section</span><div><button aria-pressed={section === "components"} onClick={() => onSection("components")}>a • Components</button><button aria-pressed={section === "context"} onClick={() => onSection("context")}>b • In context</button></div></div>}
-        {phase === 15 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
-        {section === "context" && phase === 17 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
+        {phase === 16 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
+        {section === "context" && phase === 18 && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
             {YOUR_UPDATES_FEED_OPTIONS.map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
@@ -12615,8 +12940,8 @@ function SportsDemoControls({ transactionState, onTransactionState, phase, phase
         {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Selection artwork</span><div><button aria-pressed={cultureSelectionArtwork === "with-images"} onClick={() => onCultureSelectionArtwork("with-images")}>With images</button><button aria-pressed={cultureSelectionArtwork === "without-images"} onClick={() => onCultureSelectionArtwork("without-images")}>Without images</button></div></div>}
         {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : "Placed"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
-        {section === "context" && [6, 13].includes(phase) && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
-        {section === "context" && phase === 15 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
+        {section === "context" && [6, 14].includes(phase) && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
+        {section === "context" && phase === 16 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
         {section === "context" && phase === 9 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Transaction state</span><div>{(["loaded", "empty", "loading", "error"] as TransactionDemoState[]).map((state) => <button key={state} aria-pressed={transactionState === state} onClick={() => onTransactionState(state)}>{state === "loading" ? "Skeleton loader" : state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
         {section === "context" && authState === "logged-in" && [3, 4, 6, 8, 11].includes(phase) && <div className="sportsDemoControls__row"><span>Surface</span><div><button aria-pressed={activePage === "Markets"} onClick={() => onSurface("markets")}>Markets</button><button aria-pressed={activePage === "Portfolio"} onClick={() => onSurface("portfolio")}>Portfolio</button></div></div>}
         {section === "context" && [6, 9, 11].includes(phase) && activePage === "Markets" && !showSportsStates && <div className="sportsDemoControls__scenario">
@@ -12661,6 +12986,13 @@ function DemoPhaseSpecimen() {
       <PhaseLobbyHeaderFoundation />
       <PhaseTabFoundation />
       <PhaseOverlayFoundation />
+      <section className="phaseChatComposerFoundation" aria-labelledby="foundation-chat-composer-title">
+        <header className="phaseChatComposerFoundation__head">
+          <div><strong id="foundation-chat-composer-title">Chat composer</strong><p>One universal input, accessory, reply, send, and authentication contract for every Chat surface.</p></div>
+          <span>Foundation</span>
+        </header>
+        <PhaseChatComposerSpecimen />
+      </section>
       <div className="phaseSpecimen__stack">
         <div className="phasePrimitiveRow"><span>Buttons</span><button type="button" className="phaseSystemButton phaseSystemButton--primary">Primary</button><button type="button" className="phaseSystemButton phaseSystemButton--secondary">Secondary</button><button type="button" className="phaseSystemButton phaseSystemButton--disabled" disabled>Disabled</button></div>
         <div className="phasePrimitiveRow"><span>Directional action</span><button className="sectionArrowLink">View destination <LibraryIcon name="ArrowRight" /></button></div>
@@ -12673,6 +13005,7 @@ function DemoPhaseSpecimen() {
 function PhaseOverlayFoundation() {
   const [modalOpen, setModalOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetChoice, setSheetChoice] = useState("Last 7 days");
   const modalFocus = useBottomSheetFocus(modalOpen, () => setModalOpen(false));
   const sheetFocus = useBottomSheetFocus(sheetOpen, () => setSheetOpen(false));
 
@@ -12704,6 +13037,7 @@ function PhaseOverlayFoundation() {
             <div><dt>Dismiss</dt><dd>Handle · scrim · Escape</dd></div>
             <div><dt>Chrome</dt><dd>Grab handle · no X</dd></div>
             <div><dt>Insets</dt><dd>Safe-area aware</dd></div>
+            <div><dt>Single choice</dt><dd>Trailing Check</dd></div>
           </dl>
         </article>
       </div>
@@ -12719,7 +13053,13 @@ function PhaseOverlayFoundation() {
         <button type="button" className="dialogScrim" aria-label="Close foundation bottom sheet" onClick={() => setSheetOpen(false)} />
         <section ref={sheetFocus.ref} tabIndex={-1} className="mobileSheet phaseOverlayFoundation__sheet" role="dialog" aria-modal="true" aria-labelledby="foundation-sheet-title" onKeyDown={sheetFocus.onKeyDown}>
           <MobileSheetHandle onDismiss={() => setSheetOpen(false)} />
-          <div className="phaseOverlayFoundation__sheetBody"><h2 id="foundation-sheet-title">Universal bottom sheet</h2><p>Mobile disclosure uses the shared handle and never adds a redundant close X.</p><button type="button" className="primaryButton" onClick={() => setSheetOpen(false)}>Done</button></div>
+          <div className="phaseOverlayFoundation__sheetBody">
+            <h2 id="foundation-sheet-title">Universal bottom sheet</h2>
+            <p>Single-choice sheets use one trailing Check for the current value and dismiss after selection.</p>
+            <div className="phaseOverlayFoundation__choices" role="radiogroup" aria-label="Example time range">
+              {["Last 24 hours", "Last 7 days", "Last 30 days"].map((choice) => <button type="button" key={choice} role="radio" aria-checked={sheetChoice === choice} onClick={() => { setSheetChoice(choice); setSheetOpen(false); }}><span>{choice}</span>{sheetChoice === choice && <LibraryIcon name="Check" />}</button>)}
+            </div>
+          </div>
         </section>
       </div>}
     </section>
@@ -14737,6 +15077,7 @@ type CommunityTopicReview = "sports" | "crypto" | "mentions" | "culture";
 type CryptoEntryReview = "multi-asset" | "single-asset";
 type SocialConnectionsListReview = "followers" | "following";
 type SocialConnectionCountReview = "populated" | "no-followers" | "no-following" | "no-connections";
+type SocialXLinkReview = "linked" | "unlinked";
 const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
   { key: "sports", label: "Sports" },
   { key: "crypto", label: "Crypto" },
@@ -14756,6 +15097,10 @@ const SOCIAL_CONNECTION_COUNT_OPTIONS: { key: SocialConnectionCountReview; label
   { key: "no-followers", label: "0 followers" },
   { key: "no-following", label: "0 following" },
   { key: "no-connections", label: "Both 0" },
+];
+const SOCIAL_X_LINK_OPTIONS: { key: SocialXLinkReview; label: string }[] = [
+  { key: "linked", label: "Linked X" },
+  { key: "unlinked", label: "No linked X" },
 ];
 const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
   sports: "feed-hurts",
@@ -14801,7 +15146,7 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   </div>;
 }
 
-function PhasePortfolioFollowSpecimen({ reviewState, countState }: { reviewState?: string; countState: SocialConnectionCountReview }) {
+function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState }: { reviewState?: string; countState: SocialConnectionCountReview; xLinkState: SocialXLinkReview }) {
   const account = reviewState === "your-account" || reviewState === "someone-else"
     ? reviewState
     : initialComponentState(["someone-else", "your-account"] as const, "someone-else");
@@ -14809,23 +15154,27 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState }: { reviewState
   const sourceProfile = isSelf ? SELF_PROFILE : personFor("bobcombos");
   const zeroFollowers = countState === "no-followers" || countState === "no-connections";
   const zeroFollowing = countState === "no-following" || countState === "no-connections";
-  const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following };
+  const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following, xHandle: xLinkState === "linked" ? (sourceProfile.xHandle ?? sourceProfile.handle) : undefined };
   const [following, setFollowing] = useState(false);
   const [connectionTab, setConnectionTab] = useState<"followers" | "following" | null>(null);
   const [connectionFollowing, setConnectionFollowing] = useState<string[]>(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []);
   useEffect(() => setConnectionFollowing(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []), [isSelf, zeroFollowing]);
   const followingCount = zeroFollowing ? 0 : isSelf ? connectionFollowing.length : profile.following ?? 0;
-  const followerCount = zeroFollowers ? 0 : (profile.followers ?? 0) + (!isSelf && following ? 1 : 0);
+  const followerCount = zeroFollowers ? 0 : isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following ? [profile.handle] : []);
+  const portfolioSrc = `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10${!isSelf ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`;
   return <div className="phaseActualComponent phaseActualComponent--portfolio-follow">
-    <PortfolioProfileFollowBar
-      profile={profile}
-      following={following}
-      isSelf={isSelf}
-      followerCount={followerCount}
-      followingCount={followingCount}
-      onToggleFollow={() => setFollowing((value) => !value)}
-      onOpenConnections={setConnectionTab}
-    />
+    <div className="portfolioViewer phasePortfolioFollowContext">
+      <PortfolioProfileFollowBar
+        profile={profile}
+        following={following}
+        isSelf={isSelf}
+        followerCount={followerCount}
+        followingCount={followingCount}
+        onToggleFollow={() => setFollowing((value) => !value)}
+        onOpenConnections={setConnectionTab}
+      />
+      <iframe className="portfolioFrame portfolioFrame--withBar" src={portfolioSrc} title={isSelf ? "Your Portfolio context" : `${profile.name}'s Portfolio context`} />
+    </div>
     {connectionTab && <SocialConnectionsDialog
       profile={profile}
       initialTab={connectionTab}
@@ -14858,6 +15207,7 @@ function PhaseSocialConnectionsSpecimen({ accountState, initialTab, countState }
         initialTab={initialTab}
         following={following}
         isSelf={isSelf}
+        lockPageScroll={false}
         onClose={() => setOpen(false)}
         onToggleFollow={(handle) => setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle])}
         onOpenProfile={() => {}}
@@ -14908,25 +15258,10 @@ function PhaseMarketCardSpecimen({ section, variant, singleMarket = false }: { s
 }
 
 function PhaseCultureLongLabelRuleSpecimen() {
-  const sourceMarket = phaseMarketFor("more", "multi");
-  const market: DetailMarket = {
-    ...sourceMarket,
-    id: "component-culture-long-labels",
-    topic: "Basketball",
-    tag: "Sports",
-    title: "What WNBA-related events will occur by end of week?",
-    description: "A current sentence-length market used to review the Aug 18 selector layout rule.",
-    closes: "Aug 23 • 11pm ET",
-    contracts: [
-      { ...sourceMarket.contracts[0], id: "component-enes-kanter-x", label: "Will Enes Kanter post on X everyday between Aug 19 and Aug 23 EST time?" },
-      { ...sourceMarket.contracts[1], id: "component-wnba-format", label: "Will the WNBA announce format changes?" },
-      { ...sourceMarket.contracts[2], id: "component-nba-alumni", label: "Will a third NBA alum join the debate?" },
-      ...sourceMarket.contracts.slice(3),
-    ],
-  };
+  const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events") ?? phaseMarketFor("more", "multi");
   const [selections, setSelections] = useState<TradeSelection[]>([]);
   return <div className="phaseActualComponent phaseActualComponent--market-card phaseActualComponent--market-card-more phaseActualComponent--market-card-long-label">
-    <p className="phaseMarketRuleNote"><strong>Aug 18 rule</strong><span>Over 28 characters: one full-width selector per row, maximum two shown. Spaces and punctuation count.</span></p>
+    <p className="phaseMarketRuleNote"><strong>Long-string market</strong><span>Over 28 characters: one full-width selector per row, maximum two shown. Spaces and punctuation count.</span></p>
     <CollectionMarketCard
       market={market}
       selections={selections}
@@ -16399,6 +16734,33 @@ function SharedSlipScenarioDocumentation({ phase }: { phase: number }) {
 // from the previous component name without bringing that terminology back.
 const PhaseTradeTicketSpecimen = PhaseSlipSpecimen;
 
+const TOPIC_CHIP_ICON_GUIDANCE = [
+  { topic: "Health and science", icon: "Atom", alternatives: "Microscope for biology or experiments", rule: "Broad health, science, physics, and research topics" },
+  { topic: "Technology", icon: "Circuitry", alternatives: "HeadCircuit for AI-specific topics", rule: "Computing, software, AI, and technical systems" },
+  { topic: "Film", icon: "FilmStrip", alternatives: "Television for broadcast or series", rule: "Movies, awards, releases, and screen entertainment" },
+  { topic: "Weather", icon: "CloudSun", alternatives: "CloudRain or CloudSnow when the condition matters", rule: "Forecasts, records, climate, and named weather conditions" },
+  { topic: "Politics", icon: "Bank", alternatives: "Gavel for law, courts, or government; Bank only for institutions", rule: "Government and public-institution topics" },
+  { topic: "Culture", icon: "Palette", alternatives: "Use a more specific Film, Television, or Music icon when possible", rule: "Broad culture and entertainment topics" },
+  { topic: "Energy", icon: "Lightning", alternatives: "CloudLightning remains weather-only", rule: "Power, utilities, fuels, and the energy sector" },
+  { topic: "Industrial", icon: "Gear", alternatives: "Use a product-specific icon when the subject is narrower", rule: "Manufacturing, machinery, and industrial production" },
+] as const;
+
+function PhaseTopicChipIconSpecimen() {
+  return <div className="phaseActualComponent phaseTopicIconGuide">
+    <div className="phaseTopicIconGuide__grid">
+      {TOPIC_CHIP_ICON_GUIDANCE.map((item) => <article className="phaseTopicIconGuide__item" key={item.topic}>
+        <span className="marketTopicTag"><TopicIcon topic={item.topic} /><span>{item.topic}</span></span>
+        <dl>
+          <div><dt>Default icon</dt><dd>{item.icon}</dd></div>
+          <div><dt>Use for</dt><dd>{item.rule}</dd></div>
+          <div><dt>Alternative</dt><dd>{item.alternatives}</dd></div>
+        </dl>
+      </article>)}
+    </div>
+    <p className="phaseTopicIconGuide__contract"><strong>Selection contract</strong> · Use the linked Figma Icon Library, outline / Fill=False at 16px, and inherit the chip&apos;s neutral text color. Choose the narrowest semantic icon that describes the topic. Reserve Star for unknown or temporary taxonomy only.</p>
+  </div>;
+}
+
 function PhaseSearchRowsSpecimen({ mode }: { mode: "suggested" | "profile" | "league" | "event" | "contest" | "market" | "topic" | "highlighted" }) {
   const [following, setFollowing] = useState<string[]>([]);
   const toggle = (handle: string) => setFollowing((current) => current.includes(handle) ? current.filter((item) => item !== handle) : [...current, handle]);
@@ -16532,7 +16894,7 @@ const searchDestinationLabel = (candidate: SearchEntityCandidate) => {
   return `Concept · ${destination.definitionId}`;
 };
 
-function PhaseSearchCoverageSpecimen({ phase }: { phase: 11 | 15 }) {
+function PhaseSearchCoverageSpecimen({ phase }: { phase: 11 | 16 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | SearchCategory>("all");
   const [kind, setKind] = useState<"all" | SearchEntityKind>("all");
@@ -16680,7 +17042,7 @@ function PhaseTeamSearchSpecimen({ reviewState }: { reviewState?: string } = {})
   const [localState, setLocalState] = useState<"scheduled" | "ambiguous" | "no-game">("scheduled");
   const state = ["scheduled", "ambiguous", "no-game"].includes(reviewState ?? "") ? reviewState as "scheduled" | "ambiguous" | "no-game" : localState;
   const scheduled = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-kc")!;
-  const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 15).filter((candidate) => candidate.kind === "Team");
+  const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 16).filter((candidate) => candidate.kind === "Team");
   const noGame: SearchResult = { ...ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-bal")!, actionable: false, meta: "NFL team • No listed matchup" };
   const results = state === "ambiguous" ? ambiguous : [state === "no-game" ? noGame : scheduled];
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Team search state">{(["scheduled", "ambiguous", "no-game"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div><p className="globalSearchMenu__label">{state === "ambiguous" ? "Teams matching Dallas" : "Teams"}</p>{results.map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} />)}</div>;
@@ -16755,6 +17117,11 @@ function PhaseYourUpdatesScenarioMatrixSpecimen() {
   </div>;
 }
 
+function PhaseMarketPredictionActivitySpecimen({ category }: { category: "Mention" | "More" }) {
+  const market = DETAIL_MARKETS.find((item) => item.category === category);
+  return <div className="phaseActualComponent phaseActualComponent--market-activity">{market ? <MarketPredictionActivity market={market} /> : null}</div>;
+}
+
 function PhaseReleaseReadinessSpecimen() {
   const checks = [
     ["Desktop", "1440px", "Global shell, component anatomy, lifecycle and overflow"],
@@ -16774,7 +17141,7 @@ function PhaseReleaseReadinessSpecimen() {
     <ul>
       <li>Lifecycle and component states remain URL-backed in framed reviews.</li>
       <li>Visual baselines and accessibility results are recorded in the handoff evidence ledger.</li>
-      <li>Phase 18 adds no product inventory; it audits the cumulative prototype.</li>
+      <li>Phase 19 adds no product inventory; it audits the cumulative prototype.</li>
     </ul>
   </div>;
 }
@@ -17073,6 +17440,62 @@ function PhaseWinnerModalSpecimen({ category, cryptoAsset, cultureFormat }: { ca
   </div>;
 }
 
+function PhaseChatComposerSpecimen() {
+  const [draft, setDraft] = useState("I like this market");
+  const [replyTo, setReplyTo] = useState<string | null>("linewatcher");
+  const [picker, setPicker] = useState<ChatComposerPicker>(null);
+  const [emojiQuery, setEmojiQuery] = useState("");
+  const [sentMessage, setSentMessage] = useState("");
+  const send = (gif?: string) => {
+    const message = gif ?? draft.trim();
+    if (!message) return;
+    setSentMessage(`${gif ? "GIF" : "Message"} sent`);
+    setDraft("");
+    setReplyTo(null);
+    setPicker(null);
+    setEmojiQuery("");
+  };
+
+  return (
+    <div className="phaseChatComposerSpecimen">
+      <p className="phaseChatComposerSpecimen__intro">One composer for every Chat surface. The host owns message submission; the component owns reply context, picker placement, signed-out gating, and control states.</p>
+      <section className="phaseChatComposerSpecimen__state" aria-labelledby="phase-chat-composer-ready">
+        <div className="phaseChatComposerSpecimen__label"><strong id="phase-chat-composer-ready">Signed in · reply ready</strong><span>GIF, emoji, Enter, and the filled send action are available.</span></div>
+        <ChatComposer
+          isLoggedOut={false}
+          draft={draft}
+          replyTo={replyTo}
+          picker={picker}
+          emojiQuery={emojiQuery}
+          onAuth={() => {}}
+          onDraftChange={setDraft}
+          onReplyCancel={() => setReplyTo(null)}
+          onPickerChange={setPicker}
+          onEmojiQueryChange={setEmojiQuery}
+          onSend={send}
+        />
+        <span className="srOnly" role="status" aria-live="polite">{sentMessage}</span>
+      </section>
+      <section className="phaseChatComposerSpecimen__state" aria-labelledby="phase-chat-composer-gated">
+        <div className="phaseChatComposerSpecimen__label"><strong id="phase-chat-composer-gated">Signed out · gated</strong><span>The same footprint becomes one sign-in target; inactive tools stay present as orientation.</span></div>
+        <ChatComposer
+          isLoggedOut
+          draft=""
+          replyTo={null}
+          picker={null}
+          emojiQuery=""
+          onAuth={() => {}}
+          onDraftChange={() => {}}
+          onReplyCancel={() => {}}
+          onPickerChange={() => {}}
+          onEmojiQueryChange={() => {}}
+          onSend={() => {}}
+        />
+      </section>
+    </div>
+  );
+}
+
 function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {
   return Children.toArray(node).flatMap((child) => {
     if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
@@ -17171,14 +17594,15 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [cryptoEntryReview, setCryptoEntryReview] = useSpecimenUrlState("cryptoEntry", CRYPTO_ENTRY_OPTIONS);
   const [connectionListReview, setConnectionListReview] = useSpecimenUrlState("connectionList", SOCIAL_CONNECTION_LIST_OPTIONS);
   const [connectionCountReview, setConnectionCountReview] = useSpecimenUrlState("connectionCount", SOCIAL_CONNECTION_COUNT_OPTIONS);
+  const [profileXLinkReview, setProfileXLinkReview] = useSpecimenUrlState("profileX", SOCIAL_X_LINK_OPTIONS);
   const [transactionRowReview, setTransactionRowReview] = useSpecimenUrlState("transactionRow", TRANSACTION_ROW_REVIEW_OPTIONS);
   const [transactionDetailReview, setTransactionDetailReview] = useSpecimenUrlState("transactionDetail", TRANSACTION_DETAIL_REVIEW_OPTIONS);
   const [linkCopied, setLinkCopied] = useState(false);
   const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
   const componentFrameObserver = useRef<ResizeObserver | null>(null);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
-  const isNhlPhase = phase === 13;
-  const isNbaPhase = phase === 14;
+  const isNhlPhase = phase === 14;
+  const isNbaPhase = phase === 15;
   const specimenGameId = isNbaPhase ? "okc-bos" : isNhlPhase ? "nyr-tor" : "sf-phi";
   const specimenGame = GAMES.find((game) => game.id === specimenGameId) ?? GAMES[0];
   const specimenPrebuilt = PREBUILTS[specimenGame.league].find((prebuilt) => prebuilt.gameId === specimenGame.id) ?? PREBUILTS[specimenGame.league][0];
@@ -17221,7 +17645,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         <small>Uses the exact spread and total alt-line editors from the event page, sharing the event’s line/price model. Stepping a line reprices both sides; alternate lines block their standard-market counterparts.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 14.</p>
+        <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 16.</p>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact player-prop milestone renderer, L5 data, scroll fades, and selectable thresholds shown in context.</small>
       </article>
@@ -17306,7 +17730,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 2 ? <>
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
-  </> : phase === 6 ? nflComponents : [13, 14].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
+  </> : phase === 6 ? nflComponents : [14, 15].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerCultureFormatReview.key}`} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results, a multi-leg BTC combo, and the multi-asset combo; Culture documents both binary and multi-selection markets.")}
@@ -17345,13 +17769,13 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} />, "The profile identity bar shown above your own portfolio or another person’s public portfolio, including the public Follow/Following control and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated and empty lists, including 0 Followers, 0 Following, and both 0. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
-    {actualCard("Culture selector · Aug 18 long-label rule", <PhaseCultureLongLabelRuleSpecimen />, "The additive long-label Culture specimen. It keeps the original short-label multi-outcome specimen intact and demonstrates the one-button-per-row threshold with the current 71-character option.")}
+    {actualCard("Culture selector · long-string market", <PhaseCultureLongLabelRuleSpecimen />, "The shipping Moderna multi-outcome market keeps the original short-label specimen intact and demonstrates the one-button-per-row threshold with sentence-length outcomes.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
     {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}
@@ -17361,6 +17785,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Game and event result", <PhaseSearchRowsSpecimen mode="event" />, "A representative scheduled matchup result with its canonical event destination.")}
     {actualCard("Market and contest result states", <PhaseSearchLifecycleSpecimen />, "Representative open, live, resolved, settled, unavailable, and alias-matched rows. Historical rows are visibly non-actionable.")}
     {actualCard("Topic result", <PhaseSearchRowsSpecimen mode="topic" />, "A representative filtered-topic destination from the canonical registry.")}
+    {actualCard("Topic chips and icons", <PhaseTopicChipIconSpecimen />, "The approved semantic topic-to-icon mapping from the Figma Icon Library, including narrower alternatives and the fallback rule.")}
     {actualCard("Keyboard navigation", <PhaseSearchKeyboardSpecimen />, "The real combobox/listbox focus contract: Arrow Up/Down, Enter, Escape, and active-descendant semantics.")}
     {actualCard("Search empty-state recovery", <PhaseSearchRecoverySpecimen />, "The no-exact-match message and the real suggested destinations that keep the search flow moving.")}
     {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={11} />, "The complete generated Phase 11 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
@@ -17368,7 +17793,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
     {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
     {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
-  </> : phase === 15 ? <>
+  </> : phase === 13 ? <>
+    {actualCard("Culture prediction activity", <PhaseMarketPredictionActivitySpecimen category="More" />, "The public market-page feed names each person, their selected Culture outcome, side, and relative time above Chat.")}
+    {actualCard("Mention prediction activity", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same compact activity anatomy identifies who predicted each earnings or Mention term and which side they selected.")}
+  </> : phase === 16 ? <>
     {actualCard("Search input • predictive completion", <PhaseSearchFieldSpecimen state="typeahead" />, "A partial advanced query with the same Tab and Arrow Right completion behavior used in context.")}
     {actualCard("Team result states", <PhaseTeamSearchSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "First-class scheduled, ambiguous, and no-game team results without silently selecting the first city match.")}
     {actualCard("Player result states", <PhasePlayerSearchResultSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "Representative available, questionable, and out player results derived from the canonical player index.")}
@@ -17382,11 +17810,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Aggregate results summary", <PhaseAggregateSearchHeaderSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared results heading for winner, player-prop, and empty queries.")}
     {actualCard("Aggregate matchup group", <PhaseAggregateSearchGroupSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared matchup group for game markets and player-prop milestones, including a selected state.")}
     {actualCard("Aggregate results empty state", <PhaseAggregateSearchEmptySpecimen />, "The shared recovery molecule shown when no open markets match the query.")}
-    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={15} />, "The complete cumulative Phase 15 inventory with source-derived indexing, explicit exclusions, aliases, lifecycle, and phase ownership.")}
-  </> : phase === 16 ? <>
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={16} />, "The complete cumulative Phase 16 inventory with source-derived indexing, explicit exclusions, aliases, lifecycle, and phase ownership.")}
+  </> : phase === 17 ? <>
     {actualCard("Popular player card", <SportsPopularPlayersSpecimen league="NFL" />, "The exact selectable Popular players specimen used on Home and the sports market lobby.")}
     {actualCard("Hot streak card", <SportsHotStreaksSpecimen league="NFL" />, "The exact selectable Hot streak specimen used on Home and the sports market lobby.")}
-  </> : phase === 17 ? <>
+  </> : phase === 18 ? <>
     {actualCard("System contract", <PhaseYourUpdatesContractSpecimen />, "Visible documentation for eligibility, assembly, ranking, anatomy, and financial-language rules.")}
     {actualCard("Action update", <PhaseYourUpdatesActionSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Required actions, combined result-plus-next-action stories, and lower-priority reminders.")}
     {actualCard("Live delta update", <PhaseYourUpdatesLiveDeltaSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Meaningful live changes without treating every tick as a new story.")}
@@ -17397,7 +17825,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Logged-out alternative", <PhaseYourUpdatesLoggedOutSpecimen />, "The signed-out recovery state never exposes account history.")}
     {actualCard("No meaningful updates", <PhaseYourUpdatesEmptySpecimen />, "When no candidate clears the threshold, the section yields to the rest of Home.")}
     {actualCard("Golden scenario matrix", <PhaseYourUpdatesScenarioMatrixSpecimen />, "All canonical scenarios, actions, lifetimes, and supersession rules.")}
-  </> : phase === 18 ? <>
+  </> : phase === 19 ? <>
     {actualCard("Release-readiness audit", <PhaseReleaseReadinessSpecimen />, "The final phase audits cumulative behavior at the canonical desktop, responsive, and mobile viewports without introducing another product component.")}
   </> : null;
 
@@ -17520,7 +17948,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     1: [{ key: "disconnected", label: "Disconnected" }, { key: "connecting", label: "Connecting" }, { key: "connected", label: "Connected" }],
     2: (Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => ({ key: state, label: NOTIFICATION_STATE_TAB_LABELS[state] })),
     5: [{ key: "default", label: "Default" }, { key: "invalid", label: "Invalid" }, { key: "valid", label: "Valid" }],
-  }[selectedComponentIndex] ?? []) : [13, 14].includes(phase) ? ({
+  }[selectedComponentIndex] ?? []) : [14, 15].includes(phase) ? ({
     4: [{ key: "expanded", label: "Expanded" }, { key: "collapsed", label: "Collapsed" }],
     5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
     6: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
@@ -17528,7 +17956,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     0: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     1: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     2: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
-  }[selectedComponentIndex] ?? []) : phase === 15 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 16 ? ({
     1: [{ key: "scheduled", label: "Scheduled" }, { key: "ambiguous", label: "Ambiguous" }, { key: "no-game", label: "No game" }],
     2: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
     6: [{ key: "player-out", label: "Player out" }, { key: "team-no-game", label: "Team has no game" }],
@@ -17537,10 +17965,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     9: [{ key: "available", label: "Available" }, { key: "selected", label: "Selected" }, { key: "out", label: "Out" }, { key: "not-open", label: "Not open" }],
     10: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "empty", label: "Empty" }],
     11: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "selected", label: "Selected" }],
-  }[selectedComponentIndex] ?? []) : phase === 16 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 17 ? ({
     0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
-  }[selectedComponentIndex] ?? []) : phase === 17 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 18 ? ({
     1: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.action.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
     2: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS["live-delta"].map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
     5: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.result.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
@@ -17626,7 +18054,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     <section className="phaseSpecimen" aria-labelledby="phase-component-title">
       <header>
         <span>Phase {phase}.a • Components</span>
-        <h1 id="phase-component-title">{[13, 14].includes(phase) ? `${current.name}: differences from NFL` : `${current.name} components`}</h1>
+        <h1 id="phase-component-title">{[14, 15].includes(phase) ? `${current.name}: differences from NFL` : `${current.name} components`}</h1>
       </header>
       <div className="phaseComponentBrowser">
         <div className="phaseComponentTabs" role="tablist" aria-label={`${current.name} components`}>
@@ -17694,12 +18122,18 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 <button key={item.key} type="button" aria-pressed={connectionListReview.key === item.key} onClick={() => setConnectionListReview(item)}>{item.label}</button>
               ))}
             </>}
-            {(isPortfolioFollowReview || isSocialConnectionsReview) && <>
-              <span className="phaseComponentReviewStateLabel">Connections</span>
+            {(isPortfolioFollowReview || isSocialConnectionsReview) && <div className="phaseComponentReviewConnectionControls">
+              <span>Connections</span>
               {SOCIAL_CONNECTION_COUNT_OPTIONS.map((item) => (
                 <button key={item.key} type="button" aria-pressed={connectionCountReview.key === item.key} onClick={() => setConnectionCountReview(item)}>{item.label}</button>
               ))}
-            </>}
+            </div>}
+            {isPortfolioFollowReview && <div className="phaseComponentReviewConnectionControls">
+              <span>Linked account</span>
+              {SOCIAL_X_LINK_OPTIONS.map((item) => (
+                <button key={item.key} type="button" aria-pressed={profileXLinkReview.key === item.key} onClick={() => setProfileXLinkReview(item)}>{item.label}</button>
+              ))}
+            </div>}
             {isCommunityPickReview && <>
               <span className="phaseComponentReviewStateLabel">Topic</span>
               {COMMUNITY_TOPIC_OPTIONS.map((item) => (

@@ -67,7 +67,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 4 • Novel and culture markets
 
 - Binary and multi-outcome culture collection cards (the `CollectionMarketCard` family this phase introduces). Their interactive rows are compact variants of the existing `OutcomeSelectorButton`, not a Culture-only control family; the specimen demonstrates default and pressed states.
-- The detail header, charts, outcome row, rules, related row, and slip reuse the Phase 3 Mention foundations with Phase 4 Culture fixtures — in-context only, per the hard rule.
+- The detail header, charts, outcome row, rules, related row, and slip reuse the Phase 3 Mention foundations with Phase 4 Culture fixtures — in-context only, per the hard rule. Multi-outcome charts use an authored compact `chartLabel` for the legend and pointer/keyboard inspection; sentence-length market questions remain in the outcome list and accessible chart names rather than being painted across the plot.
 - Culture winner data ships with this taxonomy, but the customer-facing winner card first appears when the shared Recent Winners module launches in Phase 7.
 
 ### 5 • Home Lobby
@@ -91,7 +91,8 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Lineups & injuries: closed and open, per-team tabs, positional lineup and injury report. The section is omitted entirely when neither club has a report. The hot-streak rail renders in context but has no Components card.
 - The mobile event page uses Markets, Info, Chat while new picks are available and adds My entries when a submitted entry exists after markets close. An authenticated no-entry state omits that tab. Each mobile entry is its own card; desktop renders the entry panel and surrounding event content in one scroll.
 - Event-entry coverage includes moneyline/winner, spread/puck line, Over and Under game totals, game props, player props, and combos. Entry-level live/won/lost/void/recalculated states remain distinct from pick-level hit/miss/void/pending evidence; mixed and all-hit combos are independently reviewable.
-- Event chat: feed, reply, reactions, composer, and the logged-out sign-in gate.
+- Universal Chat composer (Phase 0 Components): signed-in reply-ready, draft-empty disabled send, emoji/GIF picker, sent reset, and signed-out gate. Every Sports, Mentions, Culture, and Crypto Chat surface mounts this component; the enabled send action is a solid primary disc with a filled paper-plane glyph.
+- Event chat: feed, reply, reactions, the universal composer, and the logged-out sign-in gate.
 - Market-entry Portfolio states only: single and combo across live, won, lost, void, `1 pick voided` and refunded outcomes. Contest remains in the contest-owned documentation.
 - Phase 6 is the authoritative NFL Portfolio catalogue and is ready for handoff. Phase 0 must mirror its fixtures, customer labels, market assignments, card/detail mappings, operational outcomes, and live-Combo-only 2–9-pick control. Four Phase 0-only Sports regression fixtures remain explicitly supplemental and do not redefine the Phase 6 contract.
 - The compact matchup and combo modules join the already-launched Home in context in this phase; their shipping renderers remain the same ones used by NFL Markets rather than Home-specific forks.
@@ -126,17 +127,19 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 10 • Social
 
-- Portfolio profile Follow/Following control.
-- Community pick collapsed, expanded, copied-to-slip, and no-reaction states.
-- Community feed empty state.
+- Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, 0 Following, and both-zero totals. When both totals are zero, suppress the empty counter pair; retain Follow on a public profile and omit the empty social row on the owned profile. Review it in the shipping `portfolioViewer` composition above the embedded entry tabs/cards with the performance rail in its production overlay position; an isolated header fragment is not an accepted specimen.
+- Followers/Following dialog with independent registry fixtures, public/owned copy, Follow back, complete tab keyboard behavior, truthful visible/total disclosure, scrolling, dismissal, and focus return. The shipping overlay locks background page scroll; its contained component-stage specimen preserves focus behavior but must not lock the outer documentation page.
+- Community Pick Sports, Crypto, Mentions, and Culture cards in collapsed, full-entry dialog, copied-to-slip, governed reactions, no-reaction, and deterministic replacement states.
+- Community feed zero-eligible suppression, logged-in/out behavior, reduced motion, public-profile routing, and desktop/768px/390px ownership.
 
 ### 11 • Search foundation
 
 - Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
 - Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
+- `PhaseTopicChipIconSpecimen` documents the semantic topic-to-icon mapping from the Figma Icon Library. Health and science uses `Atom`; `Star` is restricted to unknown or temporary taxonomy.
 - Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
 - Functional keyboard navigation and empty-result recovery.
-- `PhaseSearchCoverageSpecimen phase={11}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 12, NHL queries in Phase 13, and NBA queries in Phase 14.
+- `PhaseSearchCoverageSpecimen phase={11}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 12, Phase 13 conserves the same Search inventory, NHL queries join in Phase 14, and NBA queries join in Phase 15.
 
 ### 12 • Trending markets
 
@@ -144,7 +147,17 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Home and Markets use the shared visual market-card rail; Search uses the same order and destinations in compact result rows.
 - Sports, Crypto, Mentions, and Culture are represented without unavailable or duplicate destinations.
 
-### 13 • NHL differences
+### 13 • Culture and Mentions activity
+
+- Public market-specific prediction activity and Chat share one two-tab panel on Culture and Mention detail pages; Activity is selected first and Chat is the second tab.
+- `UnifiedTabs` owns Activity / Chat, mobile event sections, and Rules / Market context. All tabs follow the mobile equal-flex, full-width underline pattern; phase-local tab styling is unsupported.
+- Each item identifies the public profile and relative time. Singles expose one selected outcome and side; combos expose pick count, derived multiplier, and every selected outcome and side inline without exposing stake, payout, or other private entry details.
+- The Activity specimen is a scrolling history with more than three seeded records and simulated newest-first updates every 12 seconds. Three entries are an approximate viewport, not a maximum; scroll anchoring and a polite live-region announcement cover incoming activity while reading older rows.
+- Newly prepended Activity rows use one restrained fade-and-slide entrance, disabled for reduced motion. Their selection groups span the full row width; avatar alignment applies only to the identity header.
+- In the desktop market rail, the slip is natural-height and `MarketSocialPanel` flexes into the remaining sticky viewport. Unified tabs and the Chat composer remain visible; the active Activity/Chat feed owns the internal scroll and the rail does not crop the card.
+- Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer inside the accessible `MarketSocialPanel` tab contract.
+
+### 14 • NHL differences
 
 - Hockey records and coverage, puck lines and totals, hockey player metrics, and hockey lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, even-strength live play, power play, multiple penalties, empty net, intermission, regular-season overtime, playoff overtime/2OT+, shootout, Final, Final OT, Final SO, and the shared exceptional-event states.
@@ -152,9 +165,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NHL probability history uses asynchronous event-driven jumps, pauses at intermission, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NHL-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NHL live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 13.a exposes them with NHL data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 14.a exposes them with NHL data and terminology for acceptance.
 
-### 14 • NBA differences
+### 15 • NBA differences
 
 - Basketball records and coverage, spreads and totals, basketball player metrics, and basketball lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, live, one-team bonus, both teams in bonus, end of quarter, end of third, halftime, OT, 2OT, Final, Final OT, Final 2OT, and the shared exceptional-event states.
@@ -162,9 +175,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NBA probability history uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NBA live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 14.a exposes them with NBA data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 15.a exposes them with NBA data and terminology for acceptance.
 
-### 15 • Advanced search
+### 16 • Advanced search
 
 - Predictive-completion and representative market-concept result states.
 - Profile result and Follow/Following state; dynamic player/team/concept recent-history states.
@@ -173,15 +186,15 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Player next-matchup and no-upcoming-matchup states.
 - Player props available, selected, out/no-props, and not-yet-open states.
 - Aggregate summary, individual matchup-group, selected, and no-open-market states.
-- `PhaseSearchCoverageSpecimen phase={15}` is the cumulative generated Search coverage audit and proves that Phase 15 additions do not leak into the Phase 11 foundation.
+- `PhaseSearchCoverageSpecimen phase={16}` is the cumulative generated Search coverage audit and proves that Phase 16 additions do not leak into the Phase 11 foundation.
 - No-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
 
-### 16 • Popular players
+### 17 • Popular players
 
 - The popular-player line card, on Home and on the Markets lobby.
 - The hot-streak card, on Home and on the Markets lobby.
 
-### 17 • Your updates
+### 18 • Your updates
 
 - One shared update-card shell with six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement.
 - The Components subpage documents shared anatomy, eligibility, priority, lifetime, deduplication, supersession, and projected-versus-realized financial language.

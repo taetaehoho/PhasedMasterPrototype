@@ -27,13 +27,14 @@ The viewport query is part of every copied Components review link and preserves 
 | Community Picks | Net new | 10 | Launches with profiles and following as one Social phase | No change |
 | Search foundation | Net new | 11 | Search bar absent before launch; indexes launched NFL, markets, contests, and topics | No change |
 | Trending markets | Net new Home, Markets, and Search section | 12 | One ranked mixed-domain source; shared Home/Markets cards and compact focused-Search rows | No change |
-| NHL Markets slice | Net new/extension | 13 | Introduces parent Sports filter; NHL discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
-| NBA Markets slice | Net new/extension | 14 | NBA discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
-| Player/team/aggregate search | Net new | 15 | Player pages, team recovery, cross-game market results, and predictive queries | No change |
-| People in Search | Net new | 15 | Searches Phase 10 profiles by name or handle | No change |
-| Popular players | Net new Home and Markets section | 16 | Six highest-action player lines across the open slate | No change |
-| Your updates | Net new Home section | 17 | Personalized highest-priority change digest; one primary plus at most two supporting stories; omitted when no signed-in candidate qualifies; logged-out sign-in recovery does not fabricate activity | No change |
-| Final release-readiness audit | Validation-only Components route | 18 | `?phase=18&section=components`; no customer navigation entry | No change |
+| Culture/Mentions activity and Chat | Net new market-detail support panel | 13 | Two accessible tabs: Activity first by default with public single and combo entries, complete inline outcomes/sides, and derived combo summaries; Chat second | No change |
+| NHL Markets slice | Net new/extension | 14 | Introduces parent Sports filter; NHL discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
+| NBA Markets slice | Net new/extension | 15 | NBA discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
+| Player/team/aggregate search | Net new | 16 | Player pages, team recovery, cross-game market results, and predictive queries | No change |
+| People in Search | Net new | 16 | Searches Phase 10 profiles by name or handle | No change |
+| Popular players | Net new Home and Markets section | 17 | Six highest-action player lines across the open slate | No change |
+| Your updates | Net new Home section | 18 | Personalized highest-priority change digest; one primary plus at most two supporting stories; omitted when no signed-in candidate qualifies; logged-out sign-in recovery does not fabricate activity | No change |
+| Final release-readiness audit | Validation-only Components route | 19 | `?phase=19&section=components`; no customer navigation entry | No change |
 | Portfolio | Existing | Each taxonomy's launch | Crypto remains baseline; each new market type includes lifecycle support at launch | No change |
 
 ## Shared shell gating
@@ -62,7 +63,7 @@ The viewport query is part of every copied Components review link and preserves 
 | Crypto | Baseline |
 | Mentions (earnings calls only) | 3 |
 | Culture (novel, weather, awards, and other culture markets) | 4 |
-| NFL (labelled Sports from Phase 13) | 6 |
+| NFL (labelled Sports from Phase 14) | 6 |
 | Docs | Baseline/current availability |
 
 No footer label may appear before its corresponding route or filtered destination exists.
@@ -178,13 +179,13 @@ The detailed content and parity rules are maintained in [Portfolio scenario cont
 
 | Topic | Lobby | Detail | Search | Portfolio | Recent Winners |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Crypto | Baseline | Baseline | Phase 13 | Baseline | Phase 7 if data exists |
-| Earnings calls | Phase 3 | Phase 3 | Phase 13 | Phase 3 | Phase 7+ |
-| Mentions (speeches, press conferences) | Phase 4 | Phase 4 | Phase 13 | Phase 4 | Phase 7+ |
-| Novel/Culture | Phase 4 | Phase 4 | Phase 13 | Phase 4 | Phase 7+ |
-| NFL | Phase 6 | Phase 6 | Phase 13 | Phase 6 | Phase 7+ |
-| NHL | Phase 13 | Phase 13 | Phase 13 | Phase 13 | Phase 13+ |
-| NBA | Phase 14 | Phase 14 | Phase 14 | Phase 14 | Phase 14+ |
+| Crypto | Baseline | Baseline | Phase 11 | Baseline | Phase 7 if data exists |
+| Earnings calls | Phase 3 | Phase 3 | Phase 11 | Phase 3 | Phase 7+ |
+| Mentions (speeches, press conferences) | Phase 4 | Phase 4 | Phase 11 | Phase 4 | Phase 7+ |
+| Novel/Culture | Phase 4 | Phase 4 | Phase 11 | Phase 4 | Phase 7+ |
+| NFL | Phase 6 | Phase 6 | Phase 11 | Phase 6 | Phase 7+ |
+| NHL | Phase 14 | Phase 14 | Phase 14 | Phase 14 | Phase 14+ |
+| NBA | Phase 15 | Phase 15 | Phase 15 | Phase 15 | Phase 15+ |
 
 NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lifecycle states are league-specific. The canonical expanded/collapsed, desktop/mobile, probability-motion, market, slip, and Portfolio acceptance matrix is maintained in [NHL and NBA scoreboard scenarios](./scoreboard-scenarios.md).
 
@@ -201,10 +202,10 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | Settled contest | 11 | Specific results row with explicit Settled treatment and no entry action |
 | Topic | 11 | Filtered market list, such as Crypto |
 | Contract/outcome/asset/subject alias | 11 | Canonical neutral parent market; no side is preselected |
-| Player | 15 | Player page with open props, thresholds, next matchup, and injury/availability status |
-| Team | 15 | Next scheduled game or relevant alternative; ambiguous terms return every canonical team result |
-| Market concept, e.g. Passing yards | 15 | Matching options across all available games |
-| Profile | 15 | Public profile from the Phase 10 Social inventory |
+| Player | 16 | Player page with open props, thresholds, next matchup, and injury/availability status |
+| Team | 16 | Next scheduled game or relevant alternative; ambiguous terms return every canonical team result |
+| Market concept, e.g. Passing yards | 16 | Matching options across all available games |
+| Profile | 16 | Public profile from the Phase 10 Social inventory |
 
 The complete eligibility, lifecycle, alias, ranking, recent-history, and drift rules live in [Search coverage and drift contract](./search-coverage.md).
 
@@ -245,9 +246,10 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 10 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
 | 11 | Search foundation — Home/Search | NFL and launched-domain results, recent/suggested results, keyboard flow, destinations, and no-result recovery |
 | 12 | Trending markets — Home, Markets, Search | Shared Sports, Crypto, Mentions, and Culture ranking on Home and Markets; focused Search uses the same order and destinations |
-| 13 | NHL market launch • Sep 29 — Markets | Uses the existing Markets/Portfolio switch; NHL event, slip, Portfolio, and Search states |
-| 14 | NBA market launch • Oct 20 projected — Markets | Uses the existing Markets/Portfolio switch; NBA event, slip, Portfolio, and Search states |
-| 15 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
-| 16 | Popular players — Home and Markets lobby | Six highest-action open player lines plus the On a hot streak companion rail for qualifying 4-of-last-5 form; both expose default and selected states |
-| 17 | Your updates (Personalized home section) — Home | Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, No meaningful change, and logged-out recovery; six card variants; 19 canonical scenarios in an extensible registry; object-level dedupe/supersession; projected versus realized financial language |
-| 18 | Final | Responsive, keyboard, reduced motion, error, loading, empty, live, and resolved release matrix |
+| 13 | Culture and Mentions activity — market detail | Activity-first Activity / Chat panel in the desktop support rail and mobile Chat section |
+| 14 | NHL market launch • Sep 29 — Markets | Uses the existing Markets/Portfolio switch; NHL event, slip, Portfolio, and Search states |
+| 15 | NBA market launch • Oct 20 projected — Markets | Uses the existing Markets/Portfolio switch; NBA event, slip, Portfolio, and Search states |
+| 16 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
+| 17 | Popular players — Home and Markets lobby | Six highest-action open player lines plus the On a hot streak companion rail for qualifying 4-of-last-5 form; both expose default and selected states |
+| 18 | Your updates (Personalized home section) — Home | Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, No meaningful change, and logged-out recovery; six card variants; 19 canonical scenarios in an extensible registry; object-level dedupe/supersession; projected versus realized financial language |
+| 19 | Final | Responsive, keyboard, reduced motion, error, loading, empty, live, and resolved release matrix |

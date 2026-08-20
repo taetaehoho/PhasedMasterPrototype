@@ -5,7 +5,8 @@ export const SOCIAL_DEMO_REVALIDATION_MS = 10_000;
 export const SOCIAL_REFRESH_START_MESSAGE = "Refreshing an unavailable combo…";
 export const SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed";
 export const SOCIAL_REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"] as const;
-export const SOCIAL_PROFILE_HANDLES = ["gambloor", "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"] as const;
+export const SOCIAL_SELF_HANDLE = "gambloor";
+export const SOCIAL_PROFILE_HANDLES = [SOCIAL_SELF_HANDLE, "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"] as const;
 
 export function rankSocialFeedForFollowing(scenarios: SocialFeedScenario[], following: readonly string[], limit = SOCIAL_VISIBLE_FEED_LIMIT) {
   const followedHandles = new Set(following);
@@ -28,6 +29,25 @@ export function rankSocialFeedForFollowing(scenarios: SocialFeedScenario[], foll
   return selected;
 }
 
+export function selectVisibleSocialFeed({
+  scenarios,
+  following,
+  phase,
+  retiredEntryIds = new Set<string>(),
+  isEligible = () => true,
+}: {
+  scenarios: SocialFeedScenario[];
+  following: readonly string[];
+  phase: number;
+  retiredEntryIds?: ReadonlySet<string>;
+  isEligible?: (entry: SocialFeedScenario) => boolean;
+}) {
+  return rankSocialFeedForFollowing(
+    scenarios.filter((entry) => entry.introducedInPhase <= phase && !retiredEntryIds.has(entry.id) && isEligible(entry)),
+    following,
+  );
+}
+
 export const SOCIAL_CONNECTIONS_BY_HANDLE: Record<string, SocialConnectionScenario> = {
   gambloor: { followers: ["fourthandlong", "linewatcher", "northstar", "pho_guy", "combopapi"], following: ["fourthandlong", "bobcombos", "linewatcher"] },
   bobcombos: { followers: ["gambloor", "fourthandlong", "linewatcher", "northstar", "kai_btc"], following: ["fourthandlong", "combopapi", "pho_guy"] },
@@ -39,6 +59,18 @@ export const SOCIAL_CONNECTIONS_BY_HANDLE: Record<string, SocialConnectionScenar
   kai_btc: { followers: ["gambloor", "bobcombos", "northstar", "pho_guy"], following: ["bobcombos", "combopapi", "linewatcher"] },
 };
 
+export const SOCIAL_DEFAULT_FOLLOWING = SOCIAL_CONNECTIONS_BY_HANDLE[SOCIAL_SELF_HANDLE].following;
+
+export function socialDomainForSelection(domain: "crypto" | "mention" | "culture" | undefined): SocialDomain {
+  return domain === "mention" ? "mentions" : domain ?? "sports";
+}
+
+export function socialFollowerCount(baseCount: number, profileHandle: string, following: readonly string[]) {
+  const wasFollowingByDefault = SOCIAL_DEFAULT_FOLLOWING.includes(profileHandle);
+  const followsProfile = following.includes(profileHandle);
+  return Math.max(0, baseCount + (followsProfile === wasFollowingByDefault ? 0 : followsProfile ? 1 : -1));
+}
+
 export function socialConnectionsFor(handle: string): SocialConnectionScenario {
   const registered = SOCIAL_CONNECTIONS_BY_HANDLE[handle];
   if (registered) return registered;
@@ -49,15 +81,15 @@ export function socialConnectionsFor(handle: string): SocialConnectionScenario {
 }
 
 export const SOCIAL_FEED_SCENARIOS: SocialFeedScenario[] = [
-  { id: "feed-mahomes", domain: "sports", handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: SOCIAL_DEMO_REVALIDATION_MS },
-  { id: "feed-crypto", domain: "crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
-  { id: "feed-mentions", domain: "mentions", handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
-  { id: "feed-culture", domain: "culture", handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
-  { id: "feed-crypto-single", domain: "crypto", handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
-  { id: "feed-hurts", domain: "sports", handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
-  { id: "feed-sga", domain: "sports", handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
-  { id: "feed-jokic", domain: "sports", handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
-  { id: "feed-mcdavid", domain: "sports", handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
+  { id: "feed-mahomes", domain: "sports", introducedInPhase: 10, handle: "fourthandlong", when: "8m ago", selectionIds: ["mahomes-275", "kelce-6rec", "kc-over"], stake: 15, reactions: [{ emoji: "🔥", count: 6, mine: false }, { emoji: "💯", count: 2, mine: false }], expiresAfterMs: SOCIAL_DEMO_REVALIDATION_MS },
+  { id: "feed-crypto", domain: "crypto", introducedInPhase: 10, handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-crypto-multi"], stake: 50, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
+  { id: "feed-mentions", domain: "mentions", introducedInPhase: 10, handle: "linewatcher", when: "32m ago", selectionIds: ["mkt-nebius-cash", "mkt-nebius-gigawatt"], stake: 20, reactions: [{ emoji: "💯", count: 4, mine: false }] },
+  { id: "feed-culture", domain: "culture", introducedInPhase: 10, handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
+  { id: "feed-crypto-single", domain: "crypto", introducedInPhase: 10, handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
+  { id: "feed-hurts", domain: "sports", introducedInPhase: 10, handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
+  { id: "feed-sga", domain: "sports", introducedInPhase: 15, handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
+  { id: "feed-jokic", domain: "sports", introducedInPhase: 15, handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
+  { id: "feed-mcdavid", domain: "sports", introducedInPhase: 14, handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
 ];
 
 export function validateSocialRegistry(scenarios: SocialFeedScenario[] = SOCIAL_FEED_SCENARIOS) {
@@ -68,6 +100,7 @@ export function validateSocialRegistry(scenarios: SocialFeedScenario[] = SOCIAL_
   for (const scenario of scenarios) {
     if (ids.has(scenario.id)) errors.push(`Duplicate Social scenario id: ${scenario.id}`);
     ids.add(scenario.id);
+    if (!Number.isInteger(scenario.introducedInPhase) || scenario.introducedInPhase < 10) errors.push(`Invalid Social launch phase: ${scenario.id}`);
     if (scenario.selectionIds.length === 0) errors.push(`Social scenario has no selections: ${scenario.id}`);
   }
 

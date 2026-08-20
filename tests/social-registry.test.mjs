@@ -3,15 +3,20 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   SOCIAL_CONNECTIONS_BY_HANDLE,
+  SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_DEMO_REVALIDATION_MS,
   SOCIAL_FEED_SCENARIOS,
   SOCIAL_PROFILE_HANDLES,
   SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
   SOCIAL_REFRESH_START_MESSAGE,
+  SOCIAL_SELF_HANDLE,
   SOCIAL_VISIBLE_FEED_LIMIT,
   rankSocialFeedForFollowing,
+  selectVisibleSocialFeed,
   socialConnectionsFor,
+  socialDomainForSelection,
+  socialFollowerCount,
   validateSocialRegistry,
 } from "../app/social/registry.ts";
 
@@ -21,9 +26,9 @@ const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8")
 test("Social registry and Phase 10 contract match one for one", () => {
   assert.deepEqual(validateSocialRegistry(), []);
 
-  const documented = [...contract.matchAll(/^\| \d{2} \| `([^`]+)` \| (sports|crypto|mentions|culture) \|/gm)]
-    .map((match) => ({ id: match[1], domain: match[2] }));
-  assert.deepEqual(documented, SOCIAL_FEED_SCENARIOS.map(({ id, domain }) => ({ id, domain })));
+  const documented = [...contract.matchAll(/^\| \d{2} \| `([^`]+)` \| (sports|crypto|mentions|culture) \| (\d+) \|/gm)]
+    .map((match) => ({ id: match[1], domain: match[2], introducedInPhase: Number(match[3]) }));
+  assert.deepEqual(documented, SOCIAL_FEED_SCENARIOS.map(({ id, domain, introducedInPhase }) => ({ id, domain, introducedInPhase })));
   assert.deepEqual(
     SOCIAL_FEED_SCENARIOS.slice(0, SOCIAL_VISIBLE_FEED_LIMIT).map(({ domain }) => domain),
     ["sports", "crypto", "mentions", "culture"],
@@ -37,10 +42,55 @@ test("Social registry rejects a silent visible-domain reorder or insertion", () 
 });
 
 test("followed profiles rank first without collapsing mixed-domain discovery", () => {
-  const ranked = rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS, ["combopapi"]);
-  assert.equal(ranked[0].id, "feed-sga", "an eligible entry from a newly followed profile should become immediately visible first");
+  const ranked = rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS.slice(0, SOCIAL_VISIBLE_FEED_LIMIT), ["kai_btc"]);
+  assert.equal(ranked[0].id, "feed-crypto", "an eligible entry from a followed profile should become immediately visible first");
   assert.deepEqual(ranked.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
   assert.deepEqual(rankSocialFeedForFollowing(SOCIAL_FEED_SCENARIOS, []).map(({ id }) => id), SOCIAL_FEED_SCENARIOS.slice(0, SOCIAL_VISIBLE_FEED_LIMIT).map(({ id }) => id));
+});
+
+test("the visible-feed pipeline applies launch phase, eligibility, retirement, ranking, and domain diversity", () => {
+  const phaseTen = selectVisibleSocialFeed({
+    scenarios: SOCIAL_FEED_SCENARIOS,
+    following: ["combopapi", "northstar"],
+    phase: 10,
+  });
+  assert.deepEqual(phaseTen.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
+  assert.ok(phaseTen.every(({ introducedInPhase }) => introducedInPhase <= 10));
+  assert.ok(!phaseTen.some(({ id }) => ["feed-sga", "feed-jokic", "feed-mcdavid"].includes(id)));
+
+  const afterRefresh = selectVisibleSocialFeed({
+    scenarios: SOCIAL_FEED_SCENARIOS,
+    following: SOCIAL_DEFAULT_FOLLOWING,
+    phase: 10,
+    retiredEntryIds: new Set(["feed-mahomes"]),
+  });
+  assert.deepEqual(afterRefresh.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
+  assert.ok(afterRefresh.every(({ introducedInPhase }) => introducedInPhase <= 10));
+
+  const phaseFifteen = selectVisibleSocialFeed({
+    scenarios: SOCIAL_FEED_SCENARIOS,
+    following: ["combopapi"],
+    phase: 15,
+  });
+  assert.equal(phaseFifteen[0].id, "feed-sga");
+
+  const failedEligibility = selectVisibleSocialFeed({
+    scenarios: SOCIAL_FEED_SCENARIOS,
+    following: [],
+    phase: 10,
+    isEligible: (entry) => entry.id !== "feed-mentions",
+  });
+  assert.ok(!failedEligibility.some(({ id }) => id === "feed-mentions"));
+});
+
+test("Social normalizes market domains before eligibility and diversity checks", () => {
+  assert.equal(socialDomainForSelection(undefined), "sports");
+  assert.equal(socialDomainForSelection("crypto"), "crypto");
+  assert.equal(socialDomainForSelection("mention"), "mentions");
+  assert.equal(socialDomainForSelection("culture"), "culture");
+  assert.match(page, /function communityEntryIsEligible[\s\S]*?socialDomainForSelection\(leg\.feed\?\.domain\)/);
+  assert.match(page, /function communityEntryDomain[\s\S]*?socialDomainForSelection\(leg\.feed\?\.domain\)/);
+  assert.match(contract, /internal domain `mention`[\s\S]*?registry domain `mentions`/);
 });
 
 test("Followers and Following remain explicit, distinct, and deterministic", () => {
@@ -52,6 +102,27 @@ test("Followers and Following remain explicit, distinct, and deterministic", () 
   assert.notDeepEqual(socialConnectionsFor("northstar").followers, socialConnectionsFor("northstar").following);
   assert.deepEqual(socialConnectionsFor("generated_person_42"), socialConnectionsFor("generated_person_42"));
   assert.notDeepEqual(socialConnectionsFor("generated_person_42").followers, socialConnectionsFor("generated_person_42").following);
+  assert.equal(SOCIAL_SELF_HANDLE, "gambloor");
+  assert.deepEqual(SOCIAL_DEFAULT_FOLLOWING, SOCIAL_CONNECTIONS_BY_HANDLE[SOCIAL_SELF_HANDLE].following);
+  assert.match(page, /following: SOCIAL_DEFAULT_FOLLOWING\.length/);
+  assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/);
+  assert.equal(socialFollowerCount(842, "bobcombos", SOCIAL_DEFAULT_FOLLOWING), 842);
+  assert.equal(socialFollowerCount(842, "bobcombos", SOCIAL_DEFAULT_FOLLOWING.filter((handle) => handle !== "bobcombos")), 841);
+  assert.equal(socialFollowerCount(1080, "kai_btc", [...SOCIAL_DEFAULT_FOLLOWING, "kai_btc"]), 1081);
+  assert.match(page, /const followerTotal = isSelf[\s\S]*?socialFollowerCount/);
+  assert.match(page, /Followers <span>\{formatSocialCount\(followerTotal\)\}/);
+});
+
+test("Social auth restoration and connection empty states remain truthful", () => {
+  assert.match(page, /const signInDemo = \(\) => \{[\s\S]*?if \(sportsDemoAuthState === "logged-out"\) setFollowing\(DEFAULT_FOLLOWING\)/);
+  assert.match(page, /if \(state === "logged-in"\) signInDemo\(\)/);
+  assert.match(page, /const emptyConnectionsCopy = tab === "followers"/);
+  assert.match(page, /You don’t have any followers yet\./);
+  assert.match(page, /\$\{profile\.name\} isn’t following anyone yet\./);
+  assert.match(contract, /Community card headers above the 720px compact breakpoint/);
+  assert.match(contract, /At 390px the card gives its constrained header to identity and Share while keeping Follow directly available/);
+  assert.match(contract, /signing back in rehydrates this canonical seed/);
+  assert.match(contract, /Relative timestamps are deterministic fixture strings/);
 });
 
 test("Phase 10 timing, announcements, profile route, and modal focus are contracted", () => {
@@ -70,15 +141,20 @@ test("Phase 10 timing, announcements, profile route, and modal focus are contrac
 
   assert.match(page, /SOCIAL_FEED_SCENARIOS/);
   assert.match(page, /function rankedCommunityFeed/);
-  assert.match(page, /rankSocialFeedForFollowing/);
+  assert.match(page, /selectVisibleSocialFeed/);
+  assert.match(page, /phase,\s*retiredEntryIds,\s*isEligible: communityEntryIsEligible/);
   assert.match(page, /Picks from profiles you follow rank first/);
   assert.match(contract, /stable-ranks followed profiles first/);
   assert.match(contract, /Following or unfollowing a profile reranks the visible feed immediately/);
   assert.match(page, /const entryModalFocus = useBottomSheetFocus<HTMLElement>\(entryModalOpen/);
   assert.match(page, /ref=\{entryModalFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{entryModalFocus\.onKeyDown\} className="winnerEntryModal communityEntryModal"/);
-  assert.match(page, /const dialogFocus = useBottomSheetFocus<HTMLElement>\(true, onClose\)/);
+  assert.match(page, /const dialogFocus = useBottomSheetFocus<HTMLElement>\(true, onClose, \{ lockPageScroll \}\)/);
   assert.match(page, /ref=\{dialogFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{dialogFocus\.onKeyDown\} className="socialConnections__dialog"/);
   assert.match(page, /const visibleCountLabel = `\$\{tab === "followers" \? "Followers" : "Following"\}, showing \$\{visiblePeople\.length\} of \$\{count\}`/);
   assert.match(page, /className="socialConnections__list" role="list" aria-label=\{visibleCountLabel\}/);
   assert.match(page, /className="socialConnections__row" role="listitem"/);
+  assert.match(page, /className="socialConnections__panel" role="tabpanel" aria-labelledby=\{tabId\}/);
+  assert.match(page, /event\.key === "ArrowRight"[\s\S]*?event\.key === "ArrowLeft"[\s\S]*?event\.key === "Home"[\s\S]*?event\.key === "End"/);
+  assert.match(contract, /Production Follow\/Unfollow should optimistically update every mounted surface/);
+  assert.match(contract, /Phase 10 is \*\*Ready for engineering handoff\*\*/);
 });

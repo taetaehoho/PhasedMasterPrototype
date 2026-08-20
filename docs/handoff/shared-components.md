@@ -63,6 +63,16 @@ type TopicIconProps = {
 - Crypto must use a recognizable crypto/Bitcoin glyph, not a blank circle.
 - Search, lobby cards, and topic filters share the same mapping.
 
+## Underline tabs
+
+`UnifiedTabs` is the one underline-tab implementation for market and event surfaces. Activity / Chat, Picks or Markets / My entries / Info / Chat, and Rules / Market context all render through it rather than carrying page-local tab classes.
+
+- The mobile event-section tabs are the visual source of truth: a transparent row, one shared bottom hairline, a 2px selected underline, centered labels, and the shared tab motion token.
+- Every tab is `flex: 1 1 0` with `min-width: 0`, so the available row width is divided evenly and the tabs extend across the complete panel. Do not add content-width tabs, inter-tab gaps, or page-specific horizontal padding.
+- The row uses a compact 44px section-tab target with 14px/20px labels at every viewport. The full target remains interactive even though the visible type and spacing stay restrained. Parent containers may control sticky positioning or surrounding surface treatment, but not internal tab geometry.
+- Use one selected tab in the roving tab order. Arrow Left/Right wrap, Home/End select the first/last tab, and the selected tab controls one visible tabpanel.
+- Optional counts reuse the shared compact count pill without changing the tab’s equal-width allocation.
+
 ## Contest card
 
 ```ts
@@ -182,6 +192,7 @@ Modal and bottom-sheet shells are Phase 0 foundations. Product phases own the in
 - Bottom sheets never add a redundant top-right X. Dismissal belongs to the scrim, downward handle gesture, Escape/back behavior, and an explicit completion or cancel action when the task needs one.
 - The same focus contract applies: focus enters and remains contained, the page behind is inert to keyboard and scroll, and focus returns to the launcher on close.
 - Adjacent controls on one mobile toolbar use one disclosure model. If one filter opens a bottom sheet, peer filters use the same sheet family rather than mixing a portaled sheet with an inline absolute listbox.
+- A bottom sheet that chooses exactly one value uses the universal single-choice row: a full-width 56px row, label on the left, and the Icon Library `Check` at 20px on the right for the current value. The group exposes `role="radiogroup"`; every row exposes `role="radio"` and truthful `aria-checked`. Selecting a value commits it and dismisses the sheet. Do not substitute a radio circle, filled row, bold-only label, or missing indicator. Action sheets, multi-select sheets, detail sheets, and completion forms do not add this check because they are not single-choice controls.
 
 ## Live Mention audio
 
@@ -329,7 +340,7 @@ The review page has no slip facsimiles. Sports, Mentions, Culture, and Crypto ex
 | Composition | Empty, one pick, multiple compatible picks, every available Mention selected, one to three crypto windows | Count, multiplier, payout, clear/remove controls, and Add more selections derive from the current selection set. Crypto windows contain either one asset or the complete BTC + ETH + SOL set. |
 | Combination rules | Picks spanning fixtures; mutually exclusive picks within a fixture; partial two-of-three crypto window | Preserve picks, block submission, show one highest-priority notice, and make recovery explicit. Mentions currently have no cross-fixture combo rule. |
 | Cross-market conflict | Attempt to add an incompatible pick from another market | Render both affected legs in the shipping slip, show **These picks can’t be combined**, keep each remove control available, and block submission until one is removed. |
-| Account | Logged in; logged out | Logged out preserves the draft and changes the primary action to sign up/sign in without redundant explanatory copy. |
+| Account | Logged in; logged out | Logged out preserves the draft and changes the primary action to an enabled, primary sign-up/sign-in CTA without redundant explanatory copy. Authentication is the next action, so empty selection, zero amount, provider, and interruption states do not disable or visually mute that CTA. |
 | Stake | Positive amount; zero stake | Zero stake disables submission and keeps the stake control in view. |
 | Balance, amount, and bonus checks | Insufficient balance, below minimum, above maximum, bonus ineligible | Render the check through the shipping slip with its real selections, payout, wager controls, bonus control, and footer action. Preserve the configured entry, lock only affected controls, and provide the applicable balance, amount, or funding correction. |
 | Price/provider | Price changed, repricing, price unavailable, temporarily unavailable | Preserve picks. Changed price needs acknowledgement; repricing shows progress; unavailable states block. Sports may identify a suspended market; Mentions say `Temporarily unavailable` and do not imply the earnings call itself is suspended. |
@@ -349,6 +360,8 @@ Crypto-specific rules are also part of the contract: selections group beneath ti
 
 The shared contract distinguishes entry-level Upcoming/Live/Active/Pending/Settling/Early loss/Data gap/Won/Lost/Void/Recalculated outcomes from pick-level Hit/Miss/Void/In play, Mentioned/Not mentioned/Under review/Pending certification, Correct/Wrong/Upcoming/Live/Settling, and Open/Resolved Yes/Resolved No evidence. Upcoming is the Mention pre-call review state: submitted Yes/No sides stay locked and visible before any transcript fact exists, while the shipping entry card omits a redundant Upcoming badge. In a normal Pending Mention combo, clear phrases keep their factual Mentioned/Not mentioned result and only the ambiguous phrase is Under review; a call-wide source failure uses Pending certification for every phrase. In a resolved Mention entry, every phrase also uses the shared Sports check/miss marker to show whether its submitted Yes/No side matched that factual result; the visible Mentioned/Not mentioned copy remains alongside the mark. Sports covers moneyline/winner, spread/puck line, Over and Under totals, game props, player props, and combos. Mentions covers single Yes, single No, and multi-term combos up to nine legs. Crypto covers all four single-/multi-asset by single-/multi-window shapes with both Up and Down legs. Culture covers binary and independently resolving multi-outcome entries. One content-width segmented pressed-button control owns result selection across all four domains: standard Sports shows four segments, Mentions shows five, Culture shows three, and valid Combo/Crypto additions wrap naturally without being removed or stretched across the documentation column. Every family exposes a separate No entries state, any positive submitted-entry count, all-hit and mixed-result examples where applicable, and deterministic financial values.
 
+All segmented controls use one selected-pill motion contract: a single filled indicator slides between options with `--motion-tab` timing while labels only change color. The indicator switches immediately when reduced motion is requested. Individual options must not independently fade their own filled backgrounds, because that creates a crossfade instead of the shared sliding relationship.
+
 Mention entry hierarchy keeps the phrase primary and its submitted **• Yes/No** side secondary in tone without removing it from the same readable label. In the Phase 3 in-context review, Scheduled preserves a real entry submitted from the open slip. For Live, Closed, and Resolved, the selected Entry control owns the rail and may replace that earlier submission with its deterministic No entry, Placed, or Multiple fixture; Multiple renders two distinct entries rather than one combined card.
 
 Sports, Mentions, and Culture omit both an empty entry panel and its event-section tab; Crypto desktop also omits the panel when no entry exists. Crypto's persistent mobile tab owns the deliberate `No entries yet` / `Make an entry` recovery state. Mention and Culture event pages otherwise share the sports-style mobile section row: Mentions/Results for Mention events or Picks/Results for Culture events, followed by optional My entries, Info, and Chat. Across Sports, Mentions, Culture, and Crypto, selected My entries tab content begins with the cards or empty state and never repeats a visible `My entries` heading; its labelled section retains the accessible name. See [My entries sidepanel scenario contract](./entries-scenarios.md) for the full state, responsive, accessibility, omission, and URL contract.
@@ -363,8 +376,9 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 
 ## Event chat
 
+- `ChatComposer` is a Phase 0 universal component. Sports, Mentions, Culture, Crypto, and any future Chat host pass draft/reply/picker state and a submit callback into the same renderer; a domain may not fork its pill, tools, picker placement, auth gate, or send treatment. Phase 0 Components is the canonical visual review surface for the signed-in reply-ready and signed-out gated states.
 - Desktop event chat has a finite panel height (380px when a surface does not provide a more specific height). Its message feed scrolls independently and its composer stays pinned to the panel bottom, including when Chat follows My entries in the right rail.
-- The composer remains reachable without scrolling the whole event page to the end of the message history. Its emoji and GIF pickers anchor to that pinned control. Logged-in and logged-out composers share the same pill height, margins, inline padding, accessory gaps, optical icon sizes, and 36px send disc; logged out changes only the prompt/lock content and disabled control colors.
+- The composer remains reachable without scrolling the whole event page to the end of the message history. Its emoji and GIF pickers anchor to that pinned control. Logged-in and logged-out composers share the same pill height, margins, inline padding, accessory gaps, optical icon sizes, and 36px send disc; logged out changes only the prompt/lock content and disabled control colors. When a message is sendable, the disc uses the solid primary fill and the exact filled `PaperPlaneRight` glyph from Icon Library node `1:541`; an empty draft uses the same glyph with the disabled fill.
 - Mobile keeps chat in its event tab rather than inheriting the desktop card container. Short chats hug their messages and composer; long chats cap at the available viewport, where the message feed alone scrolls and a safe-area-aware composer remains visible beneath it. Visible reaction controls retain their complete 44px targets without being clipped by the desktop chip-height animation. Logged-out visitors see the same feed with the sign-in gate in place of the composer.
 
 ## Sports entry and Portfolio detail
@@ -533,7 +547,7 @@ type PlayerSearchDestinationProps = {
 };
 ```
 
-- Phase 15 player results open this destination instead of a generic market row.
+- Phase 16 player results open this destination instead of a generic market row.
 - Show every currently open prop and all available thresholds for the player.
 - Keep the next matchup and injury or availability status visible even when no prop is playable.
 - Out, unavailable, or game-less states explain why and offer relevant alternatives instead of ending the flow.

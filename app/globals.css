@@ -107,7 +107,7 @@
   --tab-label-font-weight: 600;
   --tab-compact-label-font-size: 12px;
   --tab-section-height: 52px;
-  --tab-section-mobile-height: 48px;
+  --tab-section-mobile-height: 44px;
   --tab-section-gap: 24px;
   --tab-section-indicator-height: 2px;
   /* A mobile tab row hands off to its selected content after one compact
@@ -2137,7 +2137,7 @@ h1, h2, h3, p { margin: 0; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 6px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
   .topNav__right { gap: 20px; }
-  .globalSearch { width: 44px; flex: none; margin-left: 0; margin-right: auto; }
+  .globalSearch { width: 44px; flex: none; margin-left: auto; margin-right: 0; }
   .globalSearchField { display: none; }
   .globalSearchMobileTrigger {
     width: 44px;
@@ -4325,6 +4325,40 @@ h1, h2, h3, p { margin: 0; }
   .sportsRulesLayout[data-chat-in-aside="true"] > .eventSection[data-section="chat"] { display: none; }
 }
 .eventChat { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.marketPredictionActivity { min-width: 0; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.marketPredictionActivity__head { min-height: 58px; padding: 16px 20px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--divider); }
+.marketPredictionActivity__head h2 { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 18px; line-height: 24px; font-weight: 400; }
+.marketPredictionActivity__head span { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.marketPredictionActivity__list { max-height: min(420px, 55vh); display: flex; flex-direction: column; overflow-y: auto; overflow-anchor: none; overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--color-surface-inset) transparent; }
+.marketPredictionActivity__list::-webkit-scrollbar { width: 6px; }
+.marketPredictionActivity__list::-webkit-scrollbar-thumb { background: var(--color-surface-inset); border-radius: var(--radius-pill); }
+.marketPredictionActivity__list::-webkit-scrollbar-track { background: transparent; }
+.marketPredictionActivityRow { min-width: 0; margin: 0 20px; padding: 14px 0; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--divider); }
+.marketPredictionActivityRow--entering { animation: marketPredictionActivityRowIn var(--motion-panel, 240ms) var(--ease-standard) both; }
+@keyframes marketPredictionActivityRowIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.marketPredictionActivityRow:last-child { border-bottom: 0; }
+.marketPredictionActivityRow__header { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.marketPredictionActivityRow__identity { min-width: 0; min-height: 44px; margin: -6px 0; padding: 6px 0; display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 10px; border-radius: var(--radius-control); color: inherit; text-decoration: none; }
+.marketPredictionActivityRow__avatar { width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: var(--color-surface-subtle); }
+.marketPredictionActivityRow__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.marketPredictionActivityRow__identity p { min-width: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+.marketPredictionActivityRow__identity p strong { display: block; color: var(--color-text-primary); font-weight: 600; }
+.marketPredictionActivityRow__identity:hover p strong { text-decoration: underline; text-underline-offset: 2px; }
+.marketPredictionActivityRow__header time { padding-top: 1px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.marketPredictionActivityRow__selections { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+.marketPredictionActivityRow__side { min-height: 22px; padding: 3px 7px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 11px; line-height: 16px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .marketPredictionActivityRow--entering { animation: none; }
+}
+.marketSocialPanel { min-width: 0; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.marketSocialPanel__body > [role="tabpanel"] { min-width: 0; }
+.marketSocialPanel .marketPredictionActivity,
+.marketSocialPanel .eventChat__panel { border-radius: 0; background: transparent; }
+.marketSocialPanel .eventChat > .marketListHead.srOnly { margin: 0; }
 .eventChat > .marketListHead,
 .sportsRules > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .eventChat__panel {
@@ -4359,9 +4393,14 @@ h1, h2, h3, p { margin: 0; }
 .eventChatRow__avatar { width: 28px; height: 28px; overflow: hidden; border-radius: 50%; background: var(--color-surface-subtle); }
 .eventChatRow__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .eventChatRow__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.eventChatRow__head { display: flex; align-items: baseline; gap: 8px; }
+.eventChatRow__head { min-width: 0; display: flex; align-items: center; gap: 8px; }
 .eventChatRow__head strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.eventChatRow__head time { flex: none; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.eventChatRow__head time { flex: none; margin-left: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.eventChatPosition { min-width: 0; max-width: min(180px, 52%); height: 24px; padding: 0 9px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; border-radius: var(--radius-pill); font-size: 11px; line-height: 16px; }
+.eventChatPosition b { flex: none; font-weight: 700; }
+.eventChatPosition span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eventChatPosition--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
+.eventChatPosition--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
 .eventChatRow__text { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .eventChatRow__replying { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: 16px; }
 .eventChatRow__gif { width: min(240px, 100%); height: 92px; margin-top: 4px; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-12); background: radial-gradient(circle at 30% 20%, #4b2768 0, transparent 45%), linear-gradient(135deg, #22262d, #111215); }
@@ -4442,7 +4481,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools > button .libraryIcon { width: 20px; height: 20px; }
 .eventChat__tools > button:first-child { width: 38px; }
 .eventChat__tools > button:first-child .libraryIcon { width: 38px; height: 21px; }
-.eventChat__tools > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); transition: background-color var(--motion-micro) var(--ease-standard); }
+.eventChat__tools > .eventChat__send { width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); box-shadow: none; transition: background-color var(--motion-micro) var(--ease-standard); }
 .eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
 .eventChat__tools > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
@@ -4465,6 +4504,12 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 38px; height: 21px; }
 .eventChat__tools--loggedOut > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .eventChat__tools--loggedOut > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
+.phaseChatComposerSpecimen { width: min(100%, 760px); display: grid; gap: 20px; }
+.phaseChatComposerSpecimen__intro { max-width: 680px; margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.phaseChatComposerSpecimen__state { overflow: visible; border: 1px solid var(--border-subtle); border-radius: var(--radius-16); background: var(--color-surface-base); }
+.phaseChatComposerSpecimen__label { padding: 16px 18px 0; display: grid; gap: 4px; color: var(--color-text-secondary); font-size: 13px; line-height: 18px; }
+.phaseChatComposerSpecimen__label strong { color: var(--color-text-primary); font-size: 14px; }
+.phaseChatComposerSpecimen .eventChat__composerWrap { position: relative; bottom: auto; border-radius: 0 0 var(--radius-16) var(--radius-16); }
 .eventChatPicker { position: absolute; right: 14px; bottom: calc(100% - 2px); z-index: 3; padding: 8px; border: 1px solid var(--border-subtle); border-radius: var(--radius-12); background: var(--color-surface-overlay); box-shadow: 0 12px 32px rgb(0 0 0 / .3); }
 /* Emoji picker, following the chat prototype: a panel above the composer with a
    search pill, category spine and an 11-up grid. */
@@ -4589,19 +4634,25 @@ h1, h2, h3, p { margin: 0; }
 .contractAction { width: 100%; }
 
 .rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.rulesTabs { padding: 0 24px; display: flex; gap: var(--tab-section-gap); border-bottom: 1px solid var(--divider); }
-.rulesTab {
-  min-height: var(--tab-section-height);
-  padding: 0;
+.unifiedTabs { width: 100%; display: flex; align-items: stretch; border-bottom: 1px solid var(--divider); background: transparent; }
+.unifiedTab {
+  position: relative;
+  min-width: 0;
+  min-height: var(--tab-section-mobile-height);
+  padding: 12px 4px;
+  flex: 1 1 0;
   background: transparent;
-  color: var(--color-text-tertiary);
-  box-shadow: inset 0 0 transparent;
+  color: var(--color-text-secondary);
   font-size: var(--tab-label-font-size);
   line-height: var(--tab-label-line-height);
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
-  transition: color var(--motion-tab) var(--ease-standard), box-shadow var(--motion-tab) var(--ease-standard);
+  transition: color var(--motion-tab) var(--ease-standard);
 }
-.rulesTab--active { color: var(--color-text-primary); box-shadow: inset 0 calc(-1 * var(--tab-section-indicator-height)) var(--color-text-primary); }
+.unifiedTab--active { color: var(--color-text-primary); font-weight: 600; }
+.unifiedTab--active::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: var(--tab-section-indicator-height); border-radius: 1px; background: var(--color-text-primary); }
+.unifiedTab__count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: var(--radius-control-pill); background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-size: 10px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums; vertical-align: middle; }
 .rulesContent { padding: 24px; }
 .rulesContent h2 { font-family: var(--font-brand); font-size: 20px; font-weight: 500; }
 .rulesContent p { margin-top: 14px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 21px; }
@@ -4665,8 +4716,30 @@ h1, h2, h3, p { margin: 0; }
 .detailTradeRail > * { flex: none; }
 .detailTradeRail--activity { gap: 16px; }
 .detailTradeRail--market-chat { gap: 24px; }
+.detailTradeRail--market-chat { overflow: hidden; }
+/* The empty/short slip and the social card share one sticky viewport. The slip
+   keeps its natural height; the social card takes the remainder so its tabs and
+   composer never fall below the rail while only the active feed scrolls. */
+.detailTradeRail--market-chat > .marketSocialPanel {
+  min-height: 280px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.detailTradeRail--market-chat > .marketSocialPanel > .unifiedTabs { flex: none; }
+.detailTradeRail--market-chat > .marketSocialPanel > .marketSocialPanel__body {
+  min-height: 0;
+  flex: 1 1 auto;
+  display: grid;
+}
+.detailTradeRail--market-chat .marketSocialPanel__body > [role="tabpanel"] { min-height: 0; height: 100%; }
+.detailTradeRail--market-chat .marketPredictionActivity,
+.detailTradeRail--market-chat .eventChat,
+.detailTradeRail--market-chat .eventChat__panel { min-height: 0; height: 100%; }
+.detailTradeRail--market-chat .marketPredictionActivity { display: flex; flex-direction: column; }
+.detailTradeRail--market-chat .marketPredictionActivity__list { min-height: 0; max-height: none; flex: 1 1 auto; }
 .marketEventChat { --sports-support-panel-height: 380px; }
-.mentionEventChatPre { --sports-support-panel-height: 380px; }
+.mentionEventChatPre { --sports-support-panel-height: 380px; display: flex; flex-direction: column; gap: 16px; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
@@ -5496,7 +5569,7 @@ h1, h2, h3, p { margin: 0; }
 .mentionMarketSlider input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--color-surface-base); border-radius: 50%; background: var(--color-text-primary); box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 .mentionMarketSlider input[type="range"]:focus-visible { outline: 2px solid var(--color-text-primary); outline-offset: 3px; border-radius: var(--radius-pill); }
 .mentionMarketSlider__labels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; color: var(--color-text-tertiary); font-size: var(--type-micro-font-size); line-height: 12px; }
-.mentionMarketSlider--culture .mentionMarketSlider__labels { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mentionMarketSlider--culture .mentionMarketSlider__labels { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .mentionMarketSlider__labels span:nth-child(n + 2) { text-align: center; }
 .mentionMarketSlider__labels span:last-child { text-align: right; }
 .sportsDemoControls__row { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
@@ -6523,7 +6596,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseSpecimen__grid > article > small { display: block; margin-top: 14px; color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
 .phaseLobbyHeaderFoundation,
 .phaseTabFoundation,
-.phaseOverlayFoundation {
+.phaseOverlayFoundation,
+.phaseChatComposerFoundation {
   margin-top: 16px;
   padding: 24px;
   border: 1px solid var(--color-border-default);
@@ -6532,16 +6606,21 @@ h1, h2, h3, p { margin: 0; }
 }
 .phaseLobbyHeaderFoundation__head,
 .phaseTabFoundation__head,
-.phaseOverlayFoundation__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.phaseOverlayFoundation__head,
+.phaseChatComposerFoundation__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .phaseLobbyHeaderFoundation__head strong,
 .phaseTabFoundation__head strong,
-.phaseOverlayFoundation__head strong { display: block; font-size: var(--type-desktop-default-md-font-size); }
+.phaseOverlayFoundation__head strong,
+.phaseChatComposerFoundation__head strong { display: block; font-size: var(--type-desktop-default-md-font-size); }
 .phaseLobbyHeaderFoundation__head p,
 .phaseTabFoundation__head p,
-.phaseOverlayFoundation__head p { max-width: 720px; margin-top: 8px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
+.phaseOverlayFoundation__head p,
+.phaseChatComposerFoundation__head p { max-width: 720px; margin-top: 8px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 20px; }
 .phaseLobbyHeaderFoundation__head > span,
 .phaseTabFoundation__head > span,
-.phaseOverlayFoundation__head > span { padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.phaseOverlayFoundation__head > span,
+.phaseChatComposerFoundation__head > span { padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.phaseChatComposerFoundation > .phaseChatComposerSpecimen { margin-top: 20px; }
 .phaseLobbyHeaderFoundation__previews,
 .phaseTabFoundation__previews { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .phaseOverlayFoundation__previews { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -6560,6 +6639,10 @@ h1, h2, h3, p { margin: 0; }
 .phaseOverlayFoundation__sheetBody { max-height: calc(92dvh - 12px); padding: 12px 24px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; }
 .phaseOverlayFoundation__sheetBody h2 { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; }
 .phaseOverlayFoundation__sheetBody p { margin: 12px 0 24px; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.phaseOverlayFoundation__choices { display: grid; }
+.phaseOverlayFoundation__choices button { min-height: 56px; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 0; border-bottom: 1px solid var(--divider); background: transparent; color: var(--color-text-primary); font: 600 16px/24px var(--font-ui); text-align: left; cursor: pointer; }
+.phaseOverlayFoundation__choices button:last-child { border-bottom: 0; }
+.phaseOverlayFoundation__choices .libraryIcon { width: 20px; height: 20px; flex: none; }
 .phaseLobbyHeaderFoundation__preview,
 .phaseTabFoundation__preview { min-width: 0; padding: 20px 24px; border: 1px solid var(--divider); border-radius: var(--radius-16); background: var(--color-surface-canvas); }
 .phaseLobbyHeaderFoundation__label,
@@ -6674,6 +6757,15 @@ h1, h2, h3, p { margin: 0; }
   padding-left: 12px;
   border-left: 1px solid var(--color-border-default);
 }
+.phaseComponentReviewConnectionControls {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+.phaseComponentReviewConnectionControls > span { margin-right: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 650; }
 .phaseComponentReviewContestControls {
   flex: 1 0 100%;
   display: grid;
@@ -6986,6 +7078,20 @@ h1, h2, h3, p { margin: 0; }
 .phaseSharedPart__prize small { color: var(--color-text-tertiary); font-size: 10px; line-height: 14px; }
 .phaseSharedPart__icon { width: 24px; height: 24px; color: var(--color-text-primary); }
 .phaseActualComponent { min-width: 0; margin-top: 2px; }
+.phaseTopicIconGuide { width: 100%; display: grid; gap: 16px; }
+.phaseTopicIconGuide__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.phaseTopicIconGuide__item { min-width: 0; padding: 16px; display: grid; align-content: start; gap: 14px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-base); }
+.phaseTopicIconGuide__item .marketTopicTag { justify-self: start; }
+.phaseTopicIconGuide__item dl { margin: 0; display: grid; gap: 8px; }
+.phaseTopicIconGuide__item dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+.phaseTopicIconGuide__item dt { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.phaseTopicIconGuide__item dd { margin: 0; color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.phaseTopicIconGuide__contract { margin: 0; padding: 14px 16px; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.phaseTopicIconGuide__contract strong { color: var(--color-text-primary); }
+@media (max-width: 700px) {
+  .phaseTopicIconGuide__grid { grid-template-columns: 1fr; }
+  .phaseTopicIconGuide__item dl > div { grid-template-columns: 80px minmax(0, 1fr); }
+}
 .phaseActualComponent--combo { width: 100%; max-width: 477px; }
 .phaseActualComponent--combo > .homeParlayCard { width: 100%; max-width: none; }
 .phaseActualComponent > .homeMatchupCard { width: 100%; max-width: 747px; }
@@ -7241,7 +7347,9 @@ h1, h2, h3, p { margin: 0; }
   min-height: calc(100dvh - 32px);
 }
 .appShell--componentReviewEmbed .phaseMentionSlipSpecimen__sheet > .sheetHandle { display: block; }
-.phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; }
+.phaseActualComponent--portfolio-follow { width: 100%; max-width: 1240px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-24); background: var(--color-surface-canvas); }
+.phaseActualComponent--portfolio-follow .phasePortfolioFollowContext { height: 720px; min-height: 0; }
+.phasePortfolioFollowContext > .portfolioFrame { min-height: 0; }
 .phaseActualComponent--social-connections { width: 100%; max-width: 1040px; }
 .phaseSocialConnectionsStage {
   position: relative;
@@ -7254,19 +7362,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseSocialConnectionsStage .socialConnections { position: absolute; inset: 0; }
 .phaseSocialConnectionsStage .socialConnections__dialog { max-height: calc(100% - 32px); }
 .phaseSocialConnectionsStage__open { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-/* The production desktop summary is absolutely positioned over the Portfolio
-   content rail. In the isolated component catalogue there is no rail beneath
-   it, so keep the summary in the specimen's grid flow. This lets the specimen
-   own its full height and keeps the catalogue pagination below the preview. */
-@media (min-width: 1100px) {
-  .phaseActualComponent--portfolio-follow .portfolioViewer__bar { align-items: stretch; }
-  .phaseActualComponent--portfolio-follow .portfolioViewer__barInner { min-height: 0; align-items: center; }
-  .phaseActualComponent--portfolio-follow .portfolioViewer__summary {
-    position: static;
-    grid-area: 1 / 2;
-    width: 100%;
-    justify-self: end;
-  }
+@media (max-width: 720px) {
+  .phaseActualComponent--portfolio-follow .phasePortfolioFollowContext { height: calc(100dvh - 32px); min-height: 640px; }
 }
 /* Page-level specimens render at the in-context content-column width (1240px)
    per the component-state manifest's same-width rule. */
@@ -7637,13 +7734,16 @@ h1, h2, h3, p { margin: 0; }
   .phaseSpecimen__grid--components > article { min-height: 224px; padding: 20px; }
   .phaseLobbyHeaderFoundation,
   .phaseTabFoundation,
-  .phaseOverlayFoundation { padding: 20px; }
+  .phaseOverlayFoundation,
+  .phaseChatComposerFoundation { padding: 20px; }
   .phaseLobbyHeaderFoundation__head,
   .phaseTabFoundation__head,
-  .phaseOverlayFoundation__head { display: block; }
+  .phaseOverlayFoundation__head,
+  .phaseChatComposerFoundation__head { display: block; }
   .phaseLobbyHeaderFoundation__head > span,
   .phaseTabFoundation__head > span,
-  .phaseOverlayFoundation__head > span { width: fit-content; margin-top: 12px; }
+  .phaseOverlayFoundation__head > span,
+  .phaseChatComposerFoundation__head > span { width: fit-content; margin-top: 12px; }
   .phaseLobbyHeaderFoundation__previews,
   .phaseTabFoundation__previews,
   .phaseOverlayFoundation__previews { grid-template-columns: 1fr; }
@@ -7658,6 +7758,8 @@ h1, h2, h3, p { margin: 0; }
   .phaseComponentReviewViewport { justify-content: space-between; }
   .phaseComponentReviewViewport > span { width: 100%; }
   .phaseComponentReviewViewport button { flex: 1 1 0; }
+  .phaseComponentReviewConnectionControls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phaseComponentReviewConnectionControls > span { grid-column: 1 / -1; width: 100%; }
   .phaseComponentReviewLink { width: 100%; }
   .phaseComponentMobileFrame { width: min(100%, 390px); }
   /* Keep the featured combo on the same 328px mobile card measure used by the
@@ -8284,7 +8386,7 @@ h1, h2, h3, p { margin: 0; }
 .popularPlayerCard__proof { flex: none; padding-top: 1px; }
 .popularPlayerCard .marketButton { margin-top: auto; }
 
-/* Phase 15 • Trending markets. One visual system is shared by Home and the
+/* Phase 12 • Trending markets. One visual system is shared by Home and the
    Markets lobby; Search consumes the same ranked source through its compact
    destination rows. */
 .trendingMarkets { min-width: 0; }
@@ -8790,7 +8892,6 @@ h1, h2, h3, p { margin: 0; }
   }
   .contractChance { font-size: 16px; }
   .contractActions { grid-column: 1 / -1; }
-  .rulesTabs,
   .rulesContent { padding-left: 18px; padding-right: 18px; }
   .resolutionSource { flex-direction: column; gap: 6px; }
   /* Chat stacks under the rules once the two columns stop fitting. */
@@ -9699,7 +9800,7 @@ h1, h2, h3, p { margin: 0; }
 
 .pickBackUp { min-width: 0; }
 
-/* Phase 17 • Your updates. Uses the shared section header and Home card roles. */
+/* Phase 18 • Your updates. Uses the shared section header and Home card roles. */
 .yourUpdates { min-width: 0; }
 .yourUpdates__grid {
   display: grid;
@@ -11757,15 +11858,18 @@ h1, h2, h3, p { margin: 0; }
 }
 
 /* Tail & fade feed */
-.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
+.tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.feedCard__followMobile { display: none; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList { grid-template-columns: minmax(0, 1fr); }
   /* The profile opens from the identity block, so on the narrow Community card
-     the follow action can yield its header space to the person and share link. */
+     the follow action yields header space to the person and share link. The
+     same shared control remains directly available in the card footer. */
   .feedCard__headActions .followButton { display: none; }
+  .feedCard__followMobile { display: inline-flex; }
 }
 .tailFadeEmpty {
   display: flex;
@@ -11781,9 +11885,7 @@ h1, h2, h3, p { margin: 0; }
 .tailFadeEmpty .secondaryButton { margin-top: 8px; }
 
 .feedCard {
-  /* Keep paired Community pick cards the same height; the footer remains pinned
-     to the bottom through its existing auto top margin. */
-  align-self: stretch;
+  align-self: start;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -12005,9 +12107,35 @@ h1, h2, h3, p { margin: 0; }
    widths; expanded pseudo-elements alone do not provide a visible target. */
 @media (max-width: 900px) {
   .followButton--sm { min-height: 44px; }
-  .reactionChip { height: 44px; border-radius: 22px; }
+  /* Keep the required 44px touch target without visually inflating the
+     reaction pill beyond its compact 30px desktop geometry. */
+  .reactionChip {
+    position: relative;
+    height: 44px;
+    border-radius: 22px;
+    background: transparent;
+  }
+  .reactionChip::before {
+    content: "";
+    position: absolute;
+    inset: 7px 0;
+    z-index: 0;
+    border-radius: 15px;
+    background: var(--color-surface-subtle);
+    transition: background var(--motion-micro) var(--ease-standard);
+  }
+  .reactionChip:hover,
+  .reactionChip--mine { background: transparent; }
+  .reactionChip:hover::before,
+  .reactionChip--mine::before { background: var(--color-surface-inset); }
+  .reactionChip > * { position: relative; z-index: 1; }
   .reactionAdd { width: 44px; height: 44px; border-radius: 22px; }
   .feedCopyButton { min-height: 44px; }
+  .feedShareMenu--header {
+    /* The transparent half of the 44px hit target may extend into the card's
+       trailing padding so the 20px share glyph aligns with the content edge. */
+    margin-right: -12px;
+  }
   .feedShareMenu--header .sharePageTrigger { width: 44px; height: 44px; }
 }
 .reactionPicker {
@@ -12058,10 +12186,17 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__avatar { width: 56px; height: 56px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: linear-gradient(135deg,#ff7a3c,#ff4f8b); color: #fff; font-family: var(--font-brand); font-size: 22px; font-weight: 500; }
 .portfolioViewer__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .portfolioViewer__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 30px; color: var(--color-text-primary); }
+.portfolioViewer__identityLine { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Steradian", var(--font-brand); font-size: 24px; line-height: 30px; letter-spacing: -.02em; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .portfolioViewer__counts { display: flex; align-items: center; gap: 10px; }
+.portfolioViewer__xLink { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); color: var(--color-text-primary); }
+.portfolioViewer__xLink:focus-visible { outline: 2px solid var(--color-border-strong); outline-offset: 2px; }
+.portfolioViewer__xLink img { width: 32px; height: 32px; display: block; opacity: .72; transition: opacity var(--motion-micro) var(--ease-standard); }
+.portfolioViewer__xLink:hover img,
+.portfolioViewer__xLink:focus-visible img { opacity: 1; }
+.portfolioViewer__xLink:active img { opacity: .84; }
 .portfolioViewer__social .followButton { margin-left: 8px; }
 .portfolioViewer__summary { display: none; }
 .portfolioViewer--panelOpen .portfolioViewer__bar { visibility: hidden; }
@@ -12108,7 +12243,8 @@ h1, h2, h3, p { margin: 0; }
 .socialConnections__tabs button { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-tertiary); font: 600 14px/20px var(--font-ui); cursor: pointer; }
 .socialConnections__tabs button[aria-selected="true"] { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .socialConnections__tabs span { color: inherit; font-weight: 400; }
-.socialConnections__list { min-height: 0; flex: 1 1 220px; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; padding-bottom: 12px; }
+.socialConnections__panel { min-height: 0; flex: 1 1 220px; display: flex; flex-direction: column; }
+.socialConnections__list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; padding-bottom: 12px; }
 .socialConnections__row { min-height: 68px; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--divider); }
 .socialConnections__row:last-child { border-bottom: 0; }
 .socialConnections__person { min-width: 0; flex: 1; padding: 0; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
@@ -12137,9 +12273,12 @@ h1, h2, h3, p { margin: 0; }
      collapse the redundant social-action row. It is restored as the viewer
      scrolls back to the profile header. */
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
-  .portfolioViewer__who { width: 100%; min-width: 0; }
-  .portfolioViewer__id { flex: 1; }
-  .portfolioViewer__social { width: 100%; min-width: 0; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .portfolioViewer__who { width: 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .portfolioViewer__id { width: 100%; flex: none; }
+  .portfolioViewer__identityLine { min-height: 0; }
+  .portfolioViewer__identityLine--linked { min-height: 44px; }
+  .portfolioViewer__id strong { font-size: 20px; line-height: 26px; }
+  .portfolioViewer__social { width: 100%; min-width: 0; margin: 4px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */
   .portfolioViewer__counts { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .portfolioViewer__stat { width: auto; min-width: 0; align-items: flex-start; text-align: left; }
@@ -12966,56 +13105,6 @@ h1, h2, h3, p { margin: 0; }
     backdrop-filter: none;
     border-bottom-color: transparent;
   }
-  .eventSectionTabs__inner { display: flex; align-items: stretch; width: 100%; }
-  .eventSectionTab {
-    position: relative;
-    flex: 1 1 0;
-    /* Equal split while every label fits its share, which is the three-tab
-       norm. My entries is the one label long enough to exceed a quarter of a
-       375px row, so it floors at its own width and the short tabs give up the
-       difference rather than letting it spill over Info. */
-    min-width: fit-content;
-    min-height: var(--tab-section-mobile-height);
-    padding: 12px 4px;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--tab-label-font-size);
-    line-height: var(--tab-label-line-height);
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color var(--motion-tab) var(--ease-standard);
-  }
-  .eventSectionTab--active { color: var(--color-text-primary); font-weight: 600; }
-  /* Same pill as the slip launcher carries: a count on a tab means the same
-     thing there as it does here. Tabular figures so 2 and 3 hold one width. */
-  .eventSectionTab__count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    margin-left: 6px;
-    padding: 0 5px;
-    border-radius: var(--radius-control-pill);
-    background: var(--color-action-secondary-bg);
-    color: var(--color-text-inverse);
-    font-size: 10px;
-    line-height: 14px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    vertical-align: middle;
-  }
-  .eventSectionTab--active::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: var(--tab-section-indicator-height);
-    border-radius: 1px;
-    background: var(--color-action-secondary-bg);
-  }
-
   /* Earnings mentions and Culture use the same compact event-section model as
      sports on phones. Their header and chart scroll normally, so this row pins
      directly beneath the global nav rather than reserving a scoreboard lane. */

@@ -6,7 +6,7 @@
 <title>Longshot • Portfolio Prototype</title>
 <script>
 const embeddedPortfolioParams=new URLSearchParams(location.search);
-const portfolioDemoPhase=Number(embeddedPortfolioParams.get('phase')||'17');
+const portfolioDemoPhase=Number(embeddedPortfolioParams.get('phase')||'19');
 if(embeddedPortfolioParams.has('embed'))document.documentElement.classList.add('embed');
 if(embeddedPortfolioParams.has('socialHeader'))document.documentElement.classList.add('social-header-external');
 if(embeddedPortfolioParams.has('externalSummary'))document.documentElement.classList.add('summary-external');
@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
+@font-face{font-family:"Steradian";src:url("/assets/fonts/Steradian-Md.otf") format("opentype");font-weight:500 600;font-style:normal;font-display:swap}
 [data-phase-hidden="true"]{display:none!important}
 /* UI icons use canonical exports from the Longshot Icon Library.
    Data visualizations remain native SVG because their paths represent live values, not icon artwork. */
@@ -80,6 +81,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   --tab-track-inset:4px; --tab-track-gap:4px; --tab-track-border:1px solid var(--border-subtle);
   --tab-segmented-height:36px; --tab-segmented-mobile-height:44px;
   --tab-label-size:14px; --tab-label-line-height:20px; --tab-label-weight:600;
+  --motion-tab:200ms;
   /* canonical type sizes; individual roles own weight and line-height */
   --type-default-xs-size:12px; --type-default-sm-size:14px; --type-default-md-size:16px;
   --page-max:1760px;
@@ -281,6 +283,7 @@ body.nav-collapsed .hamburger{display:flex}
 .profile-settings-link{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .profile-settings-link:hover .t-heading-sm{text-decoration:underline;text-decoration-color:var(--text-tertiary);text-underline-offset:4px}
 .profile-settings-link:focus-visible{outline:2px solid var(--brand-accent);outline-offset:4px;border-radius:var(--r-sm)}
+.profile .t-heading-sm{font-family:"Steradian",Inter,sans-serif;letter-spacing:-.02em}
 .profile .pic{width:56px;height:56px;overflow:hidden;border-radius:var(--r-pill);background:linear-gradient(135deg,#ff7a3c,#ff4f8b);
   display:grid;place-items:center;font-weight:500;font-size:22px;color:#fff}
 .profile .pic img{width:100%;height:100%;display:block;object-fit:cover}
@@ -314,10 +317,11 @@ html.social-header-external .profile{display:none}
 .sp-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface-overlay);border-radius:12px;
   padding:4px;min-width:160px;z-index:40;display:none;box-shadow:0 8px 32px rgba(0,0,0,.45)}
 .sp-menu.open{display:block}
-.sp-menu button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:8px;
+.sp-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;padding:10px 14px;border-radius:8px;
   font:400 14px/20px Inter;color:var(--text-primary)}
 .sp-menu button:hover{background:var(--surface-subtle)}
 .sp-menu button.on{font-weight:600}
+.sp-menu-check{display:none;width:20px;height:20px;flex:none}
 .sp-range:hover{background:var(--surface-subtle)}
 .sp-range-scrim{display:none}
 .sp-chart{display:flex;flex-direction:column}
@@ -354,7 +358,7 @@ html.social-header-external .profile{display:none}
 @keyframes progressLiveBlink{0%,100%{opacity:.42}50%{opacity:.82}}
 .cards.panel-anim{animation:tabPanelIn .2s cubic-bezier(.4,0,.2,1)}
 @media (prefers-reduced-motion: reduce){
-  .tab-underline,.nav-panel,.nav-dd-menu{transition:none}
+  .tab-underline,.catbar::before,.nav-panel,.nav-dd-menu{transition:none}
   .cards.panel-anim{animation:none}
   .panel{transition:none} .scrim{transition:none} .nav-drawer.open{animation:none}
   .state.live::after{animation:none}
@@ -364,15 +368,20 @@ html.social-header-external .profile{display:none}
   .streak-progress .spdot.next{animation:none}
 }
 /* Category filters use the canonical Foundation segmented-control pattern. */
-.catbar{width:360px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+.catbar{position:relative;width:360px;margin-left:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   gap:var(--tab-track-gap);align-items:center;padding:var(--tab-track-inset);
   border:var(--tab-track-border);border-radius:var(--r-pill)}
-.catpill{min-width:0;height:var(--tab-segmented-height);padding:0 16px;border-radius:var(--r-pill);
+.catbar::before{content:"";position:absolute;z-index:0;top:var(--tab-track-inset);bottom:var(--tab-track-inset);left:var(--tab-track-inset);
+  width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - var(--tab-track-gap) - var(--tab-track-gap)) / 3);border-radius:var(--r-pill);
+  background:var(--surface-overlay);transition:transform var(--motion-tab) cubic-bezier(.4,0,.2,1)}
+.catbar[data-cat-index="1"]::before{transform:translateX(calc(100% + var(--tab-track-gap)))}
+.catbar[data-cat-index="2"]::before{transform:translateX(calc(200% + var(--tab-track-gap) + var(--tab-track-gap)))}
+.catpill{position:relative;z-index:1;min-width:0;height:var(--tab-segmented-height);padding:0 16px;border-radius:var(--r-pill);
   font:var(--tab-label-weight) var(--tab-label-size)/var(--tab-label-line-height) Inter;
   background:transparent;color:var(--text-tertiary);display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  transition:background .15s ease,color .15s ease}
+  transition:color var(--motion-tab) cubic-bezier(.4,0,.2,1)}
 .catpill:hover{background:var(--surface-subtle);color:var(--text-primary)}
-.catpill.on{background:var(--surface-overlay);color:var(--text-primary)}
+.catpill.on,.catpill.on:hover{background:transparent;color:var(--text-primary)}
 .catpill .cnt{color:var(--text-secondary);font:600 14px/20px Inter;white-space:pre}
 .catpill.on .cnt{color:inherit}   /* count matches label color on the selected pill */
 .card.cat-hidden{display:none!important}
@@ -1324,6 +1333,9 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .mobile-summary.panel-anim{animation:tabPanelIn .2s cubic-bezier(.4,0,.2,1)}
   .main-grid,.left-col,.mobile-summary,.mobile-summary .sum-perf,.sp-head,.sp-chart,.sp-stats{min-width:0;max-width:100%}
   .mobile-summary .sum-perf{padding:12px;gap:12px}
+  /* Record is already a first-class tab destination on mobile, so its content
+     sits directly in the tab panel instead of nesting one more rounded card. */
+  .mobile-summary.record-active .sum-perf{padding:0;background:transparent;border-radius:0}
   .mobile-summary .sp-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
   .mobile-summary .sp-range{min-width:0;max-width:100%;padding-left:14px;padding-right:14px}
   .mobile-summary .sum-chart{height:72px}
@@ -1340,7 +1352,8 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     padding:12px 16px max(20px,env(safe-area-inset-bottom));background:var(--surface-overlay);
     box-shadow:0 -12px 36px rgba(0,0,0,.42)}
   .sp-menu.open::before{content:"";display:block;width:40px;height:4px;margin:0 auto 12px;border-radius:999px;background:var(--text-tile-label)}
-  .sp-menu button{min-height:48px;padding:12px 14px;border-radius:12px;font-size:16px;line-height:24px}
+  .sp-menu button{min-height:56px;padding:12px 14px;border-radius:12px;font-size:16px;line-height:24px}
+  .sp-menu button.on .sp-menu-check{display:block}
   /* ---- mobile card reflow (Figma Mobile Portfolio, node 4002:3471) ----
      header, then body, then a spread metric row, then a full-width CTA.
      display:contents lifts .fid/.fmeta into the .fcard flex column so we can order them. */
@@ -1463,21 +1476,30 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   /* legs stack so the chart/price/% don't get clipped */
   .leg{flex-wrap:wrap;gap:4px 10px} .leg .lt{min-width:88px}
   .leg .lr{width:100%;margin-left:0;grid-template-columns:repeat(4,auto);justify-content:end;gap:10px;margin-top:2px}
-  /* mobile tabs per Figma frame 4002:3433: gutter-inset bar, halves touch, 16px labels,
-     2px underline on the active half, full-bleed baseline divider under the whole block */
+  /* Mobile underline tabs use the shared compact visual treatment: equal-width
+     columns, 14px labels in a 44px target, a 2px active underline, and one
+     full-width baseline. The target supplies the safe area instead of visible
+     padding that makes the row look oversized. */
   /* Stays sticky on a phone. It was switched to position:relative here, so the
      tab row and the category pills scrolled away and you had to come back up the
      list to change what you were looking at. top:0 rather than the desktop 80px
      because the nav is hidden in the embed, and no bottom padding — the pills
      inside it already carry their own margin. */
-  .tabrow{flex-wrap:wrap;border-bottom:none;padding-top:8px;padding-bottom:0;margin-bottom:0}
+  .tabrow{flex-wrap:wrap;border-bottom:none;padding-top:0;padding-bottom:0;margin-bottom:0}
   .tabs{width:100%;gap:0}
-  .tab{flex:1;justify-content:center;font:400 16px/24px Inter;padding:0 0 9px;margin-bottom:0}
+  .tab{min-width:0;min-height:44px;flex:1 1 0;justify-content:center;font:400 14px/20px Inter;padding:0;margin-bottom:0}
   .tab.active{font-weight:600}
   .tab-underline{height:2px;bottom:0}
   /* Same segmented-control contract on mobile; only the segment height grows
      to preserve the 44px touch target. */
-  .catbar{width:100%;margin:12px 0 16px;gap:var(--tab-track-gap);border:var(--tab-track-border);padding:var(--tab-track-inset)}
+  .catbar{width:100%;margin:12px 0 16px;gap:var(--tab-track-gap);border:var(--tab-track-border);padding:var(--tab-track-inset);
+    grid-template-columns:96px repeat(2,minmax(0,1fr))}
+  .catbar::before{width:96px;transform:none;
+    transition:left var(--motion-tab) cubic-bezier(.4,0,.2,1),width var(--motion-tab) cubic-bezier(.4,0,.2,1)}
+  .catbar[data-cat-index="1"]::before{left:calc(var(--tab-track-inset) + 96px + var(--tab-track-gap));
+    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 96px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
+  .catbar[data-cat-index="2"]::before{left:calc(50% + 48px + var(--tab-track-gap));
+    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 96px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
   .catpill{height:var(--tab-segmented-mobile-height)}
   .mp-actions{flex-direction:column}
   .mp-actions .btn{width:100%}
@@ -1636,11 +1658,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="sp-head">
         <div><span class="k">Profit / Loss</span><span class="v">+$972.37</span></div>
         <button class="btn btn-lg sp-range js-range" onclick="toggleRangeMenu(this)"><span class="js-range-label">Last 7 days</span> <img class="ic" src="assets/figma/caret-down.svg" alt="" /></button>
-         <div class="sp-menu js-range-menu">
-           <button onclick="setPnlRange(this,'Last 24 hours')">Last 24 hours</button>
-           <button class="on" onclick="setPnlRange(this,'Last 7 days')">Last 7 days</button>
-           <button onclick="setPnlRange(this,'Last 30 days')">Last 30 days</button>
-           <button onclick="setPnlRange(this,'All time')">All time</button>
+         <div class="sp-menu js-range-menu" role="radiogroup" aria-label="Performance range">
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 24 hours')"><span>Last 24 hours</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button class="on" role="radio" aria-checked="true" onclick="setPnlRange(this,'Last 7 days')"><span>Last 7 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 30 days')"><span>Last 30 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'All time')"><span>All time</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
          </div>
          <button class="sp-range-scrim js-range-scrim" aria-label="Close date range menu" onclick="closeRangeMenus()"></button>
       </div>
@@ -1669,7 +1691,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
       <div class="tab tab-record" id="tab-record" onclick="showTab('record')">Record</div>
       <span class="tab-underline" id="tabUnderline"></span>
     </div>
-    <div class="catbar" id="catbar" role="tablist" aria-label="Portfolio category">
+    <div class="catbar" id="catbar" role="tablist" aria-label="Portfolio category" data-cat-index="0">
       <button class="catpill on" role="tab" aria-selected="true" data-cat="all" onclick="setCat('all')">All</button>
       <button class="catpill" role="tab" aria-selected="false" data-cat="contest" onclick="setCat('contest')">Contests<span class="cnt js-catcount" data-for="contest"></span></button>
       <button class="catpill" role="tab" aria-selected="false" data-cat="market" onclick="setCat('market')">Markets<span class="cnt js-catcount" data-for="market"></span></button>
@@ -2252,7 +2274,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- NBA game total • single game prop -->
-    <div class="card fcard" data-cat="market" data-priority="2" data-panel="nba-total-single" data-min-phase="14">
+    <div class="card fcard" data-cat="market" data-priority="2" data-panel="nba-total-single" data-min-phase="15">
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #007a33 0 50%, #007ac1 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-BasketballFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
@@ -2270,7 +2292,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- NHL spread • single game prop -->
-    <div class="card fcard" data-cat="market" data-priority="2" data-panel="nhl-spread-single" data-min-phase="13">
+    <div class="card fcard" data-cat="market" data-priority="2" data-panel="nhl-spread-single" data-min-phase="14">
       <div class="fhead">
         <div class="fid">
           <span class="pv-teamtile topicimg" style="width:40px;height:40px;background:linear-gradient(135deg, #00205b 0 50%, #0038a8 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-HockeyFill.svg?v=20260805-3');width:23px;height:23px;color:#fff" aria-hidden="true"></span></span>
@@ -3098,7 +3120,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
     </div>
 
     <!-- Sports same-game parlay • settled win -->
-    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-bos-okc-won" data-min-phase="14">
+    <div class="card rrow portfolioComboCard" data-cat="market" data-panel="sgp-bos-okc-won" data-min-phase="15">
       <div class="fid">
         <span class="pv-teamtile topicimg badge48" style="width:48px;height:48px;background:linear-gradient(135deg, #007a33 0 50%, #007ac1 50% 100%)"><span class="iconAsset" style="--icon-src:url('/assets/icons/longshot-icon-BasketballFill.svg?v=20260805-3');width:28px;height:28px;color:#fff" aria-hidden="true"></span></span>
         <div><div class="ft">Celtics @ Thunder Combo</div><div class="fs">Jun 8</div></div>
@@ -3573,11 +3595,11 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
        <div class="sp-head">
          <div><span class="k">Profit / Loss</span><span class="v">+$972.37</span></div>
          <button class="btn btn-lg sp-range js-range" onclick="toggleRangeMenu(this)"><span class="js-range-label">Last 7 days</span> <img class="ic" src="assets/figma/caret-down.svg" alt="" /></button>
-         <div class="sp-menu js-range-menu">
-           <button onclick="setPnlRange(this,'Last 24 hours')">Last 24 hours</button>
-           <button class="on" onclick="setPnlRange(this,'Last 7 days')">Last 7 days</button>
-           <button onclick="setPnlRange(this,'Last 30 days')">Last 30 days</button>
-           <button onclick="setPnlRange(this,'All time')">All time</button>
+         <div class="sp-menu js-range-menu" role="radiogroup" aria-label="Performance range">
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 24 hours')"><span>Last 24 hours</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button class="on" role="radio" aria-checked="true" onclick="setPnlRange(this,'Last 7 days')"><span>Last 7 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'Last 30 days')"><span>Last 30 days</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
+           <button role="radio" aria-checked="false" onclick="setPnlRange(this,'All time')"><span>All time</span><img class="sp-menu-check" src="/assets/icons/longshot-icon-Check.svg" alt="" /></button>
          </div>
          <button class="sp-range-scrim js-range-scrim" aria-label="Close date range menu" onclick="closeRangeMenus()"></button>
        </div>
@@ -3898,6 +3920,8 @@ function setStreakVariant(v){
 }
 function setCat(cat){
   currentCat=cat;
+  const catbar=document.getElementById('catbar');
+  if(catbar) catbar.dataset.catIndex=String(Math.max(0,['all','contest','market'].indexOf(cat)));
   document.querySelectorAll('.catpill').forEach(p=>{
     const selected=p.dataset.cat===cat;
     p.classList.toggle('on',selected);
@@ -5896,7 +5920,11 @@ function setPnlRange(item,label){
     panel.querySelector('.js-range-label').textContent=label;
     panel.querySelector('.sp-head .v').textContent=r.v;
     const pl=panel.querySelector('.sum-chart polyline'); if(pl)pl.setAttribute('points',r.pts);
-    panel.querySelectorAll('.js-range-menu button').forEach(b=>b.classList.toggle('on',b.textContent===label));
+    panel.querySelectorAll('.js-range-menu button').forEach(b=>{
+      const selected=b.textContent.trim()===label;
+      b.classList.toggle('on',selected);
+      b.setAttribute('aria-checked',String(selected));
+    });
   });
   closeRangeMenus();
 }

@@ -5,11 +5,11 @@
   "sources": {
     "docs/component-state-manifest.md": {
       "selection": "portfolio-blocks",
-      "sha256": "8685a18de1b7cbc572526d31543a2f64f68b07bdd6bb1a79cf6d93c88ec1a33a"
+      "sha256": "1a19ce7ad6d9665d09ee6af8db8f44a21ca473fc895bf475daae4e1aa15f2c2a"
     },
     "docs/handoff/acceptance-and-handoff.md": {
       "selection": "portfolio-blocks",
-      "sha256": "99f7816a1a85d23c0e29b4253cf0857f5dab156a08b28dc21bfc1a77100f9b59"
+      "sha256": "9d00d44d8d554763c65e0deffc45cece06a1a50e73fbb83538c4f517b183f6b1"
     },
     "docs/handoff/accessibility-verification.md": {
       "selection": "portfolio-blocks",
@@ -17,15 +17,15 @@
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
-      "sha256": "4c05a0e34a93877675c73688db77f5640cc6473bd58445ed4a009593e5619705"
+      "sha256": "9873e5f1e2766847203aea10d88885e94ca1445e6ee676afc12ee038ee94d5db"
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
-      "sha256": "f87a2ffb6c3c7113acdad5b8e1172bc7d1d69d3c4e0f0cfb89f9b4d53652a36a"
+      "sha256": "cb39ee0455171e6a1d8ea23ae8a4cdf808cafa57dec6dd4ba0db1e3c93a16c03"
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "10c6ee5e5935bf7c46fee59892928f2f8c674e68943e82ae5f8c2c3f7aa32bd5"
+      "sha256": "a1ed1bb0902cefbe01783f234f6ea687ad9d795cebf18a4c1b5c26ed0180226f"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
@@ -41,11 +41,11 @@
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "b1f814fd601ac92abdffacf1fc276f0fcd8af3c8c5c45c88cd2ce62707c27778"
+      "sha256": "33c705748356cac8d5e1208fa612de476cc13c3f464d2a4254da48d4097aca09"
     },
     "docs/handoff/scope-and-sequencing.md": {
       "selection": "portfolio-blocks",
-      "sha256": "69b1c3cd51fda57433b8bb26ef969b6331f02b20765bcd79149a7dd5415ba609"
+      "sha256": "d07abbb2af756c836b3ac93c39840b3390c79c15e254c48cad4fdd19a77f8b78"
     },
     "docs/handoff/scoreboard-scenarios.md": {
       "selection": "portfolio-blocks",
@@ -57,7 +57,7 @@
     },
     "docs/handoff/visual-regression-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "b9fe4cf7c2122c553470749c743daf15a4ddf349ba968add36eb35e5670b21cd"
+      "sha256": "0264f489e7baaf314e1f5f418e05b1d5e0468589f17cf70f04bd70a16d42f1b7"
     }
   }
 }

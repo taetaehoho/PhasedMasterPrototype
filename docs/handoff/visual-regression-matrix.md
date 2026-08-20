@@ -22,7 +22,7 @@ Use a stable viewport height, deterministic fixture time, reduced motion, loaded
 
 ## Route coverage
 
-Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–16 capture both `section=components` and `section=context` at the Desktop, Responsive, and Mobile viewports. Phase 18 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory. Wide desktop is targeted shell coverage rather than a fourth full phase matrix: capture the latest cumulative Home and Contests routes plus one representative dense Markets/detail route.
+Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–17 capture both `section=components` and `section=context` at the Desktop, Responsive, and Mobile viewports. Phase 19 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory. Wide desktop is targeted shell coverage rather than a fourth full phase matrix: capture the latest cumulative Home and Contests routes plus one representative dense Markets/detail route.
 
 At minimum, every phase includes:
 
@@ -107,7 +107,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 ### Following profiles & Community picks — Phase 10
 
 - Capture Community Picks at 1440px, 768px, and 390px before and after its deterministic refresh. Each state contains one eligible Sports, Crypto, Mentions, and Culture entry; refresh replacement must not duplicate a visible domain.
-- At every width, capture both Follow and Following controls, profile opening, copy-to-slip, reactions, and `+N more` disclosure. Community card controls expose 44px visible touch targets at 768px and 390px; reduced-motion refresh remains static.
+- At 1440px and 768px, capture both Follow and Following card controls. At 390px confirm the card omits the Follow control, identity opens the public profile, and the profile exposes the same relationship state. At every width capture profile opening, copy-to-slip, reactions, and `+N more` disclosure. Visible Community controls expose 44px touch targets at 768px and 390px; reduced-motion refresh remains static.
 - Capture a public profile reached from Community Picks at all three widths. Follower and following counts, follow state, and entries match the selected identity; no unlaunched league inventory appears before its phase.
 
 ### Search
@@ -115,7 +115,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture Phase 11 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
 - Confirm ordinary rows have no trailing entity-kind labels. Capture Basketball Daily Roster with the basketball glyph and concise `Open • Tonight’s five-player slate` metadata.
 - Capture the Phase 11 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
-- Capture Phase 15 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
+- Capture Phase 16 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
 - Capture both generated coverage audits with their summary, filters, complete ledger, explicit exclusion treatment, and horizontal table containment at 768px and 390px.
 
 ### Scoreboards and live surfaces
@@ -141,7 +141,13 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Verify identical rank, domain mix, assets, copy, and destination identity across all three surfaces; only the Search row layout may adapt.
 - Verify Sports, Crypto, Mentions, and Culture coverage; exclude stale, settled, unavailable, and duplicate destinations.
 
-### Your updates — Phase 17
+### Culture and Mentions activity — Phase 13
+
+- Capture one Culture and one Mention detail at 1440px, 768px, and 390px with the shared Activity / Chat panel. Capture Activity as the default and Chat after switching tabs.
+- Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.
+- Confirm phases before 13 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
+
+### Your updates — Phase 18
 
 - Capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at 1440px, 768px, and 390px. The contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list, including an active Streaks action, an adverse live delta, and an ordinary settled loss.
 - Capture every In Context feed: Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change. Freeze dynamic time, rank, price, probability, and countdown evidence at the registry values.
