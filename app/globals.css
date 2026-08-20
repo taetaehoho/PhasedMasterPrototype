@@ -9828,7 +9828,7 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard:hover { background: var(--color-surface-overlay); }
 .yourUpdateTickerCard:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 4px; }
 .yourUpdateTickerCard__live { width: 10px; height: 10px; display: grid; place-items: center; }
-.yourUpdateTickerCard__live i { width: 8px; height: 8px; display: block; border-radius: 50%; background: var(--color-market-up-content); animation: your-update-live-pulse 1.4s var(--ease-standard) infinite; }
+.yourUpdateTickerCard__live i { width: 8px; height: 8px; display: block; border-radius: 50%; background: var(--color-live-content); animation: your-update-live-pulse 1.4s var(--ease-standard) infinite; }
 .yourUpdateTickerCard__copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .yourUpdateTickerCard__copy strong { overflow: hidden; font-family: var(--font-brand); font-size: 18px; font-weight: 500; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; }
 .yourUpdateTickerCard__copy small,
@@ -9840,10 +9840,15 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard__delta b { font-family: var(--font-brand); font-size: 16px; font-weight: 500; }
 .yourUpdateTickerCard__delta > i { color: var(--color-text-tertiary); font-style: normal; }
 .yourUpdateTickerCard__delta em { margin-left: 4px; color: var(--color-text-secondary); font-size: 12px; font-style: normal; font-weight: 600; }
-.yourUpdateTickerCard__ticker { display: inline-block; animation: your-update-ticker-roll 320ms var(--ease-standard) both; }
+.yourUpdateTickerCard__ticker { display: inline-block; animation: your-update-ticker-roll 3.2s var(--ease-standard) infinite; }
 .yourUpdateTickerCard > .libraryIcon { width: 18px; height: 18px; }
 @keyframes your-update-live-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.72); } }
-@keyframes your-update-ticker-roll { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes your-update-ticker-roll {
+  0%, 78%, 100% { opacity: 1; transform: translateY(0); }
+  84% { opacity: 0; transform: translateY(-7px); }
+  85% { opacity: 0; transform: translateY(7px); }
+  92% { opacity: 1; transform: translateY(0); }
+}
 @media (prefers-reduced-motion: reduce) {
   .yourUpdateTickerCard__live i,
   .yourUpdateTickerCard__ticker { animation: none; }

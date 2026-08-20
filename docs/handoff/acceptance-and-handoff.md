@@ -406,7 +406,7 @@ broadcasts move to Phase 4.
 
 - The section appears first on Home only for eligible owned live Sports, Mentions, or Culture markets.
 - The section is completely absent when no eligible market exists or the user is logged out.
-- The compact ticker defaults to one highest-priority live-market card and renders no more than two. Its live dot and value change animate unless reduced motion is requested; no live-status chip or pill is shown.
+- The compact ticker defaults to one highest-priority live-market card and renders no more than two. Its design-system red live dot pulses and its current value rolls on a repeating ticker cadence unless reduced motion is requested; no live-status chip or pill is shown. The shared top navigation remains visible on Home.
 
 ### Your updates fast follow — Phase 12
 
