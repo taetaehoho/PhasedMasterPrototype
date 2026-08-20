@@ -12229,7 +12229,7 @@ h1, h2, h3, p { margin: 0; }
 .portfolioViewer__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .portfolioViewer__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .portfolioViewer__identityLine { min-width: 0; display: flex; align-items: center; gap: 6px; }
-.portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Steradian", var(--font-brand); font-size: 24px; line-height: 30px; letter-spacing: -.02em; color: var(--color-text-primary); }
+.portfolioViewer__id strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: "Steradian", var(--font-brand); font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -.02em; color: var(--color-text-primary); }
 .portfolioViewer__id small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .portfolioViewer__social { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .portfolioViewer__counts { display: flex; align-items: center; gap: 10px; }
