@@ -267,6 +267,10 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 17, name: "Popular players", summary: "Home and the Markets lobby add Popular players and On a hot streak sections across the open slate.", status: "WIP" },
   { id: 18, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
   { id: 19, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks are represented.", status: "WIP" },
+  // The appendix is not a build step. It records screens that already ship in
+  // production but have no current representation in the prototype, so it is
+  // excluded from FINAL_DEMO_PHASE and from every cumulative gate below.
+  { id: 20, name: "Appendix (production reference)", summary: "Screens that already ship in production and have no up-to-date prototype representation, recorded as-is for comparison. Not cumulative and not a proposal.", status: "Complete" },
 ];
 
 function readComponentReviewLocation() {
@@ -544,7 +548,11 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
   },
 };
 
-const FINAL_DEMO_PHASE = DEMO_PHASES.at(-1)?.id ?? 19;
+const APPENDIX_DEMO_PHASE = 20;
+// Every cumulative gate reads FINAL_DEMO_PHASE as "everything launched", so the
+// appendix must not become the last phase; it is filtered out here rather than
+// hard-coded so a future Phase 20 still moves the boundary.
+const FINAL_DEMO_PHASE = DEMO_PHASES.filter((item) => item.id !== APPENDIX_DEMO_PHASE).at(-1)?.id ?? 19;
 
 function TopicIcon({ topic }: { topic: string }) {
   const normalizedTopic = topic.toLowerCase();
@@ -4496,7 +4504,7 @@ export default function Home() {
   };
 
   const selectDemoPhase = (phaseId: number) => {
-    const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(FINAL_DEMO_PHASE, phaseId));
+    const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(APPENDIX_DEMO_PHASE, phaseId));
     setDemoPhase(nextPhase);
     setDemoSection(nextPhase === 0 ? "components" : "context");
     if (nextPhase >= 18) setYourUpdatesFeed("mixed");
@@ -4611,7 +4619,7 @@ export default function Home() {
   // Phase 0 foundations and every n.a component catalog review system material
   // in isolation, so the product nav stays out of frame; the demo controls
   // remain the way back to the in-context views.
-  const isComponentCatalogView = demoPhase === 0 || (demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE);
+  const isComponentCatalogView = demoPhase === 0 || demoPhase === APPENDIX_DEMO_PHASE || (demoSection === "components" && demoPhase <= FINAL_DEMO_PHASE);
 
   // The server has no access to the review URL. Hold the product tree until
   // the browser resolves it so a phase link never briefly renders Phase 19.
@@ -4779,8 +4787,10 @@ export default function Home() {
         </nav>
       )}
 
-      <main className={activePage === "Home" ? "page homePage" : activePage === "Contests" ? "page contestsPage" : activePage === "Portfolio" ? "portfolioPage" : activePage === "Leaderboard" ? "leaderboardPage" : activePage === "Settings" ? "page settingsPage" : activePage === "Transaction history" ? "page transactionHistoryPage" : "page lobbyPage"}>
-        {demoPhase === 0 ? (
+      <main className={demoPhase === APPENDIX_DEMO_PHASE ? "page appendixPage" : activePage === "Home" ? "page homePage" : activePage === "Contests" ? "page contestsPage" : activePage === "Portfolio" ? "portfolioPage" : activePage === "Leaderboard" ? "leaderboardPage" : activePage === "Settings" ? "page settingsPage" : activePage === "Transaction history" ? "page transactionHistoryPage" : "page lobbyPage"}>
+        {demoPhase === APPENDIX_DEMO_PHASE ? (
+          <AppendixSpecimen key="appendix" />
+        ) : demoPhase === 0 ? (
           demoSection === "slips" ? (
             <SharedSlipScenarioDocumentation key="slips-foundations" phase={demoPhase} />
           ) : demoSection === "portfolio" ? (
@@ -5025,7 +5035,7 @@ export default function Home() {
 
       {portfolioConnections && <SocialConnectionsDialog profile={portfolioConnections.profile} initialTab={portfolioConnections.tab} following={following} isSelf={portfolioConnections.isSelf} onClose={() => setPortfolioConnections(null)} onToggleFollow={toggleFollow} onOpenProfile={openProfile} />}
 
-      {demoPhase >= 1 && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
+      {demoPhase >= 1 && demoPhase !== APPENDIX_DEMO_PHASE && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
 
       {slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
         <aside className="desktopEntryDrawer" aria-label="Slip">
@@ -12991,6 +13001,227 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
       </div>
     </aside>
   );
+}
+
+/* ---------------------------------------------------------------------------
+   Appendix — current production reference
+   ---------------------------------------------------------------------------
+   The appendix sits outside the cumulative phase order. It records screens that
+   already ship in production but have no up-to-date representation in the
+   prototype, so a reviewer can compare a proposal against what is live without
+   leaving the prototype. Nothing here is a proposal, and nothing here is
+   cumulative: appendix material never appears inside Phases 0-19.
+
+   The contest detail page is the first entry. Production values are reproduced
+   literally rather than remapped onto the denser Phase 1 contest system, so the
+   record stays accurate as the prototype's own contest surfaces move on. The
+   surface is a static specimen: controls render every visual state but do not
+   respond, because the appendix documents a page rather than proposing an
+   interaction. */
+
+type AppendixContestPanel = "Prize payout" | "Leaderboard" | "Chat";
+
+const APPENDIX_CONTEST_SELECTIONS = [
+  "Gaming",
+  "H20",
+  "Tariff",
+  "Omniverse",
+  "Automation",
+  "Self Driving",
+  "TSMC",
+  "Humanoid",
+  "Dividend (2+ times)",
+  "Domestic",
+  "Talent",
+  "Cosmos",
+] as const;
+
+/* Production renders one trophy mark three times, tinted gold, silver, and
+   bronze — not three different medal glyphs, and not emoji. */
+const APPENDIX_CONTEST_PAYOUTS = [
+  { place: "1st place", amount: "$15.00", rank: "gold" },
+  { place: "2nd place", amount: "$9.00", rank: "silver" },
+  { place: "3rd place", amount: "$6.00", rank: "bronze" },
+];
+
+const APPENDIX_CONTEST_TIMELINE = [
+  { step: "1", title: "Entry open", body: ["Submit your entry before submissions close."], current: true },
+  { step: "2", title: "Live", body: ["Scheduled to start Wednesday, August 26 at 5pm EDT."], current: false },
+  { step: "3", title: "Settled", body: ["Contest window ends Wednesday, August 26 at 9pm EDT.", "Final rankings settled and prizes paid out."], current: false },
+];
+
+const APPENDIX_CONTEST_NAV = ["Home", "Contests", "Crypto", "Culture", "Portfolio", "Leaderboard", "Docs"];
+
+/* The production header, region banner, and Chat empty state are part of the
+   record: the banner is what disables the entry control, so removing it would
+   leave the "Restricted region" button unexplained. */
+function AppendixContestDetailSpecimen({ panel, onPanelChange }: { panel: AppendixContestPanel; onPanelChange: (panel: AppendixContestPanel) => void }) {
+  return (
+    <div className="appendixFrame" aria-label="Production contest detail page for the Nvidia earnings-call contest, captured 20 August 2026">
+      <div className="appendixFrame__banner">
+        <p>Longshot isn&apos;t available in your region. We restrict access from certain jurisdictions, including sanctioned locations. See our <u>Terms of Service</u> for details. If this seems wrong, refresh the page or <u>reach out to us</u>.</p>
+      </div>
+      <div className="appendixFrame__nav">
+        <div className="appendixFrame__navLeft">
+          <span className="appendixFrame__wordmark">longshot</span>
+          <div className="appendixFrame__navLinks">
+            {APPENDIX_CONTEST_NAV.map((label) => (
+              <span key={label} className={label === "Contests" ? "appendixFrame__navLink appendixFrame__navLink--active" : "appendixFrame__navLink"}>{label}</span>
+            ))}
+          </div>
+        </div>
+        <div className="appendixFrame__navRight">
+          <span className="appendixFrame__balance">$0.68</span>
+          <span className="appendixFrame__addFunds"><LibraryIcon name="Plus" />Add funds</span>
+          <span className="appendixFrame__avatar" />
+        </div>
+      </div>
+
+      <div className="appendixContest">
+        <span className="appendixContest__back"><LibraryIcon name="ArrowRight" rotate={180} />Back to all contests</span>
+
+        <div className="appendixContest__hero">
+          <span className="appendixContest__heroTile"><b>NVIDIA</b></span>
+          <div className="appendixContest__heroText">
+            <h3>What will Nvidia say during their next earnings call?</h3>
+            <p>Live on Aug 26 at 5pm ET</p>
+          </div>
+          <span className="appendixContest__share"><LibraryIcon name="ShareFat" /></span>
+        </div>
+
+        <div className="appendixContest__stats">
+          <div className="appendixContest__stat">
+            <strong>Entry open</strong>
+            <span><LibraryIcon name="ClockCountdown" />Submissions close in 6d 6h 56m</span>
+          </div>
+          <div className="appendixContest__stat">
+            <strong>$2</strong>
+            <span>Entry fee</span>
+          </div>
+          <div className="appendixContest__stat">
+            <strong className="appendixContest__poolValue">$30.00<sup>+</sup></strong>
+            <span>Prize pool</span>
+          </div>
+        </div>
+
+        <div className="appendixContest__grid">
+          <div className="appendixContest__column">
+            <section className="appendixCard appendixEntry">
+              <header className="appendixEntry__head">
+                <h4>Your entry</h4>
+                <span>0 of 12 picked</span>
+              </header>
+              <div className="appendixEntry__rows">
+                {APPENDIX_CONTEST_SELECTIONS.map((label) => (
+                  <div key={label} className="appendixEntry__row">
+                    <span className="appendixEntry__label">{label}</span>
+                    <div className="appendixEntry__choice">
+                      <span className="appendixEntry__side">Yes</span>
+                      <span className="appendixEntry__side">No</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="appendixEntry__tiebreaker">
+                <div>
+                  <span className="appendixEntry__tiebreakerTag"><LibraryIcon name="Scales" />Tiebreaker</span>
+                  <strong>How many times will the word &ldquo;cloud&rdquo; be said by anyone during the call?</strong>
+                </div>
+                <span className="appendixEntry__tiebreakerField">0</span>
+              </div>
+              <span className="appendixEntry__cta"><LibraryIcon name="GlobeHemisphereWest" />Restricted region</span>
+            </section>
+
+            <section className="appendixCard appendixRules">
+              <h4>Market rules</h4>
+              <LibraryIcon name="CaretDown" />
+            </section>
+          </div>
+
+          <div className="appendixContest__column">
+            <section className="appendixCard appendixPanel">
+              <div className="appendixPanel__tabs" role="tablist" aria-label="Contest information">
+                {(["Prize payout", "Leaderboard", "Chat"] as AppendixContestPanel[]).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    className={tab === panel ? "appendixPanel__tab appendixPanel__tab--active" : "appendixPanel__tab"}
+                    aria-selected={tab === panel}
+                    onClick={() => onPanelChange(tab)}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+              {panel === "Prize payout" && (
+                <div className="appendixPanel__body">
+                  <div className="appendixPayout">
+                    {APPENDIX_CONTEST_PAYOUTS.map((row) => (
+                      <div key={row.place} className="appendixPayout__row">
+                        <span className="appendixPayout__place"><LibraryIcon name="TrophyFill" className={`appendixPayout__trophy appendixPayout__trophy--${row.rank}`} />{row.place}</span>
+                        <b>{row.amount}</b>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="appendixPerfect">
+                    <strong>+$250</strong>
+                    <div>
+                      <b>Can you hit a perfect slate?</b>
+                      <p>Get all 12 selections right and the tiebreaker exactly right to earn a share of the <b>$250</b> Perfect Slate bonus.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {panel === "Leaderboard" && (
+                <div className="appendixPanel__body appendixPanel__body--placeholder">
+                  <p className="appendixPanel__loading">Loading standings...</p>
+                </div>
+              )}
+              {panel === "Chat" && (
+                <div className="appendixPanel__body appendixPanel__body--chat">
+                  <div className="appendixChat__empty">
+                    <LibraryIcon name="Smiley" />
+                    <strong>Nothing to see here yet</strong>
+                    <p>Be the first to say something.</p>
+                  </div>
+                  <div className="appendixChat__composer">
+                    <span>Say something...</span>
+                    <div className="appendixChat__accessories">
+                      <i aria-hidden="true">GIF</i>
+                      <LibraryIcon name="Smiley" />
+                      <span className="appendixChat__send"><LibraryIcon name="PaperPlaneRightFill" /></span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <section className="appendixCard appendixTimeline">
+              <h4>Timeline</h4>
+              <ol>
+                {APPENDIX_CONTEST_TIMELINE.map((item) => (
+                  <li key={item.step} className={item.current ? "appendixTimeline__step appendixTimeline__step--current" : "appendixTimeline__step"}>
+                    <span className="appendixTimeline__marker">{item.step}</span>
+                    <div>
+                      <strong>{item.title}</strong>
+                      {item.body.map((line) => <p key={line}>{line}</p>)}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AppendixSpecimen() {
+  const [panel, setPanel] = useState<AppendixContestPanel>("Prize payout");
+
+  return <AppendixContestDetailSpecimen panel={panel} onPanelChange={setPanel} />;
 }
 
 function DemoPhaseSpecimen() {

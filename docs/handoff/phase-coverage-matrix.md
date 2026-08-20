@@ -191,6 +191,19 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Adds no new product components.
 - `section=components` renders the release-readiness audit used to organize proof across the cumulative route/state matrix, all three viewport modes, accessibility, analytics, provider failure and rollback behavior.
 
+## Appendix (Phase 20) — production reference
+
+The appendix is not a phase and not a proposal. It records screens that already ship in production and have no up-to-date representation in the prototype, so a proposal can be read against the live page without leaving the prototype.
+
+- Adds no route, no product renderer, and no reusable component. `AppendixContestDetailSpecimen` is a prototype-only record and must never be ported; the porting rule in [component-index.md](./component-index.md) applies to it in the negative.
+- Excluded from `FINAL_DEMO_PHASE`, so no cumulative gate, route condition, or Search/Portfolio/Home availability check can see it. `Next phase` still stops at 19; the appendix is reached from the phase list or `?phase=20`.
+- Reproduces production's own values literally rather than the prototype's contest tokens, so the record does not drift when the shared contest system changes. Every rule is scoped under `.appendix*`.
+- Not a release gate. It carries no Components/In Context/viewport evidence obligation, because it proves nothing about what is being built.
+
+| Entry | Captured | Contents | Known gaps |
+| --- | --- | --- | --- |
+| Contest detail | Aug 20, 2026 | Signed-in open-entry contest: hero, entry-open/fee/pool stats, 12 yes/no selections, tiebreaker, entry control, Market rules, the Prize payout / Leaderboard / Chat rail, and Timeline | Hero image is served per contest from the pool-images API and is substituted with a flat tile. Captured from a restricted region, so the entry control records `Restricted region` and the Leaderboard and Chat tabs record their loading and empty states rather than populated ones |
+
 ## Audit rule
 
 When a component or state is added to the prototype, update its owning row here, the renderer inventory in [component-index.md](./component-index.md), the route/state ownership in [route-state-matrix.md](./route-state-matrix.md), and the phase release gate in [acceptance-and-handoff.md](./acceptance-and-handoff.md) in the same change.
