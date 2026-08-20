@@ -2272,6 +2272,7 @@ test("the component index and built specimen lists stay reconciled across every 
       .map((match) => (match[1] ?? match[2]).replaceAll("&amp;", "&"));
 
   const codeCards = {
+    0: ["Foundations inventory", "Universal section header", "Tabs", "Overlays", "Chat composer"],
     1: cardTitles(sliceBetween(page, "phase === 1 ? <>", "</>")),
     2: cardTitles(sliceBetween(page, "phase === 2 ? <>", "</>")),
     3: cardTitles(sliceBetween(page, ": phase === 3 ? <>", ": phase === 10 ? <>")),
@@ -2314,7 +2315,7 @@ test("the component index and built specimen lists stay reconciled across every 
   }
   const expectedGroupedIndexRows = {
     9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
-    10: ["Portfolio profile follow control", "Social connections dialog", "Community pick card"],
+    10: ["Portfolio profile follow control", "Social connections dialog", "Community pick card", "New follower notification"],
     11: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Topic chips and icons", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
     14: ["NHL matchup, market, prop/L5, lineups, and scoreboard scenarios", "NHL slip integration", "NHL live and settled entry states"],
     15: ["NBA matchup, market, prop/L5, lineups, and scoreboard scenarios", "NBA slip integration", "NBA live and settled entry states"],
@@ -2667,11 +2668,19 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
+  const accountPanel = sliceBetween(page, "function AccountPanel", "function HomeFeaturedContests");
+  const followerNotification = sliceBetween(page, "function FollowerNotification", "function AccountPanel");
   const phaseEleven = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
+  const connectionExpansion = sliceBetween(page, "function expandedConnectionPeople", "function FollowButton");
   const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "type ReactionState");
   const portfolioSpecimen = sliceBetween(page, "function PhasePortfolioFollowSpecimen", "/* A specimen catalogues");
 
   assert.match(appShell, /<PortfolioProfileFollowBar\b/);
+  assert.match(appShell, /showNotifications=\{demoPhase >= 10\}/, "The account Notifications tab should launch with Phase 10 and remain unavailable in earlier phases");
+  assert.match(accountPanel, /showNotifications[\s\S]*?onTab\("notifications"\)[\s\S]*?<FollowerNotification profile=\{follower\} onOpen=\{onOpenFollower\}/, "Phase 10 should expose the shared follower notification inside the shipping account panel");
+  assert.match(followerNotification, /onClick=\{\(\) => onOpen\(profile\)\}[\s\S]*?\{profile\.name\} followed you[\s\S]*?View their Portfolio and latest entries\./, "The follower notification should identify the person and route to their Portfolio");
+  assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 10 Components should document the shipping follower-notification row");
+  assert.match(css, /\.accountNotif--action:focus-visible \{ outline: 2px solid var\(--color-border-focus\); outline-offset: 2px; \}/, "The actionable follower notification should use the shared keyboard-focus treatment");
   assert.match(css, /\.portfolioViewer__stat \{[^}]*min-width: 76px;[^}]*align-items: flex-end;[^}]*text-align: right;/, "Desktop profile social counts should be right-aligned");
   assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
@@ -2680,20 +2689,21 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && isSelf\)\}/, "An owned profile with no connections should omit the empty social row");
   assert.match(profileBar, /\{showConnectionCounts && <div className="portfolioViewer__counts">/, "Both zero-valued connection counters should be suppressed together");
   assert.match(profileBar, /\{!isSelf && <div className="portfolioViewer__follow">/, "A public profile must retain Follow even when both count counters are suppressed");
+  assert.match(connectionExpansion, /const people = seed\.slice\(0, visibleCount\);/, "A zero connection total must not retain seeded people, and every rendered list must stay bounded by its displayed count");
   assert.match(profileBar, /portfolioViewer__follow/, "A visitor follow control should remain independently alignable from the counts");
   assert.match(profileBar, /profile\.xHandle && <a className="portfolioViewer__xLink" href=\{`https:\/\/x\.com\/\$\{profile\.xHandle\}`\} target="_blank" rel="noreferrer" aria-label=\{`Open @\$\{profile\.xHandle\} on X`\}/, "A linked profile should expose a named external X destination");
   assert.match(page, /name: "Fourth and Long"[\s\S]*?handle: "fourthandlong"[\s\S]*?xHandle: "fourthandlong"/, "Fourth and Long should explicitly opt into the linked X profile action");
-  assert.match(profileBar, /className="portfolioViewer__who"[\s\S]*?className=\{profile\.xHandle \? "portfolioViewer__identityLine portfolioViewer__identityLine--linked" : "portfolioViewer__identityLine"\}[\s\S]*?<strong>\{profile\.name\}<\/strong>[\s\S]*?profile\.xHandle && <a className="portfolioViewer__xLink"[\s\S]*?<small>@\{profile\.handle\}/, "The linked X destination should sit beside the display name and above the profile subtitle");
+  assert.match(profileBar, /className="portfolioViewer__who"[\s\S]*?className="portfolioViewer__identityLine"[\s\S]*?<strong>\{profile\.name\}<\/strong>[\s\S]*?profile\.xHandle && <a className="portfolioViewer__xLink"[\s\S]*?<small>@\{profile\.handle\}/, "The linked X destination should sit beside the display name and above the profile subtitle");
   assert.match(css, /\.portfolioViewer__id strong \{[^}]*font-family: "Steradian", var\(--font-brand\);[^}]*font-size: 24px;[^}]*line-height: 30px;/, "Portfolio display names should use the Steradian brand face without changing their established size");
   assert.match(portfolio, /@font-face\{font-family:"Steradian";src:url\("\/assets\/fonts\/Steradian-Md\.otf"\)[\s\S]*?\.profile \.t-heading-sm\{font-family:"Steradian",Inter,sans-serif;letter-spacing:-\.02em\}/, "The standalone Portfolio profile identity should use the same Steradian display-name treatment");
-  assert.match(css, /\.portfolioViewer__xLink \{[^}]*width: 44px;[^}]*height: 44px;/, "The linked X destination should retain the universal 44px target");
-  assert.match(css, /\.portfolioViewer__xLink img \{[^}]*width: 32px;[^}]*height: 32px;[^}]*opacity: \.72;[^}]*transition: opacity var\(--motion-micro\) var\(--ease-standard\);/, "The visible linked X tile should use the shared social-link emphasis treatment inside its preserved touch target");
+  assert.match(css, /\.portfolioViewer__xLink \{[^}]*width: 44px;[^}]*height: 44px;[^}]*margin-block: -9px;/, "The linked X destination should retain the universal 44px target without increasing the identity row height");
+  assert.match(css, /\.portfolioViewer__xLink img \{[^}]*width: 28px;[^}]*height: 28px;[^}]*opacity: \.72;[^}]*transition: opacity var\(--motion-micro\) var\(--ease-standard\);/, "The visible linked X tile should use a compact shared social-link treatment inside its preserved touch target");
   assert.match(css, /\.portfolioViewer__xLink:hover img,\s*\.portfolioViewer__xLink:focus-visible img \{ opacity: 1; \}/, "Hover and focus should emphasize the X tile itself");
   assert.doesNotMatch(css, /\.portfolioViewer__xLink:hover \{[^}]*background:/, "The X hover state should not add a second filled container around the canonical tile asset");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__id strong \{ font-size: 20px; line-height: 26px; \}/, "Mobile profile display names should step down without shrinking the handle or touch controls");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__who \{[^}]*flex-direction: column;[^}]*align-items: flex-start;[^}]*gap: 10px;/, "Mobile profile identity should stack the avatar above the display-name and subtitle group");
-  assert.match(profileBar, /className=\{profile\.xHandle \? "portfolioViewer__identityLine portfolioViewer__identityLine--linked" : "portfolioViewer__identityLine"\}/, "Only profiles with a linked X account should reserve the action row height");
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__identityLine \{ min-height: 0; \}[\s\S]*?\.portfolioViewer__identityLine--linked \{ min-height: 44px; \}/, "Unlinked mobile identities should stay compact while linked-X profiles preserve the touch-height contract");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__identityLine \{ min-height: 0; \}/, "Linked and unlinked mobile identities should share the same compact text-row height");
+  assert.doesNotMatch(css, /\.portfolioViewer__identityLine--linked/, "The linked-X state should not reserve extra identity-row height");
   assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
@@ -2732,7 +2742,8 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(phaseEleven, /Portfolio profile follow control/);
   assert.match(phaseEleven, /Social connections dialog/);
   assert.match(page, /const SOCIAL_CONNECTION_LIST_OPTIONS[\s\S]*?Followers[\s\S]*?Following/, "The dialog review should expose both connection lists");
-  assert.match(page, /const SOCIAL_CONNECTION_COUNT_OPTIONS[\s\S]*?Populated[\s\S]*?0 followers[\s\S]*?0 following[\s\S]*?Both 0/, "Social documentation should expose populated and every zero-count combination");
+  assert.match(page, /const SOCIAL_CONNECTION_COUNT_OPTIONS[\s\S]*?Populated[\s\S]*?0 followers[\s\S]*?0 following/, "Social documentation should expose populated and each useful single-list empty state");
+  assert.doesNotMatch(page, /label: "Both 0"/, "Social documentation should not expose a redundant all-zero connection control");
   assert.match(page, /const SOCIAL_X_LINK_OPTIONS[\s\S]*?Linked X[\s\S]*?No linked X/, "Profile documentation should expose linked and unlinked X states");
   assert.match(page, /useSpecimenUrlState\("profileX", SOCIAL_X_LINK_OPTIONS\)/, "The linked-X review state should survive direct component review links");
   assert.match(page, /isPortfolioFollowReview[\s\S]*?>Linked account<[\s\S]*?SOCIAL_X_LINK_OPTIONS\.map/, "The Portfolio profile toolbar should expose the linked-account control");
@@ -3691,7 +3702,7 @@ test("Search foundation documents representative states plus generated coverage 
     assert.match(keyboardSpecimen, semantic, "The keyboard specimen must exercise the real combobox/listbox contract");
   }
   assert.match(keyboardSpecimen, /useState\("NFL"\)/, "The keyboard specimen must start with a deterministic multi-result query");
-  assert.match(css, /\.globalSearchOption--active \{[\s\S]*?background: var\(--color-surface-strong\);[\s\S]*?box-shadow: inset 0 0 0 1px var\(--color-border-strong\);/, "The keyboard active descendant must have a visible full-row treatment");
+  assert.match(css, /\.globalSearchOption--active \{[\s\S]*?background: var\(--color-surface-strong\);[\s\S]*?box-shadow: inset 0 0 0 1px var\(--border-strong\);/, "The keyboard active descendant must have a visible full-row treatment");
   assert.match(phaseThirteen, /<PhaseSearchCoverageSpecimen phase=\{11\}/);
   assert.match(coverageSpecimen, /SEARCH_ENTITY_CANDIDATES\.filter\(\(candidate\) => candidate\.introducedInPhase <= phase\)/);
   assert.match(coverageSpecimen, /summarizeSearchCoverage\(SEARCH_ENTITY_CANDIDATES, phase\)/);

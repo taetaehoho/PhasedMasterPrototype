@@ -17,6 +17,8 @@
   --color-border-default: #3a3d41;
   /* Bright neutral keeps keyboard focus distinct from success and winning states. */
   --color-border-focus: #f5f7fa;
+  --color-border-subtle: var(--color-divider-default);
+  --color-border-strong: var(--color-border-default);
   --color-text-primary: #f5f7fa;
   --color-text-secondary: #a8b0bc;
   --color-text-tertiary: #8f98a4;
@@ -50,6 +52,9 @@
   --color-live-content: #ff4d4d;
   --color-warning-content: #ffb516;
   --color-warning-bg: #332509;
+  --color-warning-border: color-mix(in srgb, var(--color-warning-content) 48%, var(--color-border-default));
+  --color-positive-content: var(--color-text-accent);
+  --color-positive-bg: var(--color-market-up-bg);
   --color-market-up-content: #46ffdd;
   --color-market-up-bg: #192a29;
   --color-market-down-content: #ff9641;
@@ -197,6 +202,8 @@
   --radius-8: 8px;
   --radius-12: 12px;
   --radius-16: 16px;
+  /* Compatibility for prototype specimens authored before the 24px surface radius was canonical. */
+  --radius-20: var(--radius-24);
   --radius-24: 24px;
   --radius-32: 32px;
   --radius-control-pill: 999px;
@@ -211,6 +218,7 @@
   /* Interaction and scroll-state implementation tokens. */
   --surface-canvas-scrolled: rgba(12, 12, 14, 0.72);
   --motion-micro: 150ms;
+  --motion-panel: 240ms;
   --motion-tab: 200ms;
   --motion-menu: 180ms;
   --motion-nav-scroll: 300ms;

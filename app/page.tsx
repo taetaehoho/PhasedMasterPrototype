@@ -5106,7 +5106,7 @@ export default function Home() {
         </div>
       )}
 
-      {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} />}
+      {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} showNotifications={demoPhase >= 10} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} onOpenFollower={(profile) => { setAccountOpen(false); setAccountClosing(false); openProfile(profile); }} />}
 
       {!isComponentReviewEmbed && <SportsDemoControls transactionState={transactionDemoState} onTransactionState={setTransactionDemoState} phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} yourUpdatesFeed={yourUpdatesFeed} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} altTreatment={altTreatment} onAltTreatment={setAltTreatment} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onYourUpdatesFeed={setYourUpdatesFeed} onExampleSearch={(query) => { setActivePage("Home"); setDetailMarketId(null); setSportsDetailGameId(null); setAggregateSearchId(null); setPlayerSearchTarget(null); setSearchQuery(query); setActiveSearchOptionIndex(-1); setSearchOpen(true); setDemoControlsMinimized(true); window.setTimeout(() => searchInputRef.current?.focus(), 0); }} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
 
@@ -7302,7 +7302,7 @@ const CONNECTION_FIRST_NAMES = ["Avery", "Blake", "Cameron", "Drew", "Emery", "F
 const CONNECTION_LAST_NAMES = ["Lines", "Parlays", "Picks", "Props", "Scores", "Slips", "Spreads", "Tickets"];
 function expandedConnectionPeople(seed: Person[], count: number, ownerHandle: string, tab: "followers" | "following") {
   const visibleCount = Math.min(count, 100);
-  const people = [...seed];
+  const people = seed.slice(0, visibleCount);
   const usedHandles = new Set([ownerHandle, SELF_PROFILE.handle, ...seed.map((person) => person.handle)]);
   for (let index = 0; people.length < visibleCount; index += 1) {
     const first = CONNECTION_FIRST_NAMES[index % CONNECTION_FIRST_NAMES.length];
@@ -7373,7 +7373,7 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
           <span className="portfolioViewer__id">
-            <span className={profile.xHandle ? "portfolioViewer__identityLine portfolioViewer__identityLine--linked" : "portfolioViewer__identityLine"}>
+            <span className="portfolioViewer__identityLine">
               <strong>{profile.name}</strong>
               {profile.xHandle && <a className="portfolioViewer__xLink" href={`https://x.com/${profile.xHandle}`} target="_blank" rel="noreferrer" aria-label={`Open @${profile.xHandle} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
             </span>
@@ -8394,10 +8394,22 @@ function AccountReferralRow({ inviteCount, onOpen }: { inviteCount?: number; onO
   );
 }
 
-function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHistory, inviteCount, onTab, onClose, onDismissed, onSettings, onTransactionHistory, onPortfolio, onReferrals }: { tab: "notifications" | "account"; closing: boolean; avatar?: string; showReferrals: boolean; showTransactionHistory: boolean; inviteCount?: number; onTab: (tab: "notifications" | "account") => void; onClose: () => void; onDismissed: () => void; onSettings: () => void; onTransactionHistory: () => void; onPortfolio: () => void; onReferrals: () => void }) {
+function FollowerNotification({ profile, onOpen }: { profile: Person; onOpen: (profile: Person) => void }) {
+  return (
+    <button type="button" className="accountNotif accountNotif--action" onClick={() => onOpen(profile)} aria-label={`Open ${profile.name}’s Portfolio`}>
+      <SocialAvatar profile={profile} className="accountNotif__avatar" />
+      <span className="accountNotif__body"><strong>{profile.name} followed you</strong><p>View their Portfolio and latest entries.</p></span>
+      <span className="accountNotif__time">now</span>
+    </button>
+  );
+}
+
+function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHistory, showNotifications, inviteCount, onTab, onClose, onDismissed, onSettings, onTransactionHistory, onPortfolio, onReferrals, onOpenFollower }: { tab: "notifications" | "account"; closing: boolean; avatar?: string; showReferrals: boolean; showTransactionHistory: boolean; showNotifications: boolean; inviteCount?: number; onTab: (tab: "notifications" | "account") => void; onClose: () => void; onDismissed: () => void; onSettings: () => void; onTransactionHistory: () => void; onPortfolio: () => void; onReferrals: () => void; onOpenFollower: (profile: Person) => void }) {
   const [addressCopied, setAddressCopied] = useState(false);
   const addressCopyTimer = useRef<number | undefined>(undefined);
   const accountAddress = "0x14F2d6B1C4E8A9F0b35D72c6E4109D5B7A19A0b8";
+  const activeTab = showNotifications ? tab : "account";
+  const follower = personFor("fourthandlong");
 
   useEffect(() => {
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
@@ -8419,13 +8431,15 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
           if (closing && event.currentTarget === event.target) onDismissed();
         }}
       >
-        <div className={`accountSeg accountSeg--${tab}`}>
+        <div className={`accountSeg accountSeg--${activeTab}`}>
           <span className="accountSeg__thumb" aria-hidden="true" />
-          <button type="button" className="accountSeg__tab accountSeg__tab--static" aria-disabled="true" tabIndex={-1}>Notifications</button>
-          <button type="button" className={tab === "account" ? "accountSeg__tab is-active" : "accountSeg__tab"} onClick={() => onTab("account")}>Account</button>
+          {showNotifications
+            ? <button type="button" className={activeTab === "notifications" ? "accountSeg__tab is-active" : "accountSeg__tab"} onClick={() => onTab("notifications")}>Notifications</button>
+            : <button type="button" className="accountSeg__tab accountSeg__tab--static" aria-disabled="true" tabIndex={-1}>Notifications</button>}
+          <button type="button" className={activeTab === "account" ? "accountSeg__tab is-active" : "accountSeg__tab"} onClick={() => onTab("account")}>Account</button>
         </div>
 
-        {tab === "account" ? (
+        {activeTab === "account" ? (
           <div className="accountBody">
             <button type="button" className="accountProfile accountProfile--button" onClick={onSettings} aria-label="Open settings">
               <span className={avatar ? "accountProfile__avatar" : "accountProfile__avatar accountProfile__avatar--fallback"}>{avatar ? <img src={avatar} alt="" /> : "G"}</span>
@@ -8469,6 +8483,7 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
         ) : (
           <div className="accountBody">
             <div className="accountNotifs">
+              <FollowerNotification profile={follower} onOpen={onOpenFollower} />
               <article className="accountNotif">
                 <div className="accountNotif__body"><strong>Credits added</strong><p>We&rsquo;ve added <b>10 credits</b> to your wallet.</p></div>
                 <span className="accountNotif__time">3d</span>
@@ -13178,9 +13193,7 @@ function PhaseTabFoundation() {
         </article>
         <article className="phaseTabFoundation__preview">
           <span className="phaseTabFoundation__label">Section navigation • Desktop</span>
-          <div className="phaseTabFoundation__underline" role="tablist" aria-label="Foundation event sections">
-            {(["markets", "chat", "info"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={section === item} className={section === item ? "phaseTabFoundation__underlineTab phaseTabFoundation__underlineTab--active" : "phaseTabFoundation__underlineTab"} onClick={() => setSection(item)}>{item === "markets" ? "Markets & props" : item === "chat" ? "Chat" : "Info"}</button>)}
-          </div>
+          <UnifiedTabs items={[{ key: "markets", label: "Markets & props" }, { key: "chat", label: "Chat" }, { key: "info", label: "Info" }]} activeKey={section} onChange={setSection} ariaLabel="Foundation event sections" />
           <dl className="phaseTabFoundation__spec">
             <div><dt>Tab</dt><dd>52px tall</dd></div>
             <div><dt>Indicator</dt><dd>2px</dd></div>
@@ -13189,12 +13202,10 @@ function PhaseTabFoundation() {
         </article>
         <article className="phaseTabFoundation__preview phaseTabFoundation__preview--mobile">
           <span className="phaseTabFoundation__label">Section navigation • Mobile • 390px</span>
-          <div className="phaseTabFoundation__underline phaseTabFoundation__underline--mobile" role="tablist" aria-label="Foundation event sections mobile">
-            {(["markets", "chat", "info"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={section === item} className={section === item ? "phaseTabFoundation__underlineTab phaseTabFoundation__underlineTab--active" : "phaseTabFoundation__underlineTab"} onClick={() => setSection(item)}>{item === "markets" ? "Markets & props" : item === "chat" ? "Chat" : "Info"}</button>)}
-          </div>
+          <UnifiedTabs items={[{ key: "markets", label: "Markets & props" }, { key: "chat", label: "Chat" }, { key: "info", label: "Info" }]} activeKey={section} onChange={setSection} ariaLabel="Foundation event sections mobile" />
           <dl className="phaseTabFoundation__spec">
             <div><dt>Width</dt><dd>Full row</dd></div>
-            <div><dt>Tab</dt><dd>48px tall</dd></div>
+            <div><dt>Tab</dt><dd>44px tall</dd></div>
             <div><dt>Indicator</dt><dd>2px</dd></div>
             <div><dt>Content gap</dt><dd>12px</dd></div>
           </dl>
@@ -13471,7 +13482,8 @@ function SportsSlipSpecimen({ game, providerStates = false, variant = "panel" }:
    carries the rule, the body carries the fix, and nothing restates what the leg
    list above it already shows. */
 const SLIP_NOTICE_SPECIMENS: Array<{ id: string; tone: SlipNoticeTone; title: string; body: string; trigger: string }> = [
-  { id: "cross-vertical", tone: "warning", title: "Sports and Crypto can’t be combined", body: "Create separate entries for Sports and Crypto picks.", trigger: "Picks span product verticals. The live message derives the category names from the selections in the slip." },
+  { id: "cross-vertical", tone: "warning", title: "These picks can’t be combined", body: "Sports and Crypto picks need separate entries.", trigger: "Picks span product verticals. The live message derives the category names from the selections in the slip." },
+  { id: "crypto-window-shape", tone: "warning", title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window. Remove one to continue.", trigger: "Crypto picks mix the single-asset and multi-asset window shapes." },
   { id: "one-game", tone: "warning", title: "One game per combo", body: "Remove picks until they’re all from the same game.", trigger: "Picks span more than one fixture. The count is left out: the leg list already groups by game." },
   { id: "cannot-combine", tone: "warning", title: "These picks can’t be combined", body: "Keep one and remove the rest.", trigger: "Selected picks conflict. Phrased for any number of them - three mutually exclusive picks need two gone, not one. Each is ringed in the leg list, which is why the message names none." },
   { id: "price-unavailable", tone: "warning", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly.", trigger: "The provider returned no price for the combo." },
@@ -15076,7 +15088,7 @@ function PhaseSettingsHandleDialogSpecimen() {
 type CommunityTopicReview = "sports" | "crypto" | "mentions" | "culture";
 type CryptoEntryReview = "multi-asset" | "single-asset";
 type SocialConnectionsListReview = "followers" | "following";
-type SocialConnectionCountReview = "populated" | "no-followers" | "no-following" | "no-connections";
+type SocialConnectionCountReview = "populated" | "no-followers" | "no-following";
 type SocialXLinkReview = "linked" | "unlinked";
 const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
   { key: "sports", label: "Sports" },
@@ -15096,7 +15108,6 @@ const SOCIAL_CONNECTION_COUNT_OPTIONS: { key: SocialConnectionCountReview; label
   { key: "populated", label: "Populated" },
   { key: "no-followers", label: "0 followers" },
   { key: "no-following", label: "0 following" },
-  { key: "no-connections", label: "Both 0" },
 ];
 const SOCIAL_X_LINK_OPTIONS: { key: SocialXLinkReview; label: string }[] = [
   { key: "linked", label: "Linked X" },
@@ -15152,8 +15163,8 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState }: {
     : initialComponentState(["someone-else", "your-account"] as const, "someone-else");
   const isSelf = account === "your-account";
   const sourceProfile = isSelf ? SELF_PROFILE : personFor("bobcombos");
-  const zeroFollowers = countState === "no-followers" || countState === "no-connections";
-  const zeroFollowing = countState === "no-following" || countState === "no-connections";
+  const zeroFollowers = countState === "no-followers";
+  const zeroFollowing = countState === "no-following";
   const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following, xHandle: xLinkState === "linked" ? (sourceProfile.xHandle ?? sourceProfile.handle) : undefined };
   const [following, setFollowing] = useState(false);
   const [connectionTab, setConnectionTab] = useState<"followers" | "following" | null>(null);
@@ -15190,8 +15201,8 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState }: {
 function PhaseSocialConnectionsSpecimen({ accountState, initialTab, countState }: { accountState?: string; initialTab: SocialConnectionsListReview; countState: SocialConnectionCountReview }) {
   const isSelf = accountState === "your-account";
   const sourceProfile = isSelf ? SELF_PROFILE : personFor("bobcombos");
-  const zeroFollowers = countState === "no-followers" || countState === "no-connections";
-  const zeroFollowing = countState === "no-following" || countState === "no-connections";
+  const zeroFollowers = countState === "no-followers";
+  const zeroFollowing = countState === "no-following";
   const profile = { ...sourceProfile, followers: zeroFollowers ? 0 : sourceProfile.followers, following: zeroFollowing ? 0 : sourceProfile.following };
   const [open, setOpen] = useState(true);
   const [following, setFollowing] = useState<string[]>(isSelf && !zeroFollowing ? DEFAULT_FOLLOWING : []);
@@ -15214,6 +15225,10 @@ function PhaseSocialConnectionsSpecimen({ accountState, initialTab, countState }
       /> : <button type="button" className="secondaryButton phaseSocialConnectionsStage__open" onClick={() => setOpen(true)}>Open {initialTab}</button>}
     </div>
   </div>;
+}
+
+function PhaseFollowerNotificationSpecimen() {
+  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="accountNotifs"><FollowerNotification profile={personFor("fourthandlong")} onOpen={() => {}} /></div></div>;
 }
 
 /* A specimen catalogues the section as it launches, so availability resolves
@@ -17660,7 +17675,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         <small>Uses the exact event-page disclosure, team tabs, projected lineup, and injury report. Open it to inspect both teams.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside the slip, so every slip surface (desktop and mobile) · sports market detail slip, phase 6 (desktop rail, mobile sheet), which raises three of these five and never the two about combo composition.</p><SportsSlipWarningsSpecimen /><small>Every provider message the slip can raise, rendered through the same component the slip uses. They are all warnings, and all carry one mark: a message exists only while submission is blocked, so when there is nothing left to do there is no message. The <code>status</code> tone the component still supports is unused here and reserved for a message that does not block.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside every desktop and mobile slip surface. The catalogue follows the same seven-case priority used by the shipping Sports shell, including cross-vertical and Crypto-window composition conflicts.</p><SportsSlipWarningsSpecimen /><small>Every blocking message renders through the same notice component and carries one warning mark. When the blocking condition clears, the message is removed. The supported <code>status</code> tone remains reserved for a future non-blocking message.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside (desktop only) · Event page Entry tab (mobile only). Pregame documents a placed entry before kickoff; live and settled states replace the slip in the event-page aside once play begins.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on any market - moneyline, spread, total, player prop - or a combo through pregame, live, won, lost and void; a combo adds the 1 pick voided state. Pregame keeps the entry details and potential payout but does not show live stat progress.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen reviewViewport={reviewViewport} /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
@@ -17769,9 +17784,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 10 ? <>
-    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, and populated, zero-Followers, zero-Following, and all-zero connection counts.")}
-    {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated and empty lists, including 0 Followers, 0 Following, and both 0. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
+    {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, and populated, zero-Followers, and zero-Following connection counts.")}
+    {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
+    {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 10 account notification that identifies the new follower and opens that person’s Portfolio. It reuses the shipping account-notification row rather than introducing a separate toast or feed pattern.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}

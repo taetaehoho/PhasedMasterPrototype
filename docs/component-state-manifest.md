@@ -109,7 +109,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 - Profile default, edited, invalid, and saved states.
 - Connected-account disconnected, connecting, and connected states.
-- Notification off and on states.
+- Notification off, on, browser-blocked, installed-app-blocked, and not-installed/install-recovery states.
 - Read-only and copyable account fields.
 - Handle dialog default, invalid, and valid states.
 
@@ -127,8 +127,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 10 • Social
 
-- Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, 0 Following, and both-zero totals. When both totals are zero, suppress the empty counter pair; retain Follow on a public profile and omit the empty social row on the owned profile. Review it in the shipping `portfolioViewer` composition above the embedded entry tabs/cards with the performance rail in its production overlay position; an isolated header fragment is not an accepted specimen.
+- Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, and 0 Following review states. Do not add a separate both-zero demo control: when live data has both totals at zero, suppress the empty counter pair, retain Follow on a public profile, and omit the empty social row on the owned profile. Review it in the shipping `portfolioViewer` composition above the embedded entry tabs/cards with the performance rail in its production overlay position; an isolated header fragment is not an accepted specimen.
 - Followers/Following dialog with independent registry fixtures, public/owned copy, Follow back, complete tab keyboard behavior, truthful visible/total disclosure, scrolling, dismissal, and focus return. The shipping overlay locks background page scroll; its contained component-stage specimen preserves focus behavior but must not lock the outer documentation page.
+- New-follower account notification using the existing account-notification row. Phase 10 unlocks the Notifications tab, identifies the follower, and routes the row to that person’s public Portfolio; earlier phases retain the intentionally unavailable Notifications tab.
 - Community Pick Sports, Crypto, Mentions, and Culture cards in collapsed, full-entry dialog, copied-to-slip, governed reactions, no-reaction, and deterministic replacement states.
 - Community feed zero-eligible suppression, logged-in/out behavior, reduced motion, public-profile routing, and desktop/768px/390px ownership.
 
@@ -204,6 +205,6 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Logged-out users receive an explicit sign-in recovery treatment with no fabricated history. When no signed-in candidate clears the meaningful-change threshold, the section is omitted so the rest of Home moves up.
 - All canonical triggers, copy, actions, ranking families, and lifetimes are documented in [Your updates scenarios](./handoff/your-updates-scenarios.md) and sourced from `app/updates/registry.ts`.
 
-### 18 • Final
+### 19 • Final
 
 - No new component inventory. This phase validates responsive behavior, accessibility, motion, lifecycle coverage, and regression checks across the previous phases.

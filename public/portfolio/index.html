@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   /* foundation — canonical values from Design System / Color via prototype-kit/tokens.css */
   --surface-canvas:#0C0C0E; --surface-base:#111215; --surface-raised:#16181C;
   --surface-subtle:#202228; --surface-inset:#2A2D32; --surface-overlay:#1A1B20; --surface-strong:#3A3D41;
-  --divider:#1A1B20; --border-subtle:#2A2D32; --border-strong:#3A3D41;
+  --divider:#1A1B20; --border-subtle:#2A2D32; --border-strong:#3A3D41; --color-border-focus:#F5F7FA;
   --text-primary:#F5F7FA; --text-secondary:#A8B0BC; --text-tertiary:#8F98A4;
   /* NEEDS DECISION: portfolio-frame grey drift — node uses #AFB5C0 (card subtitles), #BFC7D3 (leg time),
      #D6DCE9 (sidebar labels), #98A1AD (price-range open). Matched locally below; shared tokens stay canonical. */
@@ -121,7 +121,7 @@ html.specimen .card[data-specimen-hidden]{display:none}
 html:not(.specimen) .card[data-doc-only]{display:none}
 html.specimen.specimen-panel .wrap{display:none}
 html.specimen.specimen-panel .panel{position:static;width:100%;max-width:none;height:auto;
-  margin:0;transform:none;opacity:1;visibility:visible;box-shadow:none;border-radius:var(--r-16)}
+  margin:0;transform:none;opacity:1;visibility:visible;box-shadow:none;border-radius:var(--r-md)}
 html.specimen.specimen-panel .scrim{display:none}
 /* Share-card and toast overlays live in the document at all times; a specimen
    frames one component, so nothing else may paint over it. */
@@ -282,7 +282,7 @@ body.nav-collapsed .hamburger{display:flex}
 .profile{display:flex;align-items:center;gap:16px;padding:24px 0 18px}
 .profile-settings-link{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
 .profile-settings-link:hover .t-heading-sm{text-decoration:underline;text-decoration-color:var(--text-tertiary);text-underline-offset:4px}
-.profile-settings-link:focus-visible{outline:2px solid var(--brand-accent);outline-offset:4px;border-radius:var(--r-sm)}
+.profile-settings-link:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:4px;border-radius:var(--r-sm)}
 .profile .t-heading-sm{font-family:"Steradian",Inter,sans-serif;letter-spacing:-.02em}
 .profile .pic{width:56px;height:56px;overflow:hidden;border-radius:var(--r-pill);background:linear-gradient(135deg,#ff7a3c,#ff4f8b);
   display:grid;place-items:center;font-weight:500;font-size:22px;color:#fff}
@@ -395,7 +395,7 @@ html.social-header-external .profile{display:none}
 .cards{display:flex;flex-direction:column;gap:16px;padding-bottom:64px}
 .card{background:var(--surface-base);border-radius:var(--r-md);overflow:hidden;position:relative}
 .mobile-card-details-trigger{display:none;position:absolute;inset:0;z-index:2;border:0;border-radius:inherit;background:transparent;color:transparent;font-size:0;pointer-events:none}
-.mobile-card-details-trigger:focus-visible{outline:2px solid var(--text-primary);outline-offset:-3px}
+.mobile-card-details-trigger:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:-3px}
 html.mobile-preview .mobile-card-details-trigger{display:block}
 .card[data-demo]{display:none}
 .card.sv-hidden{display:none!important}
@@ -817,7 +817,7 @@ svg.wide{overflow:hidden}
 /* overflow indicator (Figma "+1 more"): plain text chip, no outline */
 .optchip.more{border:none;padding:0 4px;color:var(--text-tertiary)}
 button.optchip.more{cursor:pointer}
-button.optchip.more:focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
+button.optchip.more:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:2px}
 
 /* live-focus strip (large btc summary) */
 .focus{border-top:1px solid var(--divider);display:flex;align-items:center;gap:24px;padding:16px 24px}
@@ -919,7 +919,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 .pv-x{width:20px;height:20px;display:grid;place-items:center}
 .pv-x:disabled{opacity:.22;cursor:default}
 .pv-x img{width:20px;height:20px;display:block}
-.pv-x:focus-visible{outline:2px solid var(--text-primary);outline-offset:3px;border-radius:var(--r-sm)}
+.pv-x:focus-visible{outline:2px solid var(--color-border-focus);outline-offset:3px;border-radius:var(--r-sm)}
 .pv-copy{font:400 14px/20px Inter;color:var(--text-primary);width:100%}
 .pv-ctatop{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;margin-top:16px}
 .pv-ctatop .pv-btn{height:44px}
@@ -1342,7 +1342,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   .mobile-summary .sp-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
   .mobile-summary .sp-stats .ps{min-width:0;padding:10px;gap:0}
   .mobile-summary .sp-stats .ps.full{grid-column:1/-1;width:auto}
-  .mobile-summary .sp-stats .k{font-size:13px;line-height:18px}
+  .mobile-summary .sp-stats .k{font-size:var(--type-default-sm-size);line-height:20px}
   .mobile-summary .sp-stats .v{font-size:18px;line-height:24px}
   /* Range choices use the same mobile sheet pattern as other constrained
      controls: a full-width, scrim-dismissible surface rather than a menu

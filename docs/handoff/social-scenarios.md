@@ -65,7 +65,8 @@ This applies to both the Community `+N more` full-entry dialog and the Followers
 ## Scenario and viewport coverage
 
 - Public account and owned account; Follow, Following, Follow back, linked X, and no-linked-X states.
-- Followers and Following tabs with populated, 0 Followers, 0 Following, and both-zero counts. The profile header hides the counter pair when both are zero; public profiles still expose Follow, while owned profiles retain only a linked-X action when one exists and otherwise omit the empty social row.
+- Followers and Following tabs with populated, 0 Followers, and 0 Following review states. A separate both-zero demo control is unnecessary; when live data has both counts at zero, the profile header hides the counter pair, public profiles still expose Follow, and owned profiles retain only a linked-X action when one exists and otherwise omit the empty social row.
+- Phase 10 unlocks the existing account-panel Notifications tab and adds a new-follower row. It names and pictures the follower, shows relative time, and opens that person’s public Portfolio. This is an account notification, not a toast, Community entry, Activity item, or Your updates digest; earlier phases keep the Notifications tab unavailable.
 - Community collapsed, full-entry dialog, copied, no reactions, deterministic refresh, and zero-eligible suppression.
 - Logged-in and logged-out behavior, reduced motion, desktop, responsive 768px, and mobile 390px.
 - Public-profile routing, embedded identity conservation, follower/following scroll completion, modal focus entry/trap/return, no background focus leakage, and direct mobile Follow access.
