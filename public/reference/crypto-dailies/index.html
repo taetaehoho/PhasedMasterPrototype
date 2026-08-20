@@ -19,8 +19,8 @@
 
   <main class="page page-body">
 
-    <a class="back-link" href="#" data-open-contest-lobby>
-      <i class="ph ph-arrow-left"></i>
+    <a class="appendixContest__back" href="#" data-open-contest-lobby style="margin-bottom:var(--space-24)">
+      <span class="libraryIcon" style="-webkit-mask-image:url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4');mask-image:url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4');transform:rotate(180deg)" aria-hidden="true"></span>
       Back to all contests
     </a>
 
@@ -78,30 +78,6 @@
           </div>
         </div>
 
-        <section class="post-submit-nudge confirm-only" aria-labelledby="crypto-next-title">
-          <div class="post-submit-nudge__head">
-            <h3 id="crypto-next-title">Recommended next</h3>
-            <p>Keep the momentum going with another way to play.</p>
-          </div>
-          <div class="post-submit-nudge__grid">
-            <article class="next-play-card">
-              <img class="next-play-card__badge" src="assets/img/mentions-badge.png" alt="" />
-              <div class="next-play-card__copy"><span>Featured contest</span><strong>Nvidia earnings Lineups</strong><small>$2 entry · $30+ prize pool</small></div>
-              <button class="btn btn-secondary next-play-card__action" type="button" data-open-featured-contest>Enter contest</button>
-            </article>
-            <article class="next-play-card next-play-card--market">
-              <img class="next-play-card__badge" src="/assets/markets/moderna-logo.png" alt="" />
-              <div class="next-play-card__copy"><span>Culture market</span><strong>What Moderna-related events will occur by end of week?</strong><small>Expected to resolve Aug 23 · 11pm</small></div>
-              <div class="next-play-market__rows">
-                <div class="next-play-market__row"><strong>Will Donald Trump post on Truth/X about Moderna's INTerpath-001 trial?</strong><span>18.18x</span></div>
-                <div class="next-play-market__row"><strong>Will Robert Kennedy Jr post on X about Moderna's INTerpath-001 trial?</strong><span>11.11x</span></div>
-                <small class="next-play-market__more">+3 more</small>
-              </div>
-              <button class="btn btn-tertiary next-play-card__action" type="button">View paid market</button>
-            </article>
-          </div>
-        </section>
-
         <!-- Confirmation: prediction summary -->
         <div class="predict-summary confirm-only">
           <span class="predict-summary__dash"></span>
@@ -140,48 +116,8 @@
         <div class="wait-section__head">
           <h3 class="wait-section__title is-wait">While you wait</h3>
           <h3 class="wait-section__title is-resolved">More contests</h3>
-          <p class="wait-section__sub">Here are some other contests you might be interested in</p>
         </div>
-        <div class="wait-grid">
-
-          <article class="mini-contest">
-            <div class="mini-contest__tagrow">
-              <img class="mini-contest__badge" src="assets/img/mentions-badge.png" alt="" />
-              <div class="mini-contest__pills">
-                <span class="mini-pill mini-pill--free">Free</span>
-                <span class="mini-pill">Basketball · Mentions</span>
-              </div>
-            </div>
-            <p class="mini-contest__title">What will the announcers say during Game 5: Minnesota at Colorado?</p>
-            <p class="mini-contest__time">7pm</p>
-            <div class="mini-contest__chips">
-              <span class="chip">Crowd <em>or</em> Crowded</span>
-              <span class="chip">Crossbar <em>or</em> Post</span>
-              <span class="chip">What a Save</span>
-              <span class="chip">Glass</span>
-              <span class="chip">Shootout</span>
-            </div>
-          </article>
-
-          <article class="mini-contest">
-            <div class="mini-contest__tagrow">
-              <img class="mini-contest__badge" src="assets/img/mentions-badge.png" alt="" />
-              <div class="mini-contest__pills">
-                <span class="mini-pill">Television · Mentions</span>
-              </div>
-            </div>
-            <p class="mini-contest__title">What will Jeff Probst say during Survivor Season 50 Episode 12?</p>
-            <p class="mini-contest__time">8pm</p>
-            <div class="mini-contest__chips">
-              <span class="chip">Strategy <em>or</em> Strategize <em>or</em> Strategic</span>
-              <span class="chip">Rope</span>
-              <span class="chip">Record <em>or</em> Longest</span>
-              <span class="chip">Risk</span>
-              <span class="chip">Race</span>
-            </div>
-          </article>
-
-        </div>
+        <div id="appendix-crypto-dailies-cross-sell-root"></div>
       </section>
 
     </div>

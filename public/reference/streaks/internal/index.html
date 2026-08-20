@@ -4040,17 +4040,16 @@
             {/* Spacer — pushes content below fixed nav */}
             <div style={{height: 80}} />
 
-            {/* ── Back to all contests — Inter Regular 16/24, text/secondary ── */}
+            {/* ── Shared contest-detail breadcrumb ── */}
             <div style={{paddingTop: 20, paddingBottom: 24}}>
-              {/* Figma 1832:47934 — plain text node, unicode arrow, type/desktop/default/md, text/secondary */}
-              <a href="#" className="text-link text-link-secondary" onClick={e => { e.preventDefault(); goLobby(); }} style={{
-                fontFamily: "'Inter', sans-serif",
-                fontWeight: 400,
-                fontSize: 16,
-                lineHeight: '20px',
-              }}>
-                ← Back to all contests
-              </a>
+              <button type="button" className="appendixContest__back" onClick={goLobby}>
+                <span className="libraryIcon" style={{
+                  WebkitMaskImage: "url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4')",
+                  maskImage: "url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4')",
+                  transform: 'rotate(180deg)',
+                }} aria-hidden="true" />
+                Back to all contests
+              </button>
             </div>
 
             {/* ── Banner wrapper — collapses at scroll start, then scrolls away ── */}

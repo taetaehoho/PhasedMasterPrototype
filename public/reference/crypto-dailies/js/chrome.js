@@ -304,17 +304,10 @@
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
 
-    // Geoblock banner (fixed strip below the nav). Its wrapped height varies by
-    // width, so publish it as --geo-banner-h for the .page-body content offset.
-    var geoBanner = buildGeoBanner();
-    document.body.insertBefore(geoBanner, nav.nextSibling);
+    // The appendix keeps the contest interaction visible; regional enforcement
+    // is outside this internal prototype surface.
     var geoBannerH = 0;
-    var measureGeoBanner = function () {
-      geoBannerH = geoBanner.getBoundingClientRect().height;
-      document.body.style.setProperty("--geo-banner-h", geoBannerH + "px");
-    };
-    measureGeoBanner();
-    window.addEventListener("resize", measureGeoBanner, { passive: true });
+    document.body.style.setProperty("--geo-banner-h", "0px");
 
     // Live countdown timers (e.g. "4h 22m 50s", "1d 2h 14m", "12h 12m 30s")
     initCountdowns();

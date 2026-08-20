@@ -13269,8 +13269,10 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
 
 function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStreaksDemoState }) {
   const streaksFrameRef = useRef<HTMLIFrameElement>(null);
+  const cryptoDailiesFrameRef = useRef<HTMLIFrameElement>(null);
   const appendixRevision = typeof window === "undefined" ? "latest" : new URLSearchParams(window.location.search).get("revision") ?? "latest";
   const [streaksFrameReady, setStreaksFrameReady] = useState(false);
+  const [cryptoDailiesFrameReady, setCryptoDailiesFrameReady] = useState(false);
   const [streaksSubmitted, setStreaksSubmitted] = useState(false);
   const [view, setView] = useState<AppendixView>(() => {
     if (typeof window === "undefined") return "contest";
@@ -13322,6 +13324,18 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
     syncStreaksDemoState();
   };
 
+  const prepareCryptoDailiesFrame = () => {
+    const frameDocument = cryptoDailiesFrameRef.current?.contentDocument;
+    if (frameDocument && !frameDocument.head.querySelector('[data-parent-design-system]')) {
+      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((stylesheet) => {
+        const clone = stylesheet.cloneNode(true) as HTMLLinkElement;
+        clone.dataset.parentDesignSystem = "true";
+        frameDocument.head.prepend(clone);
+      });
+    }
+    setCryptoDailiesFrameReady(true);
+  };
+
   useEffect(() => {
     syncStreaksDemoState();
     // The iframe's onLoad sends the same current state after its listener mounts.
@@ -13357,7 +13371,21 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
             <main className="page contestsPage"><ContestsLobby isLoggedOut={false} featuredSet="appendix" onOpenStreaks={() => setView("streaks")} onOpenFeaturedContest={() => setView("contest")} onOpenCryptoContest={() => setView("crypto-dailies")} /></main>
           </div>
         : view === "crypto-dailies"
-          ? <iframe className="appendixCatalog__frame" src="/reference/crypto-dailies/index.html" title="Crypto Dailies contest page" />
+          ? <>
+              <iframe ref={cryptoDailiesFrameRef} className="appendixCatalog__frame" src={`/reference/crypto-dailies/index.html?revision=${encodeURIComponent(appendixRevision)}`} title="Crypto Dailies contest page" onLoad={prepareCryptoDailiesFrame} />
+              {cryptoDailiesFrameReady && (() => {
+                const mount = cryptoDailiesFrameRef.current?.contentDocument?.getElementById("appendix-crypto-dailies-cross-sell-root");
+                const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events");
+                if (!mount || !market) return null;
+                return createPortal(
+                  <div className="appendixStreaksCrossSell__grid">
+                    <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
+                    <FeaturedMarketCard market={market} onOpenMarket={() => undefined} />
+                  </div>,
+                  mount,
+                );
+              })()}
+            </>
           : <>
               <iframe ref={streaksFrameRef} className="appendixCatalog__frame" src={`/reference/streaks/internal/index.html?revision=${encodeURIComponent(appendixRevision)}`} title="Internal Streaks page" onLoad={prepareStreaksFrame} />
               {streaksFrameReady && streaksSubmitted && streaksDemoState.crossSellEnabled && (() => {
