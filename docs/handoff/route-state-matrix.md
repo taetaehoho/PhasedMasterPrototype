@@ -253,4 +253,4 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 17 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |
 | 18 | Popular players — Home and Markets lobby | Six highest-action open player lines plus the On a hot streak companion rail for qualifying 4-of-last-5 form; both expose default and selected states |
 | 19 | Final | Responsive, keyboard, reduced motion, error, loading, empty, live, and resolved release matrix |
-| 20 | Appendix (production reference) — no product route | Records shipped production screens outside the cumulative order; adds no capability or route state and is excluded from the Final phase gate |
+| 20 | Completed contest nudge — no product route | Handoff-ready post-submission Contest and Crypto Dailies cross-sell reference outside the cumulative order; adds no route state and is excluded from the Final phase gate |

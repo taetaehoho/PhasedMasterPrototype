@@ -259,7 +259,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
   { id: 10, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure are ready for engineering handoff; saved visual baselines and named assistive-technology checks remain release gates.", status: "Ready for handoff" },
-  { id: 11, name: "Your updates (Personalized home section)", summary: "Home summarizes the highest-priority meaningful changes since the user’s last visit.", status: "WIP" },
+  { id: 11, name: "Your updates • MVP + fast follow", summary: "MVP shows owned live Sports, Mention, and Culture markets at the top of Home; when none are live, the section is hidden. Broader personalization follows later.", status: "WIP" },
   { id: 12, name: "Search foundation", summary: "Search overlay, recent and suggested searches, and results for leagues, markets, contests, and topics launch with keyboard navigation. Selecting a result opens the relevant league markets, a specific market detail, the contest lobby, or a filtered market list for a topic such as Crypto.", status: "WIP" },
   { id: 13, name: "Trending markets", summary: "A shared mixed-domain Trending markets module extends Search foundation across Home, the Markets lobby, and the focused Search state.", status: "WIP" },
   { id: 14, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add a public activity feed above Chat showing who made each prediction and which outcome they chose.", status: "WIP" },
@@ -271,7 +271,7 @@ const DEMO_PHASES: DemoPhase[] = [
   // The appendix is not a build step. It records screens that already ship in
   // production but have no current representation in the prototype, so it is
   // excluded from FINAL_DEMO_PHASE and from every cumulative gate below.
-  { id: 20, name: "Appendix (production reference)", summary: "Screens that already ship in production and have no up-to-date prototype representation, recorded as-is for comparison. Not cumulative and not a proposal.", status: "Complete" },
+  { id: 20, name: "Completed contest nudge", summary: "Post-submission cross-sell patterns for completed Contest and Crypto Dailies entries, documented as a handoff-ready production reference.", status: "Ready for handoff" },
 ];
 
 function readComponentReviewLocation() {

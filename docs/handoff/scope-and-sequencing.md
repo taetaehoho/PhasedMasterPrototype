@@ -172,11 +172,12 @@ from the lobby.
 
 ### Phase 11 — Your updates (Personalized home section)
 
-- Add a change digest to Home that summarizes the highest-priority meaningful changes since the user's last visit across contests, positions, combos, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
+- **MVP:** add a top-of-Home section only when the signed-in user owns a live Sports, Mention, or Culture market. Hide the entire section when none are live. Do not include live contests.
+- **Fast follow:** expand the section to contests, results, achievements, reminders, multi-entry states, Streaks, leaderboard/PnL periods, and strong-intent market revisits.
 - Select one primary story and at most two supporting stories. Rank action due before live risk/material delta, then achievement, result, and reminder. Streak continuation leads Action due; live Markets lead live contests; the user's own loss or elimination remains outside the v1 Home digest. Never fill a vacancy with generic discovery.
 - Assemble one story per stable object, aggregate multiple owned entries, and supersede obsolete intermediate events with the latest useful state.
 - `11.a Components`: the shared update-card anatomy; Action, Live delta, Boundary, Multi-entry, Result, and Achievement evidence variants; selection-contract documentation; logged-out recovery; and no-meaningful-change behavior.
-- `11.b In context`: **Your updates** on Home using the Mixed priority, One highlight, Two highlights, Contest coverage, Market coverage, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
+- `11.b In context`: MVP live-market visibility and hidden states first; the broader Mixed priority, Contest coverage, Results, Celebrations, Actions & reminders, and Multi-entry fixture feeds are fast follow.
 - Preserve source-product financial and lifecycle semantics, especially projected versus realized values. The full scenario matrix is [Your updates scenarios](./your-updates-scenarios.md).
 
 ### Phase 12 — Search foundation
@@ -259,7 +260,7 @@ from the lobby.
 - Use the Components review modes to verify the same specimen and state at desktop, 768px intermediate-responsive, and 390px mobile widths. Framed states are URL-backed and reachable from the outer toolbar; the intermediate mode is required evidence for tablet/narrow-desktop reflow rather than an optional browser-resize check.
 - Confirm phase flags do not expose unavailable routes, filters, search results, portfolio types, or Home modules.
 
-### Phase 20 — Appendix (production reference)
+### Phase 20 — Completed contest nudge (Ready for handoff)
 
 - Preserve current-production Contest and Streaks screens as review references where the cumulative prototype has no current representation.
 - Keep the appendix outside the cumulative 0–19 product sequence; it adds no route, capability, or launch commitment and is excluded from Final.

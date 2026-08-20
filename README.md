@@ -15,7 +15,7 @@ This repository contains the cumulative Longshot product prototype for the Conte
 8. Settings UI refresh (Can pick up whenever)
 9. Transaction history
 10. Following profiles and community picks (social)
-11. Your updates (Personalized home section)
+11. Your updates — MVP live-market module + fast follow
 12. Search foundation
 13. Trending markets
 14. Culture and mentions activity feed
@@ -24,9 +24,9 @@ This repository contains the cumulative Longshot product prototype for the Conte
 17. Advanced search
 18. Popular players
 19. Final
-20. Appendix (production reference; not cumulative)
+20. Completed contest nudge (Ready for handoff; not cumulative)
 
-Phases 0–19 are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. Mentions is absent before Phase 3 and Culture is absent before Phase 4; either inventory-backed destination is also omitted whenever it has no open markets. Home is absent through Phase 4. Phase 5 prepends Home and keeps the available market group ahead of Contests, producing `Home / Crypto / Mentions / Culture / Contests / Portfolio / Leaderboard` with open inventory. Phase 6 replaces the direct market labels with the Markets parent and orders the primary destinations `Home / Markets / Contests / Portfolio / Leaderboard` as NFL launches. Phase 0 remains a private component catalogue with no product header. Phase 20 is a non-cumulative production-reference appendix and does not introduce product scope.
+Phases 0–19 are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. Mentions is absent before Phase 3 and Culture is absent before Phase 4; either inventory-backed destination is also omitted whenever it has no open markets. Home is absent through Phase 4. Phase 5 prepends Home and keeps the available market group ahead of Contests, producing `Home / Crypto / Mentions / Culture / Contests / Portfolio / Leaderboard` with open inventory. Phase 6 replaces the direct market labels with the Markets parent and orders the primary destinations `Home / Markets / Contests / Portfolio / Leaderboard` as NFL launches. Phase 0 remains a private component catalogue with no product header. Phase 20 is the non-cumulative, handoff-ready **Completed contest nudge** reference and does not introduce product scope.
 
 ## Documentation
 
