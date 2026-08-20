@@ -14207,6 +14207,8 @@ h1, h2, h3, p { margin: 0; }
 .appendixLobby__nav { background: var(--color-surface-canvas); backdrop-filter: none; }
 .appendixLobby__balance { color: var(--color-text-primary); font: var(--type-desktop-emphasis-sm-font-style) var(--type-desktop-emphasis-sm-font-weight) var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--type-desktop-emphasis-sm-font-family); letter-spacing: var(--type-desktop-emphasis-sm-letter-spacing); white-space: nowrap; }
 .appendixLobby__addFunds { min-width: 124px; }
+.appendixLobby .homeContestCard--interactive { cursor: pointer; }
+.appendixLobby .homeContestCard--interactive:hover { border-color: var(--color-border-strong); background: var(--color-surface-raised); }
 
 .appendixFrame {
   overflow: hidden;

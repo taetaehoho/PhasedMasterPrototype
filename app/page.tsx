@@ -6720,7 +6720,7 @@ function ContestDirectoryBadge({ badge }: { badge: string }) {
   return <img className="contestDirectoryBadge contestDirectoryBadge--medallion" src={badge} alt="" aria-hidden="true" />;
 }
 
-type FeaturedContestSet = "core" | "crypto" | "culture" | "crypto-culture" | "outcast-roster";
+type FeaturedContestSet = "core" | "crypto" | "culture" | "crypto-culture" | "outcast-roster" | "appendix";
 type FeaturedContestCardVariant = "core-roster" | "core-survivor" | "crypto-prediction" | "crypto-outcast" | "culture-tweet" | "culture-mentions";
 
 const FEATURED_CONTEST_SETS: Array<[FeaturedContestSet, string]> = [
@@ -6731,7 +6731,7 @@ const FEATURED_CONTEST_SETS: Array<[FeaturedContestSet, string]> = [
   ["outcast-roster", "Outcast + roster"],
 ];
 
-function ContestFeaturedCards({ featuredSet, showActions = true, card }: { featuredSet: FeaturedContestSet; showActions?: boolean; card?: FeaturedContestCardVariant }) {
+function ContestFeaturedCards({ featuredSet, showActions = true, card, onOpenContest }: { featuredSet: FeaturedContestSet; showActions?: boolean; card?: FeaturedContestCardVariant; onOpenContest?: () => void }) {
   // Mobile shortens the action to "View" with an arrow; the card's title already
   // says what is being viewed, so the word "contest" is only worth its width on
   // the wider layout.
@@ -6745,6 +6745,30 @@ function ContestFeaturedCards({ featuredSet, showActions = true, card }: { featu
 
   return (
     <div className={card ? "homeContestGrid homeContestGrid--single" : "homeContestGrid"}>
+      {featuredSet === "appendix" && <article
+        className="homeContestCard homeContestCard--standardVariant homeContestCard--interactive"
+        role="link"
+        tabIndex={0}
+        onClick={onOpenContest}
+        onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenContest?.(); } }}
+      >
+        <div className="homeContestCard__header">
+          <img className="homeContestCard__badge" src="/assets/home/contest-badge-mentions.png" alt="" />
+          <div className="homeContestCard__titles">
+            <div><h3>What will Nvidia say during their next earnings call?</h3><p>Build a 12-pick lineup from the earnings-call slate</p></div>
+            <div className="homeContestCard__chips">
+              <span><img src="/assets/home/featured-contests/clock-countdown.svg" alt="" aria-hidden="true" />6d 6h 56m • $2 entry</span>
+              <span><img src="/assets/home/featured-contests/users-three.svg" alt="" aria-hidden="true" />18</span>
+              <span className="homeContestCard__bonus"><StreaksIcon name="double-check" />$250 perfect slate</span>
+            </div>
+          </div>
+        </div>
+        <div className="homeContestCard__footer">
+          <div className="homeContestCard__prize"><span>Prize pool</span><strong>$30+ to win</strong></div>
+          {showActions && <button type="button" className="homeContestCard__cta" onClick={onOpenContest}>{contestCta}</button>}
+        </div>
+      </article>}
+
       {["core", "outcast-roster"].includes(featuredSet) && <>
       {shows("core-roster") && <article className="homeContestCard">
         <div className="homeContestCard__header">
@@ -6781,8 +6805,8 @@ function ContestFeaturedCards({ featuredSet, showActions = true, card }: { featu
       </article>}
       </>}
 
-      {["crypto", "crypto-culture", "outcast-roster"].includes(featuredSet) && <>
-      {["crypto", "crypto-culture"].includes(featuredSet) && shows("crypto-prediction") && <article className="homeContestCard">
+      {["crypto", "crypto-culture", "outcast-roster", "appendix"].includes(featuredSet) && <>
+      {["crypto", "crypto-culture", "appendix"].includes(featuredSet) && shows("crypto-prediction") && <article className="homeContestCard">
         <div className="homeContestCard__header">
           <img className="homeContestCard__badge" src="/assets/contests/badge-btc-daily.png" alt="" />
           <div className="homeContestCard__titles">
@@ -6901,7 +6925,7 @@ function ContestDirectoryRow({ contest, isLoggedOut, state }: { contest: Contest
   );
 }
 
-function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet; searchTarget?: { id: string; state: ContestLobbyState } | null; onOpenStreaks?: () => void }) {
+function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks, onOpenFeaturedContest }: { isLoggedOut: boolean; featuredSet: FeaturedContestSet; searchTarget?: { id: string; state: ContestLobbyState } | null; onOpenStreaks?: () => void; onOpenFeaturedContest?: () => void }) {
   const [state, setState] = useState<ContestLobbyState>(searchTarget?.state ?? "open");
   const visibleContests = CONTEST_LOBBY_ITEMS.filter((contest) => contest.state === state);
 
@@ -6927,7 +6951,7 @@ function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks }
         <div className="contestLobbySection__head contestLobbySection__head--featured">
           <h1 id="contests-featured-title">Featured contests</h1>
         </div>
-        <ContestFeaturedCards featuredSet={featuredSet} />
+        <ContestFeaturedCards featuredSet={featuredSet} onOpenContest={onOpenFeaturedContest} />
       </section>
 
       <section className={`contestLobbySection contestDirectory contestDirectory--${state}`} aria-labelledby="more-contests-title">
@@ -13259,7 +13283,7 @@ function AppendixSpecimen() {
                 </div>
               </div>
             </header>
-            <main className="page contestsPage"><ContestsLobby isLoggedOut={false} featuredSet="crypto" onOpenStreaks={() => setView("streaks")} /></main>
+            <main className="page contestsPage"><ContestsLobby isLoggedOut={false} featuredSet="appendix" onOpenStreaks={() => setView("streaks")} onOpenFeaturedContest={() => setView("contest")} /></main>
           </div>
         : <iframe className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" />}
   </div>;
