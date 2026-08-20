@@ -13074,7 +13074,7 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
         </div>
         <div className="topNav__right appendixFrame__navRight">
           <span className="appendixFrame__balance">$0.68</span>
-          <button type="button" className="phaseSystemButton phaseSystemButton--secondary appendixFrame__addFunds"><LibraryIcon name="Plus" />Add funds</button>
+          <button type="button" className="phaseSystemButton phaseSystemButton--tertiary appendixFrame__addFunds"><LibraryIcon name="Plus" />Add funds</button>
           <button type="button" className="avatar appendixFrame__avatar" aria-label="Account"><span className="avatar__initial">K</span><span className="avatar__status" /></button>
         </div>
       </div>

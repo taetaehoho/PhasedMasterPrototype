@@ -6700,6 +6700,9 @@ h1, h2, h3, p { margin: 0; }
 .phaseSystemButton--secondary { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .phaseSystemButton--secondary:hover { background: var(--color-action-secondary-bg-hover); }
 .phaseSystemButton--secondary:active { background: var(--color-action-secondary-bg-pressed); }
+.phaseSystemButton--tertiary { background: var(--color-action-tertiary-bg); color: var(--color-action-tertiary-text); }
+.phaseSystemButton--tertiary:hover { background: var(--color-action-tertiary-bg-hover); }
+.phaseSystemButton--tertiary:active { background: var(--color-action-tertiary-bg-pressed); }
 .phasePrimitiveRow > .phaseSystemButton--disabled:disabled { background: var(--color-action-disabled-bg); color: var(--color-text-tertiary); cursor: not-allowed; }
 .phaseTabs { padding: var(--tab-track-inset); display: inline-flex; gap: var(--tab-track-gap); border: var(--tab-track-border); border-radius: var(--tab-track-radius); background: var(--color-surface-canvas); }
 .phaseTabs button { min-height: var(--tab-segmented-height); padding: 0 20px; border-radius: var(--tab-track-radius); background: transparent; color: var(--color-text-secondary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: background-color var(--motion-tab) var(--ease-standard), color var(--motion-tab) var(--ease-standard); }
@@ -14233,7 +14236,7 @@ h1, h2, h3, p { margin: 0; }
 .appendixFrame__navLinks { gap: var(--space-24); min-width: 0; overflow: hidden; }
 .appendixFrame__navRight { gap: var(--space-12); }
 .appendixFrame__balance { font-size: var(--type-desktop-default-sm-font-size); font-weight: 500; }
-.appendixFrame__addFunds { width: auto; min-height: 40px; padding: 0 var(--space-16); gap: var(--space-8); border-radius: var(--radius-pill); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); }
+.appendixFrame__addFunds { width: auto; min-height: 40px; padding: 0 var(--space-16); flex: 0 0 auto; gap: var(--space-8); border-radius: var(--radius-pill); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); }
 .appendixFrame__addFunds .libraryIcon { width: 16px; height: 16px; }
 .appendixFrame__avatar { flex: none; }
 
