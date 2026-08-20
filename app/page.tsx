@@ -13255,7 +13255,9 @@ function AppendixSpecimen() {
 
   useEffect(() => {
     const handleAppendixNavigation = (event: MessageEvent) => {
-      if (event.origin === window.location.origin && event.data?.type === "longshot:open-contest-lobby") setView("lobby");
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === "longshot:open-contest-lobby") setView("lobby");
+      if (event.data?.type === "longshot:open-featured-contest") setView("contest");
     };
     window.addEventListener("message", handleAppendixNavigation);
     return () => window.removeEventListener("message", handleAppendixNavigation);
