@@ -14204,7 +14204,8 @@ h1, h2, h3, p { margin: 0; }
 .appendixCatalog { min-height: 100vh; background: var(--color-surface-canvas); }
 .appendixCatalog__frame { display: block; width: 100%; height: 100vh; min-height: 720px; border: 0; background: var(--color-surface-canvas); }
 .appendixLobby { min-height: 100vh; background: var(--color-surface-canvas); }
-.appendixLobby__nav { background: var(--color-surface-canvas); backdrop-filter: none; }
+.appendixLobby__nav { position: sticky; background: var(--color-surface-canvas); backdrop-filter: none; }
+.appendixLobby .contestsPage { padding-top: var(--space-24); }
 .appendixLobby__balance { color: var(--color-text-primary); font: var(--type-desktop-emphasis-sm-font-style) var(--type-desktop-emphasis-sm-font-weight) var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--type-desktop-emphasis-sm-font-family); letter-spacing: var(--type-desktop-emphasis-sm-letter-spacing); white-space: nowrap; }
 .appendixLobby__addFunds { min-width: 124px; }
 .appendixLobby .homeContestCard--interactive { cursor: pointer; }
