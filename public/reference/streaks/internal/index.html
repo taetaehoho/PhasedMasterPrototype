@@ -58,6 +58,10 @@
       87.5% { --halo-angle: 320deg; }
       100%  { --halo-angle: 360deg; }
     }
+    @keyframes dialog-submit-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .dialog-submit-spinner { animation: none !important; }
+    }
     .milestone-pill { position: relative; }
     .halo-ring {
       position: absolute; inset: 0px; border-radius: 999px; padding: 1px;
@@ -184,23 +188,23 @@
       display: flex;
       align-items: center;
       padding: 4px;
-      border: 1px solid #202228;
+      border: 1px solid var(--color-divider-default, #202228);
       border-radius: 999px;
       height: 44px;
       transition: background 0.22s ease, border-color 0.22s ease;
     }
     .pill-container.inactive { cursor: pointer; }
-    .pill-container.inactive:hover { border-color: #3a3f4a; }
-    .pill-container.sports-active .tab-btn { background: #f5f7fa; color: #0f1117; }
-    .pill-container.more-active { background: #f5f7fa; border-color: #f5f7fa; }
-    .pill-container.more-active .tab-btn { color: #0f1117; }
+    .pill-container.inactive:hover { border-color: var(--color-border-default, #3a3f4a); }
+    .pill-container.sports-active .tab-btn { background: var(--color-surface-overlay, #2a2d32); color: var(--color-text-primary, #f5f7fa); }
+    .pill-container.more-active { background: var(--color-surface-overlay, #2a2d32); border-color: var(--color-divider-default, #202228); }
+    .pill-container.more-active .tab-btn { color: var(--color-text-primary, #f5f7fa); }
     .tab-btn {
       border-radius: 999px;
       height: 100%;
       padding: 0 14px;
       border: none;
       background: transparent;
-      color: #afb5c0;
+      color: var(--color-text-tertiary, #afb5c0);
       font-size: 14px;
       font-weight: 600; /* type/platform/emphasis/sm — Nav, filters, compact controls */
       font-family: inherit;
@@ -226,7 +230,7 @@
       border: none;
       border-radius: 999px;
       background: transparent;
-      color: #afb5c0;
+      color: var(--color-text-tertiary, #afb5c0);
       font-size: 14px;
       font-weight: 400;
       font-family: inherit;
@@ -234,20 +238,20 @@
       white-space: nowrap;
       transition: color 0.15s ease, background 0.15s ease;
     }
-    .league-btn:hover { color: #d0d5de; }
-    .league-btn.selected { background: #3d4250; color: #f5f7fa; }
+    .league-btn:hover { color: var(--color-text-secondary, #d0d5de); }
+    .league-btn.selected { background: var(--color-surface-subtle, #2a2d32); color: var(--color-text-primary, #f5f7fa); }
     /* ── Compact filters button (mobile) ── */
     .filters-compact-btn {
       display: flex; align-items: center; gap: 8px;
       height: 44px; padding: 0 16px;
-      border: 1px solid #202228; border-radius: 999px;
-      background: transparent; color: #afb5c0;
+      border: 1px solid var(--color-divider-default, #202228); border-radius: 999px;
+      background: transparent; color: var(--color-text-tertiary, #afb5c0);
       font-size: 14px; font-weight: 600; font-family: inherit;
       cursor: pointer; white-space: nowrap;
       transition: border-color 0.15s ease, color 0.15s ease;
     }
-    .filters-compact-btn:hover { border-color: #3a3f4a; color: #d0d5de; }
-    .filters-compact-btn.active { background: #f5f7fa; border-color: #f5f7fa; color: #0f1117; }
+    .filters-compact-btn:hover { border-color: var(--color-border-default, #3a3f4a); color: var(--color-text-secondary, #d0d5de); }
+    .filters-compact-btn.active { background: var(--color-surface-overlay, #2a2d32); border-color: var(--color-divider-default, #202228); color: var(--color-text-primary, #f5f7fa); }
 
     /* ── Filters overlay (bottom sheet) ── */
     @keyframes filterSheetIn {
@@ -2797,11 +2801,13 @@
       );
     }
 
-    function DialogButton({ label, primary, onClick, grow = false, icon = null }) {
+    function DialogButton({ label, primary, onClick, grow = false, icon = null, loading = false, disabled = false }) {
       const [hov, setHov] = React.useState(false);
       return (
         <button
           onClick={onClick}
+          disabled={disabled || loading}
+          aria-busy={loading || undefined}
           onMouseEnter={() => setHov(true)}
           onMouseLeave={() => setHov(false)}
           style={{
@@ -2809,11 +2815,13 @@
             ...(grow ? { flex: '1 1 0' } : {}),
             background: primary ? '#006d59' : (hov ? '#2a2d32' : '#202228'),
             color: '#f5f7fa', fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 600,
-            lineHeight: '20px', cursor: 'pointer', whiteSpace: 'nowrap',
+            lineHeight: '20px', cursor: disabled || loading ? 'wait' : 'pointer', whiteSpace: 'nowrap',
+            opacity: disabled ? 0.6 : 1,
             transition: 'background 0.15s ease',
           }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            {loading && <span className="dialog-submit-spinner" aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid rgba(245,247,250,0.38)', borderTopColor: '#f5f7fa', animation: 'dialog-submit-spin 0.7s linear infinite', flexShrink: 0 }} />}
             {label}
             {icon && <FigmaIcon src={icon} inset="0%" size={18} alt="" />}
           </span>
@@ -2824,9 +2832,13 @@
     function ConfirmDialog({ dialog, selectedPick, onClose, onConfirm, onShare, isMobile = false }) {
       // Animate in — hooks must run unconditionally (before the null return)
       const [visible, setVisible] = React.useState(false);
+      const [submitting, setSubmitting] = React.useState(false);
       React.useEffect(() => {
         if (dialog) requestAnimationFrame(() => setVisible(true));
         else setVisible(false);
+      }, [dialog]);
+      React.useEffect(() => {
+        if (dialog?.type === 'submitted' || !dialog) setSubmitting(false);
       }, [dialog]);
 
       if (!dialog) return null;
@@ -2837,12 +2849,24 @@
       const currentCard = !isCommunitySelected && displayedPick ? MARKET_CARDS.find(c => c.id === displayedPick.cardId) : null;
       const currentOption = currentCard ? currentCard.options.find(o => o.id === displayedPick.optionId) : null;
 
-      const close = () => { setVisible(false); setTimeout(onClose, 200); };
-      const confirm = () => { setVisible(false); setTimeout(onConfirm, 200); };
-
       const isReplace         = dialog.type === 'replace';
       const isCommunityCopy   = dialog.type === 'confirm-community';
       const isSubmitted       = dialog.type === 'submitted';
+      const close = () => {
+        if (submitting) return;
+        setVisible(false);
+        setTimeout(onClose, 200);
+      };
+      const confirm = () => {
+        if (submitting) return;
+        if (isReplace) {
+          setVisible(false);
+          setTimeout(onConfirm, 200);
+          return;
+        }
+        setSubmitting(true);
+        setTimeout(onConfirm, 200);
+      };
 
       return (
         <div
@@ -2955,8 +2979,8 @@
                 </>
               ) : (
                 <>
-                  <DialogButton label={isReplace ? 'Keep current' : 'Cancel'} primary={false} onClick={close} grow={isMobile} />
-                  <DialogButton label={isReplace ? 'Replace pick' : 'Add to streak'} primary={true} onClick={confirm} grow={isMobile} />
+                  <DialogButton label={isReplace ? 'Keep current' : 'Cancel'} primary={false} onClick={close} grow={isMobile} disabled={submitting} />
+                  <DialogButton label={submitting ? 'Submitting' : (isReplace ? 'Replace pick' : 'Add to streak')} loading={submitting} primary={true} onClick={confirm} grow={isMobile} />
                 </>
               )}
             </div>

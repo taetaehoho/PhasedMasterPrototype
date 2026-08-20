@@ -180,7 +180,7 @@ broadcasts move to Phase 4.
 - Every Recent winners section shows no more than three cards; the full category fixture inventory remains available through Components review controls.
 - Recent Winners has no one- or two-card loaded state in Components or customer surfaces: Components shows one complete three-card row and Loading only.
 - The Markets and Home fixture pool includes Sports, Mentions, Crypto, and Culture winners instead of filling every position from one league; each section displays the first three relevant cards, while sports-only destinations remain league-scoped.
-- Before Phase 10, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 15.
+- Before Phase 13, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 18.
 - Cards cover single, combo, numerical-prop, Crypto, and other launched market outcomes without exposing a later-phase taxonomy.
 - Components exposes four top-level tabs only—Winner card, Section preview, Winner detail modal, and Analytics & metrics. Section preview compares all supported market and contest families side by side using the production card renderers. Winner card owns Market/Contest family selection. Market exposes Single/Combo plus Sports, Mentions, Crypto, and Culture; Contest exposes Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies. Dependent Crypto asset, Culture format, and Survivor format controls survive copied review links.
 - Crypto single-card acceptance covers BTC, ETH, SOL, and Multi-asset; Culture single-card acceptance covers Yes / No and Multi-selection. Contest acceptance rejects Outcast, repeated rank, tiers-hit, split-winnings, and tiebreaker callouts.
@@ -254,7 +254,15 @@ broadcasts move to Phase 4.
 - Event-page combos remain hidden for initial launch.
 - NHL Portfolio coverage ships with the league launch and uses the shared active/live/resolved presentation established in Phase 3.
 
-### Following profiles and community picks (social) — Phase 10
+### Completed contest nudge — Phase 10
+
+- Streaks submission retains the selected pick through a pre-submit confirmation and a distinct submitted confirmation titled **Your Streaks pick is in**.
+- The submitted state exposes **Share your entry** and **Done**, leaves Streaks locked, and never prompts for another daily pick.
+- Streaks and Crypto Dailies use inline **While you wait** recommendations after submission. The shared Market card precedes the shared Contest card; the market is labelled **Market**, shows three contracts, and ends with `+2 more`.
+- The master Demo panel owns all Phase 10 reference state. Embedded Streaks and Crypto Dailies pages render no competing controls.
+- The routes, responsive contract, accessibility behavior, and detailed acceptance checks are canonical in [Completed contest nudge](./completed-contest-nudge.md).
+
+### Following profiles and community picks (social) — Phase 13
 
 - Public profiles, public activity, profile statistics, follow/unfollow behavior, and Community Picks launch as one testable increment.
 - A profile renders the 44px **Open @handle on X** action only when the profile payload includes an explicit linked X handle; the absent state leaves no placeholder and Longshot handles are never treated as implicit X identities.
@@ -411,7 +419,7 @@ broadcasts move to Phase 4.
 - Components independently expose `PhaseYourUpdatesContractSpecimen`, `PhaseYourUpdatesScenarioMatrixSpecimen`, and the six card variants. In Context exposes Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change feeds.
 - Every canonical scenario in [Your updates scenarios](./your-updates-scenarios.md) matches the extensible `app/updates/registry.ts` source by ID, variant, ranking family, trigger, primary action, and lifetime.
 - Logged-out recovery is a first-class state that enters the existing authentication flow without fabricated activity. A signed-in user with no meaningful change sees no section shell or filler card.
-- Community Picks remains part of Phase 10 and is not duplicated. **Your updates** remains a digest, not a second Portfolio, notification center, Activity feed, or Community feed.
+- Community Picks remains part of Phase 13 and is not duplicated. **Your updates** remains a digest, not a second Portfolio, notification center, Activity feed, or Community feed.
 - Desktop, 768px, and 390px preserve primary/supporting hierarchy, evidence, status, destination, financial meaning, keyboard order, independent targets, and 44px touch targets.
 
 ### Final — Phase 19

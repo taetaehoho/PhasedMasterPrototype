@@ -207,14 +207,15 @@ Phase 10 is the ready-for-handoff completed-entry and post-submission reference.
 - **Share your entry** uses the platform share sheet when supported and copies the share text and route as a fallback. The action reuses the existing dialog, selection row, button, and share-icon components at desktop and mobile widths.
 - Contest and Crypto Dailies retain their documented inline while-you-wait cross-sell cards and master demo-control states.
 
-- Adds no route, no product renderer, and no reusable component. `AppendixContestDetailSpecimen` is a prototype-only record and must never be ported; the porting rule in [component-index.md](./component-index.md) applies to it in the negative.
-- Excluded from `FINAL_DEMO_PHASE`, so no cumulative gate, route condition, or Search/Portfolio/Home availability check can see it. `Next phase` still stops at 19; the appendix is reached from the phase list or `?phase=20`.
-- Reproduces production's own values literally rather than the prototype's contest tokens, so the record does not drift when the shared contest system changes. Every rule is scoped under `.appendix*`.
-- Not a release gate. It carries no Components/In Context/viewport evidence obligation, because it proves nothing about what is being built.
+- Phase 10 is selected from the normal phase list. Its `appendix` query selects the contest lobby, contest detail, Streaks, or Crypto Dailies reference while preserving the shared Phase 10 shell.
+- `AppendixContestDetailSpecimen` remains a prototype-only production record; the Streaks and Crypto Dailies recommendations intentionally reuse the newer shared market and contest card renderers.
+- The complete product, interaction, responsive, accessibility, and acceptance contract is [Completed contest nudge](./completed-contest-nudge.md).
 
 | Entry | Captured | Contents | Known gaps |
 | --- | --- | --- | --- |
-| Contest detail | Aug 20, 2026 | Signed-in open-entry contest: hero, entry-open/fee/pool stats, 12 yes/no selections, tiebreaker, entry control, Market rules, the Prize payout / Leaderboard / Chat rail, and Timeline | Hero image is served per contest from the pool-images API and is substituted with a flat tile. Captured from a restricted region, so the entry control records `Restricted region` and the Leaderboard and Chat tabs record their loading and empty states rather than populated ones |
+| Contest detail | Aug 20, 2026 | Signed-in open-entry contest: hero, entry-open/fee/pool stats, 12 yes/no selections, tiebreaker, entry control, Market rules, the Prize payout / Leaderboard / Chat rail, and Timeline | Hero image is served per contest from the pool-images API and is substituted with a flat tile. Leaderboard and Chat retain their recorded loading and empty states. |
+| Streaks | Aug 20, 2026 | Current lobby entry, internal pick flow, submit confirmation, locked/share confirmation, and inline market/contest cross-sell | Prototype share uses the platform share sheet with clipboard fallback. |
+| Crypto Dailies | Aug 20, 2026 | Pre, Post, Won, and No win states plus the updated inline market/contest cross-sell | Reference data is fixed for deterministic review. |
 
 ## Audit rule
 

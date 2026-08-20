@@ -154,7 +154,7 @@ from the lobby.
 - `9.b In context`: complete Transaction history page reached from the Account panel.
 - See [Transaction history contract](./transaction-history.md).
 
-### Phase 10 — Following profiles and community picks (social)
+### Phase 13 — Following profiles and community picks (social)
 
 - Launch public profile destinations, public activity, profile statistics, and follow/unfollow state together.
 - Add Community Picks cards with identity, time, selections, multiplier, reactions, share, and progressive disclosure beyond three picks.
@@ -168,7 +168,7 @@ from the lobby.
 - Keep profile search out until Advanced Search.
 - `10.a Components`: profile identity/activity, follow state, community cards, reactions, and disclosure variants.
 - `10.b In context`: Home Community Picks and linked public profiles.
-- The normative Phase 10 scenario and interaction source is [Social scenarios](./social-scenarios.md); these sequencing bullets do not replace it.
+- The normative Phase 13 scenario and interaction source is [Social scenarios](./social-scenarios.md); these sequencing bullets do not replace it.
 
 ### Phase 14 — Search foundation
 
@@ -227,7 +227,7 @@ from the lobby.
 - Player searches open a player-specific page with every open prop, all available thresholds, the next matchup, team/position context, and current injury or availability status.
 - Team searches are first-class, return every canonical match for ambiguous city/abbreviation queries, and show the next scheduled game or a relevant alternative when no game is available.
 - Queries such as Winner, Moneyline, and Passing yards open matching options across every available game.
-- Add people search by display name or handle while preserving follow state from Phase 10.
+- Add people search by display name or handle while preserving follow state from Phase 13.
 - Avoid dead ends by explaining unavailable results and offering relevant alternatives.
 - Dynamic team, player, profile, and concept results participate in versioned recent history.
 - Ordinary result rows omit redundant trailing kind labels. Preserve meaningful historical lifecycle states, concise contest metadata, and the basketball glyph for Basketball Daily Roster.

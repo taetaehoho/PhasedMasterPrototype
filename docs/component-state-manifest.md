@@ -125,11 +125,19 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - At 720px and below, the selected transaction type and time range remain visibly labelled in two equal-width triggers; both disclose through the same focus-managed bottom-sheet model.
 - Loaded, loading, filtered-empty, and error/retry states at desktop, responsive, and mobile widths.
 
-### 10 • Social
+### 10 • Completed contest nudge
+
+- Current Contest lobby and contest-detail references, internal Streaks page, and Crypto Dailies page are connected inside one URL-backed Phase 10 shell.
+- Streaks preserves the selected pick through the pre-submit confirmation and the submitted **Your Streaks pick is in** confirmation; the latter exposes **Share your entry** and **Done** and leaves the page locked.
+- The inline **While you wait** cross-sell reuses `FeaturedMarketCard` above `ContestFeaturedCards`; its market metadata uses the generic **Market** label, three visible contracts, and `+2 more`.
+- The master Demo panel exclusively owns Streaks viewport/state/progress, post-pick cross-sell On/Off, and Crypto Dailies Pre/Post/Won/No win states.
+- Desktop dialog, mobile bottom sheet, shared card stacking, keyboard focus, and no-collision review are required. See [Completed contest nudge](./handoff/completed-contest-nudge.md).
+
+### 13 • Social
 
 - Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, and 0 Following review states. Do not add a separate both-zero demo control: when live data has both totals at zero, suppress the empty counter pair, retain Follow on a public profile, and omit the empty social row on the owned profile. Review it in the shipping `portfolioViewer` composition above the embedded entry tabs/cards with the performance rail in its production overlay position; an isolated header fragment is not an accepted specimen.
 - Followers/Following dialog with independent registry fixtures, public/owned copy, Follow back, complete tab keyboard behavior, truthful visible/total disclosure, scrolling, dismissal, and focus return. The shipping overlay locks background page scroll; its contained component-stage specimen preserves focus behavior but must not lock the outer documentation page.
-- New-follower account notification using the existing account-notification row. Phase 10 unlocks the Notifications tab, identifies the follower, and routes the row to that person’s public Portfolio; earlier phases retain the intentionally unavailable Notifications tab.
+- New-follower account notification using the existing account-notification row. Phase 13 unlocks the Notifications tab, identifies the follower, and routes the row to that person’s public Portfolio; earlier phases retain the intentionally unavailable Notifications tab.
 - Community Pick Sports, Crypto, Mentions, and Culture cards in collapsed, full-entry dialog, copied-to-slip, governed reactions, no-reaction, and deterministic replacement states.
 - Community feed zero-eligible suppression, logged-in/out behavior, reduced motion, public-profile routing, and desktop/768px/390px ownership.
 
