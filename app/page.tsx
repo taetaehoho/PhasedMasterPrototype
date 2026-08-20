@@ -13401,8 +13401,8 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
                 if (!mount || !market) return null;
                 return createPortal(
                   <div className="appendixStreaksCrossSell__grid">
-                    <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
                     <FeaturedMarketCard market={market} contractLimit={3} onOpenMarket={() => undefined} />
+                    <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
                   </div>,
                   mount,
                 );
@@ -13418,8 +13418,8 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
                   <section className="appendixStreaksCrossSell" aria-labelledby="appendix-streaks-cross-sell-title">
                     <h2 id="appendix-streaks-cross-sell-title">While you wait</h2>
                     <div className="appendixStreaksCrossSell__grid">
-                      <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
                       <FeaturedMarketCard market={market} contractLimit={3} onOpenMarket={() => undefined} />
+                      <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={() => setView("contest")} />
                     </div>
                   </section>,
                   mount,
