@@ -29,6 +29,7 @@ Product-specific behavior:
 
 Documented exception:
 
+- The featured-contest Perfect Slate chip intentionally matches the production rail: a 1px masked conic-gradient arc in `rgb(122, 232, 0)` driven by the registered `--perfect-slate-rail-angle` and `_perfect-slate-rail-spin` at 4.8 seconds. Product direction explicitly preserves this non-token reference color rather than substituting the chip label green. It is limited to the featured-card chip; the directory bonus chip stays static. Under `prefers-reduced-motion: reduce`, the rail remains visible at 0deg and does not animate (decision 2026-08-20).
 - Team palette hex values are content/identity colors limited to team tricode chips. They are not used for Longshot controls, statuses, selections, surfaces, or typography.
 - BTC, ETH, and SOL identity colors come from the existing Markets prototype asset registry. Crypto direction controls use the existing `market-up` and `market-down` design tokens.
 - The live crypto hero is a direct port of the original Markets prototype’s `CryptoModule`, `LivePriceChart`, `MultiLiveEngine`, asset selector, time-window data, and responsive styles. Integration changes are limited to navigation and selection callbacks.

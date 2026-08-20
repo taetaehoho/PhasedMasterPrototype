@@ -10554,9 +10554,49 @@ h1, h2, h3, p { margin: 0; }
   height: 14px;
 }
 
+@property --perfect-slate-rail-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes _perfect-slate-rail-spin {
+  to { --perfect-slate-rail-angle: 360deg; }
+}
+
 .homeContestCard__chips > .homeContestCard__bonus {
+  position: relative;
   color: var(--color-accent-default);
   background: color-mix(in srgb, var(--color-accent-default) 12%, var(--color-surface-canvas));
+}
+
+.homeContestCard__chips > .homeContestCard__bonus::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--perfect-slate-rail-angle),
+    transparent 0deg,
+    rgb(122, 232, 0) 25deg,
+    rgb(122, 232, 0) 65deg,
+    transparent 100deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: _perfect-slate-rail-spin 4.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeContestCard__chips > .homeContestCard__bonus::before {
+    animation: none;
+    --perfect-slate-rail-angle: 0deg;
+  }
 }
 
 /* checks.svg is a tight bbox, so its box height *is* its glyph height. It sits

@@ -1478,6 +1478,10 @@ test("perfect-slate chips use the approved exported double-check icon", async ()
   assert.match(page, /"double-check": "\/assets\/home\/featured-contests\/checks\.svg(?:\?v=[^"]+)?"/);
   assert.match(css, /\.contestFlag--bonus \.homeStreaks__icon/);
   assert.match(css, /\.homeContestCard__bonus \.homeStreaks__icon/);
+  assert.match(css, /@property --perfect-slate-rail-angle \{[\s\S]*?syntax: "<angle>";[\s\S]*?initial-value: 0deg;/, "The featured Perfect Slate rail should register an animatable angle");
+  assert.match(css, /@keyframes _perfect-slate-rail-spin \{[\s\S]*?--perfect-slate-rail-angle: 360deg;/, "The Perfect Slate rail should complete one rotation");
+  assert.match(css, /\.homeContestCard__chips > \.homeContestCard__bonus::before \{[\s\S]*?padding: 1px;[\s\S]*?conic-gradient\([\s\S]*?rgb\(122, 232, 0\)[\s\S]*?animation: _perfect-slate-rail-spin 4\.8s linear infinite;/, "The featured Perfect Slate chip should carry the production-matched 1px spinning rail");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.homeContestCard__chips > \.homeContestCard__bonus::before \{[\s\S]*?animation: none;[\s\S]*?--perfect-slate-rail-angle: 0deg;/, "Reduced motion should retain a static Perfect Slate rail without spinning");
 });
 
 test("settled contests surface winners in the directory instead of hiding them behind Results", async () => {

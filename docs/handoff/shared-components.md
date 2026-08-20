@@ -90,6 +90,7 @@ type ContestCardProps = {
 
 - Card is one pointer/keyboard destination.
 - Use 24px padding and 12px chip text.
+- The featured-card Perfect Slate chip keeps the compact chip geometry and approved double-check asset, then adds the production-matched 1px conic-gradient rail. The rail rotates once every 4.8 seconds; reduced motion preserves the rail at its initial angle without animation. The rail color is the explicitly approved reference value `rgb(122, 232, 0)`, not the label color and not a shared semantic token. Directory-row bonus chips remain static.
 - Free entry uses the green/accent label and designated free medallion.
 - Avoid elevation-based hover.
 - Customer-facing featured sections render at most two cards.
