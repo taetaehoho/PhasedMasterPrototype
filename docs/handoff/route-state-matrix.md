@@ -25,7 +25,7 @@ The viewport query is part of every copied Components review link and preserves 
 | Transaction history | Net new signed-in account page | 9 | Account-panel destination between Portfolio and Settings; deposits, withdrawals, Credits activity, and separate Market/Contest entry and Won payout records | No change |
 | Public profiles/following | Net new | 10 | Linked from Social feed/cards and public activity | No change |
 | Community Picks | Net new | 10 | Launches with profiles and following as one Social phase | No change |
-| Search foundation | Net new | 11 | Search bar absent before launch; indexes launched NFL, markets, contests, and topics | No change |
+| Search foundation | Net new | 14 | Search bar absent through Phase 13; indexes launched NFL, markets, contests, and topics | No change |
 | Trending markets | Net new Home, Markets, and Search section | 12 | One ranked mixed-domain source; shared Home/Markets cards and compact focused-Search rows | No change |
 | Culture/Mentions activity and Chat | Net new market-detail support panel | 13 | Two accessible tabs: Activity first by default with public single and combo entries, complete inline outcomes/sides, and derived combo summaries; Chat second | No change |
 | NHL Markets slice | Net new/extension | 14 | Introduces parent Sports filter; NHL discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
@@ -56,6 +56,7 @@ The viewport query is part of every copied Components review link and preserves 
 - Phase 6 begins the later Markets-parent navigation and its inline market categories, which remain through Phase 14. A leading hairline precedes Markets and a trailing hairline closes the category group.
 - Search appears only from Phase 11. At constrained desktop widths the Search field shrinks before navigation wraps, keeping Markets, its categories, Search, Deposit Match, and the avatar on one row. Whether present or absent, Deposit Match and avatar controls remain right-justified as one action group.
 - Refer & Earn is excluded from top navigation.
+- Beginning in Phase 11, Markets precedes Contests in both desktop navigation and the mobile drawer. Search remains hidden until Phase 14.
 
 ### Footer capability gates
 

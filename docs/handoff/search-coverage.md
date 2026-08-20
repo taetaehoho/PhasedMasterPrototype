@@ -1,6 +1,6 @@
 # Search coverage and drift contract
 
-This document is the canonical coverage contract for Phase 11 Search foundation and Phase 16 Advanced search. Component cards demonstrate representative behavior; the generated coverage audit accounts for the complete source inventory available in the selected cumulative phase.
+This document is the canonical coverage contract for Phase 14 Search foundation and Phase 19 Advanced search. Component cards demonstrate representative behavior; the generated coverage audit accounts for the complete source inventory available in the selected cumulative phase.
 
 ## Eligibility
 

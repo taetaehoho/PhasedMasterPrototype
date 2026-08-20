@@ -3768,9 +3768,13 @@ export default function Home() {
       )
     : [
         ...(demoPhase >= 5 ? ["Home"] : []),
-        ...(isLoggedOut
-          ? ["Contests", "Markets", "Leaderboard"]
-          : ["Contests", "Markets", "Portfolio", "Leaderboard"]),
+        ...(demoPhase >= 11
+          ? (isLoggedOut
+              ? ["Markets", "Contests", "Leaderboard"]
+              : ["Markets", "Contests", "Portfolio", "Leaderboard"])
+          : (isLoggedOut
+              ? ["Contests", "Markets", "Leaderboard"]
+              : ["Contests", "Markets", "Portfolio", "Leaderboard"])),
       ])
     .filter((item) => {
       if (demoPhase < 1) return false;
@@ -3778,7 +3782,7 @@ export default function Home() {
     });
   // The Home launch closes the early flat-nav era. Phase 6 introduces the NFL
   // slice beneath a Markets parent and keeps its categories on the same desktop
-  // row through Phase 14. Phase 11 adds global search, which yields width before
+  // row through Phase 14. Phase 14 adds global search, which yields width before
   // the market group drops to a second tier.
   const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 17;
   const showNavMarketSections = usesInlineMarketNav && activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch;
@@ -3790,7 +3794,9 @@ export default function Home() {
     ...(demoPhase >= 5
       ? [{ label: "Home", active: activePage === "Home", divider: true, onSelect: () => navigatePrimary("Home") }]
       : []),
-    { label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") },
+    ...(demoPhase < 11
+      ? [{ label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") }]
+      : []),
     // Markets categories are children of one destination. The drawer used to say
     // so with an eyebrow; it fences them with hairlines now, so each row names
     // the destination itself rather than relying on a heading that is gone.
@@ -3848,6 +3854,9 @@ export default function Home() {
           : []),
       ],
     },
+    ...(demoPhase >= 11
+      ? [{ label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") }]
+      : []),
     ...(!isLoggedOut
       ? [{ label: "Portfolio", active: activePage === "Portfolio", onSelect: () => navigatePrimary("Portfolio") }]
       : []),
@@ -4699,7 +4708,7 @@ export default function Home() {
                   })}
             </nav>
           </div>
-          {demoPhase >= 11 && <div
+          {demoPhase >= 14 && <div
             ref={searchOverlayRef}
             className={searchOpen ? "globalSearch globalSearch--open" : "globalSearch"}
             role={searchOpen ? "dialog" : undefined}
