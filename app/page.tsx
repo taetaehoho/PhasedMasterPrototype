@@ -13241,6 +13241,10 @@ function AppendixSpecimen() {
   const [panel, setPanel] = useState<AppendixContestPanel>("Prize payout");
   const [selections, setSelections] = useState<Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>>({});
 
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [view]);
+
   useEffect(() => {
     const url = new URL(window.location.href);
     if (view === "lobby") url.searchParams.set("appendix", "streaks");
