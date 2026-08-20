@@ -1325,7 +1325,7 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
 @media (max-width:768px){
   /* The mobile overview is supporting context above the entry tabs, not a
      second dashboard. Keep the same information while tightening its rhythm. */
-  .tabrow{order:0}
+  .tabrow{order:0;background:var(--surface-canvas);backdrop-filter:none;-webkit-backdrop-filter:none}
   .tab-record{display:flex}
   .tabrow.record-active .catbar{display:none}
   .mobile-summary{display:none;order:1;margin:16px 0 24px}
