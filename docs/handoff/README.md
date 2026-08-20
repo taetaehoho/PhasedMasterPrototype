@@ -2,6 +2,8 @@
 
 This folder is the implementation source of truth for the UI expansion represented by the `marketspage-sports` prototype.
 
+**Current Your updates handoff — 2026-08-20.** Phase 11 **Your updates MVP** is Ready for handoff. It appears at the top of Home only for a signed-in user with an owned live Sports, Mentions, or Culture market and is fully hidden otherwise. Live contests, Crypto, completed results, reminders, achievements, generic recommendations, and empty filler are excluded. Phase 12 **Your updates fast follow** remains WIP and owns those broader return-state and ranking patterns. The canonical implementation boundary, destinations, accessibility expectations, responsive checks, and source fixtures are documented in [Your updates scenarios](./your-updates-scenarios.md), [Feature requirements](./feature-requirements.md), [Scope and sequencing](./scope-and-sequencing.md), and the [Phase coverage matrix](./phase-coverage-matrix.md).
+
 ## Verification boundary
 
 `npm run build` verifies the production bundle but does not perform a TypeScript type check. Run `npm run typecheck` separately during handoff and treat any diagnostics as release-review work; it is not currently a passing release gate. This keeps the documented verification claim honest while the existing type baseline is reduced.

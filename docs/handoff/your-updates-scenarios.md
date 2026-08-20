@@ -4,6 +4,17 @@ This document is the source of truth for the personalized **Your updates** secti
 
 ## Phase 11 MVP
 
+**Status: Ready for handoff.** Engineering can implement this phase from the rules and fixtures below without inventing eligibility, ranking, copy, destinations, or empty-state behavior. Phase 12 remains a separate fast follow.
+
+### Handoff boundary
+
+- Render at the top of Home only for a signed-in user who owns at least one currently live Sports, Mentions, or Culture market.
+- Hide the entire section for logged-out users and when no eligible owned live market exists; do not render a placeholder, empty card, or discovery recommendation.
+- Exclude contests, Crypto, completed results, reminders, achievements, generic recommendations, and any market the user does not own.
+- Preserve the source market's lifecycle and financial language. Do not present projected value as realized value.
+- Use the canonical `mvp-live-markets` and `mvp-hidden` feeds from `app/updates/registry.ts`; the registry is the fixture source of truth.
+- Keep the primary card and action keyboard reachable, visibly focused, and routed to the documented product destination at desktop, tablet, and mobile widths.
+
 - Show the section at the top of Home only when the signed-in user owns an eligible live Sports, Mentions, or Culture market.
 - Hide the entire section when no eligible live market exists, including logged-out state. Do not substitute contests, Crypto, discovery, or generic recommendations.
 - The demo control exposes explicit **MVP · Live markets** and **MVP · Hidden** states.

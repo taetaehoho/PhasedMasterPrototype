@@ -7,9 +7,9 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 ## Engineering status · Aug 19, 2026
 
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 5 · Home Lobby; Phase 8 · Settings UI refresh.
-- **Ready for handoff:** Phase 6 · NFL market launch; Phase 9 · Transaction history; Phase 10 · Following profiles and Community Picks.
+- **Ready for handoff:** Phase 6 · NFL market launch; Phase 9 · Transaction history; Phase 10 · Completed contest nudge; Phase 11 · Your updates MVP; Phase 13 · Following profiles and Community Picks.
 - **Ready for handoff:** Phase 7 · Market lobby + Recent winners section. Product scope and implementation contracts are resolved for engineering intake; saved visual and named assistive-technology evidence remain downstream production-release gates and are not claimed complete.
-- **WIP:** Phase 0 · Universal foundations; Phases 11–19.
+- **WIP:** Phase 0 · Universal foundations; Phase 12 · Your updates fast follow; Phases 14–21.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
@@ -43,7 +43,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 8 | Settings refresh | Profile, X connection, notifications, immutable/copyable fields and handle dialog | Existing Settings route and account/profile entry points | Shared form/control contracts | Linked/unlinked/connecting, saved/invalid, notification permission states, copied value; all widths |
 | 9 | Transaction history | Seven cards: Type filter; Ledger row with Transfers/Credits/Markets/Contests subtypes; Date group; Transaction details; Empty state • guidance; Loading state; Error recovery | Signed-in Transaction history page opened from the Account panel | [Transaction history contract](./transaction-history.md) | All/Deposits/Withdrawals/Credits/Markets/Contests; Completed/Pending/Failed/Expired/Entered/Won; separate entry and payout rows; USDC versus Credits unit clarity; all detail variants and states at all widths |
 | 10 | Completed contest nudge — Ready for handoff | Post-submission Contest and Crypto Dailies cross-sell reference | Completed-entry confirmation and while-you-wait cross-sell | Existing navigation, card, and master demo-control components | Contest and Crypto Dailies post-submission states; market above contest where specified; all widths |
-| 11 | Your updates MVP | Shared live-market update card | Top of Home only during eligible owned live Sports, Mentions, or Culture markets | `mvp-live-markets` and `mvp-hidden` feeds | Signed-in live/hidden states; no contests, Crypto, discovery, or filler; hidden for logged out; all widths |
+| 11 | Your updates MVP — Ready for handoff | Shared live-market update card | Top of Home only during eligible owned live Sports, Mentions, or Culture markets | `mvp-live-markets` and `mvp-hidden` feeds | Signed-in live/hidden states; no contests, Crypto, discovery, or filler; hidden for logged out; deterministic ordering and destinations; keyboard, focus, and all review widths |
 | 12 | Your updates fast follow | Action, Live delta, Boundary, Multi-entry, Result, and Achievement variants | Ranked personalized Home digest | Namespaced Your updates registry and product destinations | Results, reminders, achievements, multi-entry, dedupe/supersession, projected/realized clarity; all widths |
 | 13 | Following profiles and Community Picks — Ready for handoff | Profile follow control, Social connections dialog, Community Pick card, and new-follower notification | Mixed Sports/Crypto/Mentions/Culture community feed and public profiles | Shared profile, connection, and account-notification components | Follow/list/dialog/reaction/replacement states; logged in/out, reduced motion, all widths |
 | 14 | Search foundation | Search input, overlay, recent, result, keyboard and recovery specimens | Global search over launched inventory | Search destination matrix and coverage contract | Default/focused/query, lifecycle, aliases, keyboard, no results; all widths |
@@ -180,6 +180,8 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Neither rail may show closed, unavailable or unlaunched-league inventory.
 
 ### Phase 11 — Your updates MVP
+
+**Ready for handoff.** The MVP contract is intentionally narrow: it renders only for a signed-in user with an owned live Sports, Mentions, or Culture market and is otherwise absent. The handoff includes deterministic eligibility and ordering, source-product lifecycle and financial semantics, destination mapping, accessible card/action behavior, and responsive composition. Live contests, Crypto, results, reminders, achievements, recommendations, and empty filler are explicitly excluded from this phase and remain Phase 12 or later scope.
 
 - Only eligible owned live Sports, Mentions, and Culture markets appear; the section is hidden otherwise and for logged-out users.
 

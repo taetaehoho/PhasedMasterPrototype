@@ -267,7 +267,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
   { id: 10, name: "Completed contest nudge", summary: "Post-submission cross-sell patterns for completed Contest and Crypto Dailies entries, documented as a handoff-ready production reference.", status: "Ready for handoff" },
-  { id: 11, name: "Your updates • MVP", summary: "Shown at the top of Home only while an owned Sports, Mentions, or Culture market is live; otherwise hidden.", status: "WIP" },
+  { id: 11, name: "Your updates • MVP", summary: "Shown at the top of Home only while an owned Sports, Mentions, or Culture market is live; otherwise hidden. Eligibility, ordering, destinations, hidden states, and responsive behavior are documented for engineering handoff.", status: "Ready for handoff" },
   { id: 12, name: "Your updates • Fast follow", summary: "Adds ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.", status: "WIP" },
   { id: 13, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff" },
   { id: 14, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP" },
@@ -4515,7 +4515,7 @@ export default function Home() {
   };
 
   const selectDemoPhase = (phaseId: number) => {
-    const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(APPENDIX_DEMO_PHASE, phaseId));
+    const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(FINAL_DEMO_PHASE, phaseId));
     setDemoPhase(nextPhase);
     setDemoSection(nextPhase === 0 ? "components" : "context");
     if (nextPhase >= 18) setYourUpdatesFeed("mixed");
