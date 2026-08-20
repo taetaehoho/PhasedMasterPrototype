@@ -3638,6 +3638,24 @@
       // don't overlap the sheet CTA at small window sizes.
       const [mobileSheetOpen, setMobileSheetOpen] = React.useState(false);
 
+      React.useEffect(() => {
+        const onDemoState = (event) => {
+          if (event.origin !== window.location.origin || event.data?.type !== 'longshot:streaks-demo-state') return;
+          if (event.data.viewMode === 'desktop' || event.data.viewMode === 'mobile') setViewMode(event.data.viewMode);
+          if (['normal', 'urgent', 'locked'].includes(event.data.mode)) setMode(event.data.mode);
+          if (Number.isFinite(event.data.streak)) setStreak(Math.max(0, Math.min(25, event.data.streak)));
+          if (typeof event.data.crossSellEnabled === 'boolean') {
+            setCrossSellEnabled(previous => {
+              if (!previous && event.data.crossSellEnabled) setHasSubmittedPick(false);
+              return event.data.crossSellEnabled;
+            });
+            if (!event.data.crossSellEnabled) setCrossSellOpen(false);
+          }
+        };
+        window.addEventListener('message', onDemoState);
+        return () => window.removeEventListener('message', onDemoState);
+      }, []);
+
       // selectedPick: { cardId, optionId } | null — one active pick at a time
       const [selectedPick, setSelectedPick] = React.useState(null);
       const handlePickSelect = React.useCallback((cardId, optionId) => {
@@ -3824,10 +3842,9 @@
         <>
           <TopNav onContests={goLobby} />
 
-          {/* ── Floating state controls overlay (fixed bottom-right) ──
-              Hidden while a mobile sheet/dialog is open so it never covers the
-              sheet CTA (this is a demo-only control, not part of the product). */}
+          {/* State controls are owned by the parent prototype's single Demo panel. */}
           <div style={{
+            display: 'none',
             position: 'fixed',
             bottom: 24,
             right: 24,
