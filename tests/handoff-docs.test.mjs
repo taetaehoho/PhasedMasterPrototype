@@ -78,7 +78,7 @@ test("phase registry is the source-backed contract for the handoff matrices", ()
   assert.ok(registry, "app/page.tsx must expose the DEMO_PHASES registry");
 
   const registryIds = [...registry[1].matchAll(/\{ id: (\d+), name:/g)].map((match) => Number(match[1]));
-  assert.deepEqual(registryIds, Array.from({ length: 20 }, (_, id) => id), "DEMO_PHASES must remain a unique ordered 0–19 registry");
+  assert.deepEqual(registryIds, Array.from({ length: 21 }, (_, id) => id), "DEMO_PHASES must remain a unique ordered 0–20 registry");
 
   for (const id of registryIds) {
     assert.match(docs.coverage, new RegExp(`^\\| ${id} \\|`, "m"), `Phase ${id} in DEMO_PHASES must have a coverage row`);

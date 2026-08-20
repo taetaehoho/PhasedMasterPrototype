@@ -52,6 +52,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 17 | Popular players | Popular Player card and On a hot streak card | Both companion rails on Home and Markets | Shared player-prop renderers | Six highest-action lines and 4-of-last-5 streak context, default/selected, open-slate and empty/stale-safe behavior; all widths |
 | 18 | Your updates | Shared update card; Action, Live delta, Boundary, Multi-entry, Result, and Achievement variants; contract and scenario-matrix specimens | Personalized Home change digest with one primary and at most two supporting stories | Namespaced Your updates registry plus existing contest, Crypto, sports, Streaks, leaderboard, and Activity destinations | Extensible canonical scenario registry; action due → live risk/delta → result → achievement → reminder, with critical truth escalation; one story per object; dedupe/supersession; projected/realized clarity; logged-out and no-meaningful-change behavior; all widths |
 | 19 | Final validation | Release-readiness audit surface; no new customer-facing inventory | Complete cumulative prototype | All scenario documents | Route, state, analytics, accessibility, responsive, lifecycle, provider-failure and rollback evidence |
+| 20 | Completed contest nudge | Post-submission Contest and Crypto Dailies cross-sell reference | Review-only appendix outside the cumulative product route order | Existing navigation, card, and demo-control components | Ready for handoff; explicitly non-cumulative and excluded from Final |
 
 ## Phase ownership notes
 

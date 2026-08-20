@@ -279,7 +279,7 @@ const DEMO_PHASES: DemoPhase[] = [
   // The appendix is not a build step. It records screens that already ship in
   // production but have no current representation in the prototype, so it is
   // excluded from FINAL_DEMO_PHASE and from every cumulative gate below.
-  { id: 20, name: "Appendix (production reference)", summary: "Screens that already ship in production and have no up-to-date prototype representation, recorded as-is for comparison. Not cumulative and not a proposal.", status: "Complete" },
+  { id: 20, name: "Completed contest nudge", summary: "Post-submission cross-sell patterns for completed Contest and Crypto Dailies entries, documented as a handoff-ready production reference.", status: "Ready for handoff" },
 ];
 
 function readComponentReviewLocation() {

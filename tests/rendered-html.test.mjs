@@ -77,7 +77,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
     [18, "Your updates (Personalized home section)"],
     [19, "Final"],
   ]);
-  assert.deepEqual(phases.filter(([id]) => id > 19), [[20, "Appendix (production reference)"]]);
+  assert.deepEqual(phases.filter(([id]) => id > 19), [[20, "Completed contest nudge"]]);
 
   assert.deepEqual(
     [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|Ready for review|Ready for handoff|WIP)" \}/g)]
@@ -106,7 +106,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [19, "WIP"],
     ],
   );
-  assert.match(catalog, /\{ id: 20, name: "Appendix \(production reference\)"[\s\S]*?status: "Complete" \}/);
+  assert.match(catalog, /\{ id: 20, name: "Completed contest nudge"[\s\S]*?status: "Ready for handoff" \}/);
   assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\}/);
   assert.match(page, /currentPhase\.status\.toLowerCase\(\)\.replaceAll\(" ", "-"\)/);
   assert.match(page, /sportsDemoControls__phaseStatus--\$\{currentPhaseStatusClass\}/);
