@@ -24,18 +24,6 @@
       });
     });
 
-    // Prototype state switcher: highlight the active state chip
-    (function () {
-      var links = document.querySelectorAll(".proto-states a");
-      if (!links.length) return;
-      var q = location.search;
-      var key = /state=resolved/.test(q) ? (/pick=84100/.test(q) ? "Won" : "No win")
-              : /state=done/.test(q) ? "Post" : "Pre";
-      links.forEach(function (a) {
-        a.classList.toggle("is-active", a.textContent.trim() === key);
-      });
-    })();
-
     var latestPrice = 84240; // current BTC price the prediction is measured against
     var submittedVal = null;
 

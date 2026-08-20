@@ -1548,38 +1548,6 @@ body[data-state="done"] .wait-section {
    Source: Design System mobile nav/footer (Navigation node 2750:3505)
    ============================================================ */
 /* ============================================================
-   PROTOTYPE CHROME - state switcher (not product UI)
-   ============================================================ */
-.proto-states {
-  position: fixed;
-  left: var(--space-16);
-  bottom: var(--space-16);
-  z-index: 70;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: rgba(22, 24, 28, 0.92);
-  border: 1px solid var(--border-menu);
-  border-radius: var(--radius-pill);
-  opacity: 0.55;
-  transition: opacity var(--motion-micro) var(--ease);
-}
-.proto-states:hover { opacity: 1; }
-.proto-states__tag { padding: 0 6px 0 8px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); }
-.proto-states a {
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  transition: background var(--motion-micro) var(--ease), color var(--motion-micro) var(--ease);
-}
-.proto-states a:hover { color: var(--text-primary); }
-.proto-states a.is-active { background: var(--surface-strong); color: var(--text-primary); }
-
-/* ============================================================
    RESOLUTION STATE - body.is-resolved augments data-state="done":
    final price, placement + winnings, frozen final standings.
    ============================================================ */

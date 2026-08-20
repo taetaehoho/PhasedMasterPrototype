@@ -184,6 +184,7 @@ type SlipSpecimenState = "empty" | SlipDemoState | "logged-out" | "zero-stake" |
 type DemoSection = "components" | "context" | "slips" | "portfolio" | "entries";
 type AppendixStreaksViewMode = "desktop" | "mobile";
 type AppendixStreaksMode = "normal" | "urgent" | "locked";
+type AppendixCryptoDailiesState = "pre" | "post" | "won" | "lost";
 type AppendixStreaksDemoState = {
   viewMode: AppendixStreaksViewMode;
   mode: AppendixStreaksMode;
@@ -12910,6 +12911,11 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
 }
 
 function SportsDemoControls({ portfolioState, onPortfolioState, transactionState, onTransactionState, phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, altTreatment, onAltTreatment, jerseyNumbers, onJerseyNumbers, appendixStreaksViewMode, onAppendixStreaksViewMode, appendixStreaksMode, onAppendixStreaksMode, appendixStreaksCrossSellEnabled, onAppendixStreaksCrossSellEnabled, appendixStreak, onAppendixStreak, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onExampleSearch, onMinimize, onClose, onOpen }: { portfolioState: PortfolioDemoState; onPortfolioState: (state: PortfolioDemoState) => void; transactionState: TransactionDemoState; onTransactionState: (state: TransactionDemoState) => void; phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; altTreatment: boolean; onAltTreatment: (value: boolean) => void; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; appendixStreaksViewMode: AppendixStreaksViewMode; onAppendixStreaksViewMode: (value: AppendixStreaksViewMode) => void; appendixStreaksMode: AppendixStreaksMode; onAppendixStreaksMode: (value: AppendixStreaksMode) => void; appendixStreaksCrossSellEnabled: boolean; onAppendixStreaksCrossSellEnabled: (value: boolean) => void; appendixStreak: number; onAppendixStreak: (value: number) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onExampleSearch: (query: string) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
+  const [appendixCryptoDailiesState, setAppendixCryptoDailiesState] = useState<AppendixCryptoDailiesState>("pre");
+  const selectAppendixCryptoDailiesState = (state: AppendixCryptoDailiesState) => {
+    setAppendixCryptoDailiesState(state);
+    window.dispatchEvent(new CustomEvent("longshot:crypto-dailies-demo-state", { detail: state }));
+  };
   if (!visible) return <button className="sportsDemoFab" onClick={onOpen}>Demo</button>;
   const currentPhase = phases.find((item) => item.id === phase) ?? phases.at(-1)!;
   const currentPhaseStatusClass = currentPhase.status.toLowerCase().replaceAll(" ", "-");
@@ -12951,6 +12957,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
           <div className="sportsDemoControls__row"><span>Streaks viewport</span><div><button aria-pressed={appendixStreaksViewMode === "desktop"} onClick={() => onAppendixStreaksViewMode("desktop")}>Desktop</button><button aria-pressed={appendixStreaksViewMode === "mobile"} onClick={() => onAppendixStreaksViewMode("mobile")}>Mobile</button></div></div>
           <div className="sportsDemoControls__row"><span>Streaks state</span><div>{(["normal", "urgent", "locked"] as AppendixStreaksMode[]).map((state) => <button key={state} aria-pressed={appendixStreaksMode === state} onClick={() => onAppendixStreaksMode(state)}>{state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>
           <div className="sportsDemoControls__row"><span>Post-pick cross-sell</span><div><button aria-pressed={appendixStreaksCrossSellEnabled} onClick={() => onAppendixStreaksCrossSellEnabled(true)}>On</button><button aria-pressed={!appendixStreaksCrossSellEnabled} onClick={() => onAppendixStreaksCrossSellEnabled(false)}>Off</button></div></div>
+          <div className="sportsDemoControls__row"><span>Crypto Dailies state</span><div>{([['pre', 'Pre'], ['post', 'Post'], ['won', 'Won'], ['lost', 'No win']] as const).map(([state, label]) => <button key={state} aria-pressed={appendixCryptoDailiesState === state} onClick={() => selectAppendixCryptoDailiesState(state)}>{label}</button>)}</div></div>
           <div className="sportsDemoControls__scenario">
             <label htmlFor="demo-appendix-streak">Streak progress · {appendixStreak} / 25</label>
             <input id="demo-appendix-streak" type="range" min="0" max="25" step="1" value={appendixStreak} onChange={(event) => onAppendixStreak(Number(event.target.value))} />
@@ -13272,8 +13279,9 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
   const cryptoDailiesFrameRef = useRef<HTMLIFrameElement>(null);
   const appendixRevision = typeof window === "undefined" ? "latest" : new URLSearchParams(window.location.search).get("revision") ?? "latest";
   const [streaksFrameReady, setStreaksFrameReady] = useState(false);
-  const [cryptoDailiesFrameReady, setCryptoDailiesFrameReady] = useState(false);
+  const [cryptoDailiesFrameEpoch, setCryptoDailiesFrameEpoch] = useState(0);
   const [streaksSubmitted, setStreaksSubmitted] = useState(false);
+  const [cryptoDailiesState, setCryptoDailiesState] = useState<AppendixCryptoDailiesState>("pre");
   const [view, setView] = useState<AppendixView>(() => {
     if (typeof window === "undefined") return "contest";
     const appendix = new URLSearchParams(window.location.search).get("appendix");
@@ -13307,6 +13315,12 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
     return () => window.removeEventListener("message", handleAppendixNavigation);
   }, []);
 
+  useEffect(() => {
+    const handleCryptoDailiesDemoState = (event: Event) => setCryptoDailiesState((event as CustomEvent<AppendixCryptoDailiesState>).detail);
+    window.addEventListener("longshot:crypto-dailies-demo-state", handleCryptoDailiesDemoState);
+    return () => window.removeEventListener("longshot:crypto-dailies-demo-state", handleCryptoDailiesDemoState);
+  }, []);
+
   const syncStreaksDemoState = () => {
     streaksFrameRef.current?.contentWindow?.postMessage({ type: "longshot:streaks-demo-state", ...streaksDemoState }, window.location.origin);
   };
@@ -13333,8 +13347,16 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
         frameDocument.head.prepend(clone);
       });
     }
-    setCryptoDailiesFrameReady(true);
+    setCryptoDailiesFrameEpoch((current) => current + 1);
   };
+
+  const cryptoDailiesStateQuery = cryptoDailiesState === "post"
+    ? "&state=done&pick=81240"
+    : cryptoDailiesState === "won"
+      ? "&state=resolved&final=84120&pick=84100"
+      : cryptoDailiesState === "lost"
+        ? "&state=resolved&final=84120&pick=81240"
+        : "";
 
   useEffect(() => {
     syncStreaksDemoState();
@@ -13372,8 +13394,8 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
           </div>
         : view === "crypto-dailies"
           ? <>
-              <iframe ref={cryptoDailiesFrameRef} className="appendixCatalog__frame" src={`/reference/crypto-dailies/index.html?revision=${encodeURIComponent(appendixRevision)}`} title="Crypto Dailies contest page" onLoad={prepareCryptoDailiesFrame} />
-              {cryptoDailiesFrameReady && (() => {
+              <iframe ref={cryptoDailiesFrameRef} className="appendixCatalog__frame" src={`/reference/crypto-dailies/index.html?revision=${encodeURIComponent(appendixRevision)}${cryptoDailiesStateQuery}`} title="Crypto Dailies contest page" onLoad={prepareCryptoDailiesFrame} />
+              {cryptoDailiesFrameEpoch > 0 && (() => {
                 const mount = cryptoDailiesFrameRef.current?.contentDocument?.getElementById("appendix-crypto-dailies-cross-sell-root");
                 const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events");
                 if (!mount || !market) return null;
