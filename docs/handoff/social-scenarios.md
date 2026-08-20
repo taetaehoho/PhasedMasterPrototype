@@ -41,7 +41,8 @@ Eligibility is fail-closed: the entry's `introducedInPhase` is at or before the 
 - Follow back appears only on the owned account's Followers tab for a person the owner does not already follow. The shared interactive Follow/Following toggle is not a separate status badge.
 - The shared `FollowButton` appears in Community card headers above the 720px compact breakpoint, the Community card footer at compact widths, the public Portfolio profile bar, connection-list rows, and—once Phase 16 launches—profile Search rows. At 390px the card gives its constrained header to identity and Share while keeping Follow directly available beside the copy control. All surfaces read and update the same in-memory session state.
 - Empty copy is tab- and ownership-aware: Followers never says the viewer is not following anyone, and a public profile's empty state names that profile rather than addressing the viewer.
-- Scrollable connection lists reserve a trailing scrollbar lane. Row identity and Follow actions stay inside the normal content column and never sit beneath an overlay scrollbar.
+- The connections modal uses a defined responsive height rather than a content-driven max-height. Its header and tabs keep their intrinsic height, the selected tab panel receives all remaining space, and only the connection list scrolls.
+- Scrollable connection lists reserve a trailing scrollbar lane and bottom clearance. Row identity and Follow actions stay inside the normal content column, and the final row scrolls fully above the rounded bottom edge.
 
 ## Card and copy contract
 

@@ -2733,7 +2733,10 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /className="dialogScrim socialConnections__scrim"/);
   assert.match(profileBar, /className="socialConnections__close"[\s\S]*?<LibraryIcon name="X"/);
   assert.match(css, /\.socialConnections__head \{[^}]*align-items: center;/, "The dialog title and close control should share one vertical center");
-  assert.match(css, /\.socialConnections__panel \{[^}]*min-height: 0;[^}]*flex: 1 1 220px;[^}]*display: flex;[^}]*flex-direction: column;/, "The selected connections tabpanel should own the dialog's shrinking region");
+  assert.match(css, /\.socialConnections__dialog \{[^}]*height: min\(680px, calc\(100dvh - 32px\)\);[^}]*max-height: none;[^}]*display: flex;[^}]*flex-direction: column;/, "The dialog should establish a definite responsive height for its internal flex layout");
+  assert.match(css, /\.socialConnections__head \{[^}]*flex: none;[^}]*align-items: center;/, "The dialog header should retain its intrinsic height");
+  assert.match(css, /\.socialConnections__tabs \{[^}]*flex: none;/, "The connection tabs should retain their intrinsic height");
+  assert.match(css, /\.socialConnections__panel \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: flex;[^}]*flex-direction: column;/, "The selected connections tabpanel should own all remaining dialog height");
   assert.match(css, /\.socialConnections__list \{[^}]*min-height: 0;[^}]*flex: 1;[^}]*overflow-y: auto;[^}]*scrollbar-gutter: stable;[^}]*padding: 0 12px 12px 0;/, "The connection list should reserve a trailing scrollbar lane and leave clearance below its final row");
   assert.match(profileBar, /isSelf && tab === "following" \? following : fixtureHandles/, "the owner's Following list should use live follow state");
   assert.match(profileBar, /const profileConnections = socialConnectionsFor\(profile\.handle\)/, "Each profile should resolve independent Followers and Following fixtures through the Social registry");

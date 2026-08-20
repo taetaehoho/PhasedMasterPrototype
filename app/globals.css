@@ -7362,7 +7362,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-canvas);
 }
 .phaseSocialConnectionsStage .socialConnections { position: absolute; inset: 0; }
-.phaseSocialConnectionsStage .socialConnections__dialog { max-height: calc(100% - 32px); }
+.phaseSocialConnectionsStage .socialConnections__dialog { height: calc(100% - 32px); max-height: none; }
 .phaseSocialConnectionsStage__open { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 @media (max-width: 720px) {
   .phaseActualComponent--portfolio-follow .phasePortfolioFollowContext { height: calc(100dvh - 32px); min-height: 640px; }
@@ -12275,18 +12275,18 @@ h1, h2, h3, p { margin: 0; }
 
 .socialConnections { z-index: 160; display: grid; place-items: center; padding: 16px; }
 .socialConnections__scrim { padding: 0; border: 0; cursor: pointer; }
-.socialConnections__dialog { position: absolute; top: 50%; left: 50%; width: min(520px, calc(100% - 32px)); max-height: min(680px, calc(100dvh - 32px)); padding: var(--space-24); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); color: var(--color-text-primary); transform: translate(-50%, -50%); animation: dialogIn var(--motion-sheet) var(--ease-sheet); }
-.socialConnections__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.socialConnections__dialog { position: absolute; top: 50%; left: 50%; width: min(520px, calc(100% - 32px)); height: min(680px, calc(100dvh - 32px)); max-height: none; box-sizing: border-box; padding: var(--space-24); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); color: var(--color-text-primary); transform: translate(-50%, -50%); animation: dialogIn var(--motion-sheet) var(--ease-sheet); }
+.socialConnections__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .socialConnections__head h2 { margin: 0; color: var(--color-text-primary); font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -.48px; }
 .socialConnections__head p { margin: 2px 0 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .socialConnections__close { width: 44px; height: 44px; padding: 0; flex: none; display: grid; place-items: center end; border: 0; background: transparent; color: var(--color-text-primary); cursor: pointer; }
 .socialConnections__close:hover { color: var(--color-text-secondary); }
 .socialConnections__close .libraryIcon { width: 16px; height: 16px; }
-.socialConnections__tabs { margin-top: 20px; padding: var(--tab-track-inset); display: grid; grid-template-columns: 1fr 1fr; gap: var(--tab-track-gap); border-radius: var(--radius-control-pill); background: var(--color-surface-canvas); }
+.socialConnections__tabs { flex: none; margin-top: 20px; padding: var(--tab-track-inset); display: grid; grid-template-columns: 1fr 1fr; gap: var(--tab-track-gap); border-radius: var(--radius-control-pill); background: var(--color-surface-canvas); }
 .socialConnections__tabs button { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: var(--radius-control-pill); background: transparent; color: var(--color-text-tertiary); font: 600 14px/20px var(--font-ui); cursor: pointer; }
 .socialConnections__tabs button[aria-selected="true"] { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .socialConnections__tabs span { color: inherit; font-weight: 400; }
-.socialConnections__panel { min-height: 0; flex: 1 1 220px; display: flex; flex-direction: column; }
+.socialConnections__panel { min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
 .socialConnections__list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; margin-top: 8px; padding: 0 12px 12px 0; }
 .socialConnections__row { min-height: 68px; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--divider); }
 .socialConnections__row:last-child { border-bottom: 0; }
@@ -12326,7 +12326,7 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__stat { width: auto; min-width: 0; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 6px; text-align: left; white-space: nowrap; }
   .portfolioViewer__social .followButton { min-width: 108px; margin-left: 0; }
   .socialConnections { padding: 0; place-items: end center; }
-  .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; max-height: min(78vh, 680px); padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
+  .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; height: min(78dvh, 680px); max-height: none; padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
 }
 
 /* ─── Account side panel (avatar → slide-out drawer) ─── */
