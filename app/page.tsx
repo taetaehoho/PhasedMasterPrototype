@@ -5188,14 +5188,14 @@ function GameCard({
   );
 }
 
-function OutcomeSelectorButton({ label, multiplier, selected = false, disabled = false, suspended = false, showLock = false, reason = "", onSelect, className, ariaLabel, inspectorLabel }: { label: string; multiplier: string; selected?: boolean; disabled?: boolean; suspended?: boolean; showLock?: boolean; reason?: string; onSelect: () => void; className: "propMilestoneButton" | "contractAction" | "collectionContractAction"; ariaLabel: string; inspectorLabel?: string }) {
+function OutcomeSelectorButton({ label, multiplier, selected = false, disabled = false, suspended = false, showLock = false, reason = "", onSelect, className, ariaLabel, inspectorLabel }: { label: string; multiplier?: string; selected?: boolean; disabled?: boolean; suspended?: boolean; showLock?: boolean; reason?: string; onSelect: () => void; className: "propMilestoneButton" | "contractAction" | "collectionContractAction" | "appendixEntry__side"; ariaLabel: string; inspectorLabel?: string }) {
   return (
     <button
       type="button"
       className={`outcomeSelector ${className} ${selected ? `outcomeSelector--selected ${className}--selected` : ""} ${disabled ? `outcomeSelector--locked ${className}--locked` : ""} ${suspended ? `${className}--suspended` : ""}`}
       onClick={onSelect}
       disabled={disabled}
-      title={reason || `${label} ${multiplier}`}
+      title={reason || [label, multiplier].filter(Boolean).join(" ")}
       aria-pressed={selected}
       aria-label={ariaLabel}
       data-token-inspector-label={inspectorLabel}
@@ -5203,7 +5203,7 @@ function OutcomeSelectorButton({ label, multiplier, selected = false, disabled =
     >
       {showLock
         ? <><LibraryIcon name="LockSimple" /><span className="srOnly">{reason || "Market temporarily unavailable"}</span></>
-        : <><span>{label}</span><strong>{multiplier}</strong></>}
+        : <><span>{label}</span>{multiplier ? <strong>{multiplier}</strong> : null}</>}
     </button>
   );
 }
@@ -7735,7 +7735,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         </div>
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><span className="feedCard__followMobile"><FollowButton handle={entry.handle} following={following} onToggle={onToggleFollow} size="sm" /></span><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
     {entryModalOpen && <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
@@ -13020,6 +13020,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
    interaction. */
 
 type AppendixContestPanel = "Prize payout" | "Leaderboard" | "Chat";
+type AppendixContestChoice = "Yes" | "No";
 
 const APPENDIX_CONTEST_SELECTIONS = [
   "Gaming",
@@ -13051,29 +13052,32 @@ const APPENDIX_CONTEST_TIMELINE = [
 ];
 
 const APPENDIX_CONTEST_NAV = ["Home", "Contests", "Crypto", "Culture", "Portfolio", "Leaderboard", "Docs"];
+const APPENDIX_CONTEST_TABS = (["Prize payout", "Leaderboard", "Chat"] as AppendixContestPanel[]).map((label) => ({ key: label, label }));
 
 /* The production header, region banner, and Chat empty state are part of the
    record: the banner is what disables the entry control, so removing it would
    leave the "Restricted region" button unexplained. */
-function AppendixContestDetailSpecimen({ panel, onPanelChange }: { panel: AppendixContestPanel; onPanelChange: (panel: AppendixContestPanel) => void }) {
+function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSelectionChange }: { panel: AppendixContestPanel; selections: Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>; onPanelChange: (panel: AppendixContestPanel) => void; onSelectionChange: (label: typeof APPENDIX_CONTEST_SELECTIONS[number], choice: AppendixContestChoice) => void }) {
+  const selectionCount = Object.keys(selections).length;
+
   return (
     <div className="appendixFrame" aria-label="Production contest detail page for the Nvidia earnings-call contest, captured 20 August 2026">
       <div className="appendixFrame__banner">
         <p>Longshot isn&apos;t available in your region. We restrict access from certain jurisdictions, including sanctioned locations. See our <u>Terms of Service</u> for details. If this seems wrong, refresh the page or <u>reach out to us</u>.</p>
       </div>
       <div className="appendixFrame__nav">
-        <div className="appendixFrame__navLeft">
-          <span className="appendixFrame__wordmark">longshot</span>
-          <div className="appendixFrame__navLinks">
+        <div className="topNav__left appendixFrame__navLeft">
+          <span className="brandLogo">longshot</span>
+          <nav className="desktopNav appendixFrame__navLinks" aria-label="Appendix primary navigation">
             {APPENDIX_CONTEST_NAV.map((label) => (
-              <span key={label} className={label === "Contests" ? "appendixFrame__navLink appendixFrame__navLink--active" : "appendixFrame__navLink"}>{label}</span>
+              <button key={label} type="button" className={label === "Contests" ? "navLink navLink--active" : "navLink"} aria-current={label === "Contests" ? "page" : undefined}>{label}</button>
             ))}
-          </div>
+          </nav>
         </div>
-        <div className="appendixFrame__navRight">
+        <div className="topNav__right appendixFrame__navRight">
           <span className="appendixFrame__balance">$0.68</span>
-          <span className="appendixFrame__addFunds"><LibraryIcon name="Plus" />Add funds</span>
-          <span className="appendixFrame__avatar" />
+          <button type="button" className="phaseSystemButton phaseSystemButton--secondary appendixFrame__addFunds"><LibraryIcon name="Plus" />Add funds</button>
+          <button type="button" className="avatar appendixFrame__avatar" aria-label="Account"><span className="avatar__initial">K</span><span className="avatar__status" /></button>
         </div>
       </div>
 
@@ -13109,15 +13113,15 @@ function AppendixContestDetailSpecimen({ panel, onPanelChange }: { panel: Append
             <section className="appendixCard appendixEntry">
               <header className="appendixEntry__head">
                 <h4>Your entry</h4>
-                <span>0 of 12 picked</span>
+                <span>{selectionCount} of 12 picked</span>
               </header>
               <div className="appendixEntry__rows">
                 {APPENDIX_CONTEST_SELECTIONS.map((label) => (
                   <div key={label} className="appendixEntry__row">
                     <span className="appendixEntry__label">{label}</span>
                     <div className="appendixEntry__choice">
-                      <span className="appendixEntry__side">Yes</span>
-                      <span className="appendixEntry__side">No</span>
+                      <OutcomeSelectorButton className="appendixEntry__side" label="Yes" selected={selections[label] === "Yes"} onSelect={() => onSelectionChange(label, "Yes")} ariaLabel={`${label}: Yes`} inspectorLabel="Contest binary selector" />
+                      <OutcomeSelectorButton className="appendixEntry__side" label="No" selected={selections[label] === "No"} onSelect={() => onSelectionChange(label, "No")} ariaLabel={`${label}: No`} inspectorLabel="Contest binary selector" />
                     </div>
                   </div>
                 ))}
@@ -13129,31 +13133,18 @@ function AppendixContestDetailSpecimen({ panel, onPanelChange }: { panel: Append
                 </div>
                 <span className="appendixEntry__tiebreakerField">0</span>
               </div>
-              <span className="appendixEntry__cta"><LibraryIcon name="GlobeHemisphereWest" />Restricted region</span>
+              <button type="button" className="phaseSystemButton phaseSystemButton--disabled appendixEntry__cta" disabled><LibraryIcon name="GlobeHemisphereWest" />Restricted region</button>
             </section>
 
-            <section className="appendixCard appendixRules">
-              <h4>Market rules</h4>
-              <LibraryIcon name="CaretDown" />
-            </section>
+            <details className="appendixCard sportsRuleDisclosure appendixRules">
+              <summary><span>Market rules</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
+              <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody"><p>Selections resolve from NVIDIA&apos;s scheduled earnings call. Each answer is scored against the official call transcript, and the tiebreaker uses the total number of times “cloud” is spoken.</p></div></div></div>
+            </details>
           </div>
 
           <div className="appendixContest__column">
             <section className="appendixCard appendixPanel">
-              <div className="appendixPanel__tabs" role="tablist" aria-label="Contest information">
-                {(["Prize payout", "Leaderboard", "Chat"] as AppendixContestPanel[]).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    className={tab === panel ? "appendixPanel__tab appendixPanel__tab--active" : "appendixPanel__tab"}
-                    aria-selected={tab === panel}
-                    onClick={() => onPanelChange(tab)}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
+              <UnifiedTabs items={APPENDIX_CONTEST_TABS} activeKey={panel} onChange={onPanelChange} ariaLabel="Contest information" className="appendixPanel__tabs" />
               {panel === "Prize payout" && (
                 <div className="appendixPanel__body">
                   <div className="appendixPayout">
@@ -13220,8 +13211,15 @@ function AppendixContestDetailSpecimen({ panel, onPanelChange }: { panel: Append
 
 function AppendixSpecimen() {
   const [panel, setPanel] = useState<AppendixContestPanel>("Prize payout");
+  const [selections, setSelections] = useState<Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>>({});
 
-  return <AppendixContestDetailSpecimen panel={panel} onPanelChange={setPanel} />;
+  const selectChoice = (label: typeof APPENDIX_CONTEST_SELECTIONS[number], choice: AppendixContestChoice) => {
+    setSelections((current) => current[label] === choice
+      ? Object.fromEntries(Object.entries(current).filter(([key]) => key !== label))
+      : { ...current, [label]: choice });
+  };
+
+  return <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} />;
 }
 
 function DemoPhaseSpecimen() {

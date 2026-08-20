@@ -11901,18 +11901,15 @@ h1, h2, h3, p { margin: 0; }
 
 /* Tail & fade feed */
 .tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
-.feedCard__followMobile { display: none; }
 @media (max-width: 720px) {
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .feedCard { height: auto; }
-  /* The profile opens from the identity block, so on the narrow Community card
-     the follow action yields header space to the person and share link. The
-     same shared control remains directly available in the card footer. */
+  /* The profile opens from the identity block, so on narrow Community cards
+     the profile owns the follow action while the card header retains Share. */
   .feedCard__headActions .followButton { display: none; }
-  .feedCard__followMobile { display: inline-flex; }
 }
 .tailFadeEmpty {
   display: flex;
@@ -14195,19 +14192,18 @@ h1, h2, h3, p { margin: 0; }
 /* ---------------------------------------------------------------------------
    Appendix — current production reference (Phase 20)
    ---------------------------------------------------------------------------
-   Appendix material is a record of what ships today, not a proposal, so it does
-   not consume the prototype's contest tokens: production values are written
-   literally and scoped under .appendix* so a later change to the shared contest
-   system can never silently rewrite the record. */
+   The appendix now consumes the same semantic tokens and interaction patterns
+   as the rest of the prototype. Only source-specific values that carry meaning
+   — the regional-alert red, NVIDIA green, and payout-rank metals — stay local. */
 
 /* The frame is the captured page. Production paints on #0c0c0e edge to edge; the
    1px inset border and clipped radius only mark where the screenshot stops. */
 .appendixFrame {
   overflow: hidden;
-  background: #0c0c0e;
-  color: #f5f7fa;
-  font-size: 14px;
-  line-height: 20px;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  font-size: var(--type-desktop-default-sm-font-size);
+  line-height: var(--type-desktop-default-sm-line-height);
   container-type: inline-size;
 }
 
@@ -14218,37 +14214,37 @@ h1, h2, h3, p { margin: 0; }
   padding: 0;
 }
 
-.appendixFrame__banner { display: flex; justify-content: center; padding: 12px 24px; background: #d92d20; }
-.appendixFrame__banner p { max-width: 1060px; font-size: 14px; line-height: 20px; }
+.appendixFrame__banner { display: flex; justify-content: center; padding: var(--space-12) var(--space-24); background: #d92d20; }
+.appendixFrame__banner p { max-width: 1060px; font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
 .appendixFrame__banner u { text-underline-offset: 2px; }
 
 .appendixFrame__nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  height: 64px;
-  padding: 0 clamp(20px, 6.6cqi, 100px);
-  background: rgba(12, 12, 14, .72);
+  gap: var(--space-24);
+  height: var(--nav-height);
+  padding: 0 var(--page-gutter);
+  background: var(--surface-canvas-scrolled);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  backdrop-filter: blur(20px) saturate(1.15);
 }
-.appendixFrame__navLeft { display: flex; align-items: center; gap: 28px; min-width: 0; }
-.appendixFrame__wordmark { font-family: var(--font-brand); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
-.appendixFrame__navLinks { display: flex; align-items: center; gap: 22px; min-width: 0; overflow: hidden; }
-.appendixFrame__navLink { color: rgba(236, 239, 237, .68); font-size: 14px; font-weight: 500; white-space: nowrap; }
-.appendixFrame__navLink--active { color: #f5f7fa; }
-.appendixFrame__navRight { display: flex; align-items: center; gap: 12px; flex: none; }
-.appendixFrame__balance { font-size: 14px; font-weight: 500; }
-.appendixFrame__addFunds { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; background: #202228; font-size: 14px; font-weight: 600; }
-.appendixFrame__avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(140deg, #ff4500, #ff00aa, #ffee00); }
+.appendixFrame__navLeft { gap: var(--space-32); min-width: 0; }
+.appendixFrame__navLinks { gap: var(--space-24); min-width: 0; overflow: hidden; }
+.appendixFrame__navRight { gap: var(--space-12); }
+.appendixFrame__balance { font-size: var(--type-desktop-default-sm-font-size); font-weight: 500; }
+.appendixFrame__addFunds { width: auto; min-height: 40px; padding: 0 var(--space-16); gap: var(--space-8); border-radius: var(--radius-pill); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); }
+.appendixFrame__addFunds .libraryIcon { width: 16px; height: 16px; }
+.appendixFrame__avatar { flex: none; }
 
 @container (max-width: 900px) {
   .appendixFrame__navLinks { display: none; }
 }
 
-.appendixContest { padding: 32px clamp(20px, 6.6cqi, 100px) 48px; }
-.appendixContest__back { display: inline-flex; align-items: center; gap: 4px; color: #a8b0bc; font-size: 16px; line-height: 20px; }
+.appendixContest { padding: var(--space-32) var(--page-gutter) var(--space-48); }
+.appendixContest__back { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-md-font-size); line-height: var(--type-desktop-default-md-line-height); }
 
-.appendixContest__hero { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+.appendixContest__hero { display: flex; align-items: center; gap: var(--space-16); margin-top: var(--space-24); }
 /* Production loads a per-contest hero from the pool-images API. The record keeps
    the tile's box and radius and substitutes a flat mark, so nothing here implies
    the prototype ships an Nvidia asset. */
@@ -14258,27 +14254,27 @@ h1, h2, h3, p { margin: 0; }
   flex: none;
   width: 80px;
   height: 80px;
-  border-radius: 12px;
+  border-radius: var(--radius-12);
   background: #76b900;
 }
-.appendixContest__heroTile b { color: #0c0c0e; font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+.appendixContest__heroTile b { color: var(--color-text-inverse); font-size: 13px; font-weight: 800; letter-spacing: .02em; }
 .appendixContest__heroText { min-width: 0; flex: 1; }
-.appendixContest__heroText h3 { font-family: var(--font-brand); font-size: 30px; font-weight: 500; line-height: 40px; }
-.appendixContest__heroText p { margin-top: 4px; color: #a8b0bc; font-size: 14px; line-height: 20px; }
-.appendixContest__share { flex: none; color: #f5f7fa; font-size: 20px; }
+.appendixContest__heroText h3 { font-family: var(--type-desktop-heading-md-font-family); font-size: var(--type-desktop-heading-md-font-size); font-weight: var(--type-desktop-heading-md-font-weight); line-height: var(--type-desktop-heading-md-line-height); letter-spacing: var(--type-desktop-heading-md-letter-spacing); }
+.appendixContest__heroText p { margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
+.appendixContest__share { flex: none; color: var(--color-icon-primary); font-size: 20px; }
 
-.appendixContest__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.appendixContest__stat { display: flex; flex-direction: column; gap: 4px; }
+.appendixContest__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-24); margin-top: var(--space-32); }
+.appendixContest__stat { display: flex; flex-direction: column; gap: var(--space-4); }
 .appendixContest__stat strong { font-size: 22px; font-weight: 500; line-height: 28px; }
-.appendixContest__stat > span { display: inline-flex; align-items: center; gap: 6px; color: #98a1ad; font-size: 14px; line-height: 20px; }
+.appendixContest__stat > span { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-tertiary); font-size: var(--type-desktop-default-sm-font-size); line-height: var(--type-desktop-default-sm-line-height); }
 /* Production dots the pool value to mark it as an estimate that can still grow. */
-.appendixContest__poolValue { text-decoration: underline dotted rgba(245, 247, 250, .4); text-underline-offset: 5px; }
+.appendixContest__poolValue { text-decoration: underline dotted color-mix(in srgb, var(--color-text-primary) 40%, transparent); text-underline-offset: 5px; }
 .appendixContest__poolValue sup { font-size: .6em; vertical-align: super; }
 
-.appendixContest__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 24px; align-items: start; }
-.appendixContest__column { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.appendixContest__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-layout-content-gap); margin-top: var(--space-24); align-items: start; }
+.appendixContest__column { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
 
-.appendixCard { border-radius: 24px; background: #111215; }
+.appendixCard { border-radius: var(--radius-24); background: var(--color-surface-base); }
 
 @container (max-width: 860px) {
   .appendixContest__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }

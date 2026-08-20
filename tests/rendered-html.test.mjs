@@ -2793,7 +2793,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(feed, /following=\{following\.includes\(entry\.handle\)\} onToggleFollow=\{onToggleFollow\}/);
   assert.match(feed, /onCopySelections=\{onCopySelections\}/);
   assert.match(feed, /Picks from profiles you follow rank first/);
-  assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 2, "Community cards should reuse the shared follow control in responsive header and footer placements");
+  assert.equal((card.match(/<FollowButton\b/g) ?? []).length, 1, "Community cards should expose the shared follow control only in the desktop header");
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/, "The initial Community following state should come from the governed Social connections registry");
   assert.match(page, /SOCIAL_REACTION_EMOJI\.map\(\(emoji\) =>/, "The reaction picker should use the governed Social reaction set");
@@ -2856,8 +2856,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedCard__headActions \{[^}]*display: flex;[^}]*align-items: center;[^}]*gap: 8px;/);
   assert.match(css, /\.feedCard__headActions \.sharePageMenu \{ margin-left: 0; \}/);
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: nowrap;[^}]*\}[\s\S]{0,180}\.feedCard__headActions \{[^}]*width: auto;[^}]*justify-content: flex-end;/);
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); align-items: start; \}[\s\S]*?\.feedCard__headActions \.followButton \{ display: none; \}[\s\S]*?\.feedCard__followMobile \{ display: inline-flex; \}/);
-  assert.match(css, /\.feedCard__followMobile \{ display: none; \}[\s\S]*?@media \(max-width: 720px\)[\s\S]*?\.feedCard__followMobile \{ display: inline-flex; \}/, "Community cards should move the shared Follow action to the footer on compact screens");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.tailFadeList \{ grid-template-columns: minmax\(0, 1fr\); align-items: start; \}[\s\S]*?\.feedCard__headActions \.followButton \{ display: none; \}/, "Community cards should hide the Follow action on compact screens");
+  assert.doesNotMatch(card, /feedCard__followMobile/, "Community cards should not render a second Follow action in the mobile footer");
   assert.match(css, /\.feedCopyButton--on \{ background: var\(--color-text-primary\); color: var\(--color-text-inverse\); \}/, "Copied Community picks should use the shared inverse selected-selector treatment");
   assert.match(css, /\.feedCopyButton--on img \{ opacity: 1; filter: brightness\(0\); \}/);
   assert.match(css, /\.feedCard--replacing \{[^}]*opacity: 0;[^}]*transform: translateY\(8px\);/);

@@ -120,7 +120,7 @@ test("Social auth restoration and connection empty states remain truthful", () =
   assert.match(page, /You don’t have any followers yet\./);
   assert.match(page, /\$\{profile\.name\} isn’t following anyone yet\./);
   assert.match(contract, /Community card headers above the 720px compact breakpoint/);
-  assert.match(contract, /At 390px the card gives its constrained header to identity and Share while keeping Follow directly available/);
+  assert.match(contract, /At compact widths the card gives its constrained header to identity and Share; identity opens the public profile, which owns the Follow action/);
   assert.match(contract, /signing back in rehydrates this canonical seed/);
   assert.match(contract, /Relative timestamps are deterministic fixture strings/);
 });
