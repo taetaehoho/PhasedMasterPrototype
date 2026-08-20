@@ -3531,7 +3531,7 @@
 
     function App() {
       // ── Page routing — lobby (contests home) ⇄ streaks page ──
-      const [page, setPage] = React.useState('streaks');
+      const [page, setPage] = React.useState('lobby');
       const goStreaks = React.useCallback(() => { setPage('streaks'); window.scrollTo(0, 0); }, []);
       const goLobby   = React.useCallback(() => { setPage('lobby');   window.scrollTo(0, 0); }, []);
 

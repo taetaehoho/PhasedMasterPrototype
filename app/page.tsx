@@ -13056,7 +13056,7 @@ const APPENDIX_CONTEST_TABS = (["Prize payout", "Leaderboard", "Chat"] as Append
 /* The production header, region banner, and Chat empty state are part of the
    record: the banner is what disables the entry control, so removing it would
    leave the "Restricted region" button unexplained. */
-function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSelectionChange }: { panel: AppendixContestPanel; selections: Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>; onPanelChange: (panel: AppendixContestPanel) => void; onSelectionChange: (label: typeof APPENDIX_CONTEST_SELECTIONS[number], choice: AppendixContestChoice) => void }) {
+function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSelectionChange, onOpenContestLobby }: { panel: AppendixContestPanel; selections: Partial<Record<typeof APPENDIX_CONTEST_SELECTIONS[number], AppendixContestChoice>>; onPanelChange: (panel: AppendixContestPanel) => void; onSelectionChange: (label: typeof APPENDIX_CONTEST_SELECTIONS[number], choice: AppendixContestChoice) => void; onOpenContestLobby: () => void }) {
   const selectionCount = Object.keys(selections).length;
 
   return (
@@ -13069,7 +13069,7 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
           <span className="brandLogo">longshot</span>
           <nav className="desktopNav appendixFrame__navLinks" aria-label="Appendix primary navigation">
             {APPENDIX_CONTEST_NAV.map((label) => (
-              <button key={label} type="button" className={label === "Contests" ? "navLink navLink--active" : "navLink"} aria-current={label === "Contests" ? "page" : undefined}>{label}</button>
+              <button key={label} type="button" className={label === "Contests" ? "navLink navLink--active" : "navLink"} aria-current={label === "Contests" ? "page" : undefined} onClick={label === "Contests" ? onOpenContestLobby : undefined}>{label}</button>
             ))}
           </nav>
         </div>
@@ -13081,7 +13081,7 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
       </div>
 
       <div className="appendixContest">
-        <span className="appendixContest__back"><LibraryIcon name="ArrowRight" rotate={180} />Back to all contests</span>
+        <button type="button" className="appendixContest__back" onClick={onOpenContestLobby}><LibraryIcon name="ArrowRight" rotate={180} />Back to all contests</button>
 
         <div className="appendixContest__hero">
           <span className="appendixContest__heroTile"><b>NVIDIA</b></span>
@@ -13227,12 +13227,8 @@ function AppendixSpecimen() {
   };
 
   return <div className="appendixCatalog">
-    <div className={view === "streaks" ? "viewTabs viewTabs--second appendixCatalog__switcher" : "viewTabs appendixCatalog__switcher"} role="tablist" aria-label="Appendix page">
-      <button type="button" role="tab" className={view === "contest" ? "viewTab viewTab--active" : "viewTab"} aria-selected={view === "contest"} onClick={() => setView("contest")}>Contest detail</button>
-      <button type="button" role="tab" className={view === "streaks" ? "viewTab viewTab--active" : "viewTab"} aria-selected={view === "streaks"} onClick={() => setView("streaks")}>Internal Streaks</button>
-    </div>
     {view === "contest"
-      ? <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} />
+      ? <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} onOpenContestLobby={() => setView("streaks")} />
       : <iframe className="appendixCatalog__frame" src="/reference/streaks/internal/index.html" title="Internal Streaks page" />}
   </div>;
 }
