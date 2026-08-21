@@ -8721,6 +8721,7 @@ h1, h2, h3, p { margin: 0; }
   opacity: .72;
   transition: opacity var(--motion-micro) var(--ease-standard);
 }
+.lobbyFooter__social--discord img { padding: 8px; border-radius: var(--radius-8); background: var(--color-surface-muted); object-fit: contain; }
 .lobbyFooter__social:hover { color: var(--color-text-primary); }
 .lobbyFooter__social:hover img { opacity: 1; }
 .lobbyFooter__social:active { color: var(--color-text-secondary); }
