@@ -4724,7 +4724,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /interruption[\s\S]*?<SlipProviderNotice tone=\{interruption\.tone\} title=\{interruption\.title\} body=\{interruption\.body\} \/>/);
   assert.doesNotMatch(page, /slipRecoveryCard/);
   assert.match(page, /<SlipEligibilitySpecimen game=\{game\} \/>/);
-  assert.match(page, /function SlipEligibilitySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" reviewStake=\{reviewStake\} interruption=\{interruption\} focused \/>/);
+  assert.match(page, /function SlipEligibilitySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" reviewStake=\{reviewStake\} interruption=\{interruption\} funding=\{funding\} focused \/>/);
   const eligibilityStates = sliceBetween(page, "const SLIP_ELIGIBILITY_STATES", "function SlipEligibilitySpecimen");
   for (const state of ["insufficient", "minimum", "maximum", "bonus"]) assert.match(eligibilityStates, new RegExp(`\\b${state}:`));
   assert.match(eligibilityStates, /"first-deposit": \{ title: "Not enough balance"[\s\S]*?actionLabel: "Get a 100% deposit match"/, "First-deposit customers should receive the offer-led funding action");
