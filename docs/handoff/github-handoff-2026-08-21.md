@@ -19,3 +19,7 @@
 - The focused navigation-order contract passes for both the desktop category row and footer column.
 - Revision 81 is deployed from the exact committed source state.
 
+## Notification tray follow-up
+
+- Notification-row hover feedback spans the full tray width while the row content retains its established 32px horizontal inset.
+- Unread rows retain a fixed 8px red status dot beneath the timestamp.
