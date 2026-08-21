@@ -12403,7 +12403,8 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__summaryStats > div { display: grid; gap: 4px; padding: 12px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
   .portfolioViewer__summaryStats > div:last-child { grid-column: 1 / -1; }
   .portfolioViewer__summaryStats strong { color: var(--color-text-primary); font-size: 20px; line-height: 28px; }
-  .portfolioViewer__summary--empty { min-height: 220px; align-items: center; justify-content: center; }
+  .portfolioViewer__summary--empty { min-height: 220px; align-items: center; justify-content: center; gap: 12px; }
+  .portfolioViewer__emptyHistoryIcon { width: 32px; height: 32px; display: block; opacity: .64; }
   .portfolioViewer__summary--empty p { margin: 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; text-align: center; }
 }
 

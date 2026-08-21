@@ -2092,7 +2092,7 @@ test("portfolio follow documentation renders the shipping Portfolio composition 
   assert.match(specimen, /portfolioState=\$\{portfolioState\}/);
   assert.match(specimen, /performanceEmpty=\{portfolioState === "empty-resolved" \|\| portfolioState === "empty-record"\}/, "No-history documentation states should empty the performance rail");
   assert.match(page, /performanceEmpty=\{portfolioDemoState === "empty-resolved" \|\| portfolioDemoState === "empty-record"\}/, "No-history product states should empty the performance rail");
-  assert.match(page, /portfolioViewer__summary portfolioViewer__summary--empty[\s\S]*?No performance history yet\./, "The no-history rail should replace fabricated metrics with a neutral empty state");
+  assert.match(page, /portfolioViewer__summary portfolioViewer__summary--empty[\s\S]*?clock-counter-clockwise\.svg[\s\S]*?No performance history yet\./, "The no-history rail should pair the canonical History icon with its neutral empty-state copy");
   assert.match(portfolio, /data-portfolio-state="empty-active"[\s\S]*?#screen-active>.portfolio-empty/);
   assert.match(portfolio, /No active entries\.<span class="portfolio-empty__self-copy"> Pick a market or enter a contest to get started\.<\/span>/);
   assert.match(portfolio, /class="portfolio-empty__actions portfolio-empty__self-action"[\s\S]*?portfolio-view-markets[\s\S]*?>View markets<[\s\S]*?portfolio-view-contests[\s\S]*?>View contests</, "Your own empty Active Portfolio should offer Markets before Contests");

@@ -7572,7 +7572,7 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
 }
 
 function PortfolioPerformanceSummary({ empty = false }: { empty?: boolean }) {
-  if (empty) return <aside className="portfolioViewer__summary portfolioViewer__summary--empty" aria-label="Portfolio performance"><p>No performance history yet.</p></aside>;
+  if (empty) return <aside className="portfolioViewer__summary portfolioViewer__summary--empty" aria-label="Portfolio performance"><img className="portfolioViewer__emptyHistoryIcon" src="/portfolio/assets/figma/clock-counter-clockwise.svg" alt="" aria-hidden="true" /><p>No performance history yet.</p></aside>;
   return <aside className="portfolioViewer__summary" aria-label="Portfolio performance">
     <div className="portfolioViewer__summaryHead"><div><span>Profit / Loss</span><strong>+$972.37</strong></div><button type="button" className="portfolioViewer__range">Last 7 days <LibraryIcon name="CaretDown" /></button></div>
     <svg className="portfolioViewer__chart" viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points="1,78 44,72 76,68 116,60 152,50 190,40 228,30 266,18 299,10" /></svg>
