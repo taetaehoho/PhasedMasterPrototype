@@ -2719,9 +2719,9 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(followerNotification, /onClick=\{\(\) => onOpen\(profile\)\}[\s\S]*?<strong>\{profile\.name\}<\/strong><p>Started following you<\/p>/, "The follower notification should lead with the display name and use the following event as supporting copy");
   assert.match(followerNotification, /accountNotif__meta[\s\S]*?accountNotif__time[\s\S]*?accountNotif__unread/, "The follower notification should retain the canonical timestamp and unread indicator");
   assert.match(catchUpSummary, /2 new notifications|\{count\} new notifications/);
-  assert.match(catchUpSummary, /See what you missed while you were away\.[\s\S]*?View notifications[\s\S]*?Dismiss notification summary/, "The landing catch-up summary should provide a clear destination and dismissal");
+  assert.match(catchUpSummary, /See what you missed while you were away\.[\s\S]*?Dismiss notification summary/, "The landing catch-up summary should provide concise context and dismissal");
+  assert.doesNotMatch(catchUpSummary, /View notifications/, "The simplified landing catch-up summary should not include a destination row");
   assert.match(css, /\.notificationCatchUp__icon \{[^}]*background-color: var\(--color-action-primary-bg\);/, "The notification summary icon should use the established primary teal surface");
-  assert.match(css, /\.notificationCatchUp__body button \{[^}]*background: transparent;[^}]*color: var\(--color-text-primary\);[^}]*font-weight: 500;/, "The notification destination should render in medium-weight primary text, not accent green or a browser-default button");
   assert.match(css, /\.notificationCatchUp__close \{[^}]*width: 32px;[^}]*height: 32px;[^}]*background: transparent;/, "The notification close control should use the compact transparent icon-button treatment");
   assert.match(catchUpSummary, /setTimeout\(\(\) => dismiss\(\(\) => onCloseRef\.current\(\)\), 6000\)/, "The notification summary should auto-dismiss after six seconds through its dismiss animation");
   assert.match(catchUpSummary, /onMouseEnter=\{\(\) => setAutoDismissPaused\(true\)\}[\s\S]*?onFocus=\{\(\) => setAutoDismissPaused\(true\)\}/, "The notification summary should pause auto-dismiss during pointer or keyboard interaction");
