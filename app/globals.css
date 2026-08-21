@@ -9839,7 +9839,8 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard__copy small { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .yourUpdateTickerCard__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .yourUpdateTickerCard__divider { color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
-.yourUpdateTickerCard__delta { margin-top: var(--space-8); overflow: hidden; padding-right: 156px; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 82%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 82%, transparent 100%); }
+.yourUpdateTickerCard__footer { min-width: 0; margin-top: var(--space-8); display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: var(--space-24); }
+.yourUpdateTickerCard__delta { min-width: 0; overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 70%, transparent 96%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 70%, transparent 96%); }
 .yourUpdateTickerCard__ticker { width: max-content; display: flex; animation: your-update-ticker-scroll 14s linear infinite; }
 .yourUpdateTickerCard__tickerSet { min-height: 28px; display: inline-flex; align-items: center; gap: var(--space-16); padding-right: var(--space-48); }
 .yourUpdateTickerCard__selectionLabel { color: var(--color-text-secondary); font-size: 14px; font-weight: 500; line-height: 20px; }
@@ -9852,8 +9853,7 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard__tickerSet b { font-family: var(--font-brand); font-size: 18px; font-weight: 500; }
 .yourUpdateTickerCard__tickerSet i { color: var(--color-text-tertiary); font-style: normal; }
 .yourUpdateTickerCard__tickerSet em { color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 500; line-height: 20px; }
-.yourUpdateTickerCard__action { position: absolute; right: var(--space-24); bottom: var(--space-24); width: fit-content; }
-.yourUpdatesTicker--count-1 .yourUpdateTickerCard__delta { padding-right: 180px; }
+.yourUpdateTickerCard__action { width: fit-content; align-self: center; white-space: nowrap; }
 .yourUpdateTickerCard__action .libraryIcon { width: 18px; height: 18px; transition: transform var(--motion-micro) var(--ease-standard); }
 .yourUpdateTickerCard:hover .yourUpdateTickerCard__action .libraryIcon { transform: translateX(3px); }
 @keyframes your-update-live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
@@ -9865,11 +9865,10 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 760px) {
   .yourUpdatesTicker { grid-template-columns: minmax(0, 1fr); }
   .yourUpdateTickerCard { min-height: 0; padding: var(--space-20); gap: var(--space-12); }
-  .yourUpdateTickerCard__delta { margin-top: var(--space-8); }
+  .yourUpdateTickerCard__footer { margin-top: var(--space-8); gap: var(--space-12); }
   .yourUpdateTickerCard__tickerSet { padding-right: var(--space-32); }
-  .yourUpdateTickerCard__action { position: absolute; right: var(--space-20); bottom: var(--space-20); align-self: auto; }
-  .yourUpdateTickerCard__delta,
-  .yourUpdatesTicker--count-1 .yourUpdateTickerCard__delta { padding-right: 132px; }
+  .yourUpdateTickerCard__action { align-self: center; }
+  .yourUpdateTickerCard__delta { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 62%, transparent 94%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 62%, transparent 94%); }
 }
 .yourUpdates__grid {
   display: grid;

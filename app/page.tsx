@@ -6688,6 +6688,7 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
       <strong>{scenario.headline}</strong>
       <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}>{isLive && <i aria-hidden="true">•</i>}{isLive ? "Live" : scenario.status}</span>{countdown && <><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>Starts in {countdown.value}</small></>}<span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
     </span>
+    <span className="yourUpdateTickerCard__footer">
     {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
         {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
@@ -6710,6 +6711,7 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
       </span>
     </span>}
     <span className="sectionArrowLink yourUpdateTickerCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
+    </span>
   </button>;
 }
 
@@ -6733,9 +6735,12 @@ type YourUpdateDestinations = {
   onOpenCrypto: () => void;
   onOpenLeaderboard: () => void;
   onOpenSportsGame: (id: string) => void;
+  onOpenMarket: (id: string) => void;
 };
 
 function yourUpdateDestination(scenario: YourUpdateScenario, destinations: YourUpdateDestinations) {
+  if (scenario.id === "mention-market-live" || scenario.id === "mention-market-combo-live") return () => destinations.onOpenMarket("mention-earnings-words");
+  if (scenario.id === "culture-market-live" || scenario.id === "mention-market-starting-soon") return () => destinations.onOpenMarket("more-moderna-events");
   if (scenario.destination === "contests") return destinations.onOpenContests;
   if (scenario.destination === "crypto") return destinations.onOpenCrypto;
   if (scenario.destination === "leaderboard") return destinations.onOpenLeaderboard;
@@ -8796,7 +8801,7 @@ function HomeOverview({
   const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 17) || (game.league === "NBA" && demoPhase >= 18));
   return (
     <div className="homeOverview">
-      {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase === 11 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
+      {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase === 11 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} onOpenMarket={onOpenMarket} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
