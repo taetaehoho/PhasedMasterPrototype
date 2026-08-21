@@ -19484,7 +19484,10 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailab
         <div className="lobbyFooter__top">
           <div className="lobbyFooter__brand">
             <div className="lobbyFooter__brandIntro"><span className="lobbyFooter__wordmark" aria-label="Longshot">longshot</span><p>Some shots are worth taking.</p></div>
-            <a className="lobbyFooter__social" href="https://x.com/longshot" target="_blank" rel="noreferrer" aria-label="Longshot on X"><img src="/assets/icons/x-longshot.svg" alt="" /><span>@longshot</span></a>
+            <div className="lobbyFooter__socials">
+              <a className="lobbyFooter__social" href="https://x.com/longshot" target="_blank" rel="noreferrer" aria-label="Longshot on X"><img src="/assets/icons/x-longshot.svg" alt="" /><span>@longshot</span></a>
+              <a className="lobbyFooter__social lobbyFooter__social--discord" href="https://discord.gg/natExKXH" target="_blank" rel="noreferrer" aria-label="Join Longshot on Discord"><img src="/assets/icons/discord.svg" alt="" /><span>Discord</span></a>
+            </div>
           </div>
           <div className="lobbyFooter__columns">
             {columns.map((column) => (

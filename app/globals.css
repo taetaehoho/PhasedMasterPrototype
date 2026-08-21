@@ -8693,6 +8693,7 @@ h1, h2, h3, p { margin: 0; }
 
 .lobbyFooter__wordmark { color: var(--color-text-primary); font-family: Steradian, sans-serif; font-size: var(--type-desktop-heading-xs-font-size); font-weight: 700; line-height: 21px; letter-spacing: -1px; }
 .lobbyFooter__brand p { color: var(--color-text-tertiary); font-size: 16px; line-height: 20px; }
+.lobbyFooter__socials { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .lobbyFooter__social {
   width: fit-content;
   display: inline-flex;
@@ -8717,6 +8718,7 @@ h1, h2, h3, p { margin: 0; }
   opacity: .72;
   transition: opacity var(--motion-micro) var(--ease-standard);
 }
+.lobbyFooter__social--discord img { padding: 8px; border-radius: var(--radius-8); background: var(--color-surface-overlay); object-fit: contain; }
 .lobbyFooter__social:hover { color: var(--color-text-primary); }
 .lobbyFooter__social:hover img { opacity: 1; }
 .lobbyFooter__social:active { color: var(--color-text-secondary); }
