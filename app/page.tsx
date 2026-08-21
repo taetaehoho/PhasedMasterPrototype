@@ -3787,10 +3787,10 @@ export default function Home() {
       return item !== "Portfolio" || !isLoggedOut;
     });
   // The Home launch closes the early flat-nav era. Phase 6 introduces the NFL
-  // slice beneath a Markets parent and keeps its categories on the same desktop
-  // row through Phase 14. Phase 14 adds global search, which yields width before
-  // the market group drops to a second tier.
-  const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 17;
+  // slice beneath a Markets parent and keeps every launched category on the
+  // same desktop row. Later NHL and NBA launches extend that group instead of
+  // regressing the desktop header to a second navigation tier.
+  const usesInlineMarketNav = demoPhase >= 6;
   const showNavMarketSections = usesInlineMarketNav && activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch;
   /* Annotated rather than inferred: from a mixed literal TypeScript builds one
      element type with every property optional, so `"group" in item` narrowed
@@ -4920,7 +4920,7 @@ export default function Home() {
         ) : <>
         {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* Multi-league phases retain this richer switcher on compact layouts;
-            desktop keeps the categories in one top-nav row through Phase 12. */}
+            desktop keeps all launched categories in one top-nav row. */}
         {demoPhase >= 14 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
         <div className={usesInlineMarketNav ? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"} data-ds-node="2307:443">
           <div className="marketPrimaryRow">

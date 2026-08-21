@@ -2648,12 +2648,12 @@ test("logged-out sports events retain the shared NFL slip instead of a league-sp
   assert.doesNotMatch(css, /\.loggedOutSportsRail/);
 });
 
-test("Phase 6 restores the Markets parent and Phase 14 onward splits launched sports leagues into top-nav tabs", async () => {
+test("Phase 6 restores the Markets parent and all later launched leagues stay in its one-line desktop group", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
 
-  assert.match(page, /const usesInlineMarketNav = demoPhase >= 6 && demoPhase <= 14;/, "the Markets parent and one-line category group should remain inline when Search launches in Phase 11");
+  assert.match(page, /const usesInlineMarketNav = demoPhase >= 6;/, "the Markets parent and one-line category group should remain inline after NHL and NBA launch");
   assert.match(page, /const showNavMarketSections =[^;]*activePage === "Markets"[^;]*;/);
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navLinkGroup navLinkGroup--open" : "navLinkGroup"\}/, "the Markets parent should join its categories inside one bordered group");
   assert.match(desktopNav, /className=\{showNavMarketSections \? "navSubLinks" : "navSubLinks navSubLinks--closed"\}/);
