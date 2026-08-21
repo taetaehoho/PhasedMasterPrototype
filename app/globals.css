@@ -12563,7 +12563,7 @@ h1, h2, h3, p { margin: 0; }
 .accountSeg__tab--static { cursor: default; }
 
 .accountBody { display: flex; flex-direction: column; gap: 20px; }
-.accountBody--notifications { min-height: 0; margin-inline: -16px; gap: 0; overflow-y: auto; }
+.accountBody--notifications { min-height: 0; margin-top: -8px; margin-inline: -16px; gap: 0; overflow-y: auto; }
 .accountProfile { display: flex; align-items: center; gap: 12px; }
 .accountProfile--button { width: 100%; padding: 8px; margin: -8px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .accountProfile--button:hover { background: var(--color-surface-subtle); }
