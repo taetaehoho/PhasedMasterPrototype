@@ -8597,7 +8597,7 @@ function NotificationCatchUpSummary({ count, onOpen, onClose }: { count: number;
   }, [isDismissing]);
   useEffect(() => {
     if (autoDismissPaused || isDismissing) return;
-    const timer = window.setTimeout(() => dismiss(() => onCloseRef.current()), 6000);
+    const timer = window.setTimeout(() => dismiss(() => onCloseRef.current()), 4000);
     return () => window.clearTimeout(timer);
   }, [autoDismissPaused, dismiss, isDismissing]);
   return (
