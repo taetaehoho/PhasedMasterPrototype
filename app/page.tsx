@@ -7974,7 +7974,6 @@ function TailFadeFeed({ following, demoPhase, onToggleFollow, onOpenProfile, onC
     <section className="homeSection tailFadeSection" aria-labelledby="home-tailfade-title">
       <SectionHeader
         title="Community picks"
-        description="Picks from profiles you follow rank first"
         headingId="home-tailfade-title"
         trailing={<span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>}
       />

@@ -2035,7 +2035,7 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 50%;
   background: var(--color-brand-active);
   animation: slipSuccessPop 380ms var(--ease-standard) both;
 }
