@@ -195,7 +195,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Player next-matchup and no-upcoming-matchup states.
 - Player props available, selected, out/no-props, and not-yet-open states.
 - Aggregate summary, individual matchup-group, selected, and no-open-market states.
-- `PhaseSearchCoverageSpecimen phase={16}` is the cumulative generated Search coverage audit and proves that Phase 16 additions do not leak into the Phase 11 foundation.
+- `PhaseSearchCoverageSpecimen phase={19}` is the cumulative generated Search coverage audit and proves that Phase 19 additions do not leak into the Phase 14 foundation.
 - No-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
 
 ### 20 • Popular players

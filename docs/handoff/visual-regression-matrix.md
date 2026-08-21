@@ -112,10 +112,10 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Search
 
-- Capture Phase 11 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
+- Capture Phase 14 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
 - Confirm ordinary rows have no trailing entity-kind labels. Capture Basketball Daily Roster with the basketball glyph and concise `Open • Tonight’s five-player slate` metadata.
-- Capture the Phase 11 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
-- Capture Phase 16 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
+- Capture the Phase 14 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
+- Capture Phase 19 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
 - Capture both generated coverage audits with their summary, filters, complete ledger, explicit exclusion treatment, and horizontal table containment at 768px and 390px.
 
 ### Scoreboards and live surfaces
@@ -145,11 +145,12 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 - Capture one Culture and one Mention detail at 1440px, 768px, and 390px with the shared Activity / Chat panel. Capture Activity as the default and Chat after switching tabs.
 - Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.
-- Confirm phases before 13 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
+- Confirm phases before 16 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
 
 ### Your updates MVP and fast follow — Phases 11–12
 
-- Capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at 1440px, 768px, and 390px. The contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list, including an active Streaks action, an adverse live delta, and an ordinary settled loss.
+- For Phase 11, capture `PhaseYourUpdatesMvpTickerSpecimen` in its one-card default and two-card maximum at 1440px, 768px, and 390px. Verify the red live-content dot, repeating value ticker, no status chip, correct destination, reduced-motion fallback, and complete section suppression for `mvp-hidden` and logged-out states.
+- For Phase 12, capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at all three widths. The fast-follow contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list.
 - Capture every In Context feed: Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change. Freeze dynamic time, rank, price, probability, and countdown evidence at the registry values.
 - The default Mixed priority capture shows exactly one visually dominant primary story followed by at most two supporting stories. Verify order by eligible priority—action due before live risk/material delta, then result, achievement, and reminder—and verify no fourth candidate or generic discovery backfill appears.
 - Capture object-level dedupe and supersession evidence: multiple owned entries aggregate into one contest story, advancement plus the next open pick combines into one continuation story, and a resolved state replaces obsolete live or reminder copy.

@@ -16,12 +16,12 @@ The audit is not calculated from the final index alone. Candidates are derived i
 
 | Phase | First-class result entities | Alias-only entities |
 | --- | --- | --- |
-| 11 | NFL league and games/events, launched markets, specific contests, topic | Contracts, outcomes, thresholds, assets, organizations, subjects, team names within launched events |
-| 12 | Phase 11 plus shared Trending market destinations | Phase 11 aliases plus the ranked mixed-domain source |
-| 13 | Same Search inventory as Phase 12; Culture/Mentions activity does not add Search entities | Same aliases as Phase 12 |
-| 14 | Phase 13 plus NHL league and games/events | Phase 13 aliases plus NHL team names within events |
-| 15 | Phase 14 plus NBA league and games/events | Phase 14 aliases plus NBA team names within events |
-| 16 | Phase 15 plus team, player, profile, market concept | Concept synonyms and all foundational aliases |
+| 14 | NFL league and games/events, launched markets, specific contests, topic | Contracts, outcomes, thresholds, assets, organizations, subjects, team names within launched events |
+| 15 | Phase 14 plus shared Trending market destinations | Phase 14 aliases plus the ranked mixed-domain source |
+| 16 | Same Search inventory as Phase 15; Culture/Mentions activity does not add Search entities | Same aliases as Phase 15 |
+| 17 | Phase 16 plus NHL league and games/events | Phase 16 aliases plus NHL team names within events |
+| 18 | Phase 17 plus NBA league and games/events | Phase 17 aliases plus NBA team names within events |
+| 19 | Phase 18 plus team, player, profile, and market concept | Concept synonyms and all foundational aliases |
 
 Aliases never create a standalone Contract, Outcome, Asset, Organization, or Subject result. They return the canonical parent and may add supporting copy such as `Matched outcome: Above $70,000`.
 
@@ -66,7 +66,7 @@ Recent history stores stable canonical result IDs, keeps at most four items, mov
 
 Phase 14 representative specimens cover input states, overlay anatomy, recent history, league, event, topic, lifecycle and alias rows, keyboard navigation, recovery, and the Phase 14 coverage audit. Phase 15 adds the shared Trending source, Phase 16 conserves the same Search inventory, and the registry expands at Phase 17 for NHL and Phase 18 for NBA; unsupported future-league queries return no result rather than leaking inventory.
 
-Phase 16 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 16 coverage audit. Demo Controls also expose runnable example queries for player availability, ambiguous teams, aggregate concepts, profiles, and contests; choosing one collapses the controls and opens the populated Search overlay.
+Phase 19 representative specimens cover predictive completion, team ambiguity, player availability, profile follow state, market concepts, dynamic recent history, advanced recovery, player and aggregate destination molecules, and the cumulative Phase 19 coverage audit. Demo Controls also expose runnable example queries for player availability, ambiguous teams, aggregate concepts, profiles, and contests; choosing one collapses the controls and opens the populated Search overlay.
 
 The carousel does not reproduce every indexed row. `PhaseSearchCoverageSpecimen phase={11|16}` renders the complete foundation or advanced candidate ledger with canonical ID, kind, category, phase, lifecycle, aliases, destination, coverage status, source, and exclusion reason. Phases 12–15 in-context Search use the same cumulative registry gates.
 
@@ -78,7 +78,7 @@ Opening Search moves focus to the field, locks background scrolling, and contain
 
 The listbox contains only grouped option rows. Notices and empty recovery are announced beside the listbox rather than masquerading as options. Visual clipping is deliberate: a result title or subtitle may truncate to one line at narrow widths, while the result's full text remains available to assistive technology through its accessible name.
 
-Phase 11 review captures are required at 1440px, 768px, and 390px: an empty/focused field, a populated query, keyboard active-row contrast, normal Tab exit, lifecycle and alias rows, and no-result recovery. The shared `docs/handoff/evidence/visual/` directory is the handoff location for those captures; no phase is marked visually verified without all three viewport records.
+Phase 14 review captures are required at 1440px, 768px, and 390px: an empty/focused field, a populated query, keyboard active-row contrast, normal Tab exit, lifecycle and alias rows, and no-result recovery. The shared `docs/handoff/evidence/visual/` directory is the handoff location for those captures; no phase is marked visually verified without all three viewport records.
 
 ## Acceptance gates
 
@@ -88,7 +88,7 @@ Phase 11 review captures are required at 1440px, 768px, and 390px: an empty/focu
 - Every indexed result has a valid destination.
 - Phases 11–14 contain no first-class Team, Player, Profile, or Concept results.
 - Phase 14 contains NFL but not NHL or NBA league/event inventory; Phase 15 adds Trending destinations, Phase 16 adds no Search entities, Phase 17 adds NHL, and Phase 18 adds NBA.
-- Phase 16 is cumulative.
+- Phase 19 is cumulative.
 - Historical results are visibly non-actionable.
 - Every alias resolves to one canonical parent.
 - Specific contest results preserve the selected contest and lifecycle.

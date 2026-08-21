@@ -12,7 +12,7 @@
 - Keep Home absent before Phase 5. Keep Mentions absent before Phase 3 and whenever zero Mention markets are open; keep Culture absent before Phase 4 and whenever zero Culture markets are open. The same open-inventory gate applies to desktop navigation, the mobile drawer, inline market categories, footer links, and direct opening attempts. If inventory reaches zero while its lobby is active, return to the next valid market destination. At Phase 5, introduce Home and make it the default route.
 - From Phase 5, Home is the first mobile-drawer destination and the mobile wordmark also returns to Home. Before Phase 5, the drawer omits Home and the wordmark stays a plain label because Home does not exist.
 - At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy. Enclose Markets and its categories with leading/trailing hairlines. When Search arrives in Phase 14, shrink the Search field before allowing the desktop header to wrap. The footer's **All markets** link launches with this combined lobby and remains absent through Phase 5; the available Crypto, Mentions, and Culture category links continue to route directly before then.
-- Hide Search completely until Phase 11.
+- Hide Search completely until Phase 14.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
 - Keep Refer & Earn out of the top navigation; retain it in the account panel and footer.
 - Keep Docs in the footer, not the top navigation.
@@ -241,19 +241,19 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Search-result subtitles use the shared readable 14px text role at every viewport.
 - Keep at most four recent searches, newest first. Reopening a result moves it to the front, history persists locally, and recent items do not repeat in suggestions.
 - Component review shows representative launched entities and lifecycle states through the shipping renderer. Exhaustive completeness belongs to the generated source-derived coverage audit, not duplicate carousel fixtures.
-- `PhaseSearchCoverageSpecimen phase={11}` accounts for every eligible Phase 11 candidate, alias, destination, exclusion, and unexplained gap.
+- `PhaseSearchCoverageSpecimen phase={14}` accounts for every eligible Phase 14 candidate, alias, destination, exclusion, and unexplained gap.
 - No-result recovery pairs the plain-language message with real suggested destinations.
 - Selecting a result opens the relevant league markets, a specific game or market detail, the specific contest and lifecycle tab, or a filtered market list for a topic such as Crypto.
 - Include public open/live content and useful resolved markets or settled contests. Historical results carry an explicit Resolved/Settled label, factual result copy, no actionable price/fee/countdown language, and a valid history destination.
 - Contracts, outcomes, thresholds, assets, organizations, and subjects are aliases of their canonical parent market. Alias matches may explain the matched outcome but do not become standalone result rows or preselect a side.
-- The Phase 11 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the resolved multi-outcome awards market opens `more-awards-winners` as a factual historical result. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
-- Do not show the bar before Phase 11.
+- The Phase 14 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the resolved multi-outcome awards market opens `more-awards-winners` as a factual historical result. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
+- Do not show the bar before Phase 14.
 - Index only currently launched routes and content types.
 
 ### Advanced
 
 - Suggest complete queries while typing.
-- Keep predictive completion, player/team/profile results and aggregate queries in Phase 16; none appear in the Phase 11 component inventory.
+- Keep predictive completion, player/team/profile results and aggregate queries in Phase 19; none appear in the Phase 14 component inventory.
 - Pressing Enter on a recognized stat/outcome query opens an aggregated results view across all currently available events.
 - Support player and first-class team queries. Ambiguous city or abbreviation queries return every canonical team match rather than silently choosing the first.
 - Player results open a player-specific page showing all open props and thresholds, next matchup, team/position information, and current injury or availability status.

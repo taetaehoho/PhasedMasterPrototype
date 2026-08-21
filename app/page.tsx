@@ -6663,17 +6663,20 @@ function YourUpdateCard({ scenario, prominence = "compact", onOpen }: { scenario
 function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenario; onOpen: () => void }) {
   const evidence = scenario.evidence.kind === "delta" ? scenario.evidence : null;
   return <button type="button" className="yourUpdateTickerCard" onClick={onOpen}>
-    <span className="yourUpdateTickerCard__live" aria-label="Live market"><i aria-hidden="true" /></span>
-    <YourUpdateArtwork artwork={scenario.artwork} />
+    <span className="yourUpdateTickerCard__top">
+      <YourUpdateArtwork artwork={scenario.artwork} />
+      <span className="yourUpdateTickerCard__live" aria-label="Live market"><i aria-hidden="true" />Live</span>
+    </span>
     <span className="yourUpdateTickerCard__copy">
-      <span className="yourUpdateTickerCard__eyebrow">Live market <i aria-hidden="true">•</i> {scenario.timestamp}</span>
       <strong>{scenario.headline}</strong>
       <small>{scenario.context}</small>
+      <span className="yourUpdateTickerCard__supporting">{scenario.supporting}</span>
     </span>
     {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`${evidence.from} to ${evidence.to}, ${evidence.change}`}>
-      <small>Then</small><b>{evidence.from}</b><i aria-hidden="true">→</i><small>Now</small><b className="yourUpdateTickerCard__ticker" key={evidence.to}>{evidence.to}</b><em>{evidence.change}</em>
+      <span className="yourUpdateTickerCard__position">{scenario.context}</span>
+      <b>{evidence.from}</b><i aria-hidden="true">→</i><b className="yourUpdateTickerCard__ticker" key={evidence.to}>{evidence.to}</b><em>{evidence.change}</em>
     </span>}
-    <LibraryIcon name="ArrowRight" />
+    <span className="yourUpdateTickerCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
   </button>;
 }
 

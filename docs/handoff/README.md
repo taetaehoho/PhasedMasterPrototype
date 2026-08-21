@@ -12,7 +12,7 @@ This folder is the implementation source of truth for the UI expansion represent
 
 - [Current GitHub handoff — 2026-08-19](./github-handoff-2026-08-19.md): verified Phase 10 engineering-ready boundary, full browser and automated review, production-integration contract, and GitHub preflight status. It does not claim a GitHub push or pull request.
 - [Tuesday GitHub handoff — 2026-08-18](./github-handoff-2026-08-18.md): historical local candidate boundary retained as evidence.
-- **Current published prototype:** [Longshot markets](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&revision=39), with Completed contest nudge in Phase 10, Your updates in Phases 11–12, Social in Phase 13, Search in Phase 14, Trending in Phase 15, Activity in Phase 16, NHL/NBA in Phases 17–18, Advanced search in Phase 19, and Popular players in Phase 20.
+- **Current published prototype:** [Longshot markets](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=11&revision=43), with Completed contest nudge in Phase 10, Your updates in Phases 11–12, Social in Phase 13, Search in Phase 14, Trending in Phase 15, Activity in Phase 16, NHL/NBA in Phases 17–18, Advanced search in Phase 19, and Popular players in Phase 20.
 - [Monday published handoff — 2026-08-17](./github-handoff-2026-08-17.md): historical Sites version 571 boundary retained without rewriting its original phase evidence.
 - [Sunday published handoff — 2026-08-16](./github-handoff-2026-08-16.md): historical private Sites application and documentation version 517, Transaction history, granular component specimens, mobile-card, Recent Winners, Community Picks/Crypto validation, verification, and GitHub status boundary.
 - [Friday published handoff — 2026-08-14](./github-handoff-2026-08-14.md): historical private Sites version 462 and its cumulative release record.
@@ -32,8 +32,8 @@ This folder is the implementation source of truth for the UI expansion represent
 - [NHL and NBA scoreboard scenarios](./scoreboard-scenarios.md): league-specific states, responsive hierarchy, probability motion, and downstream market/slip/Portfolio behavior.
 - [Component specimen index](./component-index.md): Components-tab card → specimen wrapper → product renderer → data source → states.
 - [Transaction history contract](./transaction-history.md): transfers, Credits activity, Market/Contest entry and payout records, filters, shared component specimens, state recovery, and responsive row-detail behavior.
-- [Search coverage and drift contract](./search-coverage.md): canonical Phase 11/15 entities, aliases, lifecycle, ranking, destinations, generated coverage, and conservation gates.
-- [Topic chip and icon contract](./topic-chip-icons.md): Phase 11 semantic topic-to-icon mapping, Figma source, visual rules, narrower alternatives, and fallback governance.
+- [Search coverage and drift contract](./search-coverage.md): canonical Phase 14/19 entities, aliases, lifecycle, ranking, destinations, generated coverage, and conservation gates.
+- [Topic chip and icon contract](./topic-chip-icons.md): Phase 14 semantic topic-to-icon mapping, Figma source, visual rules, narrower alternatives, and fallback governance.
 - [Social scenario contract](./social-scenarios.md): canonical Phase 13 public-profile routing, follow/list states, Community feed registry, revalidation, modal focus, and viewport coverage.
 - [Completed contest nudge](./completed-contest-nudge.md): canonical Phase 10 Streaks confirmation/share behavior, Contest and Crypto Dailies post-submission cross-sell ordering, routes, demo controls, responsive states, and handoff acceptance.
 - [Portfolio scenario contract](./portfolio-scenarios.md): the complete Sports, Mentions, Crypto, Culture, Contests, and Streaks scenario evidence plus shared card/detail rules at desktop, responsive 768px, and mobile 390px widths.
