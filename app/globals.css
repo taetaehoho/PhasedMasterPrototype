@@ -12657,7 +12657,7 @@ h1, h2, h3, p { margin: 0; }
 .accountNotif__body b { color: var(--color-text-primary); }
 .accountNotif__meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .accountNotif__time { font-size: 12px; font-weight: 400; line-height: 16px; color: var(--color-text-tertiary); white-space: nowrap; }
-.accountNotif__unread { width: 8px; height: 8px; flex: none; display: block; border-radius: 50%; background: var(--color-status-error); }
+.accountNotif__unread { width: 8px; height: 8px; flex: none; display: block; border-radius: 50%; background: var(--color-live-content); }
 
 .notificationCatchUp {
   width: min(420px, calc(100vw - 32px));

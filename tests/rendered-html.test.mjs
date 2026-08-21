@@ -2751,7 +2751,7 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(css, /\.accountBody--notifications \{[^}]*margin-inline: -16px;/, "The notification list should extend through the account-panel side padding");
   assert.match(css, /\.accountNotif \{[^}]*width: 100%;[^}]*align-items: flex-start;[^}]*gap: 12px;[^}]*padding: 16px 32px;[^}]*border-bottom: 1px solid var\(--color-divider\);/, "The follower notification should provide a full-width hover surface while preserving the canonical inset content and divider");
   assert.match(css, /\.accountNotif__body strong \{[^}]*font-size: 14px;[^}]*font-weight: 600;[^}]*line-height: 20px;/, "The follower notification title should reuse the canonical deposit-match notification typography");
-  assert.match(css, /\.accountNotif__unread \{[^}]*width: 8px;[^}]*height: 8px;[^}]*display: block;[^}]*background: var\(--color-status-error\);/, "Unread notifications should retain a visible fixed-size red status dot");
+  assert.match(css, /\.accountNotif__unread \{[^}]*width: 8px;[^}]*height: 8px;[^}]*display: block;[^}]*background: var\(--color-live-content\);/, "Unread notifications should retain a visible fixed-size red status dot");
   assert.match(css, /\.portfolioViewer__stat \{[^}]*min-width: 76px;[^}]*align-items: flex-end;[^}]*text-align: right;/, "Desktop profile social counts should be right-aligned");
   assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
