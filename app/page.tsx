@@ -8706,7 +8706,7 @@ function HomeDepositOffer() {
     <section className="deposit-offer" aria-label="Deposit match">
       <div className="deposit-offer__content">
         <div className="deposit-offer__coin" aria-hidden="true"><iframe src="/reference/deposit-match/coin-hero.html?mode=single&surface=base&v=20260801-normalized-surface-1" title="" tabIndex={-1} loading="eager" /></div>
-        <div className="deposit-offer__copy"><h2>Get a 100% deposit match</h2><p>Get up to 10 bonus credits with your next deposit.</p></div>
+        <div className="deposit-offer__copy"><h2>Get a 100% deposit match</h2><p>Get up to 10 credits with your next deposit.</p></div>
       </div>
       <div className="deposit-offer__actions"><button className="deposit-offer__primary" type="button">Claim my deposit match</button></div>
     </section>

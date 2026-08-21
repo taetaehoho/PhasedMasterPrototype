@@ -2578,6 +2578,7 @@ test("mobile All markets is grouped with the market destinations", async () => {
 
 test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /Get up to 10 credits with your next deposit\./, "The deposit offer should use the customer-facing Credits terminology");
   const logout = sliceBetween(page, "const selectSportsDemoAuthState", "const toggleLeague");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
   const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
