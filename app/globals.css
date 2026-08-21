@@ -12515,7 +12515,7 @@ h1, h2, h3, p { margin: 0; }
      collapse the redundant social-action row. It is restored as the viewer
      scrolls back to the profile header. */
   .portfolioViewer__bar--socialCollapsed .portfolioViewer__barInner { min-height: 0; padding-block: 12px; gap: 0; }
-  .portfolioViewer__who { width: 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .portfolioViewer__who { width: 100%; min-width: 0; flex-direction: column; align-items: flex-start; gap: 12px; }
   .portfolioViewer__id { width: 100%; flex: none; }
   .portfolioViewer__identityLine { min-height: 0; }
   .portfolioViewer__id strong { font-size: 20px; line-height: 26px; }
@@ -12524,10 +12524,10 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__social { width: 100%; min-width: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */
   .portfolioViewer__counts { min-width: 0; display: flex; align-items: center; gap: 20px; }
-  .portfolioViewer__stat { width: auto; min-width: 0; padding: 4px 0; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 4px; text-align: left; white-space: nowrap; }
+  .portfolioViewer__stat { width: auto; min-width: 0; padding: 4px 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 4px; text-align: left; white-space: nowrap; }
   .portfolioViewer__stat strong,
   .portfolioViewer__stat span { font-size: 14px; font-weight: 400; line-height: 20px; }
-  .portfolioViewer__follow { min-height: 44px; display: flex; align-items: flex-start; }
+  .portfolioViewer__follow { min-height: 44px; display: flex; align-items: center; }
   .portfolioViewer__social .followButton { min-width: 108px; margin-left: 0; }
   .socialConnections { padding: 0; place-items: end center; }
   .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; height: min(78dvh, 680px); max-height: none; padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
