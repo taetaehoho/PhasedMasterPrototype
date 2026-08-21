@@ -8572,8 +8572,8 @@ function FollowerNotification({ profile, onOpen }: { profile: Person; onOpen: (p
   return (
     <button type="button" className="accountNotif accountNotif--action" onClick={() => onOpen(profile)} aria-label={`Open ${profile.name}’s Portfolio`}>
       <SocialAvatar profile={profile} className="accountNotif__avatar" />
-      <span className="accountNotif__body"><strong>{profile.name} followed you</strong><p>View their Portfolio and latest entries.</p></span>
-      <span className="accountNotif__time">now</span>
+      <span className="accountNotif__body"><strong>{profile.name}</strong><p>Started following you</p></span>
+      <span className="accountNotif__meta"><span className="accountNotif__time">now</span><span className="accountNotif__unread" aria-hidden="true" /></span>
     </button>
   );
 }
@@ -18378,7 +18378,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} portfolioState={portfolioStateReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, populated or empty entry tabs, and populated, zero-Followers, and zero-Following connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
-    {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 13 account notification that identifies the new follower and opens that person’s Portfolio. It reuses the shipping account-notification row rather than introducing a separate toast or feed pattern.")}
+    {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 13 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -18586,9 +18586,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   /* A partially voided settlement needs at least two picks. Keep it out of the
      shared review bar for every single-market entry instead of silently
      translating an impossible selection into a full void inside the card. */
-  let phaseThreeStateOptionsForReview = isEntryPanelReview && entryShapeReview.key !== "combo"
-    ? phaseThreeStateOptions.filter((state) => state.key !== "partial")
-    : phaseThreeStateOptions;
+  let phaseThreeStateOptionsForReview = isPortfolioFollowReview || isSocialConnectionsReview
+    ? [{ key: "your-account", label: "My account" }, { key: "someone-else", label: "Other account" }]
+    : isEntryPanelReview && entryShapeReview.key !== "combo"
+      ? phaseThreeStateOptions.filter((state) => state.key !== "partial")
+      : phaseThreeStateOptions;
   if (isCommunityPickReview) {
     const communityEntry = FOLLOW_FEED.find((item) => item.id === communityEntryIdForReview(communityTopicReview.key, cryptoEntryReview.key));
     if (communityEntry && communityEntry.selectionIds.length <= 3) {

@@ -2707,13 +2707,17 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(appShell, /<PortfolioProfileFollowBar\b/);
   assert.match(appShell, /showNotifications=\{demoPhase >= 13\}/, "The account Notifications tab should launch with Phase 13 and remain unavailable in earlier phases");
   assert.match(accountPanel, /showNotifications[\s\S]*?onTab\("notifications"\)[\s\S]*?<FollowerNotification profile=\{follower\} onOpen=\{onOpenFollower\}/, "Phase 13 should expose the shared follower notification inside the shipping account panel");
-  assert.match(followerNotification, /onClick=\{\(\) => onOpen\(profile\)\}[\s\S]*?\{profile\.name\} followed you[\s\S]*?View their Portfolio and latest entries\./, "The follower notification should identify the person and route to their Portfolio");
+  assert.match(followerNotification, /onClick=\{\(\) => onOpen\(profile\)\}[\s\S]*?<strong>\{profile\.name\}<\/strong><p>Started following you<\/p>/, "The follower notification should lead with the display name and use the following event as supporting copy");
+  assert.match(followerNotification, /accountNotif__meta[\s\S]*?accountNotif__time[\s\S]*?accountNotif__unread/, "The follower notification should retain the canonical timestamp and unread indicator");
   assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 13 Components should document the shipping follower-notification row");
   assert.match(css, /\.accountNotif--action:focus-visible \{ outline: 2px solid var\(--color-border-focus\); outline-offset: 2px; \}/, "The actionable follower notification should use the shared keyboard-focus treatment");
+  assert.match(css, /\.accountNotif \{[^}]*align-items: center;[^}]*gap: 16px;[^}]*padding: 16px;/, "The follower notification should use the canonical notification-row spacing");
+  assert.match(css, /\.accountNotif__body strong \{[^}]*font-size: 16px;[^}]*font-weight: 600;[^}]*line-height: 20px;/, "The follower notification title should use the canonical emphasized typography");
   assert.match(css, /\.portfolioViewer__stat \{[^}]*min-width: 76px;[^}]*align-items: flex-end;[^}]*text-align: right;/, "Desktop profile social counts should be right-aligned");
   assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
+  assert.match(page, /isPortfolioFollowReview \|\| isSocialConnectionsReview\s*\? \[\{ key: "your-account", label: "My account" \}, \{ key: "someone-else", label: "Other account" \}\]/, "Profile documentation should expose My account and Other account previews");
   assert.match(profileBar, /const showConnectionCounts = followerCount > 0 \|\| followingCount > 0;/, "The profile header should retain the comparison pair when either connection count has value");
   assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && isSelf\)\}/, "An owned profile with no connections should omit the empty social row");
   assert.match(profileBar, /\{showConnectionCounts && <div className="portfolioViewer__counts">/, "Both zero-valued connection counters should be suppressed together");
@@ -2732,6 +2736,8 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__id strong \{ font-size: 20px; line-height: 26px; \}/, "Mobile profile display names should step down without shrinking the handle or touch controls");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__who \{[^}]*flex-direction: column;[^}]*align-items: flex-start;[^}]*gap: 10px;/, "Mobile profile identity should stack the avatar above the display-name and subtitle group");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__stat \{[^}]*flex-direction: row;[^}]*align-items: baseline;[^}]*gap: 6px;[^}]*white-space: nowrap;/, "Mobile follower and following metrics should keep each value and label on one line");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__stat \{[^}]*padding: 4px 0;/, "Mobile connection counts should align flush with the profile content edge");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__stat strong \{ font-size: 18px; font-weight: 600; line-height: 22px; \}[\s\S]*?\.portfolioViewer__stat span \{ font-size: 14px; font-weight: 400; line-height: 20px; \}/, "Follower and Following controls must share explicit mobile value and label typography");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__identityLine \{ min-height: 0; \}/, "Linked and unlinked mobile identities should share the same compact text-row height");
   assert.doesNotMatch(css, /\.portfolioViewer__identityLine--linked/, "The linked-X state should not reserve extra identity-row height");
   assert.match(profileBar, /<PortfolioPerformanceSummary empty=\{performanceEmpty\} \/>/, "The external social header should own the desktop performance summary rail and its empty state");
