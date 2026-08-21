@@ -2748,6 +2748,9 @@ h1, h2, h3, p { margin: 0; }
   gap: 4px;
 }
 
+.featuredMarketRail__headTop { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.featuredMarketRail__more { display: none; }
+
 .featuredMarketRail__head h2 {
   font-family: var(--font-brand);
   font-size: var(--lobby-title-font-size);
@@ -11159,6 +11162,7 @@ h1, h2, h3, p { margin: 0; }
     -webkit-mask-image: none;
     mask-image: none;
   }
+  .featuredMarketRail__more { display: inline-flex; }
   .featuredMarketRail__cards::-webkit-scrollbar { display: none; }
   .featuredMarketCard {
     min-height: 250px;
@@ -11977,7 +11981,20 @@ h1, h2, h3, p { margin: 0; }
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
-  .tailFadeList { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .tailFadeList {
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding: 0 var(--page-gutter) 4px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86vw, 360px);
+    align-items: stretch;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+  .tailFadeList > .feedCard { scroll-snap-align: start; }
   .feedCard { height: auto; }
   /* The profile opens from the identity block, so on narrow Community cards
      the profile owns the follow action while the card header retains Share. */
@@ -12397,7 +12414,19 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 720px) {
-  .winnersGrid { grid-template-columns: minmax(0, 1fr); }
+  .recentWins .winnersGrid {
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding: 0 var(--page-gutter) 4px;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86vw, 360px);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+  .recentWins .winnersGrid > * { scroll-snap-align: start; }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
   .portfolioViewer__barInner { min-width: 0; max-width: 100%; padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; overflow: hidden; }
   /* Once the portfolio's sticky entry controls take over, retain identity but

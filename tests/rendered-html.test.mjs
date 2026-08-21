@@ -3767,6 +3767,27 @@ test("Community follow controls stay visually compact at the intermediate breakp
   assert.match(css, /\.feedCard__headActions \.followButton::after \{[\s\S]{0,120}inset: -4px 0;/, "the compact pill must retain a 44px touch target");
 });
 
+test("Community picks becomes a snap-scrolling card rail in one-column layouts", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,420}\.tailFadeList \{[\s\S]{0,420}grid-auto-flow: column;[\s\S]{0,160}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,160}scroll-snap-type: inline proximity;/, "mobile Community picks must use a horizontal rail with a visible next-card cue");
+  assert.match(css, /\.tailFadeList > \.feedCard \{ scroll-snap-align: start; \}/, "each Community card must snap to the rail's leading edge");
+});
+
+test("Recent winners becomes a snap-scrolling card rail in one-column layouts", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,420}\.recentWins \.winnersGrid \{[\s\S]{0,420}grid-auto-flow: column;[\s\S]{0,160}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,160}scroll-snap-type: inline proximity;/, "mobile Recent winners must use a horizontal rail with a visible next-card cue");
+  assert.match(css, /\.recentWins \.winnersGrid > \* \{ scroll-snap-align: start; \}/, "each winner card must snap to the rail's leading edge");
+});
+
+test("Featured markets exposes its destination link in one-column layouts", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const rail = sliceBetween(page, "function FeaturedMarketRail", "// ─── Social layer");
+  assert.match(rail, /More markets[\s\S]{0,80}ArrowRight/, "the Featured markets rail must name and mark its destination action");
+  assert.match(page, /<HomeMarketsFeature[^>]*onViewMore=\{onOpenMarkets\}/, "the Home action must route through the Markets destination");
+  assert.match(css, /\.featuredMarketRail__more \{ display: none; \}[\s\S]*?@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__more \{ display: inline-flex; \}/, "the action should appear only when Featured markets collapses to one column");
+});
+
 test("Advanced search specimens cover player availability, scheduling, grouping, and empty states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const candidateBuilder = sliceBetween(page, "function buildSearchCandidates", "const SEARCH_ENTITY_CANDIDATES");

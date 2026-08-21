@@ -7128,7 +7128,7 @@ function FeaturedMarketCard({ market, onOpenMarket, contractLimit = 5 }: { marke
   );
 }
 
-function FeaturedMarketRail({ onOpenMarket, demoPhase = FINAL_DEMO_PHASE, mentionMarketsAvailable = true, cultureMarketsAvailable = true }: { onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; demoPhase?: number; mentionMarketsAvailable?: boolean; cultureMarketsAvailable?: boolean }) {
+function FeaturedMarketRail({ onOpenMarket, onViewMore, demoPhase = FINAL_DEMO_PHASE, mentionMarketsAvailable = true, cultureMarketsAvailable = true }: { onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onViewMore?: () => void; demoPhase?: number; mentionMarketsAvailable?: boolean; cultureMarketsAvailable?: boolean }) {
   const markets = FEATURED_TECH_MARKET_IDS
     .map((id) => DETAIL_MARKETS.find((market) => market.id === id))
     .filter((market): market is DetailMarket => Boolean(market))
@@ -7143,7 +7143,10 @@ function FeaturedMarketRail({ onOpenMarket, demoPhase = FINAL_DEMO_PHASE, mentio
   return (
     <aside className="featuredMarketRail" aria-labelledby="featured-market-rail-title">
       <header className="featuredMarketRail__head">
-        <h2 id="featured-market-rail-title">Featured markets</h2>
+        <div className="featuredMarketRail__headTop">
+          <h2 id="featured-market-rail-title">Featured markets</h2>
+          {onViewMore && <button type="button" className="sectionArrowLink featuredMarketRail__more" onClick={onViewMore}>More markets <LibraryIcon name="ArrowRight" /></button>}
+        </div>
         <p>What people are talking about right now.</p>
       </header>
       <div className="featuredMarketRail__cards">
@@ -8773,9 +8776,9 @@ function HomeLeaderboard({ onOpenLeaderboard }: { onOpenLeaderboard: () => void 
   return <HomeLeaderboardModule onOpenLeaderboard={onOpenLeaderboard} />;
 }
 
-function HomeMarketsFeature({ onOpenCrypto, onOpenMarket, demoPhase, mentionMarketsAvailable, cultureMarketsAvailable }: { onOpenCrypto: () => void; onOpenMarket: (id: string) => void; demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean }) {
+function HomeMarketsFeature({ onOpenCrypto, onOpenMarket, onViewMore, demoPhase, mentionMarketsAvailable, cultureMarketsAvailable }: { onOpenCrypto: () => void; onOpenMarket: (id: string) => void; onViewMore: () => void; demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean }) {
   const hasFeaturedMarketRail = demoPhase >= 3 && (mentionMarketsAvailable || cultureMarketsAvailable);
-  return <section className="homeSection homeMarketsFeature" aria-label="Featured markets"><div className={hasFeaturedMarketRail ? "marketFeatureSplit" : "marketFeatureSplit marketFeatureSplit--cryptoOnly"}><div className="homeCrypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} /></div>{hasFeaturedMarketRail && <FeaturedMarketRail onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}</div></section>;
+  return <section className="homeSection homeMarketsFeature" aria-label="Featured markets"><div className={hasFeaturedMarketRail ? "marketFeatureSplit" : "marketFeatureSplit marketFeatureSplit--cryptoOnly"}><div className="homeCrypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} /></div>{hasFeaturedMarketRail && <FeaturedMarketRail onOpenMarket={onOpenMarket} onViewMore={onViewMore} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}</div></section>;
 }
 
 function HomeOverview({
@@ -8830,7 +8833,7 @@ function HomeOverview({
     <div className="homeOverview">
       {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase === 11 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} onOpenMarket={onOpenMarket} />}
 
-      {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
+      {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} onViewMore={onOpenMarkets} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
       {demoPhase >= 15 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
