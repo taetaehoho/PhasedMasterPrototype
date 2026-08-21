@@ -14,7 +14,7 @@ This document is the Phase 13 source of truth for public Portfolio profiles, fol
 
 ## Canonical Community feed
 
-The customer feed shows four eligible registry entries. It stable-ranks followed profiles first, preserves source order within followed and unfollowed groups, and selects one Sports, Crypto, Mentions, and Culture entry before using any duplicate-domain inventory. Following or unfollowing a profile reranks the visible feed immediately; it never hides all unfollowed discovery. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
+The customer feed shows four eligible registry entries. It stable-ranks followed profiles first, preserves source order within followed and unfollowed groups, and selects one Sports, Crypto, Mentions, and Culture entry before using any duplicate-domain inventory. Following or unfollowing updates the card control immediately without removing or reranking cards already visible in the session; the new relationship state is applied on the next feed refresh. The feed never hides all unfollowed discovery. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
 
 | Order | Scenario ID | Domain | Launch phase | Purpose |
 | --- | --- | --- | --- | --- |

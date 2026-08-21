@@ -7936,7 +7936,7 @@ function TailFadeFeed({ following, demoPhase, onToggleFollow, onOpenProfile, onC
       const ranked = rankedCommunityFeed(following, demoPhase, retiredEntryIds.current);
       return current.map((entry) => entry.id).join("|") === ranked.map((entry) => entry.id).join("|") ? current : ranked;
     });
-  }, [demoPhase, following]);
+  }, [demoPhase]);
 
   useEffect(() => {
     const expiringEntry = entries.find((entry) => entry.expiresAfterMs && !retiredEntryIds.current.has(entry.id));
