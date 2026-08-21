@@ -1622,7 +1622,9 @@ const DETAIL_MARKETS: DetailMarket[] = [
   },
 ];
 
-const FEATURED_TECH_MARKET_IDS = ["mention-earnings-words", "more-ai-model-release"];
+// Keep the featured rail distinct from the live Nebius fixture used by Latest
+// updates. A single market cannot simultaneously read as live and pre-event.
+const FEATURED_TECH_MARKET_IDS = ["earnings-datadog-terms", "more-ai-model-release"];
 
 const TEAM_SOURCE: Record<string, Omit<Team, "key">> = {
   // Team palette values are identity imagery, matching the tricode-chip treatment
