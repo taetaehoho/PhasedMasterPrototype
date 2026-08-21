@@ -3756,6 +3756,11 @@ test("Search close does not refocus the field and reopen the overlay", async () 
   assert.match(page, /onClose=\{closeSearch\}/, "the visible close button must dismiss Search");
 });
 
+test("Recent winners limits the intermediate two-column breakpoint to two cards", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(min-width: 721px\) and \(max-width: 1000px\) \{\s*\.recentWins \.winnersGrid > :nth-child\(n \+ 3\) \{ display: none; \}/, "the tablet breakpoint must not wrap a third Recent winners card onto an orphaned row");
+});
+
 test("Advanced search specimens cover player availability, scheduling, grouping, and empty states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const candidateBuilder = sliceBetween(page, "function buildSearchCandidates", "const SEARCH_ENTITY_CANDIDATES");
