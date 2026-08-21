@@ -439,7 +439,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 0 8px;
   display: inline-flex;
   align-items: center;
-  border: 0;
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-control-pill);
   background: var(--color-surface-raised);
   color: var(--color-text-secondary);
@@ -5484,11 +5484,8 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--radius-16);
   background: var(--color-surface-raised);
   box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
-  animation: notificationCatchUpIn var(--motion-menu) var(--ease-standard);
+  animation: demoControlsIn var(--motion-menu) var(--ease-standard);
 }
-.notificationCatchUp--dismissing { pointer-events: none; animation: notificationCatchUpOut 180ms var(--ease-standard) forwards; }
-@keyframes notificationCatchUpIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
-@keyframes notificationCatchUpOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px) scale(.98); } }
 .sportsDemoControls__head { width: 100%; padding: 0; border: 0; display: grid; grid-template-columns: minmax(0, 1fr) 18px; align-items: center; gap: 8px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .sportsDemoControls__title { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; }
 .sportsDemoControls__icon { width: 18px; height: 18px; padding: 2px; display: inline-flex; align-items: center; justify-content: center; }
@@ -12665,13 +12662,16 @@ h1, h2, h3, p { margin: 0; }
   grid-template-columns: 40px minmax(0, 1fr) 32px;
   align-items: start;
   gap: 16px;
-  border: 1px solid var(--color-border-default);
+  border: 0;
   border-radius: var(--radius-16);
   background: var(--color-surface-raised);
   box-shadow: 0 16px 48px rgba(0, 0, 0, .32);
   color: var(--color-text-primary);
-  animation: demoControlsIn var(--motion-menu) var(--ease-standard);
+  animation: notificationCatchUpIn var(--motion-menu) var(--ease-standard);
 }
+.notificationCatchUp--dismissing { pointer-events: none; animation: notificationCatchUpOut 180ms var(--ease-standard) forwards; }
+@keyframes notificationCatchUpIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes notificationCatchUpOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px) scale(.98); } }
 .notificationCatchUp__icon {
   width: 40px;
   height: 40px;
