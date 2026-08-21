@@ -8589,7 +8589,7 @@ function NotificationCatchUpSummary({ count, onClose, onView }: { count: number;
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   useEffect(() => {
     if (autoDismissPaused) return;
-    const timer = window.setTimeout(() => onCloseRef.current(), 8000);
+    const timer = window.setTimeout(() => onCloseRef.current(), 6000);
     return () => window.clearTimeout(timer);
   }, [autoDismissPaused]);
   return (

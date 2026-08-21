@@ -2723,7 +2723,7 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(css, /\.notificationCatchUp__icon \{[^}]*background-color: var\(--color-action-primary-bg\);/, "The notification summary icon should use the established primary teal surface");
   assert.match(css, /\.notificationCatchUp__body button \{[^}]*background: transparent;[^}]*color: var\(--color-icon-brand\);/, "The notification destination should render in interactive teal, not winning/free accent green or a browser-default button");
   assert.match(css, /\.notificationCatchUp__close \{[^}]*width: 32px;[^}]*height: 32px;[^}]*background: transparent;/, "The notification close control should use the compact transparent icon-button treatment");
-  assert.match(catchUpSummary, /setTimeout\(\(\) => onCloseRef\.current\(\), 8000\)/, "The notification summary should auto-dismiss after eight seconds");
+  assert.match(catchUpSummary, /setTimeout\(\(\) => onCloseRef\.current\(\), 6000\)/, "The notification summary should auto-dismiss after six seconds");
   assert.match(catchUpSummary, /onMouseEnter=\{\(\) => setAutoDismissPaused\(true\)\}[\s\S]*?onFocus=\{\(\) => setAutoDismissPaused\(true\)\}/, "The notification summary should pause auto-dismiss during pointer or keyboard interaction");
   assert.match(css, /\.notificationCatchUp \{[^}]*top: calc\(var\(--nav-height\) \+ 8px\);[^}]*right: max\(var\(--page-gutter\), calc\(\(100vw - var\(--page-max\)\) \/ 2 \+ var\(--page-gutter\)\)\);/, "Desktop notification summaries should anchor below the avatar at the right content edge");
   assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 13 Components should document the shipping follower-notification row");
