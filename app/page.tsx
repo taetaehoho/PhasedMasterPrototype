@@ -7633,7 +7633,7 @@ function SocialConnectionsDialog({ profile, initialTab, following, isSelf, lockP
         <h2 id="social-connections-title">{profile.name}</h2>
         <button type="button" className="socialConnections__close" aria-label="Close" onClick={onClose}><LibraryIcon name="X" /></button>
       </header>
-      <div className="socialConnections__tabs" role="tablist" aria-label="Connections">
+      <div className={`socialConnections__tabs${tab === "following" ? " socialConnections__tabs--following" : ""}`} role="tablist" aria-label="Connections">
         <button id={`social-connections-${profile.handle}-followers-tab`} type="button" role="tab" aria-selected={tab === "followers"} aria-controls={panelId} tabIndex={tab === "followers" ? 0 : -1} onKeyDown={onTabKeyDown} onClick={() => setTab("followers")}>Followers <span>{formatSocialCount(followerTotal)}</span></button>
         <button id={`social-connections-${profile.handle}-following-tab`} type="button" role="tab" aria-selected={tab === "following"} aria-controls={panelId} tabIndex={tab === "following" ? 0 : -1} onKeyDown={onTabKeyDown} onClick={() => setTab("following")}>Following <span>{formatSocialCount(isSelf ? following.length : profile.following ?? profileConnections.following.length)}</span></button>
       </div>
