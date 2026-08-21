@@ -2657,8 +2657,10 @@ test("Phase 5 defaults to Home before Phase 6 unlocks the NFL vertical slice", a
   const allMarkets = sliceBetween(page, "function AllMarketsLobby", "function CryptoMarketsLobby");
   const footer = page.slice(page.indexOf("function LobbyFooter"));
 
-  assert.match(phaseSelection, /if \(nextPhase === 6 \|\| nextPhase === 14 \|\| nextPhase === 15\)/);
-  assert.match(phaseSelection, /const league = nextPhase === 6 \? "NFL" : nextPhase === 14 \? "NHL" : "NBA"/);
+  assert.match(phaseSelection, /if \(nextPhase === 6 \|\| nextPhase === 17 \|\| nextPhase === 18\)/);
+  assert.match(phaseSelection, /const league = nextPhase === 6 \? "NFL" : nextPhase === 17 \? "NHL" : "NBA"/);
+  assert.match(phaseSelection, /else if \(nextPhase === 14\) \{\s*setActivePage\("Home"\);\s*setSearchOpen\(true\);/, "Search foundation should open the Home search experience rather than a future sports lobby");
+  assert.match(phaseSelection, /if \(nextPhase === 16\) \{[\s\S]*?setMarketSection\("more"\);[\s\S]*?setDetailMarketId\(activityMarket\?\.id \?\? null\);/, "Phase 16 should open the Culture activity detail that it introduces");
   assert.match(phaseSelection, /else if \(nextPhase === 5\) \{\s*setActivePage\("Home"\);/);
   assert.match(home, /\{demoPhase >= 5 && <HomeFeaturedContests\b/);
   assert.match(home, /\{demoPhase >= 5 && <HomeDepositOffer\b/);

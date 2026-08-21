@@ -4546,8 +4546,17 @@ export default function Home() {
     setDrawerOpen(false);
     clearEntry();
 
-    if (nextPhase === 6 || nextPhase === 14 || nextPhase === 15) {
-      const league = nextPhase === 6 ? "NFL" : nextPhase === 14 ? "NHL" : "NBA";
+    if (nextPhase === 16) {
+      const activityMarket = DETAIL_MARKETS.find((item) => item.category === "More" && marketAvailable(item, nextPhase));
+      setActivePage("Markets");
+      setMarketSection("more");
+      setDetailMarketId(activityMarket?.id ?? null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (nextPhase === 6 || nextPhase === 17 || nextPhase === 18) {
+      const league = nextPhase === 6 ? "NFL" : nextPhase === 17 ? "NHL" : "NBA";
       const game = GAMES.find((item) => item.league === league);
       if (game) {
         setActivePage("Markets");
@@ -4585,14 +4594,22 @@ export default function Home() {
       setActivePage("Home");
     } else if (nextPhase === 11) {
       setActivePage("Home");
+    } else if (nextPhase === 12) {
+      setActivePage("Home");
     } else if (nextPhase === 13) {
       setActivePage("Home");
-    } else if (nextPhase === 16) {
+    } else if (nextPhase === 14) {
+      setActivePage("Home");
+      setSearchOpen(true);
+      window.setTimeout(() => searchInputRef.current?.focus(), 0);
+    } else if (nextPhase === 15) {
+      setActivePage("Home");
+    } else if (nextPhase === 19) {
       setActivePage("Home");
       setSearchOpen(true);
       setSearchQuery("Fourth and Long");
       window.setTimeout(() => searchInputRef.current?.focus(), 0);
-    } else if (nextPhase >= 17) {
+    } else if (nextPhase >= 20) {
       setActivePage("Home");
     } else {
       setActivePage("Contests");
