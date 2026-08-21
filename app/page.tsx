@@ -8584,8 +8584,16 @@ function FollowerNotification({ profile, onOpen }: { profile: Person; onOpen: (p
 }
 
 function NotificationCatchUpSummary({ count, onClose, onView }: { count: number; onClose: () => void; onView: () => void }) {
+  const [autoDismissPaused, setAutoDismissPaused] = useState(false);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  useEffect(() => {
+    if (autoDismissPaused) return;
+    const timer = window.setTimeout(() => onCloseRef.current(), 8000);
+    return () => window.clearTimeout(timer);
+  }, [autoDismissPaused]);
   return (
-    <section className="notificationCatchUp" role="region" aria-live="polite" aria-labelledby="notification-catch-up-title">
+    <section className="notificationCatchUp" role="region" aria-live="polite" aria-labelledby="notification-catch-up-title" onMouseEnter={() => setAutoDismissPaused(true)} onMouseLeave={() => setAutoDismissPaused(false)} onFocus={() => setAutoDismissPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setAutoDismissPaused(false); }}>
       <span className="notificationCatchUp__icon" aria-hidden="true" />
       <span className="notificationCatchUp__body">
         <strong id="notification-catch-up-title">{count} new notifications</strong>
@@ -13112,7 +13120,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
           </select>
           <p>{NOTIFICATION_DEMO_STATES[pushState].summary}</p>
         </div>}
-        {section === "context" && phase >= 13 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Catch-up summary</span><div><button aria-pressed={showCatchUpSummary} onClick={() => onCatchUpSummary(true)}>Show</button><button aria-pressed={!showCatchUpSummary} onClick={() => onCatchUpSummary(false)}>Hide</button></div></div>}
+        {section === "context" && phase >= 13 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Notification summary</span><div><button aria-pressed={showCatchUpSummary} onClick={() => onCatchUpSummary(true)}>Show notification summary</button><button aria-pressed={!showCatchUpSummary} onClick={() => onCatchUpSummary(false)}>Hide</button></div></div>}
         {/* Phase 5 owns the zero-inventory acceptance rule for the Home header,
             drawer, footer, and featured rail, so its controls stay in reach
             rather than living only in the launch phase. */}

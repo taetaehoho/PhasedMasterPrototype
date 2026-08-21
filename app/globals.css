@@ -12655,8 +12655,8 @@ h1, h2, h3, p { margin: 0; }
   width: min(520px, calc(100vw - 32px));
   position: fixed;
   z-index: 115;
-  top: calc(var(--nav-height) + 16px);
-  left: 50%;
+  top: calc(var(--nav-height) + 8px);
+  right: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2 + var(--page-gutter)));
   padding: 16px;
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) 32px;
@@ -12667,7 +12667,6 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-raised);
   box-shadow: 0 16px 48px rgba(0, 0, 0, .32);
   color: var(--color-text-primary);
-  transform: translateX(-50%);
   animation: demoControlsIn var(--motion-menu) var(--ease-standard);
 }
 .notificationCatchUp__icon {
@@ -12675,7 +12674,7 @@ h1, h2, h3, p { margin: 0; }
   height: 40px;
   padding: 10px;
   border-radius: 50%;
-  background-color: color-mix(in srgb, var(--color-text-accent) 18%, var(--color-surface-muted));
+  background-color: var(--color-action-primary-bg);
   background-image: url("/assets/icons/Notification.svg");
   background-position: center;
   background-repeat: no-repeat;
@@ -12684,15 +12683,15 @@ h1, h2, h3, p { margin: 0; }
 .notificationCatchUp__body { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .notificationCatchUp__body strong { font-size: 16px; font-weight: 600; line-height: 20px; }
 .notificationCatchUp__body > span { margin-top: 2px; color: var(--color-text-secondary); font-size: 14px; font-weight: 400; line-height: 20px; }
-.notificationCatchUp__body button { min-height: 32px; margin-top: 4px; padding: 4px 0; display: inline-flex; align-items: center; gap: 6px; color: var(--color-text-accent); font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; }
+.notificationCatchUp__body button { min-height: 32px; margin-top: 4px; padding: 4px 0; display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--color-icon-brand); font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; }
 .notificationCatchUp__body button .libraryIcon { width: 16px; height: 16px; transition: transform var(--motion-micro) var(--ease-standard); }
 .notificationCatchUp__body button:hover .libraryIcon { transform: translateX(3px); }
-.notificationCatchUp__close { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-8); color: var(--color-icon-secondary); cursor: pointer; }
+.notificationCatchUp__close { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--radius-8); background: transparent; color: var(--color-icon-secondary); cursor: pointer; }
 .notificationCatchUp__close:hover { background: var(--color-action-tertiary-bg-hover); color: var(--color-icon-primary); }
 .notificationCatchUp__close .libraryIcon { width: 18px; height: 18px; }
 
 @media (max-width: 720px) {
-  .notificationCatchUp { top: calc(var(--nav-height) + 8px); grid-template-columns: 40px minmax(0, 1fr) 32px; gap: 12px; }
+  .notificationCatchUp { top: calc(var(--nav-height) + 8px); right: auto; left: 50%; grid-template-columns: 40px minmax(0, 1fr) 32px; gap: 12px; transform: translateX(-50%); }
 }
 
 @media (max-width: 720px) {

@@ -2720,6 +2720,12 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(followerNotification, /accountNotif__meta[\s\S]*?accountNotif__time[\s\S]*?accountNotif__unread/, "The follower notification should retain the canonical timestamp and unread indicator");
   assert.match(catchUpSummary, /2 new notifications|\{count\} new notifications/);
   assert.match(catchUpSummary, /See what you missed while you were away\.[\s\S]*?View notifications[\s\S]*?Dismiss notification summary/, "The landing catch-up summary should provide a clear destination and dismissal");
+  assert.match(css, /\.notificationCatchUp__icon \{[^}]*background-color: var\(--color-action-primary-bg\);/, "The notification summary icon should use the established primary teal surface");
+  assert.match(css, /\.notificationCatchUp__body button \{[^}]*background: transparent;[^}]*color: var\(--color-icon-brand\);/, "The notification destination should render in interactive teal, not winning/free accent green or a browser-default button");
+  assert.match(css, /\.notificationCatchUp__close \{[^}]*width: 32px;[^}]*height: 32px;[^}]*background: transparent;/, "The notification close control should use the compact transparent icon-button treatment");
+  assert.match(catchUpSummary, /setTimeout\(\(\) => onCloseRef\.current\(\), 8000\)/, "The notification summary should auto-dismiss after eight seconds");
+  assert.match(catchUpSummary, /onMouseEnter=\{\(\) => setAutoDismissPaused\(true\)\}[\s\S]*?onFocus=\{\(\) => setAutoDismissPaused\(true\)\}/, "The notification summary should pause auto-dismiss during pointer or keyboard interaction");
+  assert.match(css, /\.notificationCatchUp \{[^}]*top: calc\(var\(--nav-height\) \+ 8px\);[^}]*right: max\(var\(--page-gutter\), calc\(\(100vw - var\(--page-max\)\) \/ 2 \+ var\(--page-gutter\)\)\);/, "Desktop notification summaries should anchor below the avatar at the right content edge");
   assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 13 Components should document the shipping follower-notification row");
   assert.match(css, /\.accountNotif--action:focus-visible \{ outline: 2px solid var\(--color-border-focus\); outline-offset: 2px; \}/, "The actionable follower notification should use the shared keyboard-focus treatment");
   assert.match(css, /\.accountNotif \{[^}]*align-items: center;[^}]*gap: 16px;[^}]*padding: 16px;/, "The follower notification should use the canonical notification-row spacing");
@@ -2729,7 +2735,7 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
   assert.match(page, /isPortfolioFollowReview \|\| isSocialConnectionsReview\s*\? \[\{ key: "your-account", label: "My account" \}, \{ key: "someone-else", label: "Other account" \}\]/, "Profile documentation should expose My account and Other account previews");
-  assert.match(page, /phase >= 13 && authState === "logged-in"[\s\S]*?>Catch-up summary<[\s\S]*?onCatchUpSummary\(true\)[\s\S]*?onCatchUpSummary\(false\)/, "Phase 13 and later should expose a demo trigger for the signed-in landing summary");
+  assert.match(page, /phase >= 13 && authState === "logged-in"[\s\S]*?>Notification summary<[\s\S]*?>Show notification summary<[\s\S]*?onCatchUpSummary\(true\)[\s\S]*?onCatchUpSummary\(false\)/, "Phase 13 and later should expose an explicit demo trigger for the signed-in notification summary");
   assert.match(profileBar, /const showConnectionCounts = followerCount > 0 \|\| followingCount > 0;/, "The profile header should retain the comparison pair when either connection count has value");
   assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && isSelf\)\}/, "An owned profile with no connections should omit the empty social row");
   assert.match(profileBar, /\{showConnectionCounts && <div className="portfolioViewer__counts">/, "Both zero-valued connection counters should be suppressed together");
