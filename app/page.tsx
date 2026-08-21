@@ -4919,8 +4919,9 @@ export default function Home() {
         />
         ) : <>
         {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
-        {/* Multi-league phases retain this richer switcher on compact layouts;
-            desktop keeps all launched categories in one top-nav row. */}
+        {/* The standalone topic switcher remains mounted for its shared logic,
+            but post-Phase-6 product navigation hides it at every breakpoint.
+            Desktop uses the one-line Markets group; compact layouts use the menu. */}
         {demoPhase >= 14 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
         <div className={usesInlineMarketNav ? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"} data-ds-node="2307:443">
           <div className="marketPrimaryRow">

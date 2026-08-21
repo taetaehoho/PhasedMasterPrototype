@@ -2,7 +2,7 @@
 
 ## Published review boundary
 
-- **Prototype:** [Phase 13 · revision 86](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&revision=86)
+- **Prototype:** [Phase 18 · revision 87](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=18&revision=87)
 - **Branch:** `codex/phase-20-publish-20260820`
 - **Latest product commit:** `9b9f5a5e` (`Keep launched leagues in one-line desktop nav`)
 
@@ -12,7 +12,8 @@
 - The footer Markets column mirrors the same **Culture, Crypto, Mentions** order after its optional **All markets** and Sports/NFL links.
 - Culture and Mentions remain inventory-gated. Reordering does not change route availability, active states, or phase gates.
 - Early flat navigation in Phases 1–5 is unchanged; this update applies to the post-Phase-6 inline Markets hierarchy and its footer counterpart.
-- NHL and NBA extend the same inline Markets hierarchy when they launch. The wide desktop header remains a single row; the richer standalone category switcher is reserved for compact layouts.
+- NHL and NBA extend the same inline Markets hierarchy when they launch. The desktop header remains one collision-free row: Search and Deposit Match collapse to icon actions at the constrained breakpoint, and the redundant standalone topic row is removed at every width. Compact layouts retain category access in the menu.
+- Trending market cards use a slightly wider two-column treatment from 601px through 1180px, then return to the standard inset and horizontal rail on phone.
 
 ## Verification
 
