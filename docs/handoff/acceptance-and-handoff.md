@@ -222,7 +222,7 @@ broadcasts move to Phase 4.
 - Pending records poll every 30 seconds while visible and online and refresh on focus after 30 seconds. Polling stops for terminal-only results, backs off on errors, and exposes Updates delayed after two minutes without discarding loaded data.
 - Phase 9 Components and In Context match the [Transaction history contract](./transaction-history.md) at desktop, responsive 768px, and mobile 390px.
 
-### Culture and mentions activity feed — Phase 16
+### Culture and mentions activity feed — Phase 15
 
 - Every public Culture and Mention market detail shows one Activity / Chat panel from Phase 16 onward. Activity is selected first and Chat is the second tab.
 - Each item names the person and relative time. The display name occupies its own line above the action summary so a wrapped summary remains a complete phrase without an orphaned final word. Singles show their exact contract or term and selected Yes/No side. Combos show their pick count and multiplier plus every exact contract/term and side inline; they are not flattened into unrelated single rows or hidden behind a modal. Every Yes/No chip is vertically centered against its selection label, including wrapped combo legs. The feed is ordered newest first and never derives from private entry data.
@@ -262,7 +262,7 @@ broadcasts move to Phase 4.
 - The master Demo panel owns all Phase 10 reference state. Embedded Streaks and Crypto Dailies pages render no competing controls.
 - The routes, responsive contract, accessibility behavior, and detailed acceptance checks are canonical in [Completed contest nudge](./completed-contest-nudge.md).
 
-### Following profiles and community picks (social) — Phase 13
+### Following profiles and community picks (social) — Phase 12
 
 - Public profiles, public activity, profile statistics, follow/unfollow behavior, and Community Picks launch as one testable increment.
 - A profile renders the 44px **Open @handle on X** action only when the profile payload includes an explicit linked X handle; the absent state leaves no placeholder and Longshot handles are never treated as implicit X identities.
@@ -305,7 +305,7 @@ broadcasts move to Phase 4.
 - Each new topic type extends the shared slip in its own launch phase, on a compatible detail surface.
 - Each new topic type also extends Portfolio data and presentation in its own launch phase; no taxonomy waits for a later Portfolio catch-up phase.
 
-### Search foundation — Phase 14
+### Search foundation — Phase 13
 
 - Culture collection cards reveal their top-right category/topic chips for the first time in Phase 14. Those chips are absent in Phases 4–13 and remain absent in a one-card Culture lobby.
 - Search is completely absent before Phase 14.
@@ -396,7 +396,7 @@ broadcasts move to Phase 4.
 - Closed, suspended, unavailable, stale, or unlaunched-league lines do not appear as playable inventory. Empty data collapses the affected rail without leaving an empty card shell.
 - Home and Markets show the same ordered inventory and selection state. Desktop, 768px and 390px prove density, overflow, touch targets and the downstream slip update.
 
-### Trending markets — Phase 15
+### Trending markets — Phase 14
 
 - Home and the Markets lobby render the same top three entries from the ordered mixed-domain Trending markets source; the complete ranking remains available for future rotation.
 - The standalone `Trending markets` title has neither a descriptive subheader nor a `View all markets` link. Cards omit ordinal rank labels; activity counts use neutral, readable 14px metadata and never consume accent green.

@@ -15,12 +15,12 @@ This repository contains the cumulative Longshot product prototype for the Conte
 8. Settings UI refresh (Can pick up whenever)
 9. Transaction history
 10. Completed contest nudge (Ready for handoff)
-11. Your updates • MVP
-13. Following profiles and community picks (social)
-14. Search foundation
-15. Trending markets
-16. Culture and mentions activity feed
-12. Your updates • Fast follow
+11. Home: Your Updates
+12. Following profiles and community picks (social)
+13. Search foundation
+14. Trending markets
+15. Culture and mentions activity feed
+16. Your updates • Fast follow
 17. NHL market launch • Sep 29
 18. NBA market launch • Oct 20 projected
 19. Advanced search

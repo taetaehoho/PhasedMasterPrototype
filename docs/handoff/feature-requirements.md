@@ -321,7 +321,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Before Phase 13, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 18.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth. In particular, Home league previews assemble `CompactMatchupCard` directly rather than maintaining a Home-only matchup renderer or responsive anatomy.
-- Your updates launches as a live-market-only MVP in Phase 11 and expands in Phase 12. Following profiles and Community Picks launch in Phase 13, Search foundation in Phase 14, Trending markets in Phase 15, and Culture/Mentions prediction activity in Phase 16.
+- Your updates launches as a live-market-only MVP in Phase 11. Following profiles and Community Picks launch in Phase 12, Search foundation in Phase 13, Trending markets in Phase 14, Culture/Mentions prediction activity in Phase 15, and Your updates expands in Phase 16.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners

@@ -93,10 +93,10 @@ Every Components review has three viewport modes: **Desktop**, **Responsive · 7
 - Account-panel routing, sign out, session expiration, focus handling, and responsive behavior already exist.
 - Deposit Match is owned by an earlier project and is consumed here as an upstream dependency.
 - Earnings-call Mentions launch first in Phase 3 as a complete vertical slice: discovery, detail, outcome, slip, live audio, and Portfolio lifecycle support.
-- The wider Mention category plus Novel/Culture markets launch in Phase 4, Home in Phase 5, NFL in Phase 6, the completed-contest nudge in Phase 10, and Your updates MVP in Phase 11. Social follows in Phase 13, Search foundation in Phase 14, Trending markets in Phase 15, and Culture/Mentions activity in Phase 16. The existing Phase 12 fast-follow review link is ordered after Phase 16 in the prototype selector. NHL launches in Phase 17 and NBA in Phase 18.
+- The wider Mention category plus Novel/Culture markets launch in Phase 4, Home in Phase 5, NFL in Phase 6, the completed-contest nudge in Phase 10, and Your updates MVP in Phase 11. Social follows in Phase 12, Search foundation in Phase 13, Trending markets in Phase 14, Culture/Mentions activity in Phase 15, and Your updates fast follow in Phase 16. NHL launches in Phase 17 and NBA in Phase 18.
 - Following profiles and Community Picks are consolidated into one Social phase before NBA. Profile search is added later with Advanced Search.
 - Settings is shown at Phase 8 in the cumulative prototype but is intentionally non-blocking and can be picked up whenever after foundations.
-- Phase 11 is intentionally limited to eligible owned live Sports, Mentions, and Culture markets and otherwise hides the section. Phase 12 adds the broader ranked digest. Phase 15 adds Trending markets, Phase 16 adds market-specific Activity, and Phase 20 introduces the companion player-prop sections.
+- Phase 11 is intentionally limited to eligible owned live Sports, Mentions, and Culture markets and otherwise hides the section. Phase 12 adds Social, Phase 13 adds Search foundation, Phase 14 adds Trending markets, Phase 15 adds market-specific Activity, Phase 16 adds the broader ranked digest, and Phase 20 introduces the companion player-prop sections.
 
 ## Required feature-spec format
 

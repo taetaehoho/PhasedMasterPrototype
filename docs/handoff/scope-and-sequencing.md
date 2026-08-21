@@ -180,7 +180,7 @@ from the lobby.
 - `12.b In context`: **Your updates** on Home using the Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change fixture feeds.
 - Preserve source-product financial and lifecycle semantics, especially projected versus realized values. The full scenario matrix is [Your updates scenarios](./your-updates-scenarios.md).
 
-### Phase 13 — Following profiles and community picks (social)
+### Phase 12 — Following profiles and community picks (social)
 
 - Launch public profile destinations, public activity, profile statistics, and follow/unfollow state together.
 - Add Community Picks cards with identity, time, selections, multiplier, reactions, share, and progressive disclosure beyond three picks.
@@ -196,7 +196,7 @@ from the lobby.
 - `13.b In context`: Home Community Picks and linked public profiles.
 - The normative Phase 13 scenario and interaction source is [Social scenarios](./social-scenarios.md); these sequencing bullets do not replace it.
 
-### Phase 14 — Search foundation
+### Phase 13 — Search foundation
 
 - Reveal Culture collection-card category/topic chips in multi-card lobbies now that Search makes the taxonomy useful for discovery; keep them hidden through Phase 13 and in a one-card Culture lobby.
 - Introduce the search bar and overlay, recent and suggested searches, and canonical results for content launched through Phase 14: NFL, games/events, markets, specific contests, topics, and aliases.
@@ -210,14 +210,14 @@ from the lobby.
 - `14.a Components`: representative input, overlay, recent, league/event/topic, lifecycle/alias, keyboard, and recovery specimens, followed by the complete generated Phase 14 coverage audit.
 - `14.b In context`: overlay, keyboard flow, and destination opening.
 
-### Phase 15 — Trending markets
+### Phase 14 — Trending markets
 
 - Add one shared mixed-domain Trending markets module to Home and the Markets lobby immediately after Search foundation.
 - Add the same ranked destinations to the focused, empty-query Search results.
 - `12.a Components`: shared Trending markets rail and focused Search treatment.
 - `12.b In context`: Home, Markets, and Search use the same ranked source without destination or content drift.
 
-### Phase 16 — Culture and mentions activity feed
+### Phase 15 — Culture and mentions activity feed
 
 - Add one public Activity / Chat tab panel on Culture and Mention market pages, defaulting to Activity.
 - Each feed item must identify the person, relative time, and the complete public entry. A single shows one exact outcome and Yes/No side; a combo names its pick count and derived multiplier, then shows every outcome and side inline without a modal. Never infer activity from private entry data.
