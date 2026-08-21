@@ -6686,7 +6686,7 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
     </span>
     <span className="yourUpdateTickerCard__copy">
       <strong>{scenario.headline}</strong>
-      <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}>{isLive && <i aria-hidden="true" />}{isLive ? "Live" : scenario.status}</span><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
+      <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}>{isLive && <i aria-hidden="true">•</i>}{isLive ? "Live" : scenario.status}</span>{countdown && <><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>Starts in {countdown.value}</small></>}<span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
     </span>
     {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
@@ -6699,14 +6699,13 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
         </span>)}
       </span>
     </span>}
-    {countdown && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}. Starts in ${countdown.value}.`}>
+    {countdown && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}.`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
         {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
           <strong className="yourUpdateTickerCard__selectionLabel">Your selections:</strong>
           {tickerSelections.map((selection) => <span className="yourUpdateTickerCard__selection" key={`${copy}-${selection.label}`}>
             <small>{selection.label}</small><span className="yourUpdateTickerCard__selectionDivider">•</span><em>{selection.side}</em>
           </span>)}
-          <span className="yourUpdateTickerCard__selection"><small>Starts in {countdown.value}</small></span>
         </span>)}
       </span>
     </span>}

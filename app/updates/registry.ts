@@ -419,7 +419,7 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     status: "Live market",
     timestamp: "Updated now",
     headline: "Nebius Earnings Call",
-    context: "2-pick Mentions combo",
+    context: "2 pick combo",
     supporting: "Both selected terms remain live.",
     actionLabel: "Follow combo",
     destination: "activity",
