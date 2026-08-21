@@ -8729,7 +8729,7 @@ h1, h2, h3, p { margin: 0; }
   height: 40px;
   padding: 8px;
   border-radius: var(--radius-8);
-  background: var(--color-surface-muted);
+  background: #1a1b20;
 }
 .lobbyFooter__social--discord img {
   width: 24px;
