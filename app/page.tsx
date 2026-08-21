@@ -6454,6 +6454,7 @@ function Slip({
           aria-busy={isBusy}
           onClick={handlePrimaryAction}
         >{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitting ? "Submitting" : submitLabel}</> : <>{submitLabel === "Get a 100% deposit match" && <GiftIcon />}{submitLabel}</>}</button>
+        {submitLabel === "Get a 100% deposit match" && <p className="slipDepositMatchHelper">Make a deposit to place this entry</p>}
         {/* Repricing and submitting resolve on their own, so the only signal is
             the button's spinner. aria-busy does not announce, so the polite live
             region carries it (Market And Provider Lifecycle States). */}

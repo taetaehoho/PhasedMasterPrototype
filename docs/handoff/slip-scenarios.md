@@ -202,7 +202,7 @@ These four checks render inside the shipping slip and preserve the configured en
 | Gate | Required behavior |
 | --- | --- |
 | Insufficient balance | Show available balance and the shortfall. Offer the product-approved funding path without changing the stake automatically. Returning depositors see **Add funds**. |
-| First-deposit match eligible | Preserve the configured slip, omit the warning banner and bonus-credit control, and use the gift-icon **Get a 100% deposit match** primary action for customers who have not made their first deposit. The action opens the full deposit-match screen. Do not show this offer-led action after first-deposit eligibility ends. |
+| First-deposit match eligible | Preserve the configured slip, omit the warning banner and bonus-credit control, and use the gift-icon **Get a 100% deposit match** primary action for customers who have not made their first deposit. Show subtle secondary text beneath it: **Make a deposit to place this entry**. The action opens the full deposit-match screen. Do not show this offer-led action after first-deposit eligibility ends. |
 | Minimum or maximum stake | Name the allowed value or range next to the stake field and keep focus on the field after correction. |
 | Bonus-credit eligibility | Explain which picks or stake portion are ineligible. Turning credits off must restore an otherwise valid cash submission. |
 
