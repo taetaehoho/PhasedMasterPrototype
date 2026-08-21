@@ -2182,6 +2182,9 @@ h1, h2, h3, p { margin: 0; }
   }
   .globalSearch--open .globalSearchMobileTrigger { display: none; }
   .globalSearch--open .globalSearchField { display: flex; }
+  /* Preserve the 44px target while aligning the visible X with the 16px
+     mobile content gutter. */
+  .globalSearch--open .globalSearchClose { margin-right: -14px; }
   .globalSearch--open .globalSearchMenu {
     max-height: none;
     margin-top: 24px;
@@ -8440,7 +8443,7 @@ h1, h2, h3, p { margin: 0; }
 .trendingMarketCard__options small { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
 .trendingMarketCard__options b { font-size: 12px; line-height: 16px; font-weight: 600; }
 .trendingMarketCard__options small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.globalSearchTrending { padding-bottom: 8px; border-bottom: 1px solid var(--color-border-subtle); }
+.globalSearchTrending { padding-bottom: 8px; }
 .globalSearchTrendingOption .searchResultIcon::after { content: "↗"; }
 
 @media (max-width: 1180px) {

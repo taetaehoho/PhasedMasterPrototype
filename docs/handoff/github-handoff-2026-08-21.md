@@ -2,7 +2,7 @@
 
 ## Published review boundary
 
-- **Prototype:** [Phase 20 · revision 89](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=20&revision=89)
+- **Prototype:** [Phase 20 · revision 90](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=20&revision=90)
 - **Branch:** `codex/phase-20-publish-20260820`
 - **Latest product commit:** `9b9f5a5e` (`Keep launched leagues in one-line desktop nav`)
 
@@ -16,6 +16,7 @@
 - Trending market cards use a slightly wider two-column treatment from 601px through 1180px, then return to the standard inset and horizontal rail on phone.
 - Popular players remains a two-column mobile grid; narrow cards stack qualitative avatar proof beneath the player identity to preserve clean names and prop controls.
 - The compact hot-streak carousel uses explicit scroll-sized cards, snap points, and a complete trailing gutter so its final card remains fully reachable.
+- Mobile Search aligns its visible Close glyph to the content gutter, removes the Trending divider, and orders empty-state groups as Recent, Trending, then Suggested.
 
 ## Verification
 

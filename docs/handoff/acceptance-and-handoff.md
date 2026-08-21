@@ -314,6 +314,7 @@ broadcasts move to Phase 4.
 - Foundation results open typed concrete destinations: filtered league markets, a specific market or matchup, the specific contest in its lifecycle tab, or a filtered topic list.
 - Default, focused, completed-query, four-item recent history, representative result/lifecycle/alias, functional keyboard, and no-result recovery states are independently reviewable at desktop, 768px and 390px.
 - At those three viewports, Search keeps its 44px compact trigger, moves focus into the overlay, locks background scrolling, restores focus after Close or Escape, and contains Tab/Shift+Tab without making Tab a predictive-text shortcut.
+- In the empty mobile Search state, Recent searches precedes Trending markets, followed by Suggested searches. Groups use spacing rather than hairline dividers, and the visible Close glyph aligns to the 16px right content gutter while retaining its 44px target.
 - Recent history suppresses duplicate suggestions, and empty recovery includes usable suggestions rather than ending at a message.
 - Search indexes only content that has launched by the selected cumulative phase.
 - Resolved markets and settled contests are visibly non-actionable, retain useful history destinations, and omit current odds, fees, and countdowns.

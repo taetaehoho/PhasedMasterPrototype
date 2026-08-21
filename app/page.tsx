@@ -3736,8 +3736,8 @@ export default function Home() {
   const searchKeyboardRows: Array<{ key: string; result?: SearchResult; definition?: AggregateSearchDefinition }> = [
     ...(normalizedSearchQuery ? aggregateSearchPredictions.map((definition) => ({ key: `aggregate:${definition.id}`, definition })) : []),
     ...(normalizedSearchQuery ? searchResultGroups.flatMap((group) => group.results.map((result) => ({ key: `result:${result.id}`, result }))) : []),
-    ...(!normalizedSearchQuery ? trendingSearchResults.map((result) => ({ key: `trending:${result.id}`, result })) : []),
     ...(!normalizedSearchQuery ? recentSearchResults.map((result) => ({ key: `recent:${result.id}`, result })) : []),
+    ...(!normalizedSearchQuery ? trendingSearchResults.map((result) => ({ key: `trending:${result.id}`, result })) : []),
     ...(showSearchSuggestions ? suggestedSearchResults.map((result) => ({ key: `suggested:${result.id}`, result })) : []),
   ];
   const activeSearchRow = activeSearchOptionIndex >= 0 ? searchKeyboardRows[activeSearchOptionIndex] : undefined;
@@ -4754,6 +4754,14 @@ export default function Home() {
                     {aggregateSearchPredictions.map((definition) => { const key = `aggregate:${definition.id}`; const index = searchRowIndex(key); return <AggregateSearchOption key={definition.id} definition={definition} onSelect={openAggregateSearch} optionId={searchOptionId(key)} selected={activeSearchOptionIndex === index} />; })}
                   </section>
                 )}
+                {!normalizedSearchQuery && recentSearchResults.length > 0 && (
+                  <section className="globalSearchGroup" role="group" aria-labelledby="search-recent-searches">
+                    <p className="globalSearchMenu__label" id="search-recent-searches">Recent searches</p>
+                    {recentSearchResults.map((result) => (
+                      <SearchOption className="globalSearchRecentOption" key={`recent-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`recent:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`recent:${result.id}`)} />
+                    ))}
+                  </section>
+                )}
                 {!normalizedSearchQuery && trendingSearchResults.length > 0 && (
                   <section className="globalSearchGroup globalSearchTrending" role="group" aria-labelledby="search-trending-markets">
                     <p className="globalSearchMenu__label" id="search-trending-markets">Trending markets</p>
@@ -4765,14 +4773,6 @@ export default function Home() {
                       optionId={searchOptionId(`trending:${result.id}`)}
                       selected={activeSearchOptionIndex === searchRowIndex(`trending:${result.id}`)}
                     />)}
-                  </section>
-                )}
-                {!normalizedSearchQuery && recentSearchResults.length > 0 && (
-                  <section className="globalSearchGroup" role="group" aria-labelledby="search-recent-searches">
-                    <p className="globalSearchMenu__label" id="search-recent-searches">Recent searches</p>
-                    {recentSearchResults.map((result) => (
-                      <SearchOption className="globalSearchRecentOption" key={`recent-${result.id}`} result={result} onSelect={chooseSearchResult} following={following} onToggleFollow={toggleFollow} optionId={searchOptionId(`recent:${result.id}`)} selected={activeSearchOptionIndex === searchRowIndex(`recent:${result.id}`)} />
-                    ))}
                   </section>
                 )}
                 {normalizedSearchQuery && searchResultGroups.map((group) => (
