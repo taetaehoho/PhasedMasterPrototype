@@ -11150,6 +11150,7 @@ h1, h2, h3, p { margin: 0; }
     padding: 0 16px 4px;
     grid-template-rows: none;
     grid-auto-flow: column;
+    align-items: start;
     /* Each featured market gets the full content width on mobile; the rail
        still supports swiping to the next card without a narrow first card. */
     grid-auto-columns: 100%;
@@ -11165,7 +11166,8 @@ h1, h2, h3, p { margin: 0; }
   .featuredMarketRail__more { display: inline-flex; }
   .featuredMarketRail__cards::-webkit-scrollbar { display: none; }
   .featuredMarketCard {
-    min-height: 250px;
+    min-height: 0;
+    height: max-content;
     scroll-snap-align: start;
   }
   .marketFeatureSplit__all { margin-top: 12px; }

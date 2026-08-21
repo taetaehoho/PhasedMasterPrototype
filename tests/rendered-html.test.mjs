@@ -3788,6 +3788,12 @@ test("Featured markets exposes its destination link in one-column layouts", asyn
   assert.match(css, /\.featuredMarketRail__more \{ display: none; \}[\s\S]*?@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__more \{ display: inline-flex; \}/, "the action should appear only when Featured markets collapses to one column");
 });
 
+test("Featured market cards hug their content in one-column layouts", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,360}align-items: start;[\s\S]*?\.featuredMarketCard \{\s*min-height: 0;\s*height: max-content;/, "mobile Featured market cards must not stretch beyond their content");
+  assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
+});
+
 test("Advanced search specimens cover player availability, scheduling, grouping, and empty states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const candidateBuilder = sliceBetween(page, "function buildSearchCandidates", "const SEARCH_ENTITY_CANDIDATES");
