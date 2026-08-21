@@ -8,10 +8,11 @@ This document is the source of truth for the personalized **Your updates** secti
 
 ### Handoff boundary
 
-- Render at the top of Home only for a signed-in user who owns at least one currently live Sports, Mentions, or Culture market.
-- Hide the entire section for logged-out users and when no eligible owned live market exists; do not render a placeholder, empty card, or discovery recommendation.
+- Place **Latest updates** on signed-in Home directly below the top navigation and before the standard discovery sections. It is conditional content, so the following Home section moves up without reserved space when Latest updates is hidden.
+- Render at the top of Home only for a signed-in user who owns at least one eligible Sports, Mentions, or Culture market that is live or starting soon.
+- Hide the entire section for logged-out users and when no eligible owned live or starting-soon market exists; do not render a placeholder, empty card, or discovery recommendation.
 - Exclude contests, Crypto, completed results, reminders, achievements, generic recommendations, and any market the user does not own.
-- Render the established live ticker card, not the fast-follow digest grid or a flattened utility row. Preserve its artwork, plain red Live indicator, change-led headline and context, animated position/value row, and destination CTA. Default to the single highest-priority eligible market and cap the section at two cards when two simultaneous live markets qualify.
+- Name the section **Latest updates**. Render the established ticker card, not the fast-follow digest grid or a flattened utility row. Preserve its artwork, lifecycle indicator, change-led headline and single context line, continuously scrolling timing/value ticker, and destination CTA. Do not repeat the context or add explanatory supporting copy. Default to the single highest-priority eligible market and enforce a hard maximum of two cards.
 - Use the design-system red live-content token for the visible animated live dot and keep the live value rolling on a repeating ticker cadence. Do not wrap the live indicator in a status chip or pill; honor reduced-motion preferences by showing the same state without animation.
 - Preserve the source market's lifecycle and financial language. Do not present projected value as realized value.
 - Use the canonical `mvp-live-markets` and `mvp-hidden` feeds from `app/updates/registry.ts`; the registry is the fixture source of truth.
@@ -19,7 +20,7 @@ This document is the source of truth for the personalized **Your updates** secti
 
 - Show the section at the top of Home only when the signed-in user owns an eligible live Sports, Mentions, or Culture market.
 - Hide the entire section when no eligible live market exists, including logged-out state. Do not substitute contests, Crypto, discovery, or generic recommendations.
-- The demo control exposes explicit **MVP · Live markets** and **MVP · Hidden** states.
+- The Phase 11 demo control exposes explicit **Single selection**, **Combo**, **Starting soon**, **Two markets (maximum)**, and **MVP · Hidden** states. Single and Combo use distinct owned-entry copy, evidence, and destinations while sharing the same ticker component.
 
 ## Phase 12 fast follow
 

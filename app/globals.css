@@ -9829,28 +9829,23 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 4px; }
 .yourUpdateTickerCard__top { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
 .yourUpdateTickerCard__live { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-secondary); font-size: 13px; line-height: 18px; }
-.yourUpdateTickerCard__live i { width: 8px; height: 8px; display: block; border-radius: 50%; background: var(--color-live-content); animation: your-update-live-pulse 1.4s var(--ease-standard) infinite; }
+.yourUpdateTickerCard__live i { width: 8px; height: 8px; display: block; border-radius: 50%; background: var(--color-text-tertiary); }
+.yourUpdateTickerCard__live.is-live i { background: var(--color-live-content); animation: your-update-live-pulse 1.4s var(--ease-standard) infinite; }
 .yourUpdateTickerCard__copy { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .yourUpdateTickerCard__copy strong { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 30px; }
-.yourUpdateTickerCard__copy small,
-.yourUpdateTickerCard__supporting { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
-.yourUpdateTickerCard__supporting { color: var(--color-text-tertiary); }
-.yourUpdateTickerCard__delta { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; align-items: baseline; gap: var(--space-8); overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.yourUpdateTickerCard__position { overflow: hidden; color: var(--color-text-primary); font-size: 14px; font-weight: 600; text-overflow: ellipsis; }
-.yourUpdateTickerCard__delta b { font-family: var(--font-brand); font-size: 18px; font-weight: 500; }
-.yourUpdateTickerCard__delta > i { color: var(--color-text-tertiary); font-style: normal; }
-.yourUpdateTickerCard__delta em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; font-weight: 600; }
-.yourUpdateTickerCard__ticker { display: inline-block; animation: your-update-ticker-roll 3.2s var(--ease-standard) infinite; }
+.yourUpdateTickerCard__copy small { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.yourUpdateTickerCard__delta { margin-top: auto; overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.yourUpdateTickerCard__ticker { width: max-content; display: flex; animation: your-update-ticker-scroll 10s linear infinite; }
+.yourUpdateTickerCard__tickerSet { display: inline-flex; align-items: baseline; gap: var(--space-8); padding-right: var(--space-48); }
+.yourUpdateTickerCard__tickerSet small { color: var(--color-text-tertiary); font-size: 12px; }
+.yourUpdateTickerCard__tickerSet b { font-family: var(--font-brand); font-size: 18px; font-weight: 500; }
+.yourUpdateTickerCard__tickerSet i { color: var(--color-text-tertiary); font-style: normal; }
+.yourUpdateTickerCard__tickerSet em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; font-weight: 600; }
 .yourUpdateTickerCard__action { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--color-text-secondary); font-size: 14px; font-weight: 600; }
 .yourUpdateTickerCard__action .libraryIcon { width: 18px; height: 18px; transition: transform var(--motion-micro) var(--ease-standard); }
 .yourUpdateTickerCard:hover .yourUpdateTickerCard__action .libraryIcon { transform: translateX(3px); }
 @keyframes your-update-live-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.72); } }
-@keyframes your-update-ticker-roll {
-  0%, 78%, 100% { opacity: 1; transform: translateY(0); }
-  84% { opacity: 0; transform: translateY(-7px); }
-  85% { opacity: 0; transform: translateY(7px); }
-  92% { opacity: 1; transform: translateY(0); }
-}
+@keyframes your-update-ticker-scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .yourUpdateTickerCard__live i,
   .yourUpdateTickerCard__ticker { animation: none; }
@@ -9858,8 +9853,7 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 760px) {
   .yourUpdatesTicker { grid-template-columns: minmax(0, 1fr); }
   .yourUpdateTickerCard { min-height: 320px; padding: var(--space-20); }
-  .yourUpdateTickerCard__delta { grid-template-columns: minmax(0, 1fr) auto auto auto; }
-  .yourUpdateTickerCard__delta em { display: none; }
+  .yourUpdateTickerCard__tickerSet { padding-right: var(--space-32); }
 }
 .yourUpdates__grid {
   display: grid;
@@ -9892,7 +9886,7 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateCard--compact { min-height: 162px; }
 .yourUpdateCard--standalone { width: min(100%, 560px); min-height: 330px; padding: var(--space-24); }
 .yourUpdateCard__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
-.yourUpdateCard__asset { width: 42px; height: 42px; display: block; object-fit: contain; }
+.yourUpdateCard__asset { width: 42px; height: 42px; display: block; object-fit: contain; border-radius: var(--radius-12); overflow: hidden; }
 .yourUpdateCard__top .matchupVisual > .teamChip { width: 40px; height: 40px; font-size: 12px; }
 .yourUpdateCard__top .matchupVisual > .teamChip + .teamChip { margin-left: -7px; }
 .yourUpdateCard__status { min-height: 28px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 500; line-height: var(--type-desktop-default-xs-line-height); white-space: nowrap; }

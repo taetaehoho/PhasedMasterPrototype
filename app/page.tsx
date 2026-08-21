@@ -267,7 +267,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
   { id: 10, name: "Completed contest nudge", summary: "Handoff-ready Streaks submission confirmation plus post-submission Contest, Streaks, and Crypto Dailies cross-sell patterns.", status: "Ready for handoff" },
-  { id: 11, name: "Your updates • MVP", summary: "Shown at the top of Home only while an owned Sports, Mentions, or Culture market is live; otherwise hidden. Eligibility, ordering, destinations, hidden states, and responsive behavior are documented for engineering handoff.", status: "Ready for handoff" },
+  { id: 11, name: "Your updates • MVP", summary: "Latest updates appears on signed-in Home directly below the top navigation and before the standard discovery sections when an owned Sports, Mentions, or Culture market is live or starting soon; otherwise it is hidden. One card is the default and two is the hard maximum.", status: "Ready for handoff" },
   { id: 12, name: "Your updates • Fast follow", summary: "Adds ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.", status: "WIP" },
   { id: 13, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff" },
   { id: 14, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP" },
@@ -6662,19 +6662,30 @@ function YourUpdateCard({ scenario, prominence = "compact", onOpen }: { scenario
 
 function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenario; onOpen: () => void }) {
   const evidence = scenario.evidence.kind === "delta" ? scenario.evidence : null;
+  const countdown = scenario.evidence.kind === "countdown" ? scenario.evidence : null;
+  const isLive = scenario.status.toLowerCase().includes("live");
   return <button type="button" className="yourUpdateTickerCard" onClick={onOpen}>
     <span className="yourUpdateTickerCard__top">
       <YourUpdateArtwork artwork={scenario.artwork} />
-      <span className="yourUpdateTickerCard__live" aria-label="Live market"><i aria-hidden="true" />Live</span>
+      <span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}><i aria-hidden="true" />{isLive ? "Live" : scenario.status}</span>
     </span>
     <span className="yourUpdateTickerCard__copy">
       <strong>{scenario.headline}</strong>
       <small>{scenario.context}</small>
-      <span className="yourUpdateTickerCard__supporting">{scenario.supporting}</span>
     </span>
     {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`${evidence.from} to ${evidence.to}, ${evidence.change}`}>
-      <span className="yourUpdateTickerCard__position">{scenario.context}</span>
-      <b>{evidence.from}</b><i aria-hidden="true">→</i><b className="yourUpdateTickerCard__ticker" key={evidence.to}>{evidence.to}</b><em>{evidence.change}</em>
+      <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
+        {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
+          <small>{scenario.timestamp}</small><b>{evidence.from}</b><i>→</i><b>{evidence.to}</b><em>{evidence.change}</em>
+        </span>)}
+      </span>
+    </span>}
+    {countdown && <span className="yourUpdateTickerCard__delta" aria-label={`${countdown.value} ${countdown.label}`}>
+      <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
+        {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
+          <small>{scenario.timestamp}</small><b>{countdown.value}</b><em>{countdown.label}</em>
+        </span>)}
+      </span>
     </span>}
     <span className="yourUpdateTickerCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
   </button>;
@@ -6712,16 +6723,16 @@ function yourUpdateDestination(scenario: YourUpdateScenario, destinations: YourU
 
 function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinations }: { feedId: YourUpdatesFeedId; isLoggedOut?: boolean; onSignIn?: () => void } & YourUpdateDestinations) {
   const stories = selectYourUpdates(feedId);
-  const isMvpFeed = feedId === "mvp-live-markets" || feedId === "mvp-hidden";
+  const isMvpFeed = feedId.startsWith("mvp-");
   if (isMvpFeed && (isLoggedOut || stories.length === 0)) return null;
   if (!isLoggedOut && stories.length === 0) return null;
   if (isMvpFeed) {
-    const liveMarkets = stories.filter((story) => story.variant === "live-delta" && (story.destination === "activity" || story.destination === "sports")).slice(0, 2);
-    if (liveMarkets.length === 0) return null;
+    const eligibleMarkets = stories.filter((story) => (story.status.toLowerCase().includes("live") || story.status === "Starting soon") && (story.destination === "activity" || story.destination === "sports")).slice(0, 2);
+    if (eligibleMarkets.length === 0) return null;
     return <section className="yourUpdates yourUpdates--mvp" aria-labelledby="your-updates-title" data-feed={feedId}>
-      <SectionHeader title="Your updates" headingId="your-updates-title" />
-      <div className={`yourUpdatesTicker yourUpdatesTicker--count-${liveMarkets.length}`}>
-        {liveMarkets.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} onOpen={yourUpdateDestination(scenario, destinations)} />)}
+      <SectionHeader title="Latest updates" headingId="your-updates-title" />
+      <div className={`yourUpdatesTicker yourUpdatesTicker--count-${eligibleMarkets.length}`}>
+        {eligibleMarkets.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} onOpen={yourUpdateDestination(scenario, destinations)} />)}
       </div>
     </section>;
   }
@@ -13003,7 +13014,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
         {section === "context" && (phase === 11 || phase === 12) && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
-            {YOUR_UPDATES_FEED_OPTIONS.map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
+            {YOUR_UPDATES_FEED_OPTIONS.filter((feed) => phase === 11 ? feed.id.startsWith("mvp-") : !feed.id.startsWith("mvp-")).map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
           </select>
           <p>{YOUR_UPDATES_FEED_BY_ID.get(yourUpdatesFeed)?.summary}</p>
         </div>}
@@ -17606,18 +17617,18 @@ function PhaseYourUpdatesMvpTickerSpecimen({ count = 1 }: { count?: 1 | 2 }) {
 
 function PhaseYourUpdatesMvpContractSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesContract" aria-label="Your updates MVP contract">
-    <header><span>MVP contract</span><h2>Owned live markets only</h2><p>The Home section appears only while a signed-in person has an eligible live Sports, Mentions, or Culture market.</p></header>
+    <header><span>MVP contract</span><h2>Owned live or starting-soon markets</h2><p>The <strong>Latest updates</strong> section appears only while a signed-in person has an eligible Sports, Mentions, or Culture market that is live or starting soon.</p></header>
     <div className="yourUpdatesContract__grid">
-      <section><strong>Eligibility</strong><ul><li>Owned market is currently live</li><li>Sports, Mentions, or Culture only</li><li>Signed-in experience only</li><li>No contests, Crypto, or discovery content</li></ul></section>
-      <section><strong>Presentation</strong><ul><li>One compact ticker by default</li><li>Maximum of two tickers</li><li>Live-content red status dot</li><li>No status or category chips</li></ul></section>
-      <section><strong>Behavior</strong><ul><li>Then-to-now value repeats as a ticker</li><li>Card opens the matching live market</li><li>Reduced motion removes animation</li><li>Section is omitted when ineligible</li></ul></section>
+      <section><strong>Eligibility</strong><ul><li>Owned market is live or starting soon</li><li>Sports, Mentions, or Culture only</li><li>Signed-in experience only</li><li>No contests, Crypto, or discovery content</li></ul></section>
+      <section><strong>Presentation</strong><ul><li>One full-width ticker by default</li><li>Hard maximum of two cards</li><li>Red animated dot only for live content</li><li>Rounded artwork uses the shared radius token</li></ul></section>
+      <section><strong>Behavior</strong><ul><li>Timing and values repeat as a ticker</li><li>Single and Combo are explicit demo states</li><li>Card opens the matching owned market</li><li>Section is omitted when ineligible</li></ul></section>
     </div>
   </div>;
 }
 
 function PhaseYourUpdatesMvpHiddenSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesContract" aria-label="Your updates hidden-state contract">
-    <header><span>Hidden state</span><h2>No placeholder is rendered</h2><p>When there is no eligible owned live market—or the person is signed out—the entire Your updates section yields to the next Home section.</p></header>
+    <header><span>Hidden state</span><h2>No placeholder is rendered</h2><p>When there is no eligible owned live or starting-soon market—or the person is signed out—the entire Latest updates section yields to the next Home section.</p></header>
   </div>;
 }
 
@@ -18311,10 +18322,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Culture selector · long-string market", <PhaseCultureLongLabelRuleSpecimen />, "The shipping Moderna multi-outcome market keeps the original short-label specimen intact and demonstrates the one-button-per-row threshold with sentence-length outcomes.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
-    {actualCard("Live market ticker · default", <PhaseYourUpdatesMvpTickerSpecimen />, "The compact one-card default shown at the top of Home for the highest-priority eligible owned live market.")}
-    {actualCard("Live market ticker · two-card maximum", <PhaseYourUpdatesMvpTickerSpecimen count={2} />, "The maximum supported MVP density. Additional eligible live markets remain outside this Home section.")}
+    {actualCard("Market update ticker · default", <PhaseYourUpdatesMvpTickerSpecimen />, "The full-width one-card default shown on signed-in Home directly below the top navigation and before standard discovery sections for the highest-priority eligible owned live or starting-soon market.")}
+    {actualCard("Market update ticker · two-card maximum", <PhaseYourUpdatesMvpTickerSpecimen count={2} />, "The hard maximum supported MVP density in Latest updates. Additional eligible markets remain outside this Home section.")}
     {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The Phase 11 inclusion, content, animation, destination, and reduced-motion contract.")}
-    {actualCard("Hidden state", <PhaseYourUpdatesMvpHiddenSpecimen />, "The section renders no placeholder when there is no eligible live market or the person is signed out.")}
+    {actualCard("Hidden state", <PhaseYourUpdatesMvpHiddenSpecimen />, "The section renders no placeholder when there is no eligible live or starting-soon market or the person is signed out.")}
   </> : phase === 12 ? <>
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
     {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
