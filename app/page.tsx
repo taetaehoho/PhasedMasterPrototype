@@ -6686,6 +6686,7 @@ function YourUpdateTickerCard({ scenario, cardCount = 1, onOpen }: { scenario: Y
           ? [{ label: "AI infrastructure", side: "Yes", hit: false }]
         : [];
   const isSingleDesktopSelection = cardCount === 1 && tickerSelections.length === 1;
+  const lifecycleLabel = countdown ? `Starts in ${countdown.value}` : isLive ? "Live" : scenario.status;
   const tickerCopies = [0, 1];
   return <button type="button" className={`yourUpdateTickerCard${isSingleDesktopSelection ? " yourUpdateTickerCard--single-selection" : ""}`} onClick={onOpen}>
     <span className="yourUpdateTickerCard__top">
@@ -6693,7 +6694,7 @@ function YourUpdateTickerCard({ scenario, cardCount = 1, onOpen }: { scenario: Y
     </span>
     <span className="yourUpdateTickerCard__copy">
       <strong>{scenario.headline}</strong>
-      <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}>{isLive && <i aria-hidden="true">•</i>}{isLive ? "Live" : scenario.status}</span>{countdown && <><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>Starts in {countdown.value}</small></>}<span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
+      <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={lifecycleLabel}>{isLive && <i aria-hidden="true">•</i>}{lifecycleLabel}</span><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
     </span>
     <span className="yourUpdateTickerCard__footer">
     {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}`}>
