@@ -9813,6 +9813,7 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdatesTicker .yourUpdateCard__asset { width: 52px; height: 52px; }
 .yourUpdatesTicker--count-1 .yourUpdateCard__asset { width: 64px; height: 64px; }
 .yourUpdateTickerCard {
+  position: relative;
   min-width: 0;
   min-height: 260px;
   padding: var(--space-24);
@@ -9838,17 +9839,22 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard__copy small { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .yourUpdateTickerCard__meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-12); }
 .yourUpdateTickerCard__divider { color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
-.yourUpdateTickerCard__delta { margin-top: auto; overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.yourUpdateTickerCard__delta { margin-top: auto; overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%); }
 .yourUpdateTickerCard__ticker { width: max-content; display: flex; animation: your-update-ticker-scroll 10s linear infinite; }
 .yourUpdateTickerCard__tickerSet { min-height: 28px; display: inline-flex; align-items: center; gap: var(--space-16); padding-right: var(--space-48); }
+.yourUpdateTickerCard__selectionLabel { color: var(--color-text-secondary); font-size: 14px; font-weight: 500; line-height: 20px; }
 .yourUpdateTickerCard__selection { display: inline-flex; align-items: center; gap: var(--space-8); padding-right: var(--space-16); }
 .yourUpdateTickerCard__selection img { width: 18px; height: 18px; display: block; }
 .yourUpdateTickerCard__selection small { max-width: 280px; overflow: hidden; color: var(--color-text-primary); font-size: 14px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; }
+.yourUpdateTickerCard__selectionDivider { color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
+.yourUpdateTickerCard__selection em { color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 500; line-height: 20px; }
 .yourUpdateTickerCard__tickerSet small { color: var(--color-text-tertiary); font-size: 12px; }
 .yourUpdateTickerCard__tickerSet b { font-family: var(--font-brand); font-size: 18px; font-weight: 500; }
 .yourUpdateTickerCard__tickerSet i { color: var(--color-text-tertiary); font-style: normal; }
 .yourUpdateTickerCard__tickerSet em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; font-weight: 600; }
 .yourUpdateTickerCard__action { width: fit-content; }
+.yourUpdatesTicker--count-1 .yourUpdateTickerCard__action { position: absolute; right: var(--space-24); bottom: var(--space-24); }
+.yourUpdatesTicker--count-1 .yourUpdateTickerCard__delta { padding-right: 180px; }
 .yourUpdateTickerCard__action .libraryIcon { width: 18px; height: 18px; transition: transform var(--motion-micro) var(--ease-standard); }
 .yourUpdateTickerCard:hover .yourUpdateTickerCard__action .libraryIcon { transform: translateX(3px); }
 @keyframes your-update-live-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.72); } }
@@ -9859,8 +9865,12 @@ h1, h2, h3, p { margin: 0; }
 }
 @media (max-width: 760px) {
   .yourUpdatesTicker { grid-template-columns: minmax(0, 1fr); }
-  .yourUpdateTickerCard { min-height: 320px; padding: var(--space-20); }
+  .yourUpdateTickerCard { min-height: 0; padding: var(--space-20); gap: var(--space-12); }
+  .yourUpdateTickerCard__delta { margin-top: var(--space-8); }
   .yourUpdateTickerCard__tickerSet { padding-right: var(--space-32); }
+  .yourUpdatesTicker--count-1 .yourUpdateTickerCard__action { position: static; align-self: flex-end; }
+  .yourUpdateTickerCard__action { align-self: flex-end; }
+  .yourUpdatesTicker--count-1 .yourUpdateTickerCard__delta { padding-right: 0; }
 }
 .yourUpdates__grid {
   display: grid;

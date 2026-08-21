@@ -6666,17 +6666,19 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
   const isLive = scenario.status.toLowerCase().includes("live");
   const tickerSelections = scenario.id === "culture-market-live"
     ? [
-        { label: "Trump posts about Moderna trial", hit: false },
-        { label: "RFK Jr. posts about Moderna trial", hit: true },
-        { label: "Moderna stock closes higher", hit: false },
+        { label: "Trump posts about Moderna trial", side: "No", hit: false },
+        { label: "RFK Jr. posts about Moderna trial", side: "Yes", hit: true },
+        { label: "Moderna stock closes higher", side: "Yes", hit: false },
       ]
     : scenario.id === "mention-market-combo-live"
       ? [
-          { label: "AI infrastructure", hit: true },
-          { label: "Data center demand", hit: false },
+          { label: "AI infrastructure", side: "Yes", hit: true },
+          { label: "Data center demand", side: "No", hit: false },
         ]
       : scenario.id === "mention-market-live"
-        ? [{ label: "AI infrastructure", hit: true }]
+        ? [{ label: "AI infrastructure", side: "Yes", hit: true }]
+        : scenario.id === "mention-market-starting-soon"
+          ? [{ label: "AI infrastructure", side: "Yes", hit: false }]
         : [];
   return <button type="button" className="yourUpdateTickerCard" onClick={onOpen}>
     <span className="yourUpdateTickerCard__top">
@@ -6686,20 +6688,25 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
       <strong>{scenario.headline}</strong>
       <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}>{isLive && <i aria-hidden="true" />}{isLive ? "Live" : scenario.status}</span><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
     </span>
-    {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`Live selections: ${tickerSelections.map((selection) => selection.label).join(", ")}`}>
+    {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
         {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
+          <strong className="yourUpdateTickerCard__selectionLabel">Your selections:</strong>
           {tickerSelections.map((selection) => <span className="yourUpdateTickerCard__selection" key={`${copy}-${selection.label}`}>
             {selection.hit && <img src="/portfolio/assets/figma/hit.svg" alt="" />}
-            <small>{selection.label}</small>
+            <small>{selection.label}</small><span className="yourUpdateTickerCard__selectionDivider">•</span><em>{selection.side}</em>
           </span>)}
         </span>)}
       </span>
     </span>}
-    {countdown && <span className="yourUpdateTickerCard__delta" aria-label={`${countdown.value} ${countdown.label}`}>
+    {countdown && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}. Starts in ${countdown.value}.`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
         {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
-          <small>{scenario.timestamp}</small><b>{countdown.value}</b><em>{countdown.label}</em>
+          <strong className="yourUpdateTickerCard__selectionLabel">Your selections:</strong>
+          {tickerSelections.map((selection) => <span className="yourUpdateTickerCard__selection" key={`${copy}-${selection.label}`}>
+            <small>{selection.label}</small><span className="yourUpdateTickerCard__selectionDivider">•</span><em>{selection.side}</em>
+          </span>)}
+          <span className="yourUpdateTickerCard__selection"><small>Starts in {countdown.value}</small></span>
         </span>)}
       </span>
     </span>}
@@ -8792,6 +8799,8 @@ function HomeOverview({
     <div className="homeOverview">
       {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase === 11 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} />}
 
+      {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
+
       {demoPhase >= 15 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
@@ -8813,8 +8822,6 @@ function HomeOverview({
       {demoPhase >= 18 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 13 && <TailFadeFeed following={following} demoPhase={demoPhase} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
-
-      {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
       {demoPhase >= 20 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
 
