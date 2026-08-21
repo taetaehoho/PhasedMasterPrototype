@@ -2598,7 +2598,7 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(controls, /authState === "logged-in" && \[3, 4, 6, 8, 11\]\.includes\(phase\)/, "Portfolio surface controls must be account-only and limited to owning market phases");
   assert.match(page, /surface === "portfolio" && isLoggedOut\) return;/, "the Portfolio demo action must retain a logged-out guard even when its control is hidden");
   assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Vault", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out");
-  assert.match(footer, /href="https:\/\/discord\.gg\/natExKXH"[\s\S]*?aria-label="Join Longshot on Discord"[\s\S]*?<LibraryIcon name="UsersThree"/, "the footer should expose the Longshot Discord community beside X");
+  assert.match(footer, /href="https:\/\/discord\.gg\/natExKXH"[\s\S]*?aria-label="Join Longshot on Discord"[\s\S]*?<img src="\/assets\/icons\/discord\.svg"/, "the footer should expose the Longshot Discord community beside X with the supplied brand mark");
   assert.match(page, /\.\.\.\(!isLoggedOut[\s\S]{0,420}label: "Refer and Earn"/, "the mobile drawer must omit referral account actions while logged out");
   assert.match(page, /if \(sportsDemoAuthState === "logged-out"\)[\s\S]{0,120}signInDemo\(\);[\s\S]{0,80}return;/, "Follow must request authentication rather than mutate a logged-out account state");
   assert.match(eventChat, /const react = \(index: number, emoji: string\) => \{[\s\S]{0,100}if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out chat reactions must authenticate before mutation");
@@ -2700,6 +2700,7 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
   const accountPanel = sliceBetween(page, "function AccountPanel", "function HomeFeaturedContests");
   const followerNotification = sliceBetween(page, "function FollowerNotification", "function AccountPanel");
+  const catchUpSummary = sliceBetween(page, "function NotificationCatchUpSummary", "function AccountPanel");
   const phaseEleven = sliceBetween(page, ": phase === 13 ? <>", ": phase === 14 ? <>");
   const connectionExpansion = sliceBetween(page, "function expandedConnectionPeople", "function FollowButton");
   const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "type ReactionState");
@@ -2710,6 +2711,8 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(accountPanel, /showNotifications[\s\S]*?onTab\("notifications"\)[\s\S]*?<FollowerNotification profile=\{follower\} onOpen=\{onOpenFollower\}/, "Phase 13 should expose the shared follower notification inside the shipping account panel");
   assert.match(followerNotification, /onClick=\{\(\) => onOpen\(profile\)\}[\s\S]*?<strong>\{profile\.name\}<\/strong><p>Started following you<\/p>/, "The follower notification should lead with the display name and use the following event as supporting copy");
   assert.match(followerNotification, /accountNotif__meta[\s\S]*?accountNotif__time[\s\S]*?accountNotif__unread/, "The follower notification should retain the canonical timestamp and unread indicator");
+  assert.match(catchUpSummary, /2 new notifications|\{count\} new notifications/);
+  assert.match(catchUpSummary, /See what you missed while you were away\.[\s\S]*?View notifications[\s\S]*?Dismiss notification summary/, "The landing catch-up summary should provide a clear destination and dismissal");
   assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 13 Components should document the shipping follower-notification row");
   assert.match(css, /\.accountNotif--action:focus-visible \{ outline: 2px solid var\(--color-border-focus\); outline-offset: 2px; \}/, "The actionable follower notification should use the shared keyboard-focus treatment");
   assert.match(css, /\.accountNotif \{[^}]*align-items: center;[^}]*gap: 16px;[^}]*padding: 16px;/, "The follower notification should use the canonical notification-row spacing");
@@ -2719,6 +2722,7 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");
   assert.match(profileBar, /portfolioViewer__counts/, "The follower and following counts should be a distinct alignment group");
   assert.match(page, /isPortfolioFollowReview \|\| isSocialConnectionsReview\s*\? \[\{ key: "your-account", label: "My account" \}, \{ key: "someone-else", label: "Other account" \}\]/, "Profile documentation should expose My account and Other account previews");
+  assert.match(page, /phase >= 13 && authState === "logged-in"[\s\S]*?>Catch-up summary<[\s\S]*?onCatchUpSummary\(true\)[\s\S]*?onCatchUpSummary\(false\)/, "Phase 13 and later should expose a demo trigger for the signed-in landing summary");
   assert.match(profileBar, /const showConnectionCounts = followerCount > 0 \|\| followingCount > 0;/, "The profile header should retain the comparison pair when either connection count has value");
   assert.match(profileBar, /hidden=\{collapsed \|\| \(!showConnectionCounts && isSelf\)\}/, "An owned profile with no connections should omit the empty social row");
   assert.match(profileBar, /\{showConnectionCounts && <div className="portfolioViewer__counts">/, "Both zero-valued connection counters should be suppressed together");
