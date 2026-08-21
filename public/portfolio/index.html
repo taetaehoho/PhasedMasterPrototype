@@ -1524,13 +1524,13 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   /* Same segmented-control contract on mobile; only the segment height grows
      to preserve the 44px touch target. */
   .catbar{width:100%;margin:12px 0 16px;gap:var(--tab-track-gap);border:var(--tab-track-border);padding:var(--tab-track-inset);
-    grid-template-columns:96px repeat(2,minmax(0,1fr))}
-  .catbar::before{width:96px;transform:none;
+    grid-template-columns:80px repeat(2,minmax(0,1fr))}
+  .catbar::before{width:80px;transform:none;
     transition:left var(--motion-tab) cubic-bezier(.4,0,.2,1),width var(--motion-tab) cubic-bezier(.4,0,.2,1)}
-  .catbar[data-cat-index="1"]::before{left:calc(var(--tab-track-inset) + 96px + var(--tab-track-gap));
-    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 96px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
-  .catbar[data-cat-index="2"]::before{left:calc(50% + 48px + var(--tab-track-gap));
-    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 96px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
+  .catbar[data-cat-index="1"]::before{left:calc(var(--tab-track-inset) + 80px + var(--tab-track-gap));
+    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 80px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
+  .catbar[data-cat-index="2"]::before{left:calc(50% + 40px + var(--tab-track-gap));
+    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 80px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
   .catpill{height:var(--tab-segmented-mobile-height)}
   .mp-actions{flex-direction:column}
   .mp-actions .btn{width:100%}
