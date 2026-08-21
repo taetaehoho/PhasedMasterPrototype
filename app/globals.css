@@ -9848,10 +9848,10 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard__selection small { max-width: 280px; overflow: hidden; color: var(--color-text-primary); font-size: 14px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; }
 .yourUpdateTickerCard__selectionDivider { color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .yourUpdateTickerCard__selection em { color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 500; line-height: 20px; }
-.yourUpdateTickerCard__tickerSet small { color: var(--color-text-tertiary); font-size: 12px; }
+.yourUpdateTickerCard__tickerSet small { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .yourUpdateTickerCard__tickerSet b { font-family: var(--font-brand); font-size: 18px; font-weight: 500; }
 .yourUpdateTickerCard__tickerSet i { color: var(--color-text-tertiary); font-style: normal; }
-.yourUpdateTickerCard__tickerSet em { color: var(--color-text-secondary); font-size: 12px; font-style: normal; font-weight: 600; }
+.yourUpdateTickerCard__tickerSet em { color: var(--color-text-secondary); font-size: 14px; font-style: normal; font-weight: 500; line-height: 20px; }
 .yourUpdateTickerCard__action { position: absolute; right: var(--space-24); bottom: var(--space-24); width: fit-content; }
 .yourUpdatesTicker--count-1 .yourUpdateTickerCard__delta { padding-right: 180px; }
 .yourUpdateTickerCard__action .libraryIcon { width: 18px; height: 18px; transition: transform var(--motion-micro) var(--ease-standard); }
