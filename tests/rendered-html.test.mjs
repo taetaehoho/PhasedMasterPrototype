@@ -1893,7 +1893,8 @@ test("Hot streak cards put the L5 chart in the upper-right identity row", async 
   assert.doesNotMatch(streaks, /L5 cleared|hotStreakCard__streak|Averaging/);
   assert.doesNotMatch(css, /\.hotStreakCard__streak|\.hotStreakCard__stat/);
   assert.match(css, /\.hotStreakCard__head > \.playerLastFive \{[^}]*margin-left: auto;/, "The L5 chart should align to the upper-right corner");
-  assert.match(home, /const launchedSportsGames = GAMES\.filter\(\(game\) => game\.league === "NFL" \|\| \(game\.league === "NHL" && demoPhase >= 14\) \|\| \(game\.league === "NBA" && demoPhase >= 15\)\);/, "Home must pass every launched league into the player rails");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.hotStreaksRail \{[\s\S]*?grid-auto-columns: min\(82vw, 340px\);[\s\S]*?scroll-padding-inline: 16px;/, "The mobile hot-streak carousel should expose every card with a trailing content gutter");
+  assert.match(home, /const launchedSportsGames = GAMES\.filter\(\(game\) => game\.league === "NFL" \|\| \(game\.league === "NHL" && demoPhase >= 17\) \|\| \(game\.league === "NBA" && demoPhase >= 18\)\);/, "Home must pass every launched league into the player rails");
   assert.match(streaks, /representedLeagues = new Set<LeagueId>\(\)/, "Hot streaks should reserve visibility for every launched league with a qualifying player");
   assert.match(css, /\.hotStreakCard__summary \{[^}]*color: var\(--color-text-secondary\);[^}]*font-size: var\(--type-desktop-default-sm-font-size\);[^}]*line-height: 20px;/);
 });
