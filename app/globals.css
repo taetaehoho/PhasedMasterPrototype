@@ -12519,6 +12519,8 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__id { width: 100%; flex: none; }
   .portfolioViewer__identityLine { min-height: 0; }
   .portfolioViewer__id strong { font-size: 20px; line-height: 26px; }
+  .portfolioViewer__identityLine .portfolioViewer__xLink { margin-left: -6px; }
+  .portfolioViewer__identityLine .portfolioViewer__xLink img { width: 24px; height: 24px; }
   .portfolioViewer__social { width: 100%; min-width: 0; margin: 4px 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   /* Keep the connection and follow actions as one compact profile group. */
   .portfolioViewer__counts { min-width: 0; display: flex; align-items: center; gap: 20px; }
