@@ -6664,18 +6664,35 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
   const evidence = scenario.evidence.kind === "delta" ? scenario.evidence : null;
   const countdown = scenario.evidence.kind === "countdown" ? scenario.evidence : null;
   const isLive = scenario.status.toLowerCase().includes("live");
+  const tickerSelections = scenario.id === "culture-market-live"
+    ? [
+        { label: "Trump posts about Moderna trial", value: "6%", hit: false },
+        { label: "RFK Jr. posts about Moderna trial", value: "9%", hit: true },
+        { label: "Moderna stock closes higher", value: "53%", hit: false },
+      ]
+    : scenario.id === "mention-market-combo-live"
+      ? [
+          { label: "AI infrastructure", value: "9%", hit: true },
+          { label: "Data center demand", value: "14%", hit: false },
+        ]
+      : scenario.id === "mention-market-live"
+        ? [{ label: "AI infrastructure", value: evidence?.to ?? "58%", hit: true }]
+        : [];
   return <button type="button" className="yourUpdateTickerCard" onClick={onOpen}>
     <span className="yourUpdateTickerCard__top">
       <YourUpdateArtwork artwork={scenario.artwork} />
-      <span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}><i aria-hidden="true" />{isLive ? "Live" : scenario.status}</span>
     </span>
     <span className="yourUpdateTickerCard__copy">
       <strong>{scenario.headline}</strong>
-      <small>{scenario.context}</small>
+      <span className="yourUpdateTickerCard__meta"><small>{scenario.context}</small><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}><i aria-hidden="true" />{isLive ? "Live" : scenario.status}</span></span>
     </span>
     {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`${evidence.from} to ${evidence.to}, ${evidence.change}`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
         {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
+          {tickerSelections.map((selection) => <span className="yourUpdateTickerCard__selection" key={`${copy}-${selection.label}`}>
+            {selection.hit && <img src="/portfolio/assets/figma/hit.svg" alt="" />}
+            <small>{selection.label}</small><b>{selection.value}</b>
+          </span>)}
           <small>{scenario.timestamp}</small><b>{evidence.from}</b><i>→</i><b>{evidence.to}</b><em>{evidence.change}</em>
         </span>)}
       </span>
@@ -6687,7 +6704,7 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
         </span>)}
       </span>
     </span>}
-    <span className="yourUpdateTickerCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
+    <span className="sectionArrowLink yourUpdateTickerCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
   </button>;
 }
 
