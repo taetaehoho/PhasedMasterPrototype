@@ -6063,6 +6063,7 @@ type SlipInterruptionPresentation = {
   lockEditing?: boolean;
   lockStake?: boolean;
   lockBonus?: boolean;
+  hideNotice?: boolean;
   onAction?: () => void;
 };
 
@@ -6416,9 +6417,9 @@ function Slip({
 
               No actions on the notice itself: a conflicting leg is ringed in the
               list above and carries its own remove control. */}
-          {interruption
+          {interruption && !interruption.hideNotice
             ? <SlipProviderNotice tone={interruption.tone} title={interruption.title} body={interruption.body} />
-            : topSlipWarning && <SlipProviderNotice tone="warning" title={topSlipWarning.title} body={topSlipWarning.body} />}
+            : !interruption && topSlipWarning && <SlipProviderNotice tone="warning" title={topSlipWarning.title} body={topSlipWarning.body} />}
         </>
       )}
       <div className="slipFooter">
@@ -6448,11 +6449,11 @@ function Slip({
             rather than the entry itself, so it takes the secondary treatment and
             leaves the filled button for the submit that follows it. */}
         <button
-          className={isBusy ? "primaryButton primaryButton--loading" : !interruption && needsPriceAcceptance ? "secondaryButton" : "primaryButton"}
+          className={isBusy ? "primaryButton primaryButton--loading" : !interruption && needsPriceAcceptance ? "secondaryButton" : `primaryButton${submitLabel === "Get a 100% deposit match" ? " primaryButton--depositMatch" : ""}`}
           disabled={!isLoggedOut && (interruption ? Boolean(interruption.actionDisabled) : isBusy || !selections.length || stake <= 0 || blocksSubmission)}
           aria-busy={isBusy}
           onClick={handlePrimaryAction}
-        >{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitting ? "Submitting" : submitLabel}</> : submitLabel}</button>
+        >{isBusy ? <><span className="buttonSpinner" aria-hidden="true" />{submitting ? "Submitting" : submitLabel}</> : <>{submitLabel === "Get a 100% deposit match" && <GiftIcon />}{submitLabel}</>}</button>
         {/* Repricing and submitting resolve on their own, so the only signal is
             the button's spinner. aria-busy does not announce, so the polite live
             region carries it (Market And Provider Lifecycle States). */}
@@ -16683,7 +16684,7 @@ type SlipEligibilityPresentation = Omit<SlipInterruptionPresentation, "onAction"
 
 const SLIP_ELIGIBILITY_STATES: Record<SlipEligibilityState, SlipEligibilityPresentation> = {
   insufficient: { title: "Not enough balance", body: "$7 available. Add funds or lower your stake.", actionLabel: "Add funds", tone: "warning", stake: 10 },
-  "first-deposit": { title: "Not enough balance", body: "$0 available. Make your first deposit to claim your match.", actionLabel: "Get a deposit match", tone: "warning", stake: 4 },
+  "first-deposit": { title: "Not enough balance", body: "$0 available. Make your first deposit to claim your match.", actionLabel: "Get a 100% deposit match", tone: "warning", stake: 4 },
   minimum: { title: "Minimum stake is $1", body: "Enter at least $1 to submit this entry.", actionLabel: "Set stake to $1", tone: "warning", stake: 0 },
   maximum: { title: "Maximum stake is $500", body: "Lower your stake to $500 or less.", actionLabel: "Set stake to $500", tone: "warning", stake: 600 },
   bonus: { title: "Bonus credits not eligible", body: "Use your cash balance to submit this entry.", actionLabel: "Use cash balance", tone: "warning", stake: 10, lockBonus: true },
@@ -16709,14 +16710,16 @@ function SlipEligibilitySpecimen({ game }: { game: Game }) {
     lockEditing: gate.lockEditing,
     lockStake: gate.lockStake,
     lockBonus: gate.lockBonus,
+    hideNotice: state === "first-deposit",
     onAction: () => {
       if (state === "minimum") setReviewStake(1);
       if (state === "maximum") setReviewStake(500);
     },
   };
+  const funding = state === "first-deposit" ? { bonusAvailable: 0, initialUseBonus: false } : undefined;
   return <div className="slipEligibilitySpecimen">
     <div className="phaseStateTabs" role="tablist" aria-label="Balance, amount, and bonus state">{SLIP_ELIGIBILITY_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={state === item.key} onClick={() => chooseState(item.key as SlipEligibilityState)}>{item.label}{item.key === "first-deposit" && <span className="scenarioNewBadge">New Aug 21</span>}</button>)}</div>
-    <SportsSlipVariantsSpecimen game={game} reviewState="normal" reviewPicks="3" reviewStake={reviewStake} interruption={interruption} focused />
+    <SportsSlipVariantsSpecimen game={game} reviewState="normal" reviewPicks="3" reviewStake={reviewStake} interruption={interruption} funding={funding} focused />
   </div>;
 }
 

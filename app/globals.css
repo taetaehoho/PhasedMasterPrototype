@@ -1988,6 +1988,8 @@ h1, h2, h3, p { margin: 0; }
 .slipSwitch--on .slipSwitch__knob { transform: translateX(16px); }
 .primaryButton, .secondaryButton { min-height: 44px; border-radius: var(--radius-pill); font-family: var(--font-ui); font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; }
 .primaryButton { width: 100%; margin-top: 14px; background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
+.primaryButton--depositMatch { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.primaryButton--depositMatch svg { width: 20px; height: 20px; flex: 0 0 20px; }
 .primaryButton:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
 .primaryButton:active:not(:disabled) { background: var(--color-action-primary-bg-pressed); }
 .primaryButton:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
