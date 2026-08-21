@@ -1908,6 +1908,7 @@ test("Popular player cards defer social-proof counts while retaining the upper-r
   assert.doesNotMatch(popularPlayers, /formatSocialCount\(backers\)|picked`/, "Popular player cards must not imply unsupported lobby pick volumes");
   assert.match(popularPlayers, /<div className="popularPlayerCard__head">[\s\S]*?popularPlayerCard__proof/, "Avatar proof should live in the card identity row");
   assert.match(css, /\.popularPlayerCard__head \{[^}]*align-items: flex-start;[^}]*justify-content: space-between;/, "Avatar proof should sit in the upper-right corner");
+  assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.popularPlayersGrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 12px; \}/, "Popular players should remain a two-column grid on phone");
 });
 
 test("Phase 0 owns the universal modal and bottom-sheet overlay contracts", async () => {

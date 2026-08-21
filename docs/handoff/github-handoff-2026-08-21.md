@@ -2,7 +2,7 @@
 
 ## Published review boundary
 
-- **Prototype:** [Phase 18 · revision 87](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=18&revision=87)
+- **Prototype:** [Phase 20 · revision 88](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=20&revision=88)
 - **Branch:** `codex/phase-20-publish-20260820`
 - **Latest product commit:** `9b9f5a5e` (`Keep launched leagues in one-line desktop nav`)
 
@@ -14,6 +14,7 @@
 - Early flat navigation in Phases 1–5 is unchanged; this update applies to the post-Phase-6 inline Markets hierarchy and its footer counterpart.
 - NHL and NBA extend the same inline Markets hierarchy when they launch. The desktop header remains one collision-free row: Search and Deposit Match collapse to icon actions at the constrained breakpoint, and the redundant standalone topic row is removed at every width. Compact layouts retain category access in the menu.
 - Trending market cards use a slightly wider two-column treatment from 601px through 1180px, then return to the standard inset and horizontal rail on phone.
+- Popular players remains a two-column mobile grid; narrow cards stack qualitative avatar proof beneath the player identity to preserve clean names and prop controls.
 
 ## Verification
 

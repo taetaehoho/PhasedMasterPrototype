@@ -13543,7 +13543,15 @@ h1, h2, h3, p { margin: 0; }
   .genericMarketDetail .contractCopy--withArtwork { gap: 10px; }
   .genericMarketDetail .contractArtwork { width: 44px; aspect-ratio: 1; border-radius: 6px; }
 
-  .popularPlayersGrid { grid-template-columns: minmax(0, 1fr); }
+  /* Popular players stays scannable as a true two-up mobile grid. The social
+     proof moves below the identity so the narrow cards never force a player
+     name or prop label to collide with the avatar stack. */
+  .popularPlayersGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .popularPlayerCard { padding: 12px; gap: 10px; }
+  .popularPlayerCard__head { flex-direction: column; gap: 10px; }
+  .popularPlayerCard__identity { width: 100%; gap: 8px; }
+  .popularPlayerCard__proof { align-self: flex-start; }
+  .popularPlayerCard .marketButton { width: 100%; }
   html,
   body,
   .appShell { max-width: 100%; overflow-x: clip; }
