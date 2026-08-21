@@ -12705,7 +12705,8 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 720px) {
-  .accountPanel { top: auto; width: 100%; max-height: 92%; border-radius: var(--radius-24) var(--radius-24) 0 0; animation-name: accountSheetIn; }
+  .accountPanel { top: auto; width: 100%; height: min(92dvh, 760px); max-height: 92dvh; overflow: hidden; border-radius: var(--radius-24) var(--radius-24) 0 0; animation-name: accountSheetIn; }
+  .accountPanel > .accountBody { min-height: 0; flex: 1 1 auto; overflow-y: auto; }
   .accountPanel--closing { animation-name: accountSheetOut; }
 }
 @keyframes accountSheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }

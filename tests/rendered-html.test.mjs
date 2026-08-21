@@ -4122,6 +4122,7 @@ test("account panel waits for its dismissal animation before unmounting", async 
   assert.match(styles, /@keyframes accountPanelOut/);
   assert.match(styles, /@keyframes accountSheetOut/);
   assert.match(styles, /\.accountPanel--closing \{ animation-name: accountSheetOut; \}/);
+  assert.match(styles, /@media \(max-width: 720px\) \{[\s\S]*?\.accountPanel \{[^}]*height: min\(92dvh, 760px\);[^}]*overflow: hidden;[\s\S]*?\.accountPanel > \.accountBody \{[^}]*flex: 1 1 auto;[^}]*overflow-y: auto;/, "The mobile Notifications and Account tabs should share one stable sheet height and scroll internally");
 });
 
 test("Transaction history is a Phase 9 account destination with transfer and Credits detail states", async () => {
