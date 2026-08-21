@@ -2090,11 +2090,23 @@ test("portfolio follow documentation renders the shipping Portfolio composition 
   assert.match(specimen, /embed&socialHeader=1&externalSummary=1&phase=10/, "The in-context document must use the same external social-header and performance-summary contract as product");
   assert.match(page, /PORTFOLIO_DEMO_STATE_OPTIONS[\s\S]*?Empty Active[\s\S]*?Empty Resolved[\s\S]*?Empty Record/);
   assert.match(specimen, /portfolioState=\$\{portfolioState\}/);
+  assert.match(specimen, /performanceEmpty=\{portfolioState === "empty-resolved" \|\| portfolioState === "empty-record"\}/, "No-history documentation states should empty the performance rail");
+  assert.match(page, /performanceEmpty=\{portfolioDemoState === "empty-resolved" \|\| portfolioDemoState === "empty-record"\}/, "No-history product states should empty the performance rail");
+  assert.match(page, /portfolioViewer__summary portfolioViewer__summary--empty[\s\S]*?No performance history yet\./, "The no-history rail should replace fabricated metrics with a neutral empty state");
   assert.match(portfolio, /data-portfolio-state="empty-active"[\s\S]*?#screen-active>.portfolio-empty/);
-  assert.match(portfolio, /No active entries\. Enter a contest or make a market pick to get started\./);
+  assert.match(portfolio, /No active entries\.<span class="portfolio-empty__self-copy"> Pick a market or enter a contest to get started\.<\/span>/);
+  assert.match(portfolio, /class="portfolio-empty__actions portfolio-empty__self-action"[\s\S]*?portfolio-view-markets[\s\S]*?>View markets<[\s\S]*?portfolio-view-contests[\s\S]*?>View contests</, "Your own empty Active Portfolio should offer Markets before Contests");
+  assert.match(page, /data\?\.type === "portfolio-view-markets"[\s\S]*?setPortfolioProfile\(undefined\)[\s\S]*?setActivePage\("Markets"\)/, "The Markets empty-state action should open the Markets lobby as the signed-in user");
+  assert.match(portfolio, /if\(embeddedPortfolioParams\.has\('profile'\)\)document\.documentElement\.classList\.add\('portfolio-public-profile'\)/, "Public Portfolio embeds should expose visitor-specific empty-state styling");
+  assert.match(portfolio, /html\.portfolio-public-profile \.portfolio-empty__self-copy,[\s\S]*?html\.portfolio-public-profile \.portfolio-empty__self-action\{display:none\}/, "Someone else's empty Portfolio should omit owner recovery copy and CTA");
+  assert.match(portfolio, /\.portfolio-empty\{[^}]*background:transparent;/, "Portfolio empty states should sit directly on the page canvas without a filled card surface");
+  assert.match(portfolio, /\.portfolio-empty__actions\{[^}]*display:flex;[^}]*gap:12px;[^}]*margin-top:28px/);
+  assert.match(portfolio, /document\.getElementById\('catbar'\)\?\.classList\.toggle\('catbar--empty',!\[\.\.\.scr\.querySelectorAll\(':scope > \.card'\)\]\.some\(catCountable\)\)/, "The category filter should disappear when the selected Portfolio tab has no entries");
+  assert.match(portfolio, /\.catbar\.catbar--empty\{display:none\}/);
   assert.match(portfolio, /No resolved entries yet\. Finished entries will appear here\./);
   assert.match(portfolio, /portfolioContentState==='empty-record'/);
   assert.match(css, /\.phaseActualComponent--portfolio-follow \.phasePortfolioFollowContext \{ height: 720px; min-height: 0; \}/);
+  assert.match(css, /\.portfolioViewer__summary--empty \{[^}]*min-height: 220px;[^}]*align-items: center;[^}]*justify-content: center;/);
   assert.doesNotMatch(css, /\.phaseActualComponent--portfolio-follow \.portfolioViewer__summary \{[\s\S]*?position: static;/, "Documentation must not override the shipping summary placement");
 });
 
@@ -2720,7 +2732,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__stat \{[^}]*flex-direction: row;[^}]*align-items: baseline;[^}]*gap: 6px;[^}]*white-space: nowrap;/, "Mobile follower and following metrics should keep each value and label on one line");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.portfolioViewer__identityLine \{ min-height: 0; \}/, "Linked and unlinked mobile identities should share the same compact text-row height");
   assert.doesNotMatch(css, /\.portfolioViewer__identityLine--linked/, "The linked-X state should not reserve extra identity-row height");
-  assert.match(profileBar, /<PortfolioPerformanceSummary \/>/, "The external social header should own the desktop performance summary rail");
+  assert.match(profileBar, /<PortfolioPerformanceSummary empty=\{performanceEmpty\} \/>/, "The external social header should own the desktop performance summary rail and its empty state");
   assert.match(css, /\.portfolioViewer__chart \{[^}]*border-bottom: 1px solid var\(--divider\);/, "The Portfolio performance chart should use the darker shared divider below the graph");
   assert.match(appShell, /externalSummary=1/, "The embedded portfolio should hide its duplicate desktop summary when the outer rail is present");
   assert.match(css, /@media \(min-width: 1100px\) \{[\s\S]*?\.portfolioViewer__social \{ grid-area: 1 \/ 1; justify-self: end; margin-left: 0; \}/, "Desktop follow and connection counts should remain one group at the feed-filter edge");
@@ -2755,7 +2767,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(profileBar, /className="socialConnections__row" role="listitem"/, "Rendered connection rows should expose list-item semantics");
   assert.match(profileBar, /visiblePeople\.map[\s\S]*?<FollowButton\b/, "connection rows should allow follow and unfollow");
   assert.match(profileBar, /followLabel=\{isSelf && tab === "followers" \? "Follow back" : "Follow"\}/, "non-mutual followers on the owned Portfolio should offer Follow back");
-  assert.match(appShell, /portfolioProfile \?\? \{ \.\.\.SELF_PROFILE, xHandle: linkedXAccount\?\.handle \}/, "Phase 10 should render the shared social header for both owned and public portfolios while conserving the owned account's X linkage state");
+  assert.match(appShell, /portfolioProfile \?\? \{ \.\.\.SELF_PROFILE, avatar: linkedXAccount\?\.avatar \?\? SELF_PROFILE\.avatar, xHandle: linkedXAccount\?\.handle \}/, "The owned Portfolio header should conserve the signed-in account's avatar and X linkage state");
   assert.match(appShell, /socialHeader=1/, "the embedded portfolio should hide its duplicate identity header");
   assert.match(portfolio, /social-header-external/);
   assert.match(css, /\.socialConnections__dialog/);

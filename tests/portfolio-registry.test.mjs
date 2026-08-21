@@ -896,7 +896,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
-  assert.equal(discoveredSources.length, 37, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
+  assert.equal(discoveredSources.length, 38, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
   const inventoryTable = docs.slice(docs.indexOf("## Complete Markdown source inventory"), docs.indexOf("## Conservation and conflict rules"));
   const inventoriedSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \|/gm)].map(([, source]) => source).sort();
   assert.deepEqual(inventoriedSources, discoveredSources, "the Portfolio documentation ledger must contain exactly the currently discovered Markdown sources");

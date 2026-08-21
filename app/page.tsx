@@ -3565,6 +3565,11 @@ export default function Home() {
         setPortfolioProfile(undefined);
         setActivePage("Contests");
       }
+      if (data?.type === "portfolio-view-markets") {
+        setPortfolioPanelOpen(false);
+        setPortfolioProfile(undefined);
+        setActivePage("Markets");
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -4856,13 +4861,13 @@ export default function Home() {
           <ContestsLobby isLoggedOut={isLoggedOut} featuredSet={featuredContestSet} searchTarget={contestSearchTarget} />
         ) : activePage === "Portfolio" ? (
           demoPhase >= 10 ? (() => {
-            const profile: Person = portfolioProfile ?? { ...SELF_PROFILE, xHandle: linkedXAccount?.handle };
+            const profile: Person = portfolioProfile ?? { ...SELF_PROFILE, avatar: linkedXAccount?.avatar ?? SELF_PROFILE.avatar, xHandle: linkedXAccount?.handle };
             const isSelf = !portfolioProfile;
             const followsProfile = following.includes(profile.handle);
             const followerCount = isSelf ? profile.followers ?? 0 : socialFollowerCount(profile.followers ?? 0, profile.handle, following);
             const followingCount = isSelf ? following.length : profile.following ?? 0;
             return <div className={`portfolioViewer${portfolioPanelOpen ? " portfolioViewer--panelOpen" : ""}`}>
-              <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
+              <PortfolioProfileFollowBar profile={profile} following={followsProfile} isSelf={isSelf} followerCount={followerCount} followingCount={followingCount} collapsed={portfolioSocialCollapsed} performanceEmpty={portfolioDemoState === "empty-resolved" || portfolioDemoState === "empty-record"} onToggleFollow={toggleFollow} onOpenConnections={(tab) => setPortfolioConnections({ profile, tab, isSelf })} />
               <iframe
                 ref={portfolioFrameRef}
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
@@ -7502,13 +7507,14 @@ function SocialAvatar({ profile, className }: { profile: Person; className: stri
   return <span className={className}>{profile.avatar ? <img src={profile.avatar} alt="" /> : profile.name.slice(0, 1).toUpperCase()}</span>;
 }
 
-function PortfolioProfileFollowBar({ profile, following, isSelf = false, followerCount, followingCount, collapsed = false, onToggleFollow, onOpenConnections }: {
+function PortfolioProfileFollowBar({ profile, following, isSelf = false, followerCount, followingCount, collapsed = false, performanceEmpty = false, onToggleFollow, onOpenConnections }: {
   profile: Person;
   following: boolean;
   isSelf?: boolean;
   followerCount: number;
   followingCount: number;
   collapsed?: boolean;
+  performanceEmpty?: boolean;
   onToggleFollow: (handle: string) => void;
   onOpenConnections: (tab: "followers" | "following") => void;
 }) {
@@ -7533,16 +7539,17 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
           </div>}
           {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
         </div>
-        <PortfolioPerformanceSummary />
+        <PortfolioPerformanceSummary empty={performanceEmpty} />
       </div>
     </div>
   );
 }
 
-function PortfolioPerformanceSummary() {
+function PortfolioPerformanceSummary({ empty = false }: { empty?: boolean }) {
+  if (empty) return <aside className="portfolioViewer__summary portfolioViewer__summary--empty" aria-label="Portfolio performance"><p>No performance history yet.</p></aside>;
   return <aside className="portfolioViewer__summary" aria-label="Portfolio performance">
     <div className="portfolioViewer__summaryHead"><div><span>Profit / Loss</span><strong>+$972.37</strong></div><button type="button" className="portfolioViewer__range">Last 7 days <LibraryIcon name="CaretDown" /></button></div>
-    <svg className="portfolioViewer__chart" viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#67E556" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points="1,78 44,72 76,68 116,60 152,50 190,40 228,30 266,18 299,10" /></svg>
+    <svg className="portfolioViewer__chart" viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" points="1,78 44,72 76,68 116,60 152,50 190,40 228,30 266,18 299,10" /></svg>
     <div className="portfolioViewer__summaryStats"><div><span>Active entries</span><strong>47</strong></div><div><span>Potential payouts</span><strong>up to $274.18</strong></div><div><span>Biggest win</span><strong>$45</strong></div></div>
   </aside>;
 }
@@ -15711,6 +15718,7 @@ function PhasePortfolioFollowSpecimen({ reviewState, countState, xLinkState, por
         isSelf={isSelf}
         followerCount={followerCount}
         followingCount={followingCount}
+        performanceEmpty={portfolioState === "empty-resolved" || portfolioState === "empty-record"}
         onToggleFollow={() => setFollowing((value) => !value)}
         onOpenConnections={setConnectionTab}
       />

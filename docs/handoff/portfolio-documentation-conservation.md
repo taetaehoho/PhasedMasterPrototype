@@ -71,6 +71,7 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/transaction-history.md` | Supporting | Phase 9 ledger boundary keeps ordinary Credits use in entry and Portfolio activity rather than duplicating it as a wallet transaction. | Conserved; no Portfolio family inventory owned here |
 | `docs/handoff/visual-regression-matrix.md` | Normative | Required six-family focused, default Desktop + mobile, additive-state, financial-visibility, and card/detail visual-verification scope. It defines what must be captured; it is not evidence that capture occurred. | Canonical verification plan; protected by the documentation baseline |
 | `docs/handoff/your-updates-scenarios.md` | Supporting | Boundary between the personalized digest and Portfolio plus Streaks destinations; no Portfolio scenario inventory is owned here. | Conserved |
+| `docs/qa/longshot-qa-tickets.md` | Evidence | Dated visual QA findings that mention Portfolio alongside other product surfaces; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; findings may drive fixes but do not form a second product contract |
 | `public/portfolio/assets/figma/MANIFEST.md` | Asset provenance | Portfolio/Streaks asset origins and reuse rules; behavioral ownership remains in the master contract. | Conserved |
 
 ## Conservation and conflict rules

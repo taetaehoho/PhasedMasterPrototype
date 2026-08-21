@@ -12336,10 +12336,13 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__range { padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
   .portfolioViewer__range .libraryIcon { width: 16px; height: 16px; flex: none; color: var(--color-text-tertiary); }
   .portfolioViewer__chart { width: 100%; height: 92px; border-bottom: 1px solid var(--divider); }
+  .portfolioViewer__chart polyline { stroke: var(--color-performance-positive); }
   .portfolioViewer__summaryStats { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; }
   .portfolioViewer__summaryStats > div { display: grid; gap: 4px; padding: 12px; border-radius: var(--radius-12); background: var(--color-surface-raised); }
   .portfolioViewer__summaryStats > div:last-child { grid-column: 1 / -1; }
   .portfolioViewer__summaryStats strong { color: var(--color-text-primary); font-size: 20px; line-height: 28px; }
+  .portfolioViewer__summary--empty { min-height: 220px; align-items: center; justify-content: center; }
+  .portfolioViewer__summary--empty p { margin: 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; text-align: center; }
 }
 
 .socialConnections { z-index: 160; display: grid; place-items: center; padding: 16px; }
