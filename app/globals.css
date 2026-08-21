@@ -9837,12 +9837,13 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard__copy strong { font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 30px; }
 .yourUpdateTickerCard__copy small { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .yourUpdateTickerCard__meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-12); }
+.yourUpdateTickerCard__divider { color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .yourUpdateTickerCard__delta { margin-top: auto; overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
 .yourUpdateTickerCard__ticker { width: max-content; display: flex; animation: your-update-ticker-scroll 10s linear infinite; }
-.yourUpdateTickerCard__tickerSet { display: inline-flex; align-items: baseline; gap: var(--space-8); padding-right: var(--space-48); }
+.yourUpdateTickerCard__tickerSet { min-height: 28px; display: inline-flex; align-items: center; gap: var(--space-16); padding-right: var(--space-48); }
 .yourUpdateTickerCard__selection { display: inline-flex; align-items: center; gap: var(--space-8); padding-right: var(--space-16); }
 .yourUpdateTickerCard__selection img { width: 18px; height: 18px; display: block; }
-.yourUpdateTickerCard__selection small { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.yourUpdateTickerCard__selection small { max-width: 280px; overflow: hidden; color: var(--color-text-primary); font-size: 14px; font-weight: 500; line-height: 20px; text-overflow: ellipsis; }
 .yourUpdateTickerCard__tickerSet small { color: var(--color-text-tertiary); font-size: 12px; }
 .yourUpdateTickerCard__tickerSet b { font-family: var(--font-brand); font-size: 18px; font-weight: 500; }
 .yourUpdateTickerCard__tickerSet i { color: var(--color-text-tertiary); font-style: normal; }

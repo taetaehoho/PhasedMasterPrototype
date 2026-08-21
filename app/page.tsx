@@ -6666,17 +6666,17 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
   const isLive = scenario.status.toLowerCase().includes("live");
   const tickerSelections = scenario.id === "culture-market-live"
     ? [
-        { label: "Trump posts about Moderna trial", value: "6%", hit: false },
-        { label: "RFK Jr. posts about Moderna trial", value: "9%", hit: true },
-        { label: "Moderna stock closes higher", value: "53%", hit: false },
+        { label: "Trump posts about Moderna trial", hit: false },
+        { label: "RFK Jr. posts about Moderna trial", hit: true },
+        { label: "Moderna stock closes higher", hit: false },
       ]
     : scenario.id === "mention-market-combo-live"
       ? [
-          { label: "AI infrastructure", value: "9%", hit: true },
-          { label: "Data center demand", value: "14%", hit: false },
+          { label: "AI infrastructure", hit: true },
+          { label: "Data center demand", hit: false },
         ]
       : scenario.id === "mention-market-live"
-        ? [{ label: "AI infrastructure", value: evidence?.to ?? "58%", hit: true }]
+        ? [{ label: "AI infrastructure", hit: true }]
         : [];
   return <button type="button" className="yourUpdateTickerCard" onClick={onOpen}>
     <span className="yourUpdateTickerCard__top">
@@ -6684,16 +6684,15 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
     </span>
     <span className="yourUpdateTickerCard__copy">
       <strong>{scenario.headline}</strong>
-      <span className="yourUpdateTickerCard__meta"><small>{scenario.context}</small><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}><i aria-hidden="true" />{isLive ? "Live" : scenario.status}</span></span>
+      <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={scenario.status}>{isLive && <i aria-hidden="true" />}{isLive ? "Live" : scenario.status}</span><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
     </span>
-    {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`${evidence.from} to ${evidence.to}, ${evidence.change}`}>
+    {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`Live selections: ${tickerSelections.map((selection) => selection.label).join(", ")}`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
         {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
           {tickerSelections.map((selection) => <span className="yourUpdateTickerCard__selection" key={`${copy}-${selection.label}`}>
             {selection.hit && <img src="/portfolio/assets/figma/hit.svg" alt="" />}
-            <small>{selection.label}</small><b>{selection.value}</b>
+            <small>{selection.label}</small>
           </span>)}
-          <small>{scenario.timestamp}</small><b>{evidence.from}</b><i>→</i><b>{evidence.to}</b><em>{evidence.change}</em>
         </span>)}
       </span>
     </span>}
@@ -6744,7 +6743,10 @@ function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinat
   if (isMvpFeed && (isLoggedOut || stories.length === 0)) return null;
   if (!isLoggedOut && stories.length === 0) return null;
   if (isMvpFeed) {
-    const eligibleMarkets = stories.filter((story) => (story.status.toLowerCase().includes("live") || story.status === "Starting soon") && (story.destination === "activity" || story.destination === "sports")).slice(0, 2);
+    const eligibleMarkets = stories
+      .filter((story) => (story.status.toLowerCase().includes("live") || story.status === "Starting soon") && (story.destination === "activity" || story.destination === "sports"))
+      .sort((a, b) => Number(b.status.toLowerCase().includes("live")) - Number(a.status.toLowerCase().includes("live")))
+      .slice(0, 2);
     if (eligibleMarkets.length === 0) return null;
     return <section className="yourUpdates yourUpdates--mvp" aria-labelledby="your-updates-title" data-feed={feedId}>
       <SectionHeader title="Latest updates" headingId="your-updates-title" />
