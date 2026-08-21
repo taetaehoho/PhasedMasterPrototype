@@ -12534,6 +12534,7 @@ h1, h2, h3, p { margin: 0; }
   .portfolioViewer__social .followButton { min-width: 108px; margin-left: 0; }
   .socialConnections { padding: 0; place-items: end center; }
   .socialConnections__dialog { position: relative; top: auto; left: auto; width: 100%; height: min(78dvh, 680px); max-height: none; padding: var(--space-24); border-radius: var(--radius-24) var(--radius-24) 0 0; transform: none; animation-name: accountSheetIn; }
+  .socialConnections__tabs { margin-top: 12px; }
 }
 
 /* ─── Account side panel (avatar → slide-out drawer) ─── */
