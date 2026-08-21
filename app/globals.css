@@ -1990,7 +1990,7 @@ h1, h2, h3, p { margin: 0; }
 .primaryButton { width: 100%; margin-top: 14px; background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .primaryButton--depositMatch { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .primaryButton--depositMatch svg { width: 20px; height: 20px; flex: 0 0 20px; }
-.slipDepositMatchHelper { margin: 8px 0 0; color: var(--color-text-tertiary); font-size: 12px; font-weight: 400; line-height: 16px; text-align: center; }
+.slipDepositMatchHelper { margin: -8px 0 0; color: var(--color-text-tertiary); font-size: 12px; font-weight: 400; line-height: 16px; text-align: center; }
 .primaryButton:hover:not(:disabled) { background: var(--color-action-primary-bg-hover); }
 .primaryButton:active:not(:disabled) { background: var(--color-action-primary-bg-pressed); }
 .primaryButton:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }

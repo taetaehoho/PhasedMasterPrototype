@@ -4734,6 +4734,7 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /state === "first-deposit" \? \{ bonusAvailable: 0, initialUseBonus: false \} : undefined/, "The first-deposit slip should omit bonus credits before an initial deposit");
   assert.match(page, /submitLabel === "Get a 100% deposit match" && <GiftIcon \/>/, "The first-deposit CTA should use the established gift icon");
   assert.match(page, /className="slipDepositMatchHelper">Make a deposit to place this entry<\/p>/, "The first-deposit CTA should explain that depositing is required to place the configured entry");
+  assert.match(css, /\.slipDepositMatchHelper \{ margin: -8px 0 0;/, "The helper should offset the footer's 16px stack gap to leave 8px below the CTA");
   assert.doesNotMatch(eligibilityStates, /location|kyc|responsible-play/i);
   assert.doesNotMatch(page, /slipEligibilityCard/);
   assert.doesNotMatch(page, /SlipAccessibilityMatrix|slip-accessibility/);
