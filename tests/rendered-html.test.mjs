@@ -2598,6 +2598,7 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(controls, /authState === "logged-in" && \[3, 4, 6, 8, 11\]\.includes\(phase\)/, "Portfolio surface controls must be account-only and limited to owning market phases");
   assert.match(page, /surface === "portfolio" && isLoggedOut\) return;/, "the Portfolio demo action must retain a logged-out guard even when its control is hidden");
   assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Vault", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out");
+  assert.match(footer, /href="https:\/\/discord\.gg\/natExKXH"[\s\S]*?aria-label="Join Longshot on Discord"[\s\S]*?<LibraryIcon name="UsersThree"/, "the footer should expose the Longshot Discord community beside X");
   assert.match(page, /\.\.\.\(!isLoggedOut[\s\S]{0,420}label: "Refer and Earn"/, "the mobile drawer must omit referral account actions while logged out");
   assert.match(page, /if \(sportsDemoAuthState === "logged-out"\)[\s\S]{0,120}signInDemo\(\);[\s\S]{0,80}return;/, "Follow must request authentication rather than mutate a logged-out account state");
   assert.match(eventChat, /const react = \(index: number, emoji: string\) => \{[\s\S]{0,100}if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out chat reactions must authenticate before mutation");
