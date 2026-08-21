@@ -3761,6 +3761,12 @@ test("Recent winners limits the intermediate two-column breakpoint to two cards"
   assert.match(css, /@media \(min-width: 721px\) and \(max-width: 1000px\) \{\s*\.recentWins \.winnersGrid > :nth-child\(n \+ 3\) \{ display: none; \}/, "the tablet breakpoint must not wrap a third Recent winners card onto an orphaned row");
 });
 
+test("Community follow controls stay visually compact at the intermediate breakpoint", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(min-width: 721px\) and \(max-width: 900px\) \{[\s\S]{0,220}\.feedCard__headActions \.followButton \{[\s\S]{0,120}min-height: 36px;/, "tablet Community cards should use compact 36px Follow and Following pills");
+  assert.match(css, /\.feedCard__headActions \.followButton::after \{[\s\S]{0,120}inset: -4px 0;/, "the compact pill must retain a 44px touch target");
+});
+
 test("Advanced search specimens cover player availability, scheduling, grouping, and empty states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const candidateBuilder = sliceBetween(page, "function buildSearchCandidates", "const SEARCH_ENTITY_CANDIDATES");

@@ -12250,6 +12250,18 @@ h1, h2, h3, p { margin: 0; }
   }
   .feedShareMenu--header .sharePageTrigger { width: 44px; height: 44px; }
 }
+@media (min-width: 721px) and (max-width: 900px) {
+  .feedCard__headActions .followButton {
+    position: relative;
+    min-height: 36px;
+    padding-inline: 14px;
+  }
+  .feedCard__headActions .followButton::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+}
 .reactionPicker {
   position: absolute;
   z-index: 20;
