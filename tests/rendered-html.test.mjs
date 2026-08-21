@@ -3747,6 +3747,15 @@ test("Search foundation documents representative states plus generated coverage 
   assert.doesNotMatch(css, /\.globalSearchOption small \{[^}]*font-size: 10px;/);
 });
 
+test("Search close does not refocus the field and reopen the overlay", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const closeHandler = sliceBetween(page, "const closeSearch = () =>", "useEffect(() => {\n    const media");
+  assert.match(closeHandler, /!searchOverlayRef\.current\?\.contains\(returnTarget\)/, "closing Search must not return focus to an element inside its own overlay");
+  assert.match(page, /if \(!searchOverlayRef\.current\?\.contains\(activeElement\)\) searchReturnFocusRef\.current = activeElement/, "opening Search must retain only an external focus target");
+  assert.match(page, /event\.key === "Escape"\)[\s\S]{0,80}closeSearch\(\)/, "Escape and the close button must share the same dismissal path");
+  assert.match(page, /onClose=\{closeSearch\}/, "the visible close button must dismiss Search");
+});
+
 test("Advanced search specimens cover player availability, scheduling, grouping, and empty states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const candidateBuilder = sliceBetween(page, "function buildSearchCandidates", "const SEARCH_ENTITY_CANDIDATES");

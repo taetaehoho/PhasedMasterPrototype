@@ -3887,6 +3887,15 @@ export default function Home() {
     return () => window.cancelAnimationFrame(frame);
   }, [searchOpen]);
 
+  const closeSearch = () => {
+    const returnTarget = searchReturnFocusRef.current;
+    setSearchOpen(false);
+    setSearchQuery("");
+    window.setTimeout(() => {
+      if (returnTarget && !searchOverlayRef.current?.contains(returnTarget)) returnTarget.focus();
+    }, 0);
+  };
+
   useEffect(() => {
     if (!searchOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -4728,14 +4737,12 @@ export default function Home() {
             aria-label={searchOpen ? "Search Longshot" : undefined}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
-                setSearchOpen(false);
-                setSearchQuery("");
-                window.setTimeout(() => searchReturnFocusRef.current?.focus(), 0);
+                closeSearch();
               }
             }}
           >
             <button ref={searchTriggerRef} className="globalSearchMobileTrigger" aria-label="Search Longshot" onClick={() => { searchReturnFocusRef.current = searchTriggerRef.current; setSearchOpen(true); }}><img className="searchGlyph" src="/assets/icons/MagnifyingGlass.svg" alt="" /></button>
-            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => { searchReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setSearchOpen(true); }} onChange={setSearchQuery} onClose={() => { setSearchOpen(false); setSearchQuery(""); window.setTimeout(() => searchReturnFocusRef.current?.focus(), 0); }} onSubmit={submitSearch} onNavigate={navigateSearchOptions} activeDescendant={activeSearchDescendant} />
+            <GlobalSearchField inputRef={searchInputRef} value={searchQuery} typeaheadSuffix={typeaheadSuffix} typeaheadLabel={typeaheadSearch?.label} open={searchOpen} onOpen={() => { const activeElement = document.activeElement instanceof HTMLElement ? document.activeElement : null; if (!searchOverlayRef.current?.contains(activeElement)) searchReturnFocusRef.current = activeElement; setSearchOpen(true); }} onChange={setSearchQuery} onClose={closeSearch} onSubmit={submitSearch} onNavigate={navigateSearchOptions} activeDescendant={activeSearchDescendant} />
             {searchOpen && searchNotice && <GlobalSearchNotice title={searchNotice.title} body={searchNotice.body} />}
             {searchOpen && normalizedSearchQuery && searchResults.length === 0 && aggregateSearchPredictions.length === 0 && <GlobalSearchEmptyState />}
             {searchOpen && (
