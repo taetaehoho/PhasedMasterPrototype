@@ -20,8 +20,6 @@ This document is the source of truth for the personalized **Your updates** secti
 - Use the canonical `mvp-live-markets` and `mvp-hidden` feeds from `app/updates/registry.ts`; the registry is the fixture source of truth.
 - Keep every ticker card keyboard reachable, visibly focused, and routed to the documented product destination at desktop, tablet, and mobile widths.
 
-- Show the section at the top of Home only when the signed-in user owns an eligible live Sports, Mentions, or Culture market.
-- Hide the entire section when no eligible live market exists, including logged-out state. Do not substitute contests, Crypto, discovery, or generic recommendations.
 - The Phase 11 demo control exposes explicit **Single selection**, **Combo**, **Starting soon**, **Two markets (maximum)**, and **MVP · Hidden** states. Single and Combo use distinct owned-entry copy, evidence, and destinations while sharing the same ticker component. The two-card specimen must use two different markets, with the live market on the left and the starting-soon market on the right.
 
 ## Phase 12 fast follow

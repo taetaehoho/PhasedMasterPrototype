@@ -17630,7 +17630,7 @@ function PhaseYourUpdatesEmptySpecimen() {
 }
 
 function PhaseYourUpdatesMvpTickerSpecimen({ count = 1 }: { count?: 1 | 2 }) {
-  const scenarioIds = count === 2 ? ["mention-market-live", "culture-market-live"] : ["mention-market-live"];
+  const scenarioIds = count === 2 ? ["mention-market-live", "mention-market-starting-soon"] : ["mention-market-live"];
   const scenarios = scenarioIds
     .map((id) => YOUR_UPDATE_SCENARIO_BY_ID.get(id))
     .filter((scenario): scenario is YourUpdateScenario => Boolean(scenario));
@@ -17643,11 +17643,13 @@ function PhaseYourUpdatesMvpTickerSpecimen({ count = 1 }: { count?: 1 | 2 }) {
 
 function PhaseYourUpdatesMvpContractSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesContract" aria-label="Your updates MVP contract">
-    <header><span>MVP contract</span><h2>Owned live or starting-soon markets</h2><p>The <strong>Latest updates</strong> section appears only while a signed-in person has an eligible Sports, Mentions, or Culture market that is live or starting soon.</p></header>
+    <header><span>MVP contract</span><h2>Owned live or starting-soon markets</h2><p><strong>Latest updates</strong> sits on signed-in Home directly below the top navigation. The existing Crypto markets / Featured markets split follows it immediately.</p></header>
     <div className="yourUpdatesContract__grid">
       <section><strong>Eligibility</strong><ul><li>Owned market is live or starting soon</li><li>Sports, Mentions, or Culture only</li><li>Signed-in experience only</li><li>No contests, Crypto, or discovery content</li></ul></section>
-      <section><strong>Presentation</strong><ul><li>One full-width ticker by default</li><li>Hard maximum of two cards</li><li>Red animated dot only for live content</li><li>Rounded artwork uses the shared radius token</li></ul></section>
-      <section><strong>Behavior</strong><ul><li>Timing and values repeat as a ticker</li><li>Single and Combo are explicit demo states</li><li>Card opens the matching owned market</li><li>Section is omitted when ineligible</li></ul></section>
+      <section><strong>Presentation</strong><ul><li>One full-width ticker by default</li><li>Hard maximum of two different markets</li><li>Two-card order: Live left, Starting soon right</li><li>Rounded artwork uses the shared radius token</li></ul></section>
+      <section><strong>Ticker and action</strong><ul><li>“Your selections:” prefixes Selection • Yes/No</li><li>Correct selections use the existing hit icon</li><li>No odds, deltas, points, or timestamps</li><li>Feather both ticker edges; honor reduced motion</li></ul></section>
+      <section><strong>Lifecycle and responsive</strong><ul><li>Red animated dot only for Live</li><li>Starting soon adds its countdown after selections</li><li>Single desktop CTA aligns right</li><li>Mobile cards hug content; CTA sits bottom-right</li></ul></section>
+      <section><strong>Behavior</strong><ul><li>Single, Combo, Starting soon, Two, and Hidden are explicit demo states</li><li>Card opens the matching owned market</li><li>Phase 0 directional-link treatment is reused</li><li>Section is omitted when ineligible</li></ul></section>
     </div>
   </div>;
 }
@@ -18348,9 +18350,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Culture selector · long-string market", <PhaseCultureLongLabelRuleSpecimen />, "The shipping Moderna multi-outcome market keeps the original short-label specimen intact and demonstrates the one-button-per-row threshold with sentence-length outcomes.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
-    {actualCard("Market update ticker · default", <PhaseYourUpdatesMvpTickerSpecimen />, "The full-width one-card default shown on signed-in Home directly below the top navigation and before standard discovery sections for the highest-priority eligible owned live or starting-soon market.")}
-    {actualCard("Market update ticker · two-card maximum", <PhaseYourUpdatesMvpTickerSpecimen count={2} />, "The hard maximum supported MVP density in Latest updates. Additional eligible markets remain outside this Home section.")}
-    {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The Phase 11 inclusion, content, animation, destination, and reduced-motion contract.")}
+    {actualCard("Market update ticker · default", <PhaseYourUpdatesMvpTickerSpecimen />, "The full-width one-card default shown on signed-in Home directly below the top navigation. It shows Your selections as Selection • Yes/No, feathers both ticker edges, aligns the desktop CTA right, and lets the card hug content on mobile with its CTA bottom-right.")}
+    {actualCard("Market update ticker · two-card maximum", <PhaseYourUpdatesMvpTickerSpecimen count={2} />, "The hard maximum supported MVP density: two different owned markets, with Live on the left and Starting soon on the right. Additional eligible markets remain outside this Home section.")}
+    {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The current Phase 11 eligibility, Home placement, selection ticker, lifecycle, responsive, destination, motion, and hidden-state contract.")}
     {actualCard("Hidden state", <PhaseYourUpdatesMvpHiddenSpecimen />, "The section renders no placeholder when there is no eligible live or starting-soon market or the person is signed out.")}
   </> : phase === 12 ? <>
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
