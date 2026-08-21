@@ -999,7 +999,7 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
       ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`
       : `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
     aliases: [{ value: recommended ? "recommended alternative game" : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`, role: "team" }],
-    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 14 : 15,
+    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 17 : 18,
     lifecycle: "open",
     actionable: true,
     destination: { type: "sports-game", gameId: game.id },
@@ -17589,6 +17589,35 @@ function PhaseYourUpdatesEmptySpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--pickup-card phaseActualComponent--updates-card"><YourUpdatesEmptyCard /></div>;
 }
 
+function PhaseYourUpdatesMvpTickerSpecimen({ count = 1 }: { count?: 1 | 2 }) {
+  const scenarioIds = count === 2 ? ["mention-market-live", "culture-market-live"] : ["mention-market-live"];
+  const scenarios = scenarioIds
+    .map((id) => YOUR_UPDATE_SCENARIO_BY_ID.get(id))
+    .filter((scenario): scenario is YourUpdateScenario => Boolean(scenario));
+  return <div className="phaseActualComponent phaseActualComponent--pickup-card phaseActualComponent--updates-card">
+    <div className={`yourUpdatesTicker yourUpdatesTicker--count-${scenarios.length}`}>
+      {scenarios.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} onOpen={() => {}} />)}
+    </div>
+  </div>;
+}
+
+function PhaseYourUpdatesMvpContractSpecimen() {
+  return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesContract" aria-label="Your updates MVP contract">
+    <header><span>MVP contract</span><h2>Owned live markets only</h2><p>The Home section appears only while a signed-in person has an eligible live Sports, Mentions, or Culture market.</p></header>
+    <div className="yourUpdatesContract__grid">
+      <section><strong>Eligibility</strong><ul><li>Owned market is currently live</li><li>Sports, Mentions, or Culture only</li><li>Signed-in experience only</li><li>No contests, Crypto, or discovery content</li></ul></section>
+      <section><strong>Presentation</strong><ul><li>One compact ticker by default</li><li>Maximum of two tickers</li><li>Live-content red status dot</li><li>No status or category chips</li></ul></section>
+      <section><strong>Behavior</strong><ul><li>Then-to-now value repeats as a ticker</li><li>Card opens the matching live market</li><li>Reduced motion removes animation</li><li>Section is omitted when ineligible</li></ul></section>
+    </div>
+  </div>;
+}
+
+function PhaseYourUpdatesMvpHiddenSpecimen() {
+  return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesContract" aria-label="Your updates hidden-state contract">
+    <header><span>Hidden state</span><h2>No placeholder is rendered</h2><p>When there is no eligible owned live market—or the person is signed out—the entire Your updates section yields to the next Home section.</p></header>
+  </div>;
+}
+
 function PhaseYourUpdatesContractSpecimen() {
   const ranking = ["Critical result (explicit escalation only)", "Action due", "Live risk or material delta", "New result", "Earned achievement", "Strong-intent reminder"];
   const validationErrors = validateYourUpdatesRegistry();
@@ -18101,8 +18130,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
   const componentFrameObserver = useRef<ResizeObserver | null>(null);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
-  const isNhlPhase = phase === 14;
-  const isNbaPhase = phase === 15;
+  const isNhlPhase = phase === 17;
+  const isNbaPhase = phase === 18;
   const specimenGameId = isNbaPhase ? "okc-bos" : isNhlPhase ? "nyr-tor" : "sf-phi";
   const specimenGame = GAMES.find((game) => game.id === specimenGameId) ?? GAMES[0];
   const specimenPrebuilt = PREBUILTS[specimenGame.league].find((prebuilt) => prebuilt.gameId === specimenGame.id) ?? PREBUILTS[specimenGame.league][0];
@@ -18230,7 +18259,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 2 ? <>
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
-  </> : phase === 6 ? nflComponents : [14, 15].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
+  </> : phase === 6 ? nflComponents : [17, 18].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerCultureFormatReview.key}`} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results, a multi-leg BTC combo, and the multi-asset combo; Culture documents both binary and multi-selection markets.")}
@@ -18279,6 +18308,18 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Culture selector · long-string market", <PhaseCultureLongLabelRuleSpecimen />, "The shipping Moderna multi-outcome market keeps the original short-label specimen intact and demonstrates the one-button-per-row threshold with sentence-length outcomes.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
+    {actualCard("Live market ticker · default", <PhaseYourUpdatesMvpTickerSpecimen />, "The compact one-card default shown at the top of Home for the highest-priority eligible owned live market.")}
+    {actualCard("Live market ticker · two-card maximum", <PhaseYourUpdatesMvpTickerSpecimen count={2} />, "The maximum supported MVP density. Additional eligible live markets remain outside this Home section.")}
+    {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The Phase 11 inclusion, content, animation, destination, and reduced-motion contract.")}
+    {actualCard("Hidden state", <PhaseYourUpdatesMvpHiddenSpecimen />, "The section renders no placeholder when there is no eligible live market or the person is signed out.")}
+  </> : phase === 12 ? <>
+    {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
+    {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
+    {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
+  </> : phase === 13 ? <>
+    {actualCard("Culture prediction activity", <PhaseMarketPredictionActivitySpecimen category="More" />, "The public market-page feed names each person, their selected Culture outcome, side, and relative time above Chat.")}
+    {actualCard("Mention prediction activity", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same compact activity anatomy identifies who predicted each earnings or Mention term and which side they selected.")}
+  </> : phase === 14 ? <>
     {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}
     {actualCard("Search overlay anatomy", <PhaseSearchRowsSpecimen mode="suggested" />, "The shipping grouped-result anatomy with representative launched destinations.")}
     {actualCard("Recent search history", <PhaseRecentSearchesSpecimen />, "The full four-item history limit, newest-first result treatment, and deduped suggestions used in the overlay.")}
@@ -18289,14 +18330,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Topic chips and icons", <PhaseTopicChipIconSpecimen />, "The approved semantic topic-to-icon mapping from the Figma Icon Library, including narrower alternatives and the fallback rule.")}
     {actualCard("Keyboard navigation", <PhaseSearchKeyboardSpecimen />, "The real combobox/listbox focus contract: Arrow Up/Down, Enter, Escape, and active-descendant semantics.")}
     {actualCard("Search empty-state recovery", <PhaseSearchRecoverySpecimen />, "The no-exact-match message and the real suggested destinations that keep the search flow moving.")}
-    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={11} />, "The complete generated Phase 11 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
-  </> : phase === 12 ? <>
-    {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
-    {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
-    {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
-  </> : phase === 13 ? <>
-    {actualCard("Culture prediction activity", <PhaseMarketPredictionActivitySpecimen category="More" />, "The public market-page feed names each person, their selected Culture outcome, side, and relative time above Chat.")}
-    {actualCard("Mention prediction activity", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same compact activity anatomy identifies who predicted each earnings or Mention term and which side they selected.")}
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={14} />, "The complete generated Phase 14 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
   </> : phase === 16 ? <>
     {actualCard("Search input • predictive completion", <PhaseSearchFieldSpecimen state="typeahead" />, "A partial advanced query with the same Tab and Arrow Right completion behavior used in context.")}
     {actualCard("Team result states", <PhaseTeamSearchSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "First-class scheduled, ambiguous, and no-game team results without silently selecting the first city match.")}
