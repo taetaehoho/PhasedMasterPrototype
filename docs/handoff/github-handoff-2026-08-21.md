@@ -2,9 +2,9 @@
 
 ## Published review boundary
 
-- **Prototype:** [Phase 14 · revision 81](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&revision=81)
+- **Prototype:** [Phase 13 · revision 86](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&revision=86)
 - **Branch:** `codex/phase-20-publish-20260820`
-- **Latest commit:** `e116ba15` (`Mirror Culture priority in footer`)
+- **Latest product commit:** `9b9f5a5e` (`Keep launched leagues in one-line desktop nav`)
 
 ## Navigation update
 
@@ -12,14 +12,17 @@
 - The footer Markets column mirrors the same **Culture, Crypto, Mentions** order after its optional **All markets** and Sports/NFL links.
 - Culture and Mentions remain inventory-gated. Reordering does not change route availability, active states, or phase gates.
 - Early flat navigation in Phases 1–5 is unchanged; this update applies to the post-Phase-6 inline Markets hierarchy and its footer counterpart.
+- NHL and NBA extend the same inline Markets hierarchy when they launch. The wide desktop header remains a single row; the richer standalone category switcher is reserved for compact layouts.
 
 ## Verification
 
-- Production build passes.
-- The focused navigation-order contract passes for both the desktop category row and footer column.
-- Revision 81 is deployed from the exact committed source state.
+- Production build passes after the navigation and stable-sheet changes.
+- Focused contracts pass for notification presentation, mobile account-sheet dismissal, navigation order, and the post-Phase-6 single-row Markets hierarchy.
+- Revision 86 is deployed from the exact product source at commit `9b9f5a5e`.
 
 ## Notification tray follow-up
 
 - Notification-row hover feedback spans the full tray width while the row content retains its established 32px horizontal inset.
 - Unread rows retain a fixed 8px red status dot beneath the timestamp.
+- The landing catch-up summary auto-dismisses after 4 seconds, pauses during pointer or keyboard interaction, and preserves its reveal/dismiss motion.
+- On mobile, the Notifications and Account tabs share one viewport-bounded sheet height. Tab changes do not resize the sheet; longer content scrolls inside its body.
