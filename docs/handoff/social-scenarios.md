@@ -1,11 +1,11 @@
 # Social scenario contract
 
-This document is the Phase 10 source of truth for public Portfolio profiles, following, Social connections dialogs, and Community Picks. It mirrors the canonical fixtures in `app/social/registry.ts`: the registry owns rendered fixture values and order, while this document owns their product meaning, interaction rules, and review expectations.
+This document is the Phase 13 source of truth for public Portfolio profiles, following, Social connections dialogs, and Community Picks. It mirrors the canonical fixtures in `app/social/registry.ts`: the registry owns rendered fixture values and order, while this document owns their product meaning, interaction rules, and review expectations.
 
 ## Product boundary
 
-- Phase 10 launches public profiles, follow state, follower/following lists, and Community Picks together. Profile search remains out of scope until Advanced Search.
-- A public profile is the shipping Portfolio document loaded as `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=10&profile=…&handle=…&avatar=…&joined=…`. `socialHeader=1` suppresses the iframe's duplicate identity header; the parent Phase 10 shell owns the visible identity, counts, and Follow control.
+- Phase 13 launches public profiles, follow state, follower/following lists, and Community Picks together. Profile search remains out of scope until Advanced Search.
+- A public profile is the shipping Portfolio document loaded as `/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=13&profile=…&handle=…&avatar=…&joined=…`. `socialHeader=1` suppresses the iframe's duplicate identity header; the parent Phase 13 shell owns the visible identity, counts, and Follow control.
 - A profile with an explicitly linked X account shows a compact external-link action beside the display name. Portfolio display names use Steradian Medium at weight 500 so the identity remains prominent without reading as heavy bold. Bob Combos and Fourth and Long are the populated linked-account fixtures. On mobile, identity stacks as avatar, then the display-name/X row, then the handle/joined subtitle, with 16px of separation before the follower/action row. The action opens the canonical `https://x.com/{xHandle}` destination in a new tab, names the destination as **Open @handle on X**, and uses a 32px visible tile inside a 44px target at every viewport. Its target stays transparent; hover and focus raise the tile opacity instead of adding a second filled container around the asset. It is omitted without reserving space when `xHandle` is absent; never infer an X account from the Longshot handle.
 - The selected identity must drive the Portfolio entries and summary. The performance graph uses the darker shared `--divider` hairline above its stat tiles rather than the brighter border token. Phase-gated league data cannot leak through the embedded document.
 - The owned Portfolio identity uses the same linked-account avatar as the top-right account control. If no account image is linked, both surfaces use the same initial fallback.
@@ -18,15 +18,15 @@ The customer feed shows four eligible registry entries. It stable-ranks followed
 
 | Order | Scenario ID | Domain | Launch phase | Purpose |
 | --- | --- | --- | --- | --- |
-| 01 | `feed-mahomes` | sports | 10 | Visible Sports combo and deterministic unavailable-entry refresh trigger |
-| 02 | `feed-crypto` | crypto | 10 | Visible complete BTC + ETH + SOL window |
-| 03 | `feed-mentions` | mentions | 10 | Visible two-phrase authored entry |
-| 04 | `feed-culture` | culture | 10 | Visible binary Culture entry |
-| 05 | `feed-crypto-single` | crypto | 10 | Eligible single-asset replacement inventory |
-| 06 | `feed-hurts` | sports | 10 | Four-pick progressive-disclosure and full-entry dialog |
-| 07 | `feed-sga` | sports | 15 | Basketball fixture after NBA launch |
-| 08 | `feed-jokic` | sports | 15 | Additional basketball replacement inventory |
-| 09 | `feed-mcdavid` | sports | 14 | Hockey replacement inventory and no-reactions state |
+| 01 | `feed-mahomes` | sports | 13 | Visible Sports combo and deterministic unavailable-entry refresh trigger |
+| 02 | `feed-crypto` | crypto | 13 | Visible complete BTC + ETH + SOL window |
+| 03 | `feed-mentions` | mentions | 13 | Visible two-phrase authored entry |
+| 04 | `feed-culture` | culture | 13 | Visible binary Culture entry |
+| 05 | `feed-crypto-single` | crypto | 13 | Eligible single-asset replacement inventory |
+| 06 | `feed-hurts` | sports | 13 | Four-pick progressive-disclosure and full-entry dialog |
+| 07 | `feed-sga` | sports | 18 | Basketball fixture after NBA launch |
+| 08 | `feed-jokic` | sports | 18 | Additional basketball replacement inventory |
+| 09 | `feed-mcdavid` | sports | 17 | Hockey replacement inventory and no-reactions state |
 
 Eligibility is fail-closed: the entry's `introducedInPhase` is at or before the active review phase, every selection ID resolves, no selection is suspended, all selections share one domain, Sports legs share one event, and Crypto windows are at least 15 minutes. Phase filtering happens before followed-first ranking and domain diversity, so following, unfollowing, retirement, and replacement can never promote NBA or NHL inventory before those leagues launch. The shared market model calls the internal domain `mention`; the Social boundary normalizes it to the registry domain `mentions` before eligibility and diversity checks. The prototype revalidates the deterministic first fixture after 10 seconds. It announces **Refreshing an unavailable combo…**, replaces the card with the first eligible non-visible, non-retired entry whose domain is not already visible, then announces **Community picks refreshed**. Reduced motion removes movement but not the state change or announcements.
 
@@ -40,7 +40,7 @@ Eligibility is fail-closed: the entry's `introducedInPhase` is at or before the 
 - A public profile's scalar follower total is seeded with the canonical relationship already reflected. Toggling that relationship adjusts the total by exactly one relative to the canonical seed, and the profile header and open Followers dialog always show the same adjusted total. The owned handle is filtered from every rendered connection list without changing the disclosed total.
 - Followers and Following use the standard two-tab keyboard contract: one tab stop, Left/Right and Home/End navigation, explicit tab-to-panel relationships, and one labelled `role="list"` inside the selected tabpanel. Each person is a `role="listitem"` with an independently operable profile destination and Follow, Following, or Follow back action.
 - Follow back appears only on the owned account's Followers tab for a person the owner does not already follow. The shared interactive Follow/Following toggle is not a separate status badge.
-- The shared `FollowButton` appears in Community card headers above the 720px compact breakpoint, the public Portfolio profile bar, connection-list rows, and—once Phase 16 launches—profile Search rows. At compact widths the card gives its constrained header to identity and Share; identity opens the public profile, which owns the Follow action. All surfaces read and update the same in-memory session state.
+- The shared `FollowButton` appears in Community card headers above the 720px compact breakpoint, the public Portfolio profile bar, connection-list rows, and—once Advanced Search launches—profile Search rows. At compact widths the card gives its constrained header to identity and Share; identity opens the public profile, which owns the Follow action. All surfaces read and update the same in-memory session state.
 - Empty copy is tab- and ownership-aware: Followers never says the viewer is not following anyone, and a public profile's empty state names that profile rather than addressing the viewer.
 - The connections modal uses a defined responsive height rather than a content-driven max-height. Its header and tabs keep their intrinsic height, the selected tab panel receives all remaining space, and only the connection list scrolls.
 - Scrollable connection lists reserve a trailing scrollbar lane and bottom clearance. Row identity and Follow actions stay inside the normal content column, and the final row scrolls fully above the rounded bottom edge.
@@ -58,21 +58,21 @@ Eligibility is fail-closed: the entry's `introducedInPhase` is at or before the 
 
 ## Modal and focus contract
 
-Every Phase 10 surface with `aria-modal="true"` follows the same contract as the shared Phase 7 winner modal:
+Every Phase 13 surface with `aria-modal="true"` follows the same contract as the shared Phase 7 winner modal:
 
 1. Opening records the exact invoking control, locks background scrolling, and moves focus into the dialog without scrolling the page.
 2. Forward and reverse Tab remain inside the dialog. CSS-hidden controls are excluded from the loop.
 3. Escape, the scrim, and the visible close control dismiss the desktop modal. Supported mobile sheet dismissal remains available at its documented breakpoint.
 4. Dismissal restores focus to the exact connected invoking control.
 
-This applies to both the Community `+N more` full-entry dialog and the Followers/Following Social connections dialog. A shipping scrim and `aria-modal="true"` without focus entry, containment, return, and background scroll locking fails Phase 10 acceptance. The contained component-stage specimen keeps the focus contract but intentionally leaves the outer documentation page scrollable.
+This applies to both the Community `+N more` full-entry dialog and the Followers/Following Social connections dialog. A shipping scrim and `aria-modal="true"` without focus entry, containment, return, and background scroll locking fails Phase 13 acceptance. The contained component-stage specimen keeps the focus contract but intentionally leaves the outer documentation page scrollable.
 
 ## Scenario and viewport coverage
 
 - Public account and owned account; Follow, Following, Follow back, linked X, and no-linked-X states.
-- The main Portfolio demo and the Phase 10 profile component expose one shared **Portfolio state** control backed by `portfolioState=populated|empty-active|empty-resolved|empty-record`. Selecting an empty list state opens its matching tab and renders empty-state copy in place of entry cards. A tab with no entries omits the All / Contests / Markets filter. Your own empty Active state leads with Markets in both its recovery guidance and its View markets / View contests actions; someone else's Portfolio says only **No active entries.** and never offers an entry CTA. Empty Resolved and Empty Record replace the desktop performance rail with **No performance history yet.** so no fabricated profit, chart, or win metrics remain. Empty Record represents an account with no entry history: it opens the mobile Record tab with zeroed performance evidence, and Active/Resolved retain their corresponding empty treatments if selected. The control changes only review data and never changes the selected identity or connection state.
+- The main Portfolio demo and the Phase 13 profile component expose one shared **Portfolio state** control backed by `portfolioState=populated|empty-active|empty-resolved|empty-record`. Selecting an empty list state opens its matching tab and renders empty-state copy in place of entry cards. A tab with no entries omits the All / Contests / Markets filter. Your own empty Active state leads with Markets in both its recovery guidance and its View markets / View contests actions; someone else's Portfolio says only **No active entries.** and never offers an entry CTA. Empty Resolved and Empty Record replace the desktop performance rail with **No performance history yet.** so no fabricated profit, chart, or win metrics remain. Empty Record represents an account with no entry history: it opens the mobile Record tab with zeroed performance evidence, and Active/Resolved retain their corresponding empty treatments if selected. The control changes only review data and never changes the selected identity or connection state.
 - Followers and Following tabs with populated, 0 Followers, and 0 Following review states. A separate both-zero demo control is unnecessary; when live data has both counts at zero, the profile header hides the counter pair, public profiles still expose Follow, and owned profiles retain only a linked-X action when one exists and otherwise omit the empty social row.
-- Phase 10 unlocks the existing account-panel Notifications tab and adds a new-follower row. It names and pictures the follower, shows relative time, and opens that person’s public Portfolio. This is an account notification, not a toast, Community entry, Activity item, or Your updates digest; earlier phases keep the Notifications tab unavailable.
+- Phase 13 unlocks the existing account-panel Notifications tab and adds a new-follower row. It names and pictures the follower, shows relative time, and opens that person’s public Portfolio. This is an account notification, not a toast, Community entry, Activity item, or Your updates digest; earlier phases keep the Notifications tab unavailable.
 - Community collapsed, full-entry dialog, copied, no reactions, deterministic refresh, and zero-eligible suppression.
 - Logged-in and logged-out behavior, reduced motion, desktop, responsive 768px, and mobile 390px.
 - Public-profile routing, embedded identity conservation, follower/following scroll completion, modal focus entry/trap/return, no background focus leakage, and direct mobile Follow access.
@@ -87,6 +87,6 @@ This applies to both the Community `+N more` full-entry dialog and the Followers
 
 ## Acceptance and change rule
 
-`app/social/registry.ts`, this scenario table, the shipping Phase 10 surfaces, and `tests/social-registry.test.mjs` change atomically. The registry validator must pass, every registry ID/domain/launch-phase/order row must match this table, every named profile must own two non-identical connection fixtures, generated fallbacks must keep the two lists distinct, the reaction set must match, the Phase 10 visible domains must remain Sports/Crypto/Mentions/Culture after eligibility and retirement, no entry may render before its launch phase, and replacement inventory must remain available beyond the four visible cards.
+`app/social/registry.ts`, this scenario table, the shipping Phase 13 surfaces, and `tests/social-registry.test.mjs` change atomically. The registry validator must pass, every registry ID/domain/launch-phase/order row must match this table, every named profile must own two non-identical connection fixtures, generated fallbacks must keep the two lists distinct, the reaction set must match, the Phase 13 visible domains must remain Sports/Crypto/Mentions/Culture after eligibility and retirement, no entry may render before its launch phase, and replacement inventory must remain available beyond the four visible cards.
 
-Phase 10 is **Ready for engineering handoff**. Product behavior, responsive ownership, fixtures, and acceptance states are resolved. Saved visual-regression artifacts and named assistive-technology runs remain downstream release evidence; production API, persistence, pagination, and live-market wiring remain engineering integration work rather than open product decisions.
+Phase 13 is **Ready for engineering handoff**. Product behavior, responsive ownership, fixtures, and acceptance states are resolved. Saved visual-regression artifacts and named assistive-technology runs remain downstream release evidence; production API, persistence, pagination, and live-market wiring remain engineering integration work rather than open product decisions.

@@ -192,7 +192,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - In context, one primary story leads at most two supporting stories. Action due ranks before live risk/material delta, then result, achievement, and reminder; no generic discovery backfills an empty slot.
 - Projected or estimated values remain qualified. Only certified settlement may be labelled won, earned, paid, profit, or realized PnL.
 - Logged-out recovery is independently demonstrated and never invents personal history. When a signed-in user has no meaningful change, the section is omitted.
-- Community Picks launches in Phase 10 with public profiles and follow state.
+- Community Picks launches in Phase 13 with public profiles and follow state.
 
 ### Phase 19 — Final
 

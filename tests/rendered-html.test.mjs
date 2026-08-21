@@ -2690,23 +2690,23 @@ test("Phase 4 labels the miscellaneous lobby and its return breadcrumb appropria
   assert.doesNotMatch(footer, /"Culture & more"/);
 });
 
-test("portfolio visitor profiles and Phase 10 share the same follow control", async () => {
+test("portfolio visitor profiles and Phase 13 share the same follow control", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const portfolio = await readFile(new URL("../public/portfolio/index.html", import.meta.url), "utf8");
   const appShell = sliceBetween(page, "export default function Home", "function DemoPhaseSpecimen");
   const accountPanel = sliceBetween(page, "function AccountPanel", "function HomeFeaturedContests");
   const followerNotification = sliceBetween(page, "function FollowerNotification", "function AccountPanel");
-  const phaseEleven = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
+  const phaseEleven = sliceBetween(page, ": phase === 13 ? <>", ": phase === 14 ? <>");
   const connectionExpansion = sliceBetween(page, "function expandedConnectionPeople", "function FollowButton");
   const profileBar = sliceBetween(page, "function PortfolioProfileFollowBar", "type ReactionState");
   const portfolioSpecimen = sliceBetween(page, "function PhasePortfolioFollowSpecimen", "/* A specimen catalogues");
 
   assert.match(appShell, /<PortfolioProfileFollowBar\b/);
-  assert.match(appShell, /showNotifications=\{demoPhase >= 10\}/, "The account Notifications tab should launch with Phase 10 and remain unavailable in earlier phases");
-  assert.match(accountPanel, /showNotifications[\s\S]*?onTab\("notifications"\)[\s\S]*?<FollowerNotification profile=\{follower\} onOpen=\{onOpenFollower\}/, "Phase 10 should expose the shared follower notification inside the shipping account panel");
+  assert.match(appShell, /showNotifications=\{demoPhase >= 13\}/, "The account Notifications tab should launch with Phase 13 and remain unavailable in earlier phases");
+  assert.match(accountPanel, /showNotifications[\s\S]*?onTab\("notifications"\)[\s\S]*?<FollowerNotification profile=\{follower\} onOpen=\{onOpenFollower\}/, "Phase 13 should expose the shared follower notification inside the shipping account panel");
   assert.match(followerNotification, /onClick=\{\(\) => onOpen\(profile\)\}[\s\S]*?\{profile\.name\} followed you[\s\S]*?View their Portfolio and latest entries\./, "The follower notification should identify the person and route to their Portfolio");
-  assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 10 Components should document the shipping follower-notification row");
+  assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 13 Components should document the shipping follower-notification row");
   assert.match(css, /\.accountNotif--action:focus-visible \{ outline: 2px solid var\(--color-border-focus\); outline-offset: 2px; \}/, "The actionable follower notification should use the shared keyboard-focus treatment");
   assert.match(css, /\.portfolioViewer__stat \{[^}]*min-width: 76px;[^}]*align-items: flex-end;[^}]*text-align: right;/, "Desktop profile social counts should be right-aligned");
   assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
@@ -2742,7 +2742,7 @@ test("portfolio visitor profiles and Phase 10 share the same follow control", as
   assert.match(portfolio, /@media \(min-width:1100px\)\{\.summary\{margin-top:0\}\}/, "Desktop Portfolio should keep the P&L rail inside its frame so the top edge is not clipped");
   assert.doesNotMatch(css, /\.portfolioViewer__follow \{ grid-area: 1 \/ 2;/, "Desktop follow control should not be separated into the analytics-rail column");
   assert.match(phaseEleven, /<PhasePortfolioFollowSpecimen\b/);
-  assert.match(phaseEleven, /<PhaseSocialConnectionsSpecimen\b/, "The connections dialog should be its own Phase 10 documentation component");
+  assert.match(phaseEleven, /<PhaseSocialConnectionsSpecimen\b/, "The connections dialog should be its own Phase 13 documentation component");
   assert.match(portfolioSpecimen, /const \[connectionTab, setConnectionTab\] = useState<"followers" \| "following" \| null>\(null\);/, "The Social specimen should open connection lists from the follower and following counts");
   assert.match(portfolioSpecimen, /onOpenConnections=\{setConnectionTab\}/, "The Social specimen count controls should open the matching connection list");
   assert.match(portfolioSpecimen, /connectionTab && <SocialConnectionsDialog/, "The Social specimen should render the shipping followers and following dialog");
@@ -2796,7 +2796,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   const followButton = sliceBetween(page, "function FollowButton", "function PortfolioProfileFollowBar");
   const compactCopy = sliceBetween(page, "function communityPickCopy", "function slipLegDetail");
   const specimens = sliceBetween(page, "function PhaseCommunityPickCardSpecimen", "function PhasePortfolioFollowSpecimen");
-  const phaseEleven = sliceBetween(page, ": phase === 10 ? <>", ": phase === 4 ? <>");
+  const phaseEleven = sliceBetween(page, ": phase === 13 ? <>", ": phase === 14 ? <>");
 
   assert.match(feed, /<CommunityPickCard\b/);
   assert.match(feed, /if \(entries\.length === 0\) return null;/, "The Community section should be hidden when it has no picks");

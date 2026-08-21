@@ -16,11 +16,11 @@ This repository contains the cumulative Longshot product prototype for the Conte
 9. Transaction history
 10. Completed contest nudge (Ready for handoff)
 11. Your updates • MVP
-12. Your updates • Fast follow
 13. Following profiles and community picks (social)
 14. Search foundation
 15. Trending markets
 16. Culture and mentions activity feed
+12. Your updates • Fast follow
 17. NHL market launch • Sep 29
 18. NBA market launch • Oct 20 projected
 19. Advanced search
@@ -29,7 +29,7 @@ This repository contains the cumulative Longshot product prototype for the Conte
 
 The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–2, where Mentions remains visible but disabled until its Phase 3 launch. Culture is absent before Phase 4 and Home is absent through Phase 4; Phase 5 prepends Home to produce the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
 
-Phase 10 is the handoff-ready completed-contest nudge: it connects the current Contest lobby, Streaks, and Crypto Dailies references; confirms a submitted Streaks pick with **Share your entry**; and reuses the newer Market and Contest cards for inline **While you wait** cross-sells. See [the Phase 10 handoff contract](./docs/handoff/completed-contest-nudge.md). Phase 11 is the deliberately small Your updates MVP: it appears at the top of Home only for eligible live Sports, Mentions, or Culture markets and is otherwise hidden. Phase 12 is the fast follow with ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.
+Phase 10 is the handoff-ready completed-contest nudge: it connects the current Contest lobby, Streaks, and Crypto Dailies references; confirms a submitted Streaks pick with **Share your entry**; and reuses the newer Market and Contest cards for inline **While you wait** cross-sells. See [the Phase 10 handoff contract](./docs/handoff/completed-contest-nudge.md). Phase 11 is the deliberately small Your updates MVP: it appears at the top of Home only for eligible live Sports, Mentions, or Culture markets and is otherwise hidden. The Phase 12 fast-follow review remains identified as Phase 12 for existing links but is ordered after Phase 16 in the prototype selector; it covers ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.
 
 ## Documentation
 

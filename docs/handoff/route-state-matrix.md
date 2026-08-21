@@ -23,8 +23,8 @@ The viewport query is part of every copied Components review link and preserves 
 | Recent winners section | Net new | 7 | Shared market-winner section on Markets and Home; first visible Culture winner; appears before Social and Search | No change |
 | Settings | Existing | 8 refresh | Existing account-panel destination; work may be picked up any time after foundations | No change |
 | Transaction history | Net new signed-in account page | 9 | Account-panel destination between Portfolio and Settings; deposits, withdrawals, Credits activity, and separate Market/Contest entry and Won payout records | No change |
-| Public profiles/following | Net new | 10 | Linked from Social feed/cards and public activity | No change |
-| Community Picks | Net new | 10 | Launches with profiles and following as one Social phase | No change |
+| Public profiles/following | Net new | 13 | Linked from Social feed/cards and public activity | No change |
+| Community Picks | Net new | 13 | Launches with profiles and following as one Social phase | No change |
 | Search foundation | Net new | 14 | Search bar absent through Phase 13; indexes launched NFL, markets, contests, and topics | No change |
 | Trending markets | Net new Home, Markets, and Search section | 12 | One ranked mixed-domain source; shared Home/Markets cards and compact focused-Search rows | No change |
 | Culture/Mentions activity and Chat | Net new market-detail support panel | 13 | Two accessible tabs: Activity first by default with public single and combo entries, complete inline outcomes/sides, and derived combo summaries; Chat second | No change |
@@ -207,7 +207,7 @@ NHL and NBA reuse the shared sports routes, but their scoreboard anatomy and lif
 | Player | 16 | Player page with open props, thresholds, next matchup, and injury/availability status |
 | Team | 16 | Next scheduled game or relevant alternative; ambiguous terms return every canonical team result |
 | Market concept, e.g. Passing yards | 16 | Matching options across all available games |
-| Profile | 16 | Public profile from the Phase 10 Social inventory |
+| Profile | 16 | Public profile from the Phase 13 Social inventory |
 
 The complete eligibility, lifecycle, alias, ranking, recent-history, and drift rules live in [Search coverage and drift contract](./search-coverage.md).
 
@@ -227,7 +227,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 - Sports phases expose the current league's full supported game-state set, Entry states No entry/Placed/Multiple, and Jersey numbers Show/Hide (defaulting to Hide).
 - Invite count appears only while the account panel is expanded; Demo Controls remain above its scrim.
 - Phases 3, 4, 6, 8, and 11 introduce or retain the Markets/Portfolio switch in the cumulative shell. Later league phases use that existing switch; they do not introduce a new one. Phase 9 does not: Transaction history is a single Account-ledger destination.
-- Social phase 10 opens Home and does not display the Markets/Portfolio switch.
+- Social phase 13 opens Home and does not display the Markets/Portfolio switch.
 - The final demo is the complete prototype, but earlier phases must not leak final navigation or content.
 - Demo Controls are not customer UI and are excluded from production navigation and analytics.
 
