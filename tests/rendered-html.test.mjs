@@ -2579,11 +2579,16 @@ test("mobile All markets is grouped with the market destinations", async () => {
 test("desktop Markets navigation prioritizes Culture ahead of Crypto", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const desktopNav = sliceBetween(page, '<nav className={usesEarlyFlatNav', "</nav>");
+  const footer = page.slice(page.indexOf("function LobbyFooter"));
   const cultureIndex = desktopNav.indexOf('>Culture</button>');
   const cryptoIndex = desktopNav.indexOf('>Crypto</button>');
+  const footerCultureIndex = footer.indexOf('{ label: "Culture"');
+  const footerCryptoIndex = footer.indexOf('{ label: "Crypto"');
 
   assert.ok(cultureIndex >= 0 && cryptoIndex >= 0, "the desktop Markets category row must retain Culture and Crypto");
   assert.ok(cultureIndex < cryptoIndex, "Culture must appear ahead of Crypto in the desktop Markets category row");
+  assert.ok(footerCultureIndex >= 0 && footerCryptoIndex >= 0, "the footer Markets column must retain Culture and Crypto");
+  assert.ok(footerCultureIndex < footerCryptoIndex, "Culture must appear ahead of Crypto in the footer Markets column");
 });
 
 test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
