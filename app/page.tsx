@@ -16677,12 +16677,13 @@ function SlipRecoverySpecimen({ game }: { game: Game }) {
   </div>;
 }
 
-type SlipEligibilityState = "insufficient" | "minimum" | "maximum" | "bonus";
+type SlipEligibilityState = "insufficient" | "first-deposit" | "minimum" | "maximum" | "bonus";
 
 type SlipEligibilityPresentation = Omit<SlipInterruptionPresentation, "onAction"> & { stake: number };
 
 const SLIP_ELIGIBILITY_STATES: Record<SlipEligibilityState, SlipEligibilityPresentation> = {
   insufficient: { title: "Not enough balance", body: "$7 available. Add funds or lower your stake.", actionLabel: "Add funds", tone: "warning", stake: 10 },
+  "first-deposit": { title: "Not enough balance", body: "$0 available. Make your first deposit to claim your match.", actionLabel: "Get a deposit match", tone: "warning", stake: 4 },
   minimum: { title: "Minimum stake is $1", body: "Enter at least $1 to submit this entry.", actionLabel: "Set stake to $1", tone: "warning", stake: 0 },
   maximum: { title: "Maximum stake is $500", body: "Lower your stake to $500 or less.", actionLabel: "Set stake to $500", tone: "warning", stake: 600 },
   bonus: { title: "Bonus credits not eligible", body: "Use your cash balance to submit this entry.", actionLabel: "Use cash balance", tone: "warning", stake: 10, lockBonus: true },
@@ -16710,7 +16711,7 @@ function SlipEligibilitySpecimen({ game }: { game: Game }) {
     },
   };
   return <div className="slipEligibilitySpecimen">
-    <div className="phaseStateTabs" role="tablist" aria-label="Balance, amount, and bonus state">{(Object.keys(SLIP_ELIGIBILITY_STATES) as SlipEligibilityState[]).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div>
+    <div className="phaseStateTabs" role="tablist" aria-label="Balance, amount, and bonus state">{(Object.keys(SLIP_ELIGIBILITY_STATES) as SlipEligibilityState[]).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item === "first-deposit" ? "first deposit" : item}</button>)}</div>
     <SportsSlipVariantsSpecimen game={game} reviewState="normal" reviewPicks="3" reviewStake={reviewStake} interruption={interruption} focused />
   </div>;
 }

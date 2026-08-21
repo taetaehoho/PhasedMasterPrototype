@@ -4723,6 +4723,8 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /function SlipEligibilitySpecimen\(\{ game \}[\s\S]*?<SportsSlipVariantsSpecimen game=\{game\} reviewState="normal" reviewPicks="3" reviewStake=\{reviewStake\} interruption=\{interruption\} focused \/>/);
   const eligibilityStates = sliceBetween(page, "const SLIP_ELIGIBILITY_STATES", "function SlipEligibilitySpecimen");
   for (const state of ["insufficient", "minimum", "maximum", "bonus"]) assert.match(eligibilityStates, new RegExp(`\\b${state}:`));
+  assert.match(eligibilityStates, /"first-deposit": \{ title: "Not enough balance"[\s\S]*?actionLabel: "Get a deposit match"/, "First-deposit customers should receive the offer-led funding action");
+  assert.match(page, /item === "first-deposit" \? "first deposit" : item/, "The new eligibility variant should have a readable review label");
   assert.doesNotMatch(eligibilityStates, /location|kyc|responsible-play/i);
   assert.doesNotMatch(page, /slipEligibilityCard/);
   assert.doesNotMatch(page, /SlipAccessibilityMatrix|slip-accessibility/);
@@ -5613,6 +5615,7 @@ test("the master slip handoff covers Sports, Mentions, Culture, and Crypto", asy
   assert.doesNotMatch(handoff, /Composition warnings sit 12px below|with 20px of vertical space/);
   assert.match(handoff, /## Recovery and submission certainty/);
   assert.match(handoff, /## Balance, amount, and bonus checks/);
+  assert.match(handoff, /First-deposit match eligible[\s\S]*?\*\*Get a deposit match\*\*/, "The slip handoff should distinguish the first-deposit CTA from Add funds");
   assert.doesNotMatch(handoff, /Location restriction|Identity\/KYC restriction|Responsible-play limit/);
   assert.match(handoff, /partial two-of-three windows are invalid/);
   assert.match(handoff, /up to three timed windows/);
