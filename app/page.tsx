@@ -5170,7 +5170,7 @@ export default function Home() {
         </div>
       )}
 
-      {catchUpSummaryVisible && !isLoggedOut && demoPhase >= 13 && <NotificationCatchUpSummary count={2} onClose={() => setCatchUpSummaryVisible(false)} />}
+      {catchUpSummaryVisible && !isLoggedOut && demoPhase >= 13 && <NotificationCatchUpSummary count={2} onOpen={() => { setCatchUpSummaryVisible(false); setAccountTab("notifications"); setAccountClosing(false); setAccountOpen(true); }} onClose={() => setCatchUpSummaryVisible(false)} />}
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} showNotifications={demoPhase >= 13} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} onOpenFollower={(profile) => { setAccountOpen(false); setAccountClosing(false); openProfile(profile); }} />}
 
@@ -8583,7 +8583,7 @@ function FollowerNotification({ profile, onOpen }: { profile: Person; onOpen: (p
   );
 }
 
-function NotificationCatchUpSummary({ count, onClose }: { count: number; onClose: () => void }) {
+function NotificationCatchUpSummary({ count, onOpen, onClose }: { count: number; onOpen: () => void; onClose: () => void }) {
   const [autoDismissPaused, setAutoDismissPaused] = useState(false);
   const [isDismissing, setIsDismissing] = useState(false);
   const onCloseRef = useRef(onClose);
@@ -8601,13 +8601,13 @@ function NotificationCatchUpSummary({ count, onClose }: { count: number; onClose
     return () => window.clearTimeout(timer);
   }, [autoDismissPaused, dismiss, isDismissing]);
   return (
-    <section className={`notificationCatchUp${isDismissing ? " notificationCatchUp--dismissing" : ""}`} role="region" aria-live="polite" aria-labelledby="notification-catch-up-title" onMouseEnter={() => setAutoDismissPaused(true)} onMouseLeave={() => setAutoDismissPaused(false)} onFocus={() => setAutoDismissPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setAutoDismissPaused(false); }}>
+    <section className={`notificationCatchUp${isDismissing ? " notificationCatchUp--dismissing" : ""}`} role="button" tabIndex={0} aria-live="polite" aria-labelledby="notification-catch-up-title" onClick={onOpen} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(); } }} onMouseEnter={() => setAutoDismissPaused(true)} onMouseLeave={() => setAutoDismissPaused(false)} onFocus={() => setAutoDismissPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setAutoDismissPaused(false); }}>
       <span className="notificationCatchUp__icon" aria-hidden="true" />
       <span className="notificationCatchUp__body">
         <strong id="notification-catch-up-title">{count} new notifications</strong>
         <span>See what you missed while you were away.</span>
       </span>
-      <button type="button" className="notificationCatchUp__close" aria-label="Dismiss notification summary" onClick={() => dismiss(onClose)}><LibraryIcon name="X" /></button>
+      <button type="button" className="notificationCatchUp__close" aria-label="Dismiss notification summary" onClick={(event) => { event.stopPropagation(); dismiss(onClose); }}><LibraryIcon name="X" /></button>
     </section>
   );
 }

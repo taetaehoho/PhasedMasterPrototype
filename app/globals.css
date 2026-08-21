@@ -12660,7 +12660,7 @@ h1, h2, h3, p { margin: 0; }
 .accountNotif__unread { width: 8px; height: 8px; border-radius: 50%; background: var(--color-status-error); }
 
 .notificationCatchUp {
-  width: min(520px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 32px));
   position: fixed;
   z-index: 115;
   top: calc(var(--nav-height) + 8px);
@@ -12676,7 +12676,9 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 16px 48px rgba(0, 0, 0, .32);
   color: var(--color-text-primary);
   animation: notificationCatchUpIn var(--motion-menu) var(--ease-standard);
+  cursor: pointer;
 }
+.notificationCatchUp:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .notificationCatchUp--dismissing { pointer-events: none; animation: notificationCatchUpOut 180ms var(--ease-standard) forwards; }
 @keyframes notificationCatchUpIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes notificationCatchUpOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px) scale(.98); } }

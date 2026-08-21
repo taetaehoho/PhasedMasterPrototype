@@ -2721,11 +2721,14 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(catchUpSummary, /2 new notifications|\{count\} new notifications/);
   assert.match(catchUpSummary, /See what you missed while you were away\.[\s\S]*?Dismiss notification summary/, "The landing catch-up summary should provide concise context and dismissal");
   assert.doesNotMatch(catchUpSummary, /View notifications/, "The simplified landing catch-up summary should not include a destination row");
+  assert.match(catchUpSummary, /role="button"[\s\S]*?onClick=\{onOpen\}[\s\S]*?event\.key === "Enter" \|\| event\.key === " "/, "The notification summary should open the notification tray with pointer or keyboard activation");
+  assert.match(page, /<NotificationCatchUpSummary count=\{2\} onOpen=\{\(\) => \{ setCatchUpSummaryVisible\(false\); setAccountTab\("notifications"\); setAccountClosing\(false\); setAccountOpen\(true\); \}\}/, "Opening the catch-up summary should reveal the Notifications account tray");
   assert.match(css, /\.notificationCatchUp__icon \{[^}]*background-color: var\(--color-action-primary-bg\);/, "The notification summary icon should use the established primary teal surface");
   assert.match(css, /\.notificationCatchUp__close \{[^}]*width: 32px;[^}]*height: 32px;[^}]*background: transparent;/, "The notification close control should use the compact transparent icon-button treatment");
   assert.match(catchUpSummary, /setTimeout\(\(\) => dismiss\(\(\) => onCloseRef\.current\(\)\), 6000\)/, "The notification summary should auto-dismiss after six seconds through its dismiss animation");
   assert.match(catchUpSummary, /onMouseEnter=\{\(\) => setAutoDismissPaused\(true\)\}[\s\S]*?onFocus=\{\(\) => setAutoDismissPaused\(true\)\}/, "The notification summary should pause auto-dismiss during pointer or keyboard interaction");
   assert.match(css, /\.notificationCatchUp \{[^}]*top: calc\(var\(--nav-height\) \+ 8px\);[^}]*right: max\(var\(--page-gutter\), calc\(\(100vw - var\(--page-max\)\) \/ 2 \+ var\(--page-gutter\)\)\);/, "Desktop notification summaries should anchor below the avatar at the right content edge");
+  assert.match(css, /\.notificationCatchUp \{[^}]*width: min\(420px, calc\(100vw - 32px\)\);/, "Desktop notification summaries should remain compact rather than spanning the content rail");
   assert.match(css, /\.notificationCatchUp \{[^}]*border: 0;[^}]*animation: notificationCatchUpIn/, "The notification summary should use a borderless reveal treatment");
   assert.match(css, /\.notificationCatchUp--dismissing \{[^}]*animation: notificationCatchUpOut 180ms/, "The notification summary should animate out before removal");
   assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 13 Components should document the shipping follower-notification row");
