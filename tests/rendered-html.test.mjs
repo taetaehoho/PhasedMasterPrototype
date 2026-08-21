@@ -2730,8 +2730,8 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(css, /\.notificationCatchUp--dismissing \{[^}]*animation: notificationCatchUpOut 180ms/, "The notification summary should animate out before removal");
   assert.match(phaseEleven, /New follower notification[\s\S]*?<PhaseFollowerNotificationSpecimen/, "Phase 13 Components should document the shipping follower-notification row");
   assert.match(css, /\.accountNotif--action:focus-visible \{ outline: 2px solid var\(--color-border-focus\); outline-offset: 2px; \}/, "The actionable follower notification should use the shared keyboard-focus treatment");
-  assert.match(css, /\.accountNotif \{[^}]*align-items: center;[^}]*gap: 16px;[^}]*padding: 16px;/, "The follower notification should use the canonical notification-row spacing");
-  assert.match(css, /\.accountNotif__body strong \{[^}]*font-size: 16px;[^}]*font-weight: 600;[^}]*line-height: 20px;/, "The follower notification title should use the canonical emphasized typography");
+  assert.match(css, /\.accountNotif \{[^}]*align-items: flex-start;[^}]*gap: 12px;[^}]*padding: 16px;[^}]*border-bottom: 1px solid var\(--color-divider\);/, "The follower notification should reuse the canonical deposit-match notification-row spacing and divider");
+  assert.match(css, /\.accountNotif__body strong \{[^}]*font-size: 14px;[^}]*font-weight: 600;[^}]*line-height: 20px;/, "The follower notification title should reuse the canonical deposit-match notification typography");
   assert.match(css, /\.portfolioViewer__stat \{[^}]*min-width: 76px;[^}]*align-items: flex-end;[^}]*text-align: right;/, "Desktop profile social counts should be right-aligned");
   assert.match(css, /\.portfolioViewer__stat strong \{[^}]*font-size: 18px;[^}]*line-height: 22px;/, "Profile social count values should be more prominent than their labels");
   assert.match(css, /\.portfolioViewer__social \.followButton \{ margin-left: 8px; \}/, "The profile follow control should clear the count group");

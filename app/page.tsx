@@ -8690,16 +8690,18 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
             </div>
           </div>
         ) : (
-          <div className="accountBody">
+          <div className="accountBody accountBody--notifications">
             <div className="accountNotifs">
               <FollowerNotification profile={follower} onOpen={onOpenFollower} />
               <article className="accountNotif">
+                <span className="accountNotif__avatar accountNotif__avatar--brand"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>
                 <div className="accountNotif__body"><strong>Credits added</strong><p>We&rsquo;ve added <b>10 credits</b> to your wallet.</p></div>
-                <span className="accountNotif__time">3d</span>
+                <span className="accountNotif__meta"><span className="accountNotif__time">3d</span><span className="accountNotif__unread" aria-hidden="true" /></span>
               </article>
               <article className="accountNotif">
-                <div className="accountNotif__body"><strong>Credits expiring soon</strong><p>Use your credits on Markets. Credits expire 14 days after they are added.</p></div>
-                <span className="accountNotif__time">12m</span>
+                <span className="accountNotif__avatar accountNotif__avatar--warning"><img src="/assets/icons/longshot-icon-HourglassFill.svg" alt="" aria-hidden="true" /></span>
+                <div className="accountNotif__body"><strong>Credits expire Aug 17 at 12:00 PM CT</strong><p>Use your credits on markets before they expire.</p></div>
+                <span className="accountNotif__meta"><span className="accountNotif__time">12m</span><span className="accountNotif__unread" aria-hidden="true" /></span>
               </article>
             </div>
           </div>

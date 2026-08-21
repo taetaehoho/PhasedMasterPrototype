@@ -12491,11 +12491,11 @@ h1, h2, h3, p { margin: 0; }
 .accountPanel {
   position: absolute;
   top: 0; right: 0; bottom: 0;
-  width: min(420px, 100%);
+  width: min(480px, 100%);
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   background: var(--color-surface-base);
   border-radius: var(--radius-24) 0 0 var(--radius-24);
   box-shadow: 0 -12px 40px -8px rgba(0, 0, 0, .5);
@@ -12514,6 +12514,7 @@ h1, h2, h3, p { margin: 0; }
 .accountSeg__tab--static { cursor: default; }
 
 .accountBody { display: flex; flex-direction: column; gap: 20px; }
+.accountBody--notifications { min-height: 0; gap: 0; overflow-y: auto; }
 .accountProfile { display: flex; align-items: center; gap: 12px; }
 .accountProfile--button { width: 100%; padding: 8px; margin: -8px; border: 0; border-radius: var(--radius-12); background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .accountProfile--button:hover { background: var(--color-surface-subtle); }
@@ -12636,18 +12637,24 @@ h1, h2, h3, p { margin: 0; }
 .accountMenu__item:hover { background: var(--color-surface-overlay); color: var(--color-text-primary); }
 .accountMenu__item--danger { color: var(--color-error-content); }
 
-.accountNotifs { display: flex; flex-direction: column; gap: 8px; }
-.accountNotif { width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px; border: 0; border-radius: var(--radius-12); background: var(--color-surface-raised); color: inherit; text-align: left; }
+.accountNotifs { display: flex; flex-direction: column; }
+.accountNotif { width: auto; min-height: 72px; margin: 0 -16px; display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 0; border-bottom: 1px solid var(--color-divider); border-radius: 0; background: transparent; color: inherit; text-align: left; }
+.accountNotif:last-child { border-bottom: 0; }
 .accountNotif--action { cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
-.accountNotif--action:hover { background: var(--color-action-tertiary-bg-hover); }
+.accountNotif--action:hover { background: var(--color-surface-raised); }
 .accountNotif--action:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .accountNotif__avatar { width: 40px; height: 40px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--color-surface-muted); }
 .accountNotif__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.accountNotif__body { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
-.accountNotif__body strong { font-size: 16px; font-weight: 600; line-height: 20px; color: var(--color-text-primary); }
+.accountNotif__avatar--brand { background: var(--color-action-primary-bg); }
+.accountNotif__avatar--brand img,
+.accountNotif__avatar--warning img { width: 20px; height: 20px; object-fit: contain; }
+.accountNotif__avatar--warning { background: var(--color-warning-content); }
+.accountNotif__avatar--warning img { filter: brightness(0); }
+.accountNotif__body { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.accountNotif__body strong { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--color-text-primary); }
 .accountNotif__body p { font-size: 14px; font-weight: 400; line-height: 20px; color: var(--color-text-secondary); }
 .accountNotif__body b { color: var(--color-text-primary); }
-.accountNotif__meta { width: 20px; flex: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 8px; }
+.accountNotif__meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .accountNotif__time { font-size: 12px; font-weight: 400; line-height: 16px; color: var(--color-text-tertiary); white-space: nowrap; }
 .accountNotif__unread { width: 8px; height: 8px; border-radius: 50%; background: var(--color-status-error); }
 
