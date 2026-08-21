@@ -6660,7 +6660,7 @@ function YourUpdateCard({ scenario, prominence = "compact", onOpen }: { scenario
   </button>;
 }
 
-function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenario; onOpen: () => void }) {
+function YourUpdateTickerCard({ scenario, cardCount = 1, onOpen }: { scenario: YourUpdateScenario; cardCount?: number; onOpen: () => void }) {
   const evidence = scenario.evidence.kind === "delta" ? scenario.evidence : null;
   const countdown = scenario.evidence.kind === "countdown" ? scenario.evidence : null;
   const isLive = scenario.status.toLowerCase().includes("live");
@@ -6680,7 +6680,9 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
         : scenario.id === "mention-market-starting-soon"
           ? [{ label: "AI infrastructure", side: "Yes", hit: false }]
         : [];
-  return <button type="button" className="yourUpdateTickerCard" onClick={onOpen}>
+  const isSingleDesktopSelection = cardCount === 1 && tickerSelections.length === 1;
+  const tickerCopies = [0, 1];
+  return <button type="button" className={`yourUpdateTickerCard${isSingleDesktopSelection ? " yourUpdateTickerCard--single-selection" : ""}`} onClick={onOpen}>
     <span className="yourUpdateTickerCard__top">
       <YourUpdateArtwork artwork={scenario.artwork} />
     </span>
@@ -6691,7 +6693,7 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
     <span className="yourUpdateTickerCard__footer">
     {evidence && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
-        {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
+        {tickerCopies.map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
           <strong className="yourUpdateTickerCard__selectionLabel">Your selections:</strong>
           {tickerSelections.map((selection) => <span className="yourUpdateTickerCard__selection" key={`${copy}-${selection.label}`}>
             {selection.hit && <img src="/portfolio/assets/figma/hit.svg" alt="" />}
@@ -6702,7 +6704,7 @@ function YourUpdateTickerCard({ scenario, onOpen }: { scenario: YourUpdateScenar
     </span>}
     {countdown && <span className="yourUpdateTickerCard__delta" aria-label={`Your selections: ${tickerSelections.map((selection) => `${selection.label}, ${selection.side}`).join(", ")}.`}>
       <span className="yourUpdateTickerCard__ticker" aria-hidden="true">
-        {[0, 1].map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
+        {tickerCopies.map((copy) => <span className="yourUpdateTickerCard__tickerSet" key={copy}>
           <strong className="yourUpdateTickerCard__selectionLabel">Your selections:</strong>
           {tickerSelections.map((selection) => <span className="yourUpdateTickerCard__selection" key={`${copy}-${selection.label}`}>
             <small>{selection.label}</small><span className="yourUpdateTickerCard__selectionDivider">•</span><em>{selection.side}</em>
@@ -6762,7 +6764,7 @@ function YourUpdatesSection({ feedId, isLoggedOut = false, onSignIn, ...destinat
     return <section className="yourUpdates yourUpdates--mvp" aria-labelledby="your-updates-title" data-feed={feedId}>
       <SectionHeader title="Latest updates" headingId="your-updates-title" />
       <div className={`yourUpdatesTicker yourUpdatesTicker--count-${eligibleMarkets.length}`}>
-        {eligibleMarkets.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} onOpen={yourUpdateDestination(scenario, destinations)} />)}
+        {eligibleMarkets.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} cardCount={eligibleMarkets.length} onOpen={yourUpdateDestination(scenario, destinations)} />)}
       </div>
     </section>;
   }
@@ -17640,7 +17642,7 @@ function PhaseYourUpdatesMvpTickerSpecimen({ count = 1 }: { count?: 1 | 2 }) {
     .filter((scenario): scenario is YourUpdateScenario => Boolean(scenario));
   return <div className="phaseActualComponent phaseActualComponent--pickup-card phaseActualComponent--updates-card">
     <div className={`yourUpdatesTicker yourUpdatesTicker--count-${scenarios.length}`}>
-      {scenarios.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} onOpen={() => {}} />)}
+      {scenarios.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} cardCount={scenarios.length} onOpen={() => {}} />)}
     </div>
   </div>;
 }
@@ -17651,7 +17653,7 @@ function PhaseYourUpdatesMvpContractSpecimen() {
     <div className="yourUpdatesContract__grid">
       <section><strong>Eligibility</strong><ul><li>Owned market is live or starting soon</li><li>Sports, Mentions, or Culture only</li><li>Signed-in experience only</li><li>No contests, Crypto, or discovery content</li></ul></section>
       <section><strong>Presentation</strong><ul><li>One full-width ticker by default</li><li>Hard maximum of two different markets</li><li>Two-card order: Live left, Starting soon right</li><li>Rounded artwork uses the shared radius token</li></ul></section>
-      <section><strong>Ticker and action</strong><ul><li>“Your selections:” prefixes Selection • Yes/No</li><li>Correct selections use the existing hit icon</li><li>No odds, deltas, points, or timestamps</li><li>Feather both ticker edges; honor reduced motion</li></ul></section>
+      <section><strong>Ticker and action</strong><ul><li>“Your selections:” prefixes Selection • Yes/No</li><li>Correct selections use the existing hit icon</li><li>No odds, deltas, points, or timestamps</li><li>Desktop is static when one card has one selection; all other eligible states retain the ticker</li><li>Feather animated ticker edges; honor reduced motion</li></ul></section>
       <section><strong>Lifecycle and responsive</strong><ul><li>Red animated dot only for Live</li><li>Starting soon adds its countdown after selections</li><li>Single desktop CTA aligns right</li><li>Mobile cards hug content; CTA sits bottom-right</li></ul></section>
       <section><strong>Behavior</strong><ul><li>Single, Combo, Starting soon, Two, and Hidden are explicit demo states</li><li>Card opens the matching owned market</li><li>Phase 0 directional-link treatment is reused</li><li>Section is omitted when ineligible</li></ul></section>
     </div>

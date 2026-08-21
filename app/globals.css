@@ -9842,6 +9842,9 @@ h1, h2, h3, p { margin: 0; }
 .yourUpdateTickerCard__footer { min-width: 0; margin-top: var(--space-8); display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: var(--space-24); }
 .yourUpdateTickerCard__delta { min-width: 0; overflow: hidden; font-variant-numeric: tabular-nums; white-space: nowrap; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 70%, transparent 96%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 70%, transparent 96%); }
 .yourUpdateTickerCard__ticker { width: max-content; display: flex; animation: your-update-ticker-scroll 14s linear infinite; }
+.yourUpdateTickerCard--single-selection .yourUpdateTickerCard__ticker { animation: none; }
+.yourUpdateTickerCard--single-selection .yourUpdateTickerCard__delta { -webkit-mask-image: none; mask-image: none; }
+.yourUpdateTickerCard--single-selection .yourUpdateTickerCard__tickerSet:nth-child(n + 2) { display: none; }
 .yourUpdateTickerCard__tickerSet { min-height: 28px; display: inline-flex; align-items: center; gap: var(--space-16); padding-right: var(--space-48); }
 .yourUpdateTickerCard__selectionLabel { color: var(--color-text-secondary); font-size: 14px; font-weight: 500; line-height: 20px; }
 .yourUpdateTickerCard__selection { display: inline-flex; align-items: center; gap: var(--space-4); padding-right: var(--space-16); }
@@ -9869,6 +9872,9 @@ h1, h2, h3, p { margin: 0; }
   .yourUpdateTickerCard__tickerSet { padding-right: var(--space-32); }
   .yourUpdateTickerCard__action { align-self: center; }
   .yourUpdateTickerCard__delta { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 62%, transparent 94%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 62%, transparent 94%); }
+  .yourUpdateTickerCard--single-selection .yourUpdateTickerCard__ticker { animation: your-update-ticker-scroll 14s linear infinite; }
+  .yourUpdateTickerCard--single-selection .yourUpdateTickerCard__delta { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 62%, transparent 94%); mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 62%, transparent 94%); }
+  .yourUpdateTickerCard--single-selection .yourUpdateTickerCard__tickerSet:nth-child(n + 2) { display: inline-flex; }
 }
 .yourUpdates__grid {
   display: grid;
