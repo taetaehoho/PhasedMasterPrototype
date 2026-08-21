@@ -12510,7 +12510,7 @@ h1, h2, h3, p { margin: 0; }
   }
   .recentWins .winnersGrid > * { scroll-snap-align: start; }
   .portfolioViewer { min-height: calc(100vh - var(--nav-height-mobile)); }
-  .portfolioViewer__barInner { min-width: 0; max-width: 100%; padding: 16px var(--page-gutter); align-items: flex-start; flex-wrap: wrap; gap: 12px; overflow: hidden; }
+  .portfolioViewer__barInner { min-width: 0; max-width: 100%; padding: 16px var(--page-gutter) 4px; align-items: flex-start; flex-wrap: wrap; gap: 12px; overflow: hidden; }
   /* Once the portfolio's sticky entry controls take over, retain identity but
      collapse the redundant social-action row. It is restored as the viewer
      scrolls back to the profile header. */
