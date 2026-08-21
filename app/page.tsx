@@ -16689,14 +16689,18 @@ const SLIP_ELIGIBILITY_STATES: Record<SlipEligibilityState, SlipEligibilityPrese
   bonus: { title: "Bonus credits not eligible", body: "Use your cash balance to submit this entry.", actionLabel: "Use cash balance", tone: "warning", stake: 10, lockBonus: true },
 };
 
+const SLIP_ELIGIBILITY_OPTIONS = (Object.keys(SLIP_ELIGIBILITY_STATES) as SlipEligibilityState[]).map((key) => ({ key, label: key === "first-deposit" ? "first deposit" : key }));
+
 function SlipEligibilitySpecimen({ game }: { game: Game }) {
-  const [state, setState] = useState<SlipEligibilityState>("insufficient");
-  const [reviewStake, setReviewStake] = useState(SLIP_ELIGIBILITY_STATES.insufficient.stake);
+  const [eligibility, setEligibility] = useSpecimenUrlState("eligibilityState", SLIP_ELIGIBILITY_OPTIONS);
+  const state = eligibility.key as SlipEligibilityState;
+  const [reviewStake, setReviewStake] = useState(() => SLIP_ELIGIBILITY_STATES[state].stake);
   const gate = SLIP_ELIGIBILITY_STATES[state];
   const chooseState = (next: SlipEligibilityState) => {
-    setState(next);
+    setEligibility(SLIP_ELIGIBILITY_OPTIONS.find((item) => item.key === next) ?? SLIP_ELIGIBILITY_OPTIONS[0]);
     setReviewStake(SLIP_ELIGIBILITY_STATES[next].stake);
   };
+  useEffect(() => setReviewStake(gate.stake), [gate.stake]);
   const interruption = {
     tone: gate.tone,
     title: gate.title,
@@ -16711,7 +16715,7 @@ function SlipEligibilitySpecimen({ game }: { game: Game }) {
     },
   };
   return <div className="slipEligibilitySpecimen">
-    <div className="phaseStateTabs" role="tablist" aria-label="Balance, amount, and bonus state">{(Object.keys(SLIP_ELIGIBILITY_STATES) as SlipEligibilityState[]).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item === "first-deposit" ? "first deposit" : item}</button>)}</div>
+    <div className="phaseStateTabs" role="tablist" aria-label="Balance, amount, and bonus state">{SLIP_ELIGIBILITY_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={state === item.key} onClick={() => chooseState(item.key as SlipEligibilityState)}>{item.label}{item.key === "first-deposit" && <span className="scenarioNewBadge">New Aug 21</span>}</button>)}</div>
     <SportsSlipVariantsSpecimen game={game} reviewState="normal" reviewPicks="3" reviewStake={reviewStake} interruption={interruption} focused />
   </div>;
 }

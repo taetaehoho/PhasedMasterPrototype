@@ -4728,7 +4728,8 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   const eligibilityStates = sliceBetween(page, "const SLIP_ELIGIBILITY_STATES", "function SlipEligibilitySpecimen");
   for (const state of ["insufficient", "minimum", "maximum", "bonus"]) assert.match(eligibilityStates, new RegExp(`\\b${state}:`));
   assert.match(eligibilityStates, /"first-deposit": \{ title: "Not enough balance"[\s\S]*?actionLabel: "Get a deposit match"/, "First-deposit customers should receive the offer-led funding action");
-  assert.match(page, /item === "first-deposit" \? "first deposit" : item/, "The new eligibility variant should have a readable review label");
+  assert.match(page, /useSpecimenUrlState\("eligibilityState", SLIP_ELIGIBILITY_OPTIONS\)/, "The first-deposit eligibility variant should support a direct review URL");
+  assert.match(page, /item\.key === "first-deposit" && <span className="scenarioNewBadge">New Aug 21<\/span>/, "The new eligibility variant should carry its dated New marker");
   assert.doesNotMatch(eligibilityStates, /location|kyc|responsible-play/i);
   assert.doesNotMatch(page, /slipEligibilityCard/);
   assert.doesNotMatch(page, /SlipAccessibilityMatrix|slip-accessibility/);
