@@ -2721,7 +2721,7 @@ test("portfolio visitor profiles and Phase 13 share the same follow control", as
   assert.match(catchUpSummary, /2 new notifications|\{count\} new notifications/);
   assert.match(catchUpSummary, /See what you missed while you were away\.[\s\S]*?View notifications[\s\S]*?Dismiss notification summary/, "The landing catch-up summary should provide a clear destination and dismissal");
   assert.match(css, /\.notificationCatchUp__icon \{[^}]*background-color: var\(--color-action-primary-bg\);/, "The notification summary icon should use the established primary teal surface");
-  assert.match(css, /\.notificationCatchUp__body button \{[^}]*background: transparent;[^}]*color: var\(--color-text-primary\);/, "The notification destination should render in primary text, not accent green or a browser-default button");
+  assert.match(css, /\.notificationCatchUp__body button \{[^}]*background: transparent;[^}]*color: var\(--color-text-primary\);[^}]*font-weight: 500;/, "The notification destination should render in medium-weight primary text, not accent green or a browser-default button");
   assert.match(css, /\.notificationCatchUp__close \{[^}]*width: 32px;[^}]*height: 32px;[^}]*background: transparent;/, "The notification close control should use the compact transparent icon-button treatment");
   assert.match(catchUpSummary, /setTimeout\(\(\) => dismiss\(\(\) => onCloseRef\.current\(\)\), 6000\)/, "The notification summary should auto-dismiss after six seconds through its dismiss animation");
   assert.match(catchUpSummary, /onMouseEnter=\{\(\) => setAutoDismissPaused\(true\)\}[\s\S]*?onFocus=\{\(\) => setAutoDismissPaused\(true\)\}/, "The notification summary should pause auto-dismiss during pointer or keyboard interaction");
