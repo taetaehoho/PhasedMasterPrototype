@@ -8585,22 +8585,30 @@ function FollowerNotification({ profile, onOpen }: { profile: Person; onOpen: (p
 
 function NotificationCatchUpSummary({ count, onClose, onView }: { count: number; onClose: () => void; onView: () => void }) {
   const [autoDismissPaused, setAutoDismissPaused] = useState(false);
+  const [isDismissing, setIsDismissing] = useState(false);
   const onCloseRef = useRef(onClose);
+  const dismissTimerRef = useRef<number | undefined>(undefined);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  useEffect(() => () => window.clearTimeout(dismissTimerRef.current), []);
+  const dismiss = useCallback((action: () => void) => {
+    if (isDismissing) return;
+    setIsDismissing(true);
+    dismissTimerRef.current = window.setTimeout(action, 180);
+  }, [isDismissing]);
   useEffect(() => {
-    if (autoDismissPaused) return;
-    const timer = window.setTimeout(() => onCloseRef.current(), 6000);
+    if (autoDismissPaused || isDismissing) return;
+    const timer = window.setTimeout(() => dismiss(() => onCloseRef.current()), 6000);
     return () => window.clearTimeout(timer);
-  }, [autoDismissPaused]);
+  }, [autoDismissPaused, dismiss, isDismissing]);
   return (
-    <section className="notificationCatchUp" role="region" aria-live="polite" aria-labelledby="notification-catch-up-title" onMouseEnter={() => setAutoDismissPaused(true)} onMouseLeave={() => setAutoDismissPaused(false)} onFocus={() => setAutoDismissPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setAutoDismissPaused(false); }}>
+    <section className={`notificationCatchUp${isDismissing ? " notificationCatchUp--dismissing" : ""}`} role="region" aria-live="polite" aria-labelledby="notification-catch-up-title" onMouseEnter={() => setAutoDismissPaused(true)} onMouseLeave={() => setAutoDismissPaused(false)} onFocus={() => setAutoDismissPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setAutoDismissPaused(false); }}>
       <span className="notificationCatchUp__icon" aria-hidden="true" />
       <span className="notificationCatchUp__body">
         <strong id="notification-catch-up-title">{count} new notifications</strong>
         <span>See what you missed while you were away.</span>
-        <button type="button" onClick={onView}>View notifications <LibraryIcon name="ArrowRight" /></button>
+        <button type="button" onClick={() => dismiss(onView)}>View notifications <LibraryIcon name="ArrowRight" /></button>
       </span>
-      <button type="button" className="notificationCatchUp__close" aria-label="Dismiss notification summary" onClick={onClose}><LibraryIcon name="X" /></button>
+      <button type="button" className="notificationCatchUp__close" aria-label="Dismiss notification summary" onClick={() => dismiss(onClose)}><LibraryIcon name="X" /></button>
     </section>
   );
 }
