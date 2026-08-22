@@ -308,7 +308,7 @@ broadcasts move to Phase 4.
 ### Market context — Phase 14
 
 - Eligible market-detail pages render **What people are saying** directly after the outcome list from Phase 14 onward.
-- Two market-specific source cards—**Case for Yes** and **Case for No**—are the default. The cards use Longshot’s dark design-system tokens and recognizable X-post anatomy without loading a live embed.
+- Two opposing market-specific source cards are the default. Stance remains accessible metadata, but no colored stance header or card outline is rendered. The cards use Longshot’s dark design-system tokens and recognizable X-post anatomy without loading a live embed.
 - Multi-outcome markets map each take to the exact outcome rows it informs. The Ox Alpha component fixture is the required review case.
 - A single post is allowed only as the explicitly labelled **Current evidence** fallback. No posts suppresses the complete section.
 - Desktop, 768px, and 390px preserve source attribution, Yes-then-No order, readable wrapping, 44px source-link targets, and visible keyboard focus. See [Market context scenarios](./market-context.md).

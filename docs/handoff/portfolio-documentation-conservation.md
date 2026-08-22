@@ -10,7 +10,7 @@ Run this case-insensitive repository-root inventory whenever Portfolio documenta
 rg -l -i '\bportfolio\b' --glob '*.md' --glob '!node_modules/**' . | sort
 ```
 
-Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 34 files enumerated below; no returned source is intentionally omitted.
+Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 39 files enumerated below; no returned source is intentionally omitted.
 
 ## Canonical ownership
 
@@ -72,6 +72,7 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/visual-regression-matrix.md` | Normative | Required six-family focused, default Desktop + mobile, additive-state, financial-visibility, and card/detail visual-verification scope. It defines what must be captured; it is not evidence that capture occurred. | Canonical verification plan; protected by the documentation baseline |
 | `docs/handoff/your-updates-scenarios.md` | Supporting | Boundary between the personalized digest and Portfolio plus Streaks destinations; no Portfolio scenario inventory is owned here. | Conserved |
 | `docs/qa/longshot-qa-tickets.md` | Evidence | Dated visual QA findings that mention Portfolio alongside other product surfaces; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; findings may drive fixes but do not form a second product contract |
+| `docs/qa/nfl-qa-tickets-2026-08-22.md` | Evidence | Dated NFL visual QA findings that mention Portfolio regressions; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; findings may drive fixes but do not form a second product contract |
 | `public/portfolio/assets/figma/MANIFEST.md` | Asset provenance | Portfolio/Streaks asset origins and reuse rules; behavioral ownership remains in the master contract. | Conserved |
 
 ## Conservation and conflict rules

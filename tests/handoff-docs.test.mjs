@@ -223,8 +223,8 @@ test("all handoff links resolve to files that exist", () => {
 });
 
 test("Market context handoff requires two design-system X cards and a truthful fallback", () => {
-  assert.match(docs.marketContext, /Case for Yes/);
-  assert.match(docs.marketContext, /Case for No/);
+  assert.match(docs.marketContext, /no colored \*\*Case for Yes\/No\*\* header/);
+  assert.match(docs.marketContext, /without card outlines/);
   assert.match(docs.marketContext, /Longshot renders the post anatomy itself/);
   assert.match(docs.marketContext, /live X embeds.*not used/i);
   assert.match(docs.marketContext, /exact outcome IDs/);

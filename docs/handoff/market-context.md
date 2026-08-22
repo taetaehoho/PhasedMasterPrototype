@@ -1,6 +1,6 @@
 # Market context scenario contract
 
-Phase 14 adds market-specific context as a follow-up to the Phase 13 activity feed, immediately after the outcome list on eligible market-detail pages. The default is two opposing X posts: **Case for Yes** and **Case for No**. Longshot renders the post anatomy itself so the cards use the product’s dark surfaces, borders, typography, spacing, radii, focus treatment, and responsive rules; live X embeds and their white iframe chrome are not used.
+Phase 14 adds market-specific context as a follow-up to the Phase 13 activity feed, immediately after the outcome list on eligible market-detail pages. The default is two opposing X posts in a deterministic authored order. Longshot renders the post anatomy itself so the cards use the product’s dark surfaces, typography, spacing, radii, focus treatment, and responsive rules without card outlines; live X embeds and their white iframe chrome are not used.
 
 ## Content contract
 
@@ -20,7 +20,7 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 - A supporting line says **Selected public commentary; not comprehensive** and records the latest review date. The one-source state replaces the disclosure with **Current evidence** while retaining the review date.
 - Desktop and tablet use two equal-width columns while at least 721px is available. Phone stacks the cards in the market’s deterministic authored order. The order never changes by viewer or prediction selection. Cards keep their natural height so a text-only post does not grow an artificial blank media area beside a post with media.
 - Each card retains recognizable tweet anatomy: avatar, display name, handle, date, post text, X mark, and **View on X ↗**.
-- **Case for Yes** and **Case for No** are Longshot editorial labels outside the quoted post content.
+- Opposing stance remains structured metadata and accessible context, but no colored **Case for Yes/No** header is rendered above either card.
 - Outcome chips appear only when needed to disambiguate a multi-outcome market; binary cards omit them even though their takes retain source-data outcome IDs.
 - Optional media stays inside the dark Longshot card. Images crop to a consistent 16:9 frame; video posters use a restrained play affordance and duration badge; supplied video files use native controls, `preload="metadata"`, and a default caption track rather than autoplay. A failed image or avatar falls back without leaving a broken or empty media frame.
 - Text-only, image, and video cards use the same content order and source-link treatment. Missing media never leaves a placeholder or reserved blank space.

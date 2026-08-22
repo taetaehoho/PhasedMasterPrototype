@@ -198,7 +198,7 @@ from the lobby.
 ### Phase 14 — Market context
 
 - Add **What people are saying** directly after the outcome list on eligible market-detail pages.
-- Render two opposing, market-specific X posts by default: **Case for Yes** and **Case for No**.
+- Render two opposing, market-specific X posts by default, without visible colored stance headers or card outlines.
 - Use Longshot’s dark surfaces, tokens, typography, spacing, radii, and focus treatment; do not load live X embeds or white third-party iframe chrome.
 - Map takes to exact outcome IDs on independently resolving or multi-outcome markets, including the Ox Alpha review fixture.
 - Permit a one-post **Current evidence** fallback only when no credible opposing source is available or launch timing requires it; zero sources suppress the section.

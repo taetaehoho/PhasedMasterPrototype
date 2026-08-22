@@ -10797,7 +10797,6 @@ function MarketContextTweet({ take, market }: { take: MarketContextTake; market:
   const stanceLabel = take.stance === "yes" ? "Case for Yes" : "Case for No";
   return (
     <div className={`marketContextTake marketContextTake--${take.stance}`}>
-      <span className="marketContextTake__stance">{stanceLabel}</span>
       <article className="marketContextTweet" aria-label={`${stanceLabel} from ${take.author} on X`}>
         <header className="marketContextTweet__head">
           <MarketContextAvatar take={take} />
@@ -18705,7 +18704,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The current Phase 11 eligibility, Home placement, selection ticker, lifecycle, responsive, destination, motion, and hidden-state contract.")}
     {actualCard("Hidden state", <PhaseYourUpdatesMvpHiddenSpecimen />, "The section renders no placeholder when there is no eligible live or starting-soon market or the person is signed out.")}
   </> : phase === 14 ? <>
-    {actualCard("Binary market context", <PhaseMarketContextSpecimen variant="binary" />, "Two market-specific X posts present a Case for Yes and a Case for No in Longshot’s dark card system, with optional image/video media, direct source links, and no third-party embed chrome.")}
+    {actualCard("Binary market context", <PhaseMarketContextSpecimen variant="binary" />, "Two opposing market-specific X posts appear in Longshot’s dark card system without colored stance headers or card outlines, with optional image/video media, direct source links, and no third-party embed chrome.")}
     {actualCard("Multi-outcome market context", <PhaseMarketContextSpecimen variant="multi" />, "The Ox Alpha fixture maps each opposing take to the exact outcome rows it informs and includes the native video-preview treatment.")}
     {actualCard("One-source fallback", <PhaseMarketContextSpecimen variant="fallback" />, "The exception-only fallback keeps one sourced post and labels the section Current evidence instead of implying that both sides were found.")}
   </> : phase === 16 ? <>

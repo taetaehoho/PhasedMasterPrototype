@@ -235,7 +235,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 **Change type:** net-new source-linked market-detail context at Phase 14, following the Phase 13 activity feed.
 
 - Insert **What people are saying** after the outcome list on eligible market-detail pages.
-- Render two market-specific X posts by default, one labelled **Case for Yes** and one **Case for No**. Longshot owns the dark card presentation; live X embeds, external scripts, and white iframe surfaces are unsupported.
+- Render two opposing market-specific X posts by default. Keep stance as structured and accessible metadata, but do not render colored stance headers or card outlines. Longshot owns the dark card presentation; live X embeds, external scripts, and white iframe surfaces are unsupported.
 - Preserve the exact author display name, handle, date, faithful source text, verified X profile artwork when available, review date, source-health state, and a direct individual-post **View on X ↗** destination. Editorial summaries must sit outside tweet anatomy and identify Longshot as the author.
 - Map context to exact outcome IDs for independently resolving and multi-outcome markets. Do not imply a take applies to every row when it does not.
 - Allow one post only as an exception state labelled **Current evidence** with an authored fallback reason. Suppress the section when no sourced post exists or source validation fails.

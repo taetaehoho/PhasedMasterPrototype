@@ -777,8 +777,7 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   const renderer = sliceBetween(page, "const DIRECT_X_POST_URL", "function RelatedMarketRow");
   const phaseFourteen = sliceBetween(page, ': phase === 14 ? <>', ': phase === 16 ? <>');
 
-  assert.match(renderer, /Case for Yes/);
-  assert.match(renderer, /Case for No/);
+  assert.doesNotMatch(renderer, /marketContextTake__stance/);
   assert.match(renderer, /View on X/);
   assert.match(renderer, /outcomeIds/);
   assert.match(renderer, /take\.media\.type === "image"/);
@@ -813,7 +812,8 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(css, /\.marketContextGrid \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.marketContextGrid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.marketContextTake \{[^}]*display: flex;[^}]*flex-direction: column;/);
-  assert.match(css, /\.marketContextTweet \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;/);
+  assert.match(css, /\.marketContextTweet \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*border: 0;/);
+  assert.doesNotMatch(css, /\.marketContextTake__stance/);
   assert.doesNotMatch(css, /\.marketContextTweet \{[^}]*min-height: 100%/);
   assert.match(css, /\.marketContextTweet__media \{[^}]*aspect-ratio: 16 \/ 9;/);
   assert.match(css, /\.marketContextTweet__play/);
