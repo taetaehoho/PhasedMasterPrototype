@@ -58,7 +58,7 @@ test("workspace consolidation preserves the exact executable support-state inven
 
   assert.deepEqual(funding, FUNDING_FIXTURES, "all sixteen wallet states must survive workspace consolidation unchanged");
   assert.deepEqual(recovery, ["stale", "disconnected", "reconnecting", "session-expired", "unknown-submit"]);
-  assert.deepEqual(eligibility, ["insufficient", "minimum", "maximum", "bonus"]);
+  assert.deepEqual(eligibility, ["insufficient", "first-deposit", "minimum", "maximum", "bonus"]);
 });
 
 test("every documented fixture has a named implementation adapter", async () => {

@@ -11,14 +11,14 @@
 - Space that early flat desktop row with `clamp(20px, 1.8vw, 32px)`. Position the market-group hairlines at half of the same fluid gap so they remain centred from the 1100px compact-navigation boundary through wide desktop.
 - Keep Home absent before Phase 5. Keep Mentions absent before Phase 3 and whenever zero Mention markets are open; keep Culture absent before Phase 4 and whenever zero Culture markets are open. The same open-inventory gate applies to desktop navigation, the mobile drawer, inline market categories, footer links, and direct opening attempts. If inventory reaches zero while its lobby is active, return to the next valid market destination. At Phase 5, introduce Home and make it the default route.
 - From Phase 5, Home is the first mobile-drawer destination and the mobile wordmark also returns to Home. Before Phase 5, the drawer omits Home and the wordmark stays a plain label because Home does not exist.
-- At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy. Enclose Markets and its categories with leading/trailing hairlines. Keep launched league links first, then order the expanded desktop category destinations as **Culture, Crypto, Mentions**; the footer Markets column mirrors that order after its optional **All markets** and Sports/NFL links. When Search arrives in Phase 14, shrink the Search field before allowing the desktop header to wrap. The footer's **All markets** link launches with this combined lobby and remains absent through Phase 5; the available Culture, Crypto, and Mentions category links continue to route directly before then.
-- Hide Search completely until Phase 14.
+- At Phase 6, replace the early flat market labels with the Markets parent and inline market-category hierarchy. Enclose Markets and its categories with leading/trailing hairlines. Keep launched league links first, then order the expanded desktop category destinations as **Culture, Crypto, Mentions**; the footer Markets column mirrors that order after its optional **All markets** and Sports/NFL links. When Search arrives in Phase 15, shrink the Search field before allowing the desktop header to wrap. The footer's **All markets** link launches with this combined lobby and remains absent through Phase 5; the available Culture, Crypto, and Mentions category links continue to route directly before then.
+- Hide Search completely until Phase 15.
 - When Search is absent, keep Deposit Match and the avatar right-justified as one action group.
 - Keep Refer & Earn out of the top navigation; retain it in the account panel and footer.
 - Keep Docs in the footer, not the top navigation.
-- Keep Vault out of the top navigation. From Phase 11 onward, order Markets before Contests in the desktop navigation and mobile drawer. Do not render global Search before Phase 14.
+- Keep Vault out of the top navigation. From Phase 11 onward, order Markets before Contests in the desktop navigation and mobile drawer. Do not render global Search before Phase 15.
 - Anchor the search area to the right when it exists and prevent collisions at responsive widths.
-- Enabled navigation destinations and footer links must not lead to unavailable routes. Leaderboard is a working destination in the shared desktop navigation, mobile drawer, Home leaderboard module, and Recent Winners link. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture can appear from Phase 4 only while at least one Culture market is open; and NFL arrives at Phase 6 (widening to Sports at Phase 17, when NHL creates the second supported league). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
+- Enabled navigation destinations and footer links must not lead to unavailable routes. Leaderboard is a working destination in the shared desktop navigation, mobile drawer, Home leaderboard module, and Recent Winners link. Footer topic links remain capability- and inventory-gated: Crypto is baseline; Mentions can appear from Phase 3 only while at least one Mention market is open; Novel/Culture can appear from Phase 4 only while at least one Culture market is open; and NFL arrives at Phase 6 (widening to Sports at Phase 18, when NHL creates the second supported league). `Mentions` is the customer-facing label when available even though Phase 3 ships only earnings calls.
 - Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and drops `:00` on whole hours: `7pm`, `7:20pm`, and `11:59pm`. Time-window ranges use one suffix and the same compact endpoints, for example `10–10:05am`. Date/time metadata generally uses ` • ` (`Mar 8 • 7pm`), while Portfolio cards and details use a comma between the date and time (`Mar 8, 7pm`) and reserve bullets for state or other metadata. A required timezone follows the time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
 
 ## Contest lobby
@@ -134,7 +134,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 ## Sports event pages
 
-**Change type:** net-new event experience, staged NFL (Phase 6) → NHL (Phase 17) → NBA (Phase 18).
+**Change type:** net-new event experience, staged NFL (Phase 6) → NHL (Phase 18) → NBA (Phase 19).
 
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
@@ -225,10 +225,24 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - In the Mention slip, a selected outcome reads as `Term • Yes/No` on one line. **Add more selections** is a one-pick nudge only: hide it as soon as the slip has multiple picks, and also when every outcome on the current page is already selected. Omit the selection-list hairline when there is only one pick.
 - Multi-outcome Culture markets are independently resolving selections, not a single-choice poll. The film fixture says **Select Yes or No for any film. You can make multiple picks.**, and each selected outcome retains its own Yes/No side through the slip, submitted entry, Portfolio, and settlement. On desktop, a populated slip for a one-contract market omits the redundant **1 pick** header; mobile slips and markets that can carry multiple selections retain their count header.
 - Culture detail includes a review-only **Selection artwork** switch. **With images** adds artwork only when each outcome has its own bespoke image, such as the distinct supplied posters for film outcomes; **Without images** preserves the text-only baseline. Event-level identity art belongs in discovery and the detail header and must not repeat beside every outcome, so the Moderna market and other outcomes without distinct images stay text-only in either state. Eligible outcome artwork is decorative, uses a 1:1 `object-fit: cover` crop, scales from 56×56px on desktop to 44×44px on mobile, and does not alter the shared selector or settlement contract.
-- Culture collection cards reuse the universal `OutcomeSelectorButton` behavior instead of introducing a phase-specific selector. Card titles hand off to their subtitles with a compact 8px gap. Every collection selector is exactly 44px tall, with a compact 14px outcome label in the card context. The top-right category/topic chip stays hidden through Phase 13 and appears only from Search foundation in Phase 14, when the taxonomy becomes a discovery aid; it remains omitted from a one-card Culture lobby, where the collection context already names the sole category. When present, topic chips align to the top edge of the event identity in multi-card grids. Within each two-column desktop or tablet grid row, an intentionally undated card reserves the same visual copy space as a dated peer so their outcome rows align without introducing empty or invented timing content. When a binary and multi-outcome card share a row, the binary Yes/No pair bottom-aligns with the multi card's final outcome row. Single-column phone layouts retain their natural flow and both Mention and Culture lobby cards hug their visible content rather than preserving a desktop row-height floor. The card body opens detail without a prefill; binary Yes/No controls open detail with exactly that side selected; and each visible multi-outcome row is a direct Yes quick pick for its named contract. `+N more` is plain supporting text without its own pill or button; its area falls through to the card-open target. The open target and outcome buttons remain siblings—never nested buttons.
+- Culture collection cards reuse the universal `OutcomeSelectorButton` behavior instead of introducing a phase-specific selector. Card titles hand off to their subtitles with a compact 8px gap. Every collection selector is exactly 44px tall, with a compact 14px outcome label in the card context. The top-right category/topic chip stays hidden through Phase 14 and appears only from Search foundation in Phase 15, when the taxonomy becomes a discovery aid; it remains omitted from a one-card Culture lobby, where the collection context already names the sole category. When present, topic chips align to the top edge of the event identity in multi-card grids. Within each two-column desktop or tablet grid row, an intentionally undated card reserves the same visual copy space as a dated peer so their outcome rows align without introducing empty or invented timing content. When a binary and multi-outcome card share a row, the binary Yes/No pair bottom-aligns with the multi card's final outcome row. Single-column phone layouts retain their natural flow and both Mention and Culture lobby cards hug their visible content rather than preserving a desktop row-height floor. The card body opens detail without a prefill; binary Yes/No controls open detail with exactly that side selected; and each visible multi-outcome row is a direct Yes quick pick for its named contract. `+N more` is plain supporting text without its own pill or button; its area falls through to the card-open target. The open target and outcome buttons remain siblings—never nested buttons.
 - Novel/Culture and other non-Mention market event pages carry event-specific chat beneath the desktop slip, seeded from the market's probability, context, declared resolution source, and deadline only when one exists. The sticky desktop rail preserves the natural height of the slip, entries, and chat panels and scrolls the rail when the viewport is short; panels never shrink their shells while their contents spill into or collide with the next section. On mobile the slip stays in its sheet while **Chat** moves into the shared event-section tabs beside Picks/Results, optional My entries, and Info. As in Mentions and sports, the Chat tab itself is the only visible section label: selecting it brings the sticky event-section rail to its resting position. The Chat surface fills the true remaining viewport, its safe-area-aware composer stays fixed to the bottom edge, and only the message feed scrolls above it. Mobile event/detail pages render neither the feedback hat nor the site footer. Reaction targets are not clipped, and the slip launcher does not overlap non-market tabs. The pinned navigation and section rail share one translucent backing layer; the child rows turn off their own fill, blur, and divider so the chrome reads as one surface without horizontal banding.
 - Phase 4 and every cumulative phase after it expose Open and Resolved states for Novel/Culture markets. An open event does not carry a redundant lifecycle chip: selectable outcomes and the active slip already make its availability clear, including when no timing line exists. On mobile, the outcome list is flat on the page with no enclosing card, rounded shell, or horizontal row inset; dividers remain, and each outcome keeps its 44px Yes/No controls on the same line at right while omitting the standalone probability percentage, matching the compact Mention decision-row contract without inheriting Mention semantics. A successful Culture submission persists as a real event entry: the receipt does not replace it, and reopening or remaining on the detail shows the same selection set in **My entries** beside event chat. Resolved follows the earnings-call lifecycle contract only at the shell level: the header becomes factual resolved metadata when available, prospective context leaves the page, and the settled probability chart remains as historical evidence, matching sports results with a static endpoint. Desktop uses the single heading **Final result** with no explanatory subtitle. Across open and resolved mobile Mention/Culture events, the selected **Mentions**, **Picks**, or **Results** tab already names the region, so its content begins directly with the outcome rows without repeating the visible heading/helper block; that copy remains available as the section's accessible description. Outcome rows report plain trailing `Resolved Yes` / `Resolved No` facts rather than chips, the active slip and mobile slip launcher disappear, and event chat plus the submitted entry remain with final settlement context. `Mentioned` / `Not mentioned` remains exclusive to Mention markets; `Won` / `Lost` remains entry-level settlement language.
 - The customer-facing category name is **Culture** everywhere: desktop and responsive Markets navigation, collection heading, event breadcrumb, footer, and accessibility labels. The collection subheader is **Markets on what’s new, noteworthy, and making headlines.** The internal `more` route key and `More` fixture category remain implementation details and never appear as navigation copy.
+
+## Market context
+
+**Change type:** net-new source-linked market-detail context at Phase 14, following the Phase 13 activity feed.
+
+- Insert **What people are saying** after the outcome list on eligible market-detail pages.
+- Render two market-specific X posts by default, one labelled **Case for Yes** and one **Case for No**. Longshot owns the dark card presentation; live X embeds, external scripts, and white iframe surfaces are unsupported.
+- Preserve the exact author display name, handle, date, faithful source text, verified X profile artwork when available, review date, source-health state, and a direct individual-post **View on X ↗** destination. Editorial summaries must sit outside tweet anatomy and identify Longshot as the author.
+- Map context to exact outcome IDs for independently resolving and multi-outcome markets. Do not imply a take applies to every row when it does not.
+- Allow one post only as an exception state labelled **Current evidence** with an authored fallback reason. Suppress the section when no sourced post exists or source validation fails.
+- Reject generic/profile X URLs, duplicate posts, same-side pairs, unknown outcome IDs, missing review metadata, and inline video without captions. An unavailable source is removed before balance is evaluated.
+- State **Selected public commentary; not comprehensive**, show the latest review date, and use deterministic market-authored ordering that never changes by viewer or selection.
+- Phase 14 begins with the source-reviewed `more-ai-model-release` pilot. Additional markets become eligible only when their own reviewed source pair is supplied; synthetic Components fixtures do not count as production coverage.
+- Use the shared design-system tokens and responsive two-column-to-stack behavior defined in [Market context scenarios](./market-context.md).
 
 ## Search
 
@@ -241,19 +255,19 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 - Search-result subtitles use the shared readable 14px text role at every viewport.
 - Keep at most four recent searches, newest first. Reopening a result moves it to the front, history persists locally, and recent items do not repeat in suggestions.
 - Component review shows representative launched entities and lifecycle states through the shipping renderer. Exhaustive completeness belongs to the generated source-derived coverage audit, not duplicate carousel fixtures.
-- `PhaseSearchCoverageSpecimen phase={14}` accounts for every eligible Phase 14 candidate, alias, destination, exclusion, and unexplained gap.
+- `PhaseSearchCoverageSpecimen phase={15}` accounts for every eligible Phase 15 candidate, alias, destination, exclusion, and unexplained gap.
 - No-result recovery pairs the plain-language message with real suggested destinations.
 - Selecting a result opens the relevant league markets, a specific game or market detail, the specific contest and lifecycle tab, or a filtered market list for a topic such as Crypto.
 - Include public open/live content and useful resolved markets or settled contests. Historical results carry an explicit Resolved/Settled label, factual result copy, no actionable price/fee/countdown language, and a valid history destination.
 - Contracts, outcomes, thresholds, assets, organizations, and subjects are aliases of their canonical parent market. Alias matches may explain the matched outcome but do not become standalone result rows or preselect a side.
-- The Phase 14 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the resolved multi-outcome awards market opens `more-awards-winners` as a factual historical result. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
-- Do not show the bar before Phase 14.
+- The Phase 15 market inventory includes both Culture shapes: the binary Bieber market opens `more-bieber-baby`, and the resolved multi-outcome awards market opens `more-awards-winners` as a factual historical result. Unknown event timing stays omitted from the Bieber result; discovery surfaces add the factual context **He’s expecting a baby later this summer** while retaining the confirmed-birth resolution basis instead of inventing a date.
+- Do not show the bar before Phase 15.
 - Index only currently launched routes and content types.
 
 ### Advanced
 
 - Suggest complete queries while typing.
-- Keep predictive completion, player/team/profile results and aggregate queries in Phase 19; none appear in the Phase 14 component inventory.
+- Keep predictive completion, player/team/profile results and aggregate queries in Phase 20; none appear in the Phase 15 component inventory.
 - Pressing Enter on a recognized stat/outcome query opens an aggregated results view across all currently available events.
 - Support player and first-class team queries. Ambiguous city or abbreviation queries return every canonical team match rather than silently choosing the first.
 - Player results open a player-specific page showing all open props and thresholds, next matchup, team/position information, and current injury or availability status.
@@ -318,10 +332,10 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Home is absent from the Phase 1–4 flat desktop shell. Phase 5 introduces it as the first label together with its route, modules, and default-route behavior.
 - Core launch modules include Contests, Crypto, Mentions, Culture, upstream Deposit Match integration, and one tabbed leaderboard contest covering highest weekly PnL and highest winning-combo multiplier conditions. NFL and all sports-dependent modules remain absent at launch.
 - Recent Winners launches in Phase 7 and then reuses one shared implementation across Home and Markets.
-- Before Phase 13, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 18.
+- Before Phase 12, Home Recent Winners stays market-only and browse-only: no Follow controls or public-profile destinations. Filter winner fixtures to launched leagues, so NBA results begin at Phase 19.
 - Home launches after Mentions and Novel/Culture, so both fixture families are available from its Phase 5 launch.
 - NFL matchup and combo modules join Home in Phase 6. They reuse the same shared implementations introduced with NFL Markets; Home does not own a separate fork even though its approved design remains the visual source of truth. In particular, Home league previews assemble `CompactMatchupCard` directly rather than maintaining a Home-only matchup renderer or responsive anatomy.
-- Your updates launches as a live-market-only MVP in Phase 11. Following profiles and Community Picks launch in Phase 12, Search foundation in Phase 13, Trending markets in Phase 14, Culture/Mentions prediction activity in Phase 15, and Your updates expands in Phase 16.
+- Your updates launches as a live-market-only MVP in Phase 11. Following profiles and Community Picks launch in Phase 12, Culture/Mentions prediction activity in Phase 13, Market context in Phase 14, Search foundation in Phase 15, Trending markets in Phase 16, and Your updates expands in Phase 17.
 - Logged-out Home must not fabricate personal activity.
 
 ## Recent Winners
@@ -343,21 +357,21 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - The winner modal title is the concise result label; the nine-leg Sports fixture is **9 pick combo**, not `9-pick same-game combo`. Put **Multiplier** and **Payout** immediately below the title, before the winner identity, and do not repeat a stake/payout footer below the picks.
 - On desktop, the close action is a bare X on a transparent background in default and hover states. Keep its invisible target at least 44×44px and its accessible name **Close full entry**. The mobile bottom sheet omits the X and closes through the shared drag handle, scrim, or Escape.
 - Sports winner fixtures retain canonical `selectionIds`. The modal resolves those IDs and reuses the settled My Entries/Portfolio pick row so every leg shows team or matchup identity, full market, selected line, win mark, and recorded result. Dense combos scroll inside the modal without dropping legs. Mention and Crypto details preserve their phrase or timed-window selection copy.
-- Filter content to the leagues and taxonomies launched in the selected cumulative phase; Culture data is available from Phase 4 when its taxonomy launches, but its winner first appears with this Phase 7 module; NBA cannot appear before Phase 18.
-- Before Social launches in Phase 13, the module is browse-only and has no Follow control or public-profile destination.
+- Filter content to the leagues and taxonomies launched in the selected cumulative phase; Culture data is available from Phase 4 when its taxonomy launches, but its winner first appears with this Phase 7 module; NBA cannot appear before Phase 19.
+- Before Social launches in Phase 12, the module is browse-only and has no Follow control or public-profile destination.
 - Loading preserves the section footprint, empty removes the rail cleanly, and unavailable destination data suppresses the item rather than creating a dead link.
 - Desktop, 768px and 390px preserve card order, responsive three/two/one-column composition, touch targets, wrapping and destination semantics. In Components review, long non-overlay specimens expand the frame to their measured content height: all four market and five contest examples in Section preview and all nine Sports result rows in Winner detail remain reachable. Fixed-height staging remains reserved for true sheets and overlays.
 
 ## Popular players and hot streaks
 
-**Change type:** net-new shared player-prop discovery at Phase 17.
+**Change type:** net-new shared player-prop discovery at Phase 21.
 
 - Add **Popular players** to Home and Markets with the six highest-action open player lines across launched leagues.
 - Add **On a hot streak** as a companion rail using qualifying 4-of-last-5 player form. Keep ranking reason and copy distinct from Popular players.
 
 ## Trending markets
 
-**Change type:** net-new shared discovery section at Phase 12.
+**Change type:** net-new shared discovery section at Phase 16.
 
 - Rank one mixed-domain market source across Sports, Crypto, Mentions, and Culture.
 - Render the top three entries from that source on Home and the Markets lobby using one shared card module; preserve the complete ranked source for future rotation rather than forcing every domain into one snapshot.
@@ -388,10 +402,10 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 ## Your updates
 
-**Change type:** net-new personalized Home section split across Phase 11 MVP and Phase 12 fast follow.
+**Change type:** net-new personalized Home section split across Phase 11 MVP and Phase 17 fast follow.
 
 - **Phase 11 MVP:** show the section at the top of Home only when the signed-in user owns an eligible live Sports, Mentions, or Culture market. Hide the section entirely when no eligible market exists or the user is logged out. Do not substitute live contests, Crypto, discovery, or generic recommendations.
-- **Phase 12 fast follow:** add the broader ranked digest, including results, reminders, achievements, multi-entry summaries, dedupe, supersession, and return-state coverage described below.
+- **Phase 17 fast follow:** add the broader ranked digest, including results, reminders, achievements, multi-entry summaries, dedupe, supersession, and return-state coverage described below.
 
 - Summarize the highest-priority meaningful changes since the user's last visit. A candidate must be newly actionable, materially changed, newly resolved, newly earned, or a strong-intent reminder; static account summaries and ordinary discovery do not qualify.
 - Escalate only a certified result carrying the explicit `escalated` flag, reserved for an unseen elimination or settlement whose delay would mislead. Otherwise rank eligible stories by the registry's explicit `rankingFamily`: action due; live risk, boundary crossing, or material delta; result; achievement; strong-intent reminder. Within a family, explicit priority precedes numeric rank. Presentation variant is independent—a reminder may still use the Action evidence shell.
@@ -409,7 +423,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 
 ## Following profiles and Community Picks
 
-**Change type:** consolidated Social phase at Phase 13.
+**Change type:** consolidated Social phase at Phase 12.
 
 - Add public profiles, public activity, profile statistics, follow/unfollow state, and Community Picks together.
 - Give profiles with an explicitly linked X account one external-link action beside the display name. On mobile, stack the avatar above the display-name/X row and its handle/joined subtitle. The visible X tile is 32px inside a 44px target, it opens the canonical X profile in a new tab, and it is absent without an empty placeholder when no linked handle is provided. A Longshot handle alone never implies an X account.
@@ -443,7 +457,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Sports phases expose the current league's full supported game-state set and Entry states **No entry**, **Placed**, and **Multiple** so the event page's lifecycle can be reviewed without waiting on fixtures.
 - Culture event pages expose logged-in Entry states **No entry** and **Placed** in Demo Controls from Phase 4 onward. **Placed** seeds the shipping generic My entries card beneath the open slip or in the resolved event rail; a real submitted Culture entry takes precedence over the seeded fixture, and **No entry** clears either state.
 - Sports phases expose a Jersey numbers selector (Show / Hide). Hide is the default: the position and the stat identify the market, and the jersey is supplementary.
-- Phase 16 exposes example-search chips for representative player, ambiguous-team, aggregate-concept, profile, and contest queries. Activating a chip opens Search with that query and collapses Demo Controls so the results remain visible.
+- Phase 20 exposes example-search chips for representative player, ambiguous-team, aggregate-concept, profile, and contest queries. Activating a chip opens Search with that query and collapses Demo Controls so the results remain visible.
 - Keep demo controls above account-panel and modal scrims and fully operable at desktop and mobile widths.
 - Exclude demo controls from production navigation, analytics, and accessibility landmarks intended for customers.
 

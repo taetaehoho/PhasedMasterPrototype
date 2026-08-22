@@ -143,7 +143,7 @@ const NBA_DEMO_GAME_STATES: Array<{ id: SportsDemoGameState; label: string }> = 
 ];
 
 const sportsDemoStatesForLeague = (league: LeagueId) => league === "NHL" ? NHL_DEMO_GAME_STATES : league === "NBA" ? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;
-const sportsLeagueForPhase = (phase: number): LeagueId => phase === 17 ? "NHL" : phase === 18 ? "NBA" : "NFL";
+const sportsLeagueForPhase = (phase: number): LeagueId => phase === 18 ? "NHL" : phase === 19 ? "NBA" : "NFL";
 const NHL_LIVE_STATES: SportsDemoGameState[] = ["live", "nhl-power-play", "nhl-penalties", "nhl-two-man-advantage", "nhl-empty-net", "nhl-intermission", "nhl-overtime", "nhl-playoff-overtime", "nhl-shootout"];
 const NBA_LIVE_STATES: SportsDemoGameState[] = ["live", "nba-bonus", "nba-bonus-both", "nba-end-quarter", "nba-end-third", "nba-halftime", "nba-overtime", "nba-double-overtime"];
 const sportsStateHasLiveScore = (state: SportsDemoGameState) => state === "suspended" || NHL_LIVE_STATES.includes(state) || NBA_LIVE_STATES.includes(state);
@@ -269,15 +269,16 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 10, name: "Completed contest nudge", summary: "Handoff-ready Streaks submission confirmation plus post-submission Contest, Streaks, and Crypto Dailies cross-sell patterns.", status: "Ready for handoff" },
   { id: 11, name: "Home: Your Updates", summary: "Latest updates appears on signed-in Home directly below the top navigation and before the standard discovery sections when an owned Sports, Mentions, or Culture market is live or starting soon; otherwise it is hidden. One card is the default and two is the hard maximum.", status: "Ready for handoff" },
   { id: 12, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff" },
-  { id: 13, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP" },
-  { id: 14, name: "Trending markets", summary: "A shared mixed-domain Trending markets module across Home, Markets, and Search.", status: "WIP" },
-  { id: 15, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat.", status: "WIP" },
-  { id: 16, name: "Your updates • Fast follow", summary: "Adds ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.", status: "WIP" },
-  { id: 17, name: "NHL market launch • Sep 29", summary: "NHL discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
-  { id: 18, name: "NBA market launch • Oct 20 projected", summary: "NBA discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
-  { id: 19, name: "Advanced search", summary: "Predictive, player, team, profile, and aggregate search expand the foundation.", status: "WIP" },
-  { id: 20, name: "Popular players", summary: "Home and Markets add Popular players and On a hot streak sections.", status: "WIP" },
-  { id: 21, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks.", status: "WIP" },
+  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat.", status: "WIP" },
+  { id: 14, name: "Market context", summary: "As a follow-up to activity, market pages add two opposing, market-specific X takes rendered in Longshot’s dark design system, with a one-take exception fallback.", status: "WIP" },
+  { id: 15, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP" },
+  { id: 16, name: "Trending markets", summary: "A shared mixed-domain Trending markets module across Home, Markets, and Search.", status: "WIP" },
+  { id: 17, name: "Your updates • Fast follow", summary: "Adds ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.", status: "WIP" },
+  { id: 18, name: "NHL market launch • Sep 29", summary: "NHL discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
+  { id: 19, name: "NBA market launch • Oct 20 projected", summary: "NBA discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
+  { id: 20, name: "Advanced search", summary: "Predictive, player, team, profile, and aggregate search expand the foundation.", status: "WIP" },
+  { id: 21, name: "Popular players", summary: "Home and Markets add Popular players and On a hot streak sections.", status: "WIP" },
+  { id: 22, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks.", status: "WIP" },
 ];
 
 function readComponentReviewLocation() {
@@ -361,7 +362,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     events: [
       { name: "winner_card_impression", trigger: "A Market or Contest winner card is visible." },
       { name: "winner_card_opened", trigger: "A winner card is opened." },
-      { name: "winner_profile_opened", trigger: "The winner’s profile is opened after Social launches in Phase 13." },
+      { name: "winner_profile_opened", trigger: "The winner’s profile is opened after Social launches in Phase 12." },
       { name: "winner_market_opened", trigger: "A market or pick is opened from the card." },
       { name: "leaderboard_opened", trigger: "View leaderboard is selected." },
     ],
@@ -424,7 +425,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Account panel → history open rate", "Transaction detail open rate", "Explorer-link use rate", "Self-service resolution rate"],
     guardrails: ["Ledger load failure rate", "Row/detail mismatch rate", "Status-staleness rate", "Never send wallet addresses, Transaction IDs, or full hashes to analytics"],
   },
-  14: {
+  18: {
     objective: "Measure NHL adoption and the league-specific differences relative to the NFL foundation.",
     events: [
       { name: "sports_matchup_impression", trigger: "An NHL matchup card is visible." },
@@ -437,7 +438,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["NHL discovery → selection rate", "NHL submit conversion vs NFL baseline", "Puck-line / total / prop mix", "Lineup and goalie-info engagement"],
     guardrails: ["Missing goalie or lineup rate", "Period or clock mismatch rate", "Slip error rate by type"],
   },
-  10: {
+  12: {
     objective: "Measure whether following people and community picks creates useful repeat participation.",
     events: [
       { name: "profile_viewed", trigger: "Another person’s portfolio profile opens." },
@@ -451,7 +452,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Profile view → follow conversion", "Community-card expansion rate", "Copy-to-slip rate", "Copied-entry submit conversion", "7-day follower retention"],
     guardrails: ["Immediate unfollow rate", "Duplicate reaction rate", "Unavailable copied-pick rate", "Never send private profile or entry data"],
   },
-  15: {
+  19: {
     objective: "Measure NBA adoption and the league-specific differences relative to the NFL foundation.",
     events: [
       { name: "sports_matchup_impression", trigger: "An NBA matchup card is visible." },
@@ -478,7 +479,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Card click-through rate by category", "Detail → selection rate", "Selection → trade conversion", "Multi-outcome engagement", "Repeat category participation"],
     guardrails: ["Ambiguous-resolution support rate", "Rules-view rate before submission", "Suspended or unavailable attempt rate", "Stale-price rate"],
   },
-  11: {
+  15: {
     objective: "Measure whether foundational search gets people to a relevant destination quickly and accessibly.",
     events: [
       { name: "search_opened", trigger: "The global search overlay opens." },
@@ -492,7 +493,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Search use rate", "Result click-through rate", "Zero-result rate", "Median time to first relevant result", "Keyboard selection success rate"],
     guardrails: ["Search response latency", "Search abandonment rate", "Wrong-destination recovery rate", "Do not send raw query text or PII"],
   },
-  16: {
+  20: {
     objective: "Measure whether predictive, player, team, profile, and aggregate search complete high-intent tasks.",
     events: [
       { name: "search_suggestion_accepted", trigger: "A predictive completion is accepted." },
@@ -506,7 +507,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Suggestion acceptance rate", "Player search → prop selection rate", "Team search → matchup open rate", "Aggregate search → selection rate", "Search-assisted submit conversion"],
     guardrails: ["Injury-status freshness", "No-matchup recovery failure rate", "Stale-result rate", "Do not send raw query text, names, handles, or PII"],
   },
-  17: {
+  21: {
     objective: "Measure whether surfacing the most-backed player lines drives prop discovery and slip adds.",
     events: [
       { name: "popular_players_impression", trigger: "The Popular players section is visible." },
@@ -519,7 +520,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Section impression → slip add rate", "Props opened per session from the section", "Share of prop adds sourced here", "Repeat engagement with the section"],
     guardrails: ["Stale or settled line rate", "Suspended line impression rate", "Duplicate line rate across surfaces"],
   },
-  12: {
+  16: {
     objective: "Measure whether a consistent cross-domain trending module improves market discovery from Home, Markets, and Search.",
     events: [
       { name: "trending_markets_impression", trigger: "The Trending markets module is visible." },
@@ -530,7 +531,7 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Module impression → market open rate", "Trending-assisted market selection rate", "Cross-domain discovery rate", "Search empty-state engagement rate"],
     guardrails: ["Stale market rate", "Unavailable destination rate", "Duplicate market rate", "Domain concentration"],
   },
-  18: {
+  17: {
     objective: "Measure whether prioritized Your updates stories help people understand and act on meaningful changes since their last visit.",
     events: [
       { name: "updates_module_impression", trigger: "The personalized module is visible with at least one eligible story." },
@@ -553,13 +554,23 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
     successMetrics: ["Activity visibility rate", "Activity-assisted market selection rate", "Chat engagement after activity exposure"],
     guardrails: ["Missing-profile rate", "Missing-outcome rate", "Flattened-combo rate", "Stale or unavailable prediction rate", "Never expose private entries"],
   },
+  14: {
+    objective: "Measure whether balanced, source-linked market context helps people understand both sides before making a selection.",
+    events: [
+      { name: "market_context_impression", trigger: "The market-specific context section becomes visible." },
+      { name: "market_context_source_opened", trigger: "A source post is opened on X." },
+    ],
+    properties: ["market_id", "market_domain", "take_count", "stance", "outcome_ids", "source_handle", "viewport"],
+    successMetrics: ["Context visibility rate", "Source-open rate", "Context-assisted selection rate"],
+    guardrails: ["One-sided context rate", "Missing-source rate", "Outcome-mapping error rate", "Stale or deleted source rate"],
+  },
 };
 
 const APPENDIX_DEMO_PHASE = 10;
 // Every cumulative gate reads FINAL_DEMO_PHASE as "everything launched", so the
 // appendix must not become the last phase; it is filtered out here rather than
 // hard-coded so a future Phase 20 still moves the boundary.
-const FINAL_DEMO_PHASE = DEMO_PHASES.filter((item) => item.id !== APPENDIX_DEMO_PHASE).at(-1)?.id ?? 21;
+const FINAL_DEMO_PHASE = DEMO_PHASES.filter((item) => item.id !== APPENDIX_DEMO_PHASE).at(-1)?.id ?? 22;
 
 function TopicIcon({ topic }: { topic: string }) {
   const normalizedTopic = topic.toLowerCase();
@@ -881,6 +892,29 @@ type BinaryContract = {
   volume: string;
 };
 
+type MarketContextTake = {
+  id: string;
+  stance: "yes" | "no";
+  author: string;
+  handle: string;
+  postedAt: string;
+  body: string;
+  sourceUrl: string;
+  reviewedAt: string;
+  sourceStatus?: "available" | "unavailable";
+  avatar?: string;
+  outcomeIds?: string[];
+  media?: {
+    type: "image" | "video";
+    src: string;
+    alt: string;
+    playbackSrc?: string;
+    duration?: string;
+    captionsSrc?: string;
+    captionsLanguage?: string;
+  };
+};
+
 type DetailMarket = {
   id: string;
   category: DetailCategory;
@@ -911,6 +945,9 @@ type DetailMarket = {
   minPhase?: number;
   rules: string[];
   context: string;
+  contextTakes?: MarketContextTake[];
+  contextFallbackReason?: string;
+  contextLeadStance?: "yes" | "no";
   /* Company-resolved earnings markets name their own investor-relations source,
      so this is free text rather than the original Polymarket/Longshot pair. */
   resolutionSource: string;
@@ -999,7 +1036,7 @@ function teamSearchResultForGame(game: Game, context: TeamSearchResultContext, t
       ? `${game.league} • Recommended game • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`
       : `${game.league} • ${shortDay(game.day)}, ${compactTimeCopy(game.time)}`,
     aliases: [{ value: recommended ? "recommended alternative game" : `${game.away.city} ${game.away.name} ${game.home.city} ${game.home.name} ${game.league}`, role: "team" }],
-    introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 17 : 18,
+    introducedInPhase: game.league === "NFL" ? 15 : game.league === "NHL" ? 18 : 19,
     lifecycle: "open",
     actionable: true,
     destination: { type: "sports-game", gameId: game.id },
@@ -1022,7 +1059,7 @@ function playerSearchResultFor(target: { name: string; team: string }, games = G
     title: target.name,
     meta: status === "Available" ? `${team.abbr} ${team.name} • ${optionCopy}` : `${team.abbr} ${team.name}`,
     aliases: [{ value: `${target.name} ${team.city} ${team.name} ${team.abbr} player props injury status next matchup`, role: "team" }],
-    introducedInPhase: 16,
+    introducedInPhase: 20,
     actionable: status === "Available" && availableOptionCount > 0,
     destination: { type: "player", name: target.name, teamKey: target.team },
     source: "TEAM_AVAILABILITY",
@@ -1559,6 +1596,36 @@ const DETAIL_MARKETS: DetailMarket[] = [
     contracts: [{ id: "ai-model-launch", label: "Flagship model launches", chance: 60, yes: 1.68, no: 2.14, volume: "$1.1M" }],
     rules: ["Resolves Yes if a major AI company makes a new flagship model generally available before the deadline.", "Private previews, waitlists, and research papers do not qualify."],
     context: "Several labs have teased updated model families, but none has confirmed a general-availability date.",
+    contextTakes: [
+      {
+        id: "ai-model-release-yes",
+        stance: "yes",
+        author: "Adam Stirling 11am-3pm Weekdays",
+        handle: "Adam_Stirling",
+        postedAt: "Apr 7",
+        body: "Anthropic confirms existence of Claude Mythos model, exceeding even the abilities of its Claude Opus model, currently considered the leading frontier model on many benchmarks.",
+        sourceUrl: "https://x.com/Adam_Stirling/status/2041596992477131046",
+        reviewedAt: "Aug 21, 2026",
+        sourceStatus: "available",
+        avatar: "/assets/avatars/x-adam-stirling.jpg",
+        outcomeIds: ["ai-model-launch"],
+      },
+      {
+        id: "ai-model-release-no",
+        stance: "no",
+        author: "Martin Shkreli",
+        handle: "MartinShkreli",
+        postedAt: "Apr 7",
+        body: "so no more model releases for the public, u gotta be a spook to get this, got it",
+        sourceUrl: "https://x.com/MartinShkreli/status/2041609647971254773",
+        reviewedAt: "Aug 21, 2026",
+        sourceStatus: "available",
+        avatar: "/assets/avatars/x-martin-shkreli.jpg",
+        outcomeIds: ["ai-model-launch"],
+      },
+    ],
+    contextFallbackReason: "One verified opposing source is temporarily unavailable.",
+    contextLeadStance: "yes",
     resolutionSource: "Longshot",
   },
   {
@@ -3621,7 +3688,7 @@ export default function Home() {
     window.history.replaceState({}, "", url);
   }, [componentReviewRouteResolved, demoPhase, demoSection, isComponentReviewEmbed]);
 
-  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 17 : demoPhase >= 18);
+  const availableLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 18 : demoPhase >= 19);
   const games = useMemo(() => gamesByStart(GAMES.filter((game) => selectedLeagues.includes(game.league) && availableLeagues.includes(game.league))), [selectedLeagues, demoPhase]);
 
   // Desktop accordion for the Player props spotlights: one card expanded at a
@@ -3696,7 +3763,7 @@ export default function Home() {
   const displayedSlipMultiplier = slipDemoState === "price-changed" ? Math.max(1, Math.round(slipMultiplier * 0.94 * 100) / 100) : slipMultiplier;
   const displayedPayout = Math.round(stake * displayedSlipMultiplier * 100) / 100;
   const normalizedSearchQuery = normalizeSearchText(searchQuery);
-  const advancedSearchEnabled = demoPhase >= 19;
+  const advancedSearchEnabled = demoPhase >= 20;
   const aggregateSearchPredictions = advancedSearchEnabled ? aggregateSearchPredictionsFor(searchQuery) : [];
   const typeaheadSearch = aggregateSearchPredictions[0];
   const typeaheadSuffix = typeaheadSearch && searchQuery === searchQuery.trim() && typeaheadSearch.label.toLowerCase().startsWith(normalizedSearchQuery)
@@ -3733,7 +3800,7 @@ export default function Home() {
   const recentSearchResults = recentSearchIds
     .map((id) => phaseSearchEntities.find((result) => result.id === id))
     .filter((result): result is SearchResult => Boolean(result));
-  const trendingSearchResults = demoPhase >= 14 ? trendingSearchResultsForPhase(demoPhase, unavailableTrendingMarketIds) : [];
+  const trendingSearchResults = demoPhase >= 16 ? trendingSearchResultsForPhase(demoPhase, unavailableTrendingMarketIds) : [];
   const showSearchSuggestions = !normalizedSearchQuery || (searchResults.length === 0 && aggregateSearchPredictions.length === 0);
   const searchKeyboardRows: Array<{ key: string; result?: SearchResult; definition?: AggregateSearchDefinition }> = [
     ...(normalizedSearchQuery ? aggregateSearchPredictions.map((definition) => ({ key: `aggregate:${definition.id}`, definition })) : []),
@@ -3815,11 +3882,11 @@ export default function Home() {
         { label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
         ...(demoPhase >= 6
           ? [{
-              label: demoPhase >= 13 ? "Sports markets" : "NFL markets",
+              label: demoPhase >= 18 ? "Sports markets" : "NFL markets",
               active: activePage === "Markets" && marketSection === "sports",
               onSelect: () => {
                 selectMarketSection("sports");
-                setSelectedLeagues(demoPhase >= 13 ? availableLeagues : ["NFL"]);
+                setSelectedLeagues(demoPhase >= 18 ? availableLeagues : ["NFL"]);
                 setDrawerOpen(false);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               },
@@ -4544,7 +4611,7 @@ export default function Home() {
     const nextPhase = Math.max(DEMO_PHASES[0].id, Math.min(FINAL_DEMO_PHASE, phaseId));
     setDemoPhase(nextPhase);
     setDemoSection(nextPhase === 0 ? "components" : "context");
-    if (nextPhase >= 18) setYourUpdatesFeed("mixed");
+    if (nextPhase >= 17) setYourUpdatesFeed("mixed");
     setSearchOpen(false);
     setSearchQuery("");
     setAggregateSearchId(null);
@@ -4558,7 +4625,7 @@ export default function Home() {
     setDrawerOpen(false);
     clearEntry();
 
-    if (nextPhase === 16) {
+    if (nextPhase === 13) {
       const activityMarket = DETAIL_MARKETS.find((item) => item.category === "More" && marketAvailable(item, nextPhase));
       setActivePage("Markets");
       setMarketSection("more");
@@ -4567,8 +4634,8 @@ export default function Home() {
       return;
     }
 
-    if (nextPhase === 6 || nextPhase === 17 || nextPhase === 18) {
-      const league = nextPhase === 6 ? "NFL" : nextPhase === 17 ? "NHL" : "NBA";
+    if (nextPhase === 6 || nextPhase === 18 || nextPhase === 19) {
+      const league = nextPhase === 6 ? "NFL" : nextPhase === 18 ? "NHL" : "NBA";
       const game = GAMES.find((item) => item.league === league);
       if (game) {
         setActivePage("Markets");
@@ -4608,20 +4675,22 @@ export default function Home() {
       setActivePage("Home");
     } else if (nextPhase === 12) {
       setActivePage("Home");
-    } else if (nextPhase === 13) {
-      setActivePage("Home");
     } else if (nextPhase === 14) {
+      setActivePage("Markets");
+      setMarketSection("more");
+      setDetailMarketId("more-ai-model-release");
+    } else if (nextPhase === 15) {
       setActivePage("Home");
       setSearchOpen(true);
       window.setTimeout(() => searchInputRef.current?.focus(), 0);
-    } else if (nextPhase === 15) {
+    } else if (nextPhase === 16) {
       setActivePage("Home");
-    } else if (nextPhase === 19) {
+    } else if (nextPhase === 20) {
       setActivePage("Home");
       setSearchOpen(true);
       setSearchQuery("Fourth and Long");
       window.setTimeout(() => searchInputRef.current?.focus(), 0);
-    } else if (nextPhase >= 20) {
+    } else if (nextPhase >= 21) {
       setActivePage("Home");
     } else {
       setActivePage("Contests");
@@ -4719,7 +4788,7 @@ export default function Home() {
                           aria-label="Market categories"
                           aria-hidden={!showNavMarketSections}
                         >
-                          {demoPhase >= 6 && (demoPhase >= 13 ? availableLeagues : ["NFL"]).map((league) => {
+                          {demoPhase >= 6 && (demoPhase >= 18 ? availableLeagues : ["NFL"]).map((league) => {
                             const activeLeague = marketSection === "sports" && selectedLeagues.length === 1 && selectedLeagues[0] === league;
                             return <button key={league} role="tab" tabIndex={showNavMarketSections ? 0 : -1} aria-selected={activeLeague} className={activeLeague ? "navSubLink navSubLink--active" : "navSubLink"} onClick={() => { selectMarketSection("sports"); setSelectedLeagues([league]); }}>{league}</button>;
                           })}
@@ -4732,7 +4801,7 @@ export default function Home() {
                   })}
             </nav>
           </div>
-          {demoPhase >= 13 && <div
+          {demoPhase >= 15 && <div
             ref={searchOverlayRef}
             className={searchOpen ? "globalSearch globalSearch--open" : "globalSearch"}
             role={searchOpen ? "dialog" : undefined}
@@ -4924,7 +4993,7 @@ export default function Home() {
         {/* The standalone topic switcher remains mounted for its shared logic,
             but post-Phase-6 product navigation hides it at every breakpoint.
             Desktop uses the one-line Markets group; compact layouts use the menu. */}
-        {demoPhase >= 13 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
+        {demoPhase >= 15 && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch && (
         <div className={usesInlineMarketNav ? "marketNavigation marketNavigation--desktopInline" : "marketNavigation"} data-ds-node="2307:443">
           <div className="marketPrimaryRow">
             <div className="marketSectionTabs" role="tablist" aria-label="Market categories">
@@ -4946,7 +5015,7 @@ export default function Home() {
                   </button>
                 </div>
               )}
-              {demoPhase >= 13 && <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
+              {demoPhase >= 18 && <div className={marketSection === "sports" ? "marketSportsTopic marketSportsTopic--active" : "marketSportsTopic"}>
                 <button role="tab" aria-selected={marketSection === "sports"} className="marketSportsTab" onClick={() => selectMarketSection("sports")}>Sports</button>
                 <div className={marketSection === "sports" ? "marketLeagueExpand" : "marketLeagueExpand marketLeagueExpand--closed"} role="group" aria-label="Sports leagues" aria-hidden={marketSection !== "sports"}>
                   {availableLeagues.map((item) => (
@@ -5028,8 +5097,8 @@ export default function Home() {
 
         {demoPhase >= 7 && <RecentSportsWins games={games} onViewLeaderboard={() => navigatePrimary("Leaderboard")} onOpenProfile={openProfile} />}
 
-        {demoPhase >= 17 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
-        {demoPhase >= 17 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
+        {demoPhase >= 21 && <PlayerHotStreaks games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} />}
+        {demoPhase >= 21 && <PopularPlayers games={games} slip={slip} reasonFor={isLocked} onSelect={addSelection} onViewAll={() => setView("props")} surface="markets" />}
 
         <section className="sportsMarketList marketsBlock" aria-labelledby="games-title" data-ds-node="4240:40941">
               <div className="marketListHead">
@@ -7235,7 +7304,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: league,
       meta: `${sportName[league][0].toUpperCase()}${sportName[league].slice(1)} in Markets`,
       aliases: [{ value: `${league} ${sportName[league]} sports league markets`, role: "synonym" }],
-      introducedInPhase: league === "NFL" ? 11 : league === "NHL" ? 14 : 15,
+      introducedInPhase: league === "NFL" ? 15 : league === "NHL" ? 18 : 19,
       actionable: true,
       destination: { type: "league", league },
       icon: sportsIcon[league],
@@ -7259,7 +7328,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
         ...marketAliases.map((value) => ({ value, role: "outcome" as const })),
         { value: `${game.away.name} ${game.home.name} ${game.league} matchup game event`, role: "synonym" },
       ]),
-      introducedInPhase: game.league === "NFL" ? 11 : game.league === "NHL" ? 14 : 15,
+      introducedInPhase: game.league === "NFL" ? 15 : game.league === "NHL" ? 18 : 19,
       lifecycle: "open",
       actionable: true,
       destination: { type: "sports-game", gameId: game.id },
@@ -7366,7 +7435,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: `${team.city} ${team.name}`,
       meta: nextGame ? `${nextGame.league} team • Next: ${nextGame.away.city} at ${nextGame.home.city}` : `${league ?? "Sports"} team • No listed matchup`,
       aliases: uniqueSearchAliases([team.city, team.name, team.abbr, `${team.city} ${team.name}`].map((value) => ({ value, role: "team" as const }))),
-      introducedInPhase: 16,
+      introducedInPhase: 20,
       actionable: Boolean(nextGame),
       destination: { type: "team", teamKey: team.key, league },
       icon: league ? sportsIcon[league] : undefined,
@@ -7404,7 +7473,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: name,
       meta: "Player profile",
       aliases: [{ value: `${name} player props`, role: "synonym" }],
-      introducedInPhase: 16,
+      introducedInPhase: 20,
       actionable: false,
       source: "PLAYER_PROFILES",
       sourceId: name,
@@ -7420,7 +7489,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
     title: profile.name,
     meta: `@${profile.handle}`,
     aliases: [{ value: `@${profile.handle}`, role: "handle" }, { value: `${profile.name} user profile`, role: "synonym" }],
-    introducedInPhase: 16,
+    introducedInPhase: 20,
     actionable: true,
     destination: { type: "profile", handle: profile.handle },
     icon: profile.avatar,
@@ -7439,7 +7508,7 @@ function buildSearchCandidates(): SearchEntityCandidate[] {
       title: definition.label,
       meta: optionCount > 0 ? `${optionCount} available options across current matchups` : "No open matching options",
       aliases: definition.aliases.map((value) => ({ value, role: "synonym" })),
-      introducedInPhase: 16,
+      introducedInPhase: 20,
       lifecycle: optionCount > 0 ? "open" : "unavailable",
       actionable: optionCount > 0,
       destination: { type: "concept", definitionId: definition.id },
@@ -7456,8 +7525,8 @@ const SEARCH_REGISTRY_VALIDATION = validateSearchRegistry(SEARCH_ENTITY_CANDIDAT
 if (!SEARCH_REGISTRY_VALIDATION.valid) {
   throw new Error(`Search registry validation failed:\n${SEARCH_REGISTRY_VALIDATION.errors.join("\n")}`);
 }
-const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 11).map((candidate) => ({ ...candidate, score: 0 }));
-const ADVANCED_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 16).map((candidate) => ({ ...candidate, score: 0 }));
+const GLOBAL_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 15).map((candidate) => ({ ...candidate, score: 0 }));
+const ADVANCED_SEARCH_RESULTS: SearchResult[] = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, 20).map((candidate) => ({ ...candidate, score: 0 }));
 function trendingSearchResultsForPhase(phase: number, excludedMarketIds: readonly string[] = []): SearchResult[] {
   const availableResults = indexedSearchEntities(SEARCH_ENTITY_CANDIDATES, phase).map((candidate) => ({ ...candidate, score: 0 }));
   return TRENDING_MARKETS.flatMap((entry) => {
@@ -7467,7 +7536,7 @@ function trendingSearchResultsForPhase(phase: number, excludedMarketIds: readonl
     return [result];
   }).slice(0, TRENDING_MARKET_DISPLAY_LIMIT);
 }
-const TRENDING_SEARCH_RESULTS = trendingSearchResultsForPhase(12);
+const TRENDING_SEARCH_RESULTS = trendingSearchResultsForPhase(16);
 const QUICK_SEARCH_RESULTS = QUICK_SEARCH_RESULT_IDS
   .map((id) => GLOBAL_SEARCH_RESULTS.find((result) => result.id === id))
   .filter((result): result is SearchResult => Boolean(result));
@@ -8701,7 +8770,7 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
               </article>
               <article className="accountNotif">
                 <span className="accountNotif__avatar accountNotif__avatar--warning"><img src="/assets/icons/longshot-icon-HourglassFill.svg" alt="" aria-hidden="true" /></span>
-                <div className="accountNotif__body"><strong>Credits expire Aug 17 at 12:00 PM CT</strong><p>Use your credits on markets before they expire.</p></div>
+                <div className="accountNotif__body"><strong>Credits expire Aug 17 at 12pm CT</strong><p>Use your credits on markets before they expire.</p></div>
                 <span className="accountNotif__meta"><span className="accountNotif__time">12m</span><span className="accountNotif__unread" aria-hidden="true" /></span>
               </article>
             </div>
@@ -8866,23 +8935,23 @@ function HomeOverview({
   cultureMarketsAvailable: boolean;
   unavailableTrendingMarketIds: readonly string[];
 }) {
-  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 17) || (game.league === "NBA" && demoPhase >= 18));
+  const launchedSportsGames = GAMES.filter((game) => game.league === "NFL" || (game.league === "NHL" && demoPhase >= 18) || (game.league === "NBA" && demoPhase >= 19));
   return (
     <div className="homeOverview">
-      {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase < 16 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} onOpenMarket={onOpenMarket} />}
+      {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase < 17 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} onOpenMarket={onOpenMarket} />}
 
       {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} onViewMore={onOpenMarkets} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
-      {demoPhase >= 14 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
+      {demoPhase >= 16 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
-      {demoPhase >= 20 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
+      {demoPhase >= 21 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
 
       {demoPhase >= 7 && <RecentSportsWins
-        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 17 : demoPhase >= 18)}
+        games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 18 : demoPhase >= 19)}
         mixedCategories
         includeContestWinners
         onViewLeaderboard={onOpenLeaderboard}
@@ -8891,15 +8960,15 @@ function HomeOverview({
 
       {demoPhase >= 5 && <HomeDepositOffer />}
 
-      {demoPhase >= 18 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 19 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 12 && <TailFadeFeed following={following} demoPhase={demoPhase} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onSignIn} />}
 
-      {demoPhase >= 20 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
+      {demoPhase >= 21 && <PlayerHotStreaks games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} />}
 
       {!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner />}
 
-      {demoPhase >= 17 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
+      {demoPhase >= 18 && <SportsLeaguePreview league="NHL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 5 && <HomeLeaderboard onOpenLeaderboard={onOpenLeaderboard} />}
     </div>
@@ -8997,7 +9066,7 @@ function TrendingMarkets({
 }
 
 function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect, onOpenCrypto, onOpenCulture, onOpenLeaderboard, onOpenProfile, onOpenSportsLeague, onOpenMarket, onOpenSportsGame, onAddPrebuilt, unavailableTrendingMarketIds }: { demoPhase: number; phaseFiveMentionState: PhaseFiveMentionState; selected: Selection[]; onSelect: (selection: Selection) => void; onOpenCrypto: () => void; onOpenCulture: () => void; onOpenLeaderboard: () => void; onOpenProfile: (profile: Person) => void; onOpenSportsLeague: (league: LeagueId) => void; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; onOpenSportsGame: (id: string) => void; onAddPrebuilt: (prebuilt: Prebuilt) => void; unavailableTrendingMarketIds: readonly string[] }) {
-  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 17 : demoPhase >= 18);
+  const launchedLeagues = LEAGUES.filter((league) => league === "NFL" ? demoPhase >= 6 : league === "NHL" ? demoPhase >= 18 : demoPhase >= 19);
   const mentionMarketCount = PHASE_FIVE_MENTION_STATES.find((state) => state.id === phaseFiveMentionState)?.count ?? 0;
   // Use the same inventory and phase gate as the Mentions lobby. Phase 3 ships
   // multi-term earnings calls only; standalone phrase markets do not enter
@@ -9011,7 +9080,7 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
   }).slice(0, 3);
   return (
     <>
-      {demoPhase >= 14 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
+      {demoPhase >= 16 && <TrendingMarkets surface="markets" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
       <div className="sportsLeagueSections" aria-label="Sports markets by league">
         {launchedLeagues.map((league) => <SportsLeaguePreview key={league} league={league} onOpenLeague={onOpenSportsLeague} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} />)}
@@ -9035,9 +9104,9 @@ function AllMarketsLobby({ demoPhase, phaseFiveMentionState, selected, onSelect,
 
       {demoPhase >= 7 && <RecentSportsWins games={GAMES.filter((game) => launchedLeagues.includes(game.league))} mixedCategories onViewLeaderboard={onOpenLeaderboard} onOpenProfile={onOpenProfile} />}
 
-      {demoPhase >= 17 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
+      {demoPhase >= 21 && <PopularPlayers games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} surface="markets" />}
 
-      {demoPhase >= 17 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
+      {demoPhase >= 21 && <PlayerHotStreaks games={GAMES.filter((game) => launchedLeagues.includes(game.league))} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSportsLeague(launchedLeagues[0])} />}
 
     </>
   );
@@ -9200,7 +9269,7 @@ function MentionMarketCard({ market, onOpen, onPick = () => {} }: { market: Deta
 const CULTURE_SINGLE_COLUMN_LABEL_THRESHOLD = 28;
 const CULTURE_DEFAULT_PREVIEW_LIMIT = 3;
 const CULTURE_LONG_LABEL_PREVIEW_LIMIT = 2;
-const SEARCH_FOUNDATION_PHASE = 14;
+const SEARCH_FOUNDATION_PHASE = 15;
 
 function CollectionMarketCard({ market, selections = [], showTopic = false, onOpen, onPick = () => {} }: { market: DetailMarket; selections?: TradeSelection[]; showTopic?: boolean; onOpen: () => void; onPick?: (contractId: string, side: TradeSide) => void }) {
   const firstContract = market.contracts[0];
@@ -10669,6 +10738,100 @@ function MarketInfoPanel({ market, activeTab, onChange }: { market: DetailMarket
   );
 }
 
+const DIRECT_X_POST_URL = /^https:\/\/(?:x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/\d+(?:[/?#].*)?$/;
+
+function marketContextValidationErrors(market: DetailMarket) {
+  const takes = market.contextTakes ?? [];
+  const errors: string[] = [];
+  const availableTakes = takes.filter((take) => take.sourceStatus !== "unavailable");
+  const sourceUrls = new Set<string>();
+  const contractIds = new Set(market.contracts.map((contract) => contract.id));
+  for (const take of takes) {
+    if (!take.id || !take.author || !take.handle || !take.postedAt || !take.body || !take.reviewedAt) errors.push(`${take.id || "Unknown take"} is missing required source metadata.`);
+    if (!DIRECT_X_POST_URL.test(take.sourceUrl)) errors.push(`${take.id} must link to an individual X post.`);
+    const sourceHandle = take.sourceUrl.match(/^https:\/\/(?:x\.com|twitter\.com)\/([^/]+)\/status\//)?.[1];
+    if (sourceHandle && sourceHandle.toLowerCase() !== take.handle.toLowerCase()) errors.push(`${take.id} source URL does not match @${take.handle}.`);
+    if (take.reviewedAt && Number.isNaN(Date.parse(take.reviewedAt))) errors.push(`${take.id} has an invalid review date.`);
+    if (sourceUrls.has(take.sourceUrl)) errors.push(`${take.id} duplicates another source post.`);
+    sourceUrls.add(take.sourceUrl);
+    if ((take.outcomeIds ?? []).length === 0) errors.push(`${take.id} must map to at least one market outcome.`);
+    for (const outcomeId of take.outcomeIds ?? []) if (!contractIds.has(outcomeId)) errors.push(`${take.id} references unknown outcome ${outcomeId}.`);
+    if (take.media?.playbackSrc && !take.media.captionsSrc) errors.push(`${take.id} cannot play inline video without captions.`);
+  }
+  if (availableTakes.length > 2) errors.push(`${market.id} has more than two publishable context takes.`);
+  if (availableTakes.length === 1 && !market.contextFallbackReason) errors.push(`${market.id} needs an explicit one-source fallback reason.`);
+  if (availableTakes.length > 1 && (!availableTakes.some((take) => take.stance === "yes") || !availableTakes.some((take) => take.stance === "no"))) errors.push(`${market.id} needs one available Yes take and one available No take.`);
+  return errors;
+}
+
+function publishableMarketContextTakes(market: DetailMarket) {
+  if (marketContextValidationErrors(market).length > 0) return [];
+  const takes = (market.contextTakes ?? []).filter((take) => take.sourceStatus !== "unavailable");
+  const yesTake = takes.find((take) => take.stance === "yes");
+  const noTake = takes.find((take) => take.stance === "no");
+  if (!yesTake || !noTake) return takes.slice(0, 1);
+  return market.contextLeadStance === "no" ? [noTake, yesTake] : [yesTake, noTake];
+}
+
+function MarketContextAvatar({ take }: { take: MarketContextTake }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="marketContextTweet__avatar" aria-hidden="true">{take.avatar && !failed ? <img src={take.avatar} alt="" onError={() => setFailed(true)} /> : take.author.slice(0, 1)}</span>;
+}
+
+function MarketContextMedia({ take }: { take: MarketContextTake }) {
+  const [failed, setFailed] = useState(false);
+  if (!take.media || failed) return null;
+  return <div className={`marketContextTweet__media marketContextTweet__media--${take.media.type}`}>
+    {take.media.type === "image"
+      ? <img src={take.media.src} alt={take.media.alt} onError={() => setFailed(true)} />
+      : take.media.playbackSrc
+        ? <video controls playsInline preload="metadata" poster={take.media.src} aria-label={take.media.alt} onError={() => setFailed(true)}><source src={take.media.playbackSrc} />{take.media.captionsSrc && <track kind="captions" src={take.media.captionsSrc} srcLang={take.media.captionsLanguage ?? "en"} label="English" default />}</video>
+        : <a className="marketContextTweet__videoPreview" href={take.sourceUrl} target="_blank" rel="noreferrer" aria-label={`${take.media.alt}. Open ${take.author}'s video on X`}><img src={take.media.src} alt="" onError={() => setFailed(true)} /><span className="marketContextTweet__play" aria-hidden="true" />{take.media.duration && <span className="marketContextTweet__duration">{take.media.duration}</span>}</a>}
+  </div>;
+}
+
+function MarketContextTweet({ take, market }: { take: MarketContextTake; market: DetailMarket }) {
+  const relatedOutcomes = market.contracts.length > 1 ? (take.outcomeIds ?? [])
+    .map((outcomeId) => market.contracts.find((contract) => contract.id === outcomeId)?.chartLabel ?? market.contracts.find((contract) => contract.id === outcomeId)?.label)
+    .filter((label): label is string => Boolean(label)) : [];
+  const stanceLabel = take.stance === "yes" ? "Case for Yes" : "Case for No";
+  return (
+    <div className={`marketContextTake marketContextTake--${take.stance}`}>
+      <span className="marketContextTake__stance">{stanceLabel}</span>
+      <article className="marketContextTweet" aria-label={`${stanceLabel} from ${take.author} on X`}>
+        <header className="marketContextTweet__head">
+          <MarketContextAvatar take={take} />
+          <span className="marketContextTweet__identity"><strong>{take.author}</strong><span>@{take.handle} · {take.postedAt}</span></span>
+          <img className="marketContextTweet__x" src="/assets/icons/XLogo.svg" alt="" />
+        </header>
+        <p>{take.body}</p>
+        <MarketContextMedia take={take} />
+        {relatedOutcomes.length > 0 && <div className="marketContextTweet__outcomes" aria-label="Relevant outcomes">{relatedOutcomes.map((label) => <span key={label}>{label}</span>)}</div>}
+        <a href={take.sourceUrl} target="_blank" rel="noreferrer" aria-label={`View ${take.author}'s source post on X`}>View on X <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+  );
+}
+
+function MarketContextTakes({ market, takes, fixture = false }: { market: DetailMarket; takes?: MarketContextTake[]; fixture?: boolean }) {
+  const authoredTakes = takes ?? market.contextTakes ?? [];
+  const availableTakes = authoredTakes.filter((take) => take.sourceStatus !== "unavailable");
+  const yesTake = availableTakes.find((take) => take.stance === "yes");
+  const noTake = availableTakes.find((take) => take.stance === "no");
+  const fixtureTakes = yesTake && noTake
+    ? market.contextLeadStance === "no" ? [noTake, yesTake] : [yesTake, noTake]
+    : availableTakes.slice(0, 1);
+  const visibleTakes = fixture ? fixtureTakes : publishableMarketContextTakes({ ...market, contextTakes: authoredTakes });
+  if (visibleTakes.length === 0) return null;
+  const reviewedAt = visibleTakes.map((take) => take.reviewedAt).filter(Boolean).at(-1);
+  return (
+    <section className={`marketContextSection${visibleTakes.length === 1 ? " marketContextSection--single" : ""}`} aria-labelledby={`market-context-${market.id}`}>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p>{visibleTakes.length === 1 ? "Current evidence" : "Selected public commentary; not comprehensive"}{reviewedAt ? ` · Reviewed ${reviewedAt}` : ""}</p></div></div>
+      <div className="marketContextGrid">{visibleTakes.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div>
+    </section>
+  );
+}
+
 function RelatedMarketRow({ market, onOpen }: { market: DetailMarket; onOpen: () => void }) {
   const label = market.category === "Mention" ? mentionEventLabel(market) : market.title;
   return <button onClick={onOpen}><DetailIdentity market={market} /><span><strong>{label}</strong>{market.closes && <small>{market.closes}</small>}</span><LibraryIcon name="ArrowRight" /></button>;
@@ -10716,7 +10879,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   // the shared detail renderer so every desktop and mobile rail inherits it.
   const visibleEntries = authState === "logged-out" ? [] : entries;
   const showMarketChat = market.category !== "Mention";
-  const showPredictionActivity = demoPhase >= 15 && (isMentionMarket || isCultureMarket);
+  const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
   const showMarketActivity = market.category !== "Mention" && visibleEntries.length > 0;
   const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity);
   const outcomeHelper = isClosedMention
@@ -10812,6 +10975,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
               {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} justMentioned={newlyMentionedTermId === contract.id} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} showCultureArtwork={isCultureMarket && cultureSelectionArtwork === "with-images"} />)}
             </div>
           </section>
+          {demoPhase >= 14 && <MarketContextTakes market={market} />}
         </div>
 
         {showEntriesTab && <div className="marketEventSection marketEventSection--mobile" data-section="entries">{isMentionMarket ? <MentionEntriesPanel market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />}</div>}
@@ -13108,8 +13272,8 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
             <input id="demo-appendix-streak" type="range" min="0" max="25" step="1" value={appendixStreak} onChange={(event) => onAppendixStreak(Number(event.target.value))} />
           </div>
         </>}
-        {phase === 19 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
-        {section === "context" && (phase === 11 || phase === 16) && authState === "logged-in" && <div className="sportsDemoControls__scenario">
+        {phase === 20 && <div className="sportsDemoControls__row sportsDemoControls__searchExamples"><span>Example searches</span><div>{ADVANCED_SEARCH_DEMO_QUERIES.map(({ label, query }) => <button key={query} type="button" onClick={() => onExampleSearch(query)}>{label}</button>)}</div></div>}
+        {section === "context" && (phase === 11 || phase === 17) && authState === "logged-in" && <div className="sportsDemoControls__scenario">
           <label htmlFor="demo-your-updates-feed">Update scenario</label>
           <select id="demo-your-updates-feed" value={yourUpdatesFeed} onChange={(event) => onYourUpdatesFeed(event.target.value as YourUpdatesFeedId)}>
             {YOUR_UPDATES_FEED_OPTIONS.filter((feed) => phase === 11 ? feed.id.startsWith("mvp-") : !feed.id.startsWith("mvp-")).map((feed) => <option key={feed.id} value={feed.id}>{feed.label}</option>)}
@@ -13184,7 +13348,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
         {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : "Placed"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
         {section === "context" && [6, 13].includes(phase) && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
-        {section === "context" && phase === 15 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
+        {section === "context" && phase === 13 && <div className="sportsDemoControls__row"><span>Alt treatment</span><div><button aria-pressed={!altTreatment} onClick={() => onAltTreatment(false)}>Current</button><button aria-pressed={altTreatment} onClick={() => onAltTreatment(true)}>Shape-aware</button></div></div>}
         {section === "context" && phase === 9 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Transaction state</span><div>{(["loaded", "empty", "loading", "error"] as TransactionDemoState[]).map((state) => <button key={state} aria-pressed={transactionState === state} onClick={() => onTransactionState(state)}>{state === "loading" ? "Skeleton loader" : state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
         {section === "context" && activePage === "Portfolio" && <div className="sportsDemoControls__row"><span>Portfolio state</span><div>{PORTFOLIO_DEMO_STATE_OPTIONS.map((state) => <button key={state.key} aria-pressed={portfolioState === state.key} onClick={() => onPortfolioState(state.key)}>{state.label}</button>)}</div></div>}
         {section === "context" && authState === "logged-in" && [3, 4, 6, 8, 11].includes(phase) && <div className="sportsDemoControls__row"><span>Surface</span><div><button aria-pressed={activePage === "Markets"} onClick={() => onSurface("markets")}>Markets</button><button aria-pressed={activePage === "Portfolio"} onClick={() => onSurface("portfolio")}>Portfolio</button></div></div>}
@@ -15927,6 +16091,108 @@ function PhaseMarketInfoSpecimen({ section }: { section: "mentions" | "more" }) 
   return <div className="phaseActualComponent phaseActualComponent--market-main"><MarketInfoPanel market={phaseMarketFor(section, section === "mentions" ? "multi" : "single")} activeTab={activeTab} onChange={setActiveTab} /></div>;
 }
 
+const BINARY_MEDIA_CONTEXT_MARKET: DetailMarket = {
+  id: "phase-14-binary-media",
+  category: "More",
+  topic: "Technology",
+  tag: "Technology",
+  title: "Will a new flagship AI model launch before October?",
+  description: "Component-review fixture for optional media behavior.",
+  closes: "Sep 30 • 11:59pm CT",
+  volume: "$1.1M volume",
+  contracts: [{ id: "binary-media-launch", label: "Flagship model launches", chance: 60, yes: 1.68, no: 2.14, volume: "$1.1M" }],
+  rules: ["Component-review fixture only."],
+  context: "Synthetic component-review content.",
+  contextTakes: [
+    {
+      id: "binary-media-yes",
+      stance: "yes",
+      author: "Model Watch",
+      handle: "modelwatch",
+      postedAt: "Aug 18",
+      body: "Multiple labs are already briefing developers on fall availability. A flagship launch before October is now the base case.",
+      sourceUrl: "https://x.com",
+      reviewedAt: "Aug 21, 2026",
+      avatar: "/assets/avatars/crypto-astronaut.png",
+      outcomeIds: ["binary-media-launch"],
+      media: { type: "image", src: "/assets/markets/culture-thumb-technology.jpg", alt: "Abstract blue digital architecture representing an upcoming AI model release" },
+    },
+    {
+      id: "binary-media-no",
+      stance: "no",
+      author: "Release Notes",
+      handle: "releasenotes",
+      postedAt: "Aug 19",
+      body: "Preview access is not a launch. Until a lab names general availability, the calendar still points beyond September.",
+      sourceUrl: "https://x.com",
+      reviewedAt: "Aug 21, 2026",
+      avatar: "/assets/avatars/crypto-raccoon.png",
+      outcomeIds: ["binary-media-launch"],
+    },
+  ],
+  contextFallbackReason: "One fixture source is intentionally omitted to demonstrate the exception state.",
+  contextLeadStance: "yes",
+  resolutionSource: "Longshot",
+};
+
+const OX_ALPHA_CONTEXT_MARKET: DetailMarket = {
+  id: "phase-14-ox-alpha",
+  category: "More",
+  topic: "Technology",
+  tag: "Technology",
+  title: "What Ox Alpha events will occur in August?",
+  description: "Predict which organization, if any, will publicly claim the model.",
+  closes: "Aug 31 • 11pm CT",
+  volume: "$314K volume",
+  contracts: [
+    { id: "ox-any-company", label: "Any company formally claims to be the creator", chance: 96, yes: 1.04, no: 6.25, volume: "$172K" },
+    { id: "ox-zai-claim", label: "Z.ai / Zhipu AI claims that it made Ox Alpha", chance: 90, yes: 1.11, no: 4.55, volume: "$142K" },
+  ],
+  rules: ["Only a direct first-party statement from a company or lab qualifies.", "Each outcome resolves independently."],
+  context: "Public attribution remains unsettled.",
+  contextTakes: [
+    {
+      id: "ox-alpha-yes",
+      stance: "yes",
+      author: "Model Index",
+      handle: "modelindex",
+      postedAt: "Aug 20",
+      body: "The release fingerprints, documentation style, and benchmark choices all point toward Z.ai. A formal attribution before month-end would fit the rollout pattern.",
+      sourceUrl: "https://x.com/modelindex",
+      reviewedAt: "Aug 21, 2026",
+      avatar: "/assets/avatars/crypto-fox.png",
+      outcomeIds: ["ox-any-company", "ox-zai-claim"],
+    },
+    {
+      id: "ox-alpha-no",
+      stance: "no",
+      author: "AI Provenance",
+      handle: "aiprovenance",
+      postedAt: "Aug 20",
+      body: "Similar benchmarks are not proof of authorship. No lab has published a model card, weights provenance, or direct statement tying itself to Ox Alpha.",
+      sourceUrl: "https://x.com/aiprovenance",
+      reviewedAt: "Aug 21, 2026",
+      avatar: "/assets/avatars/crypto-oracle.png",
+      outcomeIds: ["ox-any-company", "ox-zai-claim"],
+      media: {
+        type: "video",
+        src: "/assets/markets/mention-tech-unsplash.jpg",
+        alt: "AI provenance analysis playing on a studio monitor",
+        duration: "0:42",
+      },
+    },
+  ],
+  contextFallbackReason: "One fixture source is intentionally omitted to demonstrate the exception state.",
+  contextLeadStance: "no",
+  resolutionSource: "Longshot",
+};
+
+function PhaseMarketContextSpecimen({ variant }: { variant: "binary" | "multi" | "fallback" }) {
+  const market = variant === "multi" ? OX_ALPHA_CONTEXT_MARKET : BINARY_MEDIA_CONTEXT_MARKET;
+  const takes = variant === "fallback" ? market.contextTakes?.map((take) => take.stance === "no" ? { ...take, sourceStatus: "unavailable" as const } : take) : market.contextTakes;
+  return <div className="phaseActualComponent phaseActualComponent--market-main"><MarketContextTakes market={market} takes={takes} fixture /></div>;
+}
+
 function PhaseRelatedMarketSpecimen({ section }: { section: "mentions" | "more" }) {
   return <div className="phaseActualComponent phaseActualComponent--market-main"><section className="relatedMarkets"><div><RelatedMarketRow market={phaseMarketFor(section, section === "mentions" ? "multi" : "single")} onOpen={() => {}} /></div></section></div>;
 }
@@ -17514,7 +17780,7 @@ const searchDestinationLabel = (candidate: SearchEntityCandidate) => {
   return `Concept · ${destination.definitionId}`;
 };
 
-function PhaseSearchCoverageSpecimen({ phase }: { phase: 13 | 19 }) {
+function PhaseSearchCoverageSpecimen({ phase }: { phase: 15 | 20 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | SearchCategory>("all");
   const [kind, setKind] = useState<"all" | SearchEntityKind>("all");
@@ -17662,7 +17928,7 @@ function PhaseTeamSearchSpecimen({ reviewState }: { reviewState?: string } = {})
   const [localState, setLocalState] = useState<"scheduled" | "ambiguous" | "no-game">("scheduled");
   const state = ["scheduled", "ambiguous", "no-game"].includes(reviewState ?? "") ? reviewState as "scheduled" | "ambiguous" | "no-game" : localState;
   const scheduled = ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-kc")!;
-  const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 16).filter((candidate) => candidate.kind === "Team");
+  const ambiguous = findSearchResults(SEARCH_ENTITY_CANDIDATES, "Dallas", 20).filter((candidate) => candidate.kind === "Team");
   const noGame: SearchResult = { ...ADVANCED_SEARCH_RESULTS.find((candidate) => candidate.id === "search-team-bal")!, actionable: false, meta: "NFL team • No listed matchup" };
   const results = state === "ambiguous" ? ambiguous : [state === "no-game" ? noGame : scheduled];
   return <div className="phaseActualComponent phaseActualComponent--search"><div className="phaseStateTabs" role="tablist" aria-label="Team search state">{(["scheduled", "ambiguous", "no-game"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item.replaceAll("-", " ")}</button>)}</div><p className="globalSearchMenu__label">{state === "ambiguous" ? "Teams matching Dallas" : "Teams"}</p>{results.map((result) => <SearchOption key={result.id} result={result} onSelect={() => {}} />)}</div>;
@@ -18253,8 +18519,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
   const componentFrameObserver = useRef<ResizeObserver | null>(null);
   const current = DEMO_PHASES.find((item) => item.id === phase) ?? DEMO_PHASES[phase];
-  const isNhlPhase = phase === 17;
-  const isNbaPhase = phase === 18;
+  const isNhlPhase = phase === 18;
+  const isNbaPhase = phase === 19;
   const specimenGameId = isNbaPhase ? "okc-bos" : isNhlPhase ? "nyr-tor" : "sf-phi";
   const specimenGame = GAMES.find((game) => game.id === specimenGameId) ?? GAMES[0];
   const specimenPrebuilt = PREBUILTS[specimenGame.league].find((prebuilt) => prebuilt.gameId === specimenGame.id) ?? PREBUILTS[specimenGame.league][0];
@@ -18382,7 +18648,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 2 ? <>
     {actualCard("Invite row • positive count", <PhaseReferralSpecimen inviteCount={3} />, "The same AccountReferralRow instance used by the account sidepanel; the count is rendered in the leading white badge. Zero, missing, and unavailable counts hide the badge without reserving space: behavior-only states, demonstrated in context.")}
     {actualCard("Address copy row", <PhaseAccountAddressSpecimen />, "The preserved full-row address copy target from the account sidepanel: the entire row is the button, and the trailing icon confirms the copy before resetting.")}
-  </> : phase === 6 ? nflComponents : [17, 18].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
+  </> : phase === 6 ? nflComponents : [18, 19].includes(phase) ? leagueDeltaComponents : phase === 7 ? <>
     {actualCard("Winner card", <PhaseWinnerCardSpecimen family={winnerCardFamilyReview.key} variant={winnerEntryTypeReview.key} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} contest={winnerContestReview.key} survivorFormat={winnerSurvivorFormatReview.key} />, "The shared winner card across Single and Combo markets plus Roster, Survivor, Classic lineups, Crypto Twitter, and Crypto Dailies contests.")}
     {actualCard("Section preview", <PhaseRecentWinnersSectionSpecimen />, "A side-by-side Recent winners section preview covering every supported market and contest family.")}
     {actualCard("Winner detail modal", <PhaseWinnerModalSpecimen key={`${winnerCategoryReview.key}-${winnerCultureFormatReview.key}`} category={winnerCategoryReview.key} cryptoAsset={winnerCryptoAssetReview.key} cultureFormat={winnerCultureFormatReview.key} />, "The shared full-entry modal for Sports, Mentions, Crypto, and Culture fixtures. Crypto documents BTC, ETH, and SOL single-asset results, a multi-leg BTC combo, and the multi-asset combo; Culture documents both binary and multi-selection markets.")}
@@ -18425,6 +18691,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
+  </> : phase === 13 ? <>
+    {actualCard("Culture prediction activity", <PhaseMarketPredictionActivitySpecimen category="More" />, "The shipping public-prediction feed for Culture markets, with named profiles, exact selections, entry shape, age, and multiplier context.")}
+    {actualCard("Mention prediction activity", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same activity renderer applied to a multi-outcome Mention market without flattening a combo into unrelated single picks.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -18436,10 +18705,14 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The current Phase 11 eligibility, Home placement, selection ticker, lifecycle, responsive, destination, motion, and hidden-state contract.")}
     {actualCard("Hidden state", <PhaseYourUpdatesMvpHiddenSpecimen />, "The section renders no placeholder when there is no eligible live or starting-soon market or the person is signed out.")}
   </> : phase === 14 ? <>
+    {actualCard("Binary market context", <PhaseMarketContextSpecimen variant="binary" />, "Two market-specific X posts present a Case for Yes and a Case for No in Longshot’s dark card system, with optional image/video media, direct source links, and no third-party embed chrome.")}
+    {actualCard("Multi-outcome market context", <PhaseMarketContextSpecimen variant="multi" />, "The Ox Alpha fixture maps each opposing take to the exact outcome rows it informs and includes the native video-preview treatment.")}
+    {actualCard("One-source fallback", <PhaseMarketContextSpecimen variant="fallback" />, "The exception-only fallback keeps one sourced post and labels the section Current evidence instead of implying that both sides were found.")}
+  </> : phase === 16 ? <>
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
     {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
     {actualCard("Trending search results", <PhaseTrendingSearchSpecimen />, "The same ranked markets in the focused, empty-query Search state.")}
-  </> : phase === 13 ? <>
+  </> : phase === 15 ? <>
     {actualCard("Search input states", <PhaseSearchInputStatesSpecimen />, "Default, focused, and completed-query behavior in one representative state specimen.")}
     {actualCard("Search overlay anatomy", <PhaseSearchRowsSpecimen mode="suggested" />, "The shipping grouped-result anatomy with representative launched destinations.")}
     {actualCard("Recent search history", <PhaseRecentSearchesSpecimen />, "The full four-item history limit, newest-first result treatment, and deduped suggestions used in the overlay.")}
@@ -18450,8 +18723,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Topic chips and icons", <PhaseTopicChipIconSpecimen />, "The approved semantic topic-to-icon mapping from the Figma Icon Library, including narrower alternatives and the fallback rule.")}
     {actualCard("Keyboard navigation", <PhaseSearchKeyboardSpecimen />, "The real combobox/listbox focus contract: Arrow Up/Down, Enter, Escape, and active-descendant semantics.")}
     {actualCard("Search empty-state recovery", <PhaseSearchRecoverySpecimen />, "The no-exact-match message and the real suggested destinations that keep the search flow moving.")}
-    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={13} />, "The complete generated Phase 13 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
-  </> : phase === 19 ? <>
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={15} />, "The complete generated Phase 15 candidate inventory, including aliases, lifecycle, destinations, exclusions, and unexplained gaps.")}
+  </> : phase === 20 ? <>
     {actualCard("Search input • predictive completion", <PhaseSearchFieldSpecimen state="typeahead" />, "A partial advanced query with the same Tab and Arrow Right completion behavior used in context.")}
     {actualCard("Team result states", <PhaseTeamSearchSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "First-class scheduled, ambiguous, and no-game team results without silently selecting the first city match.")}
     {actualCard("Player result states", <PhasePlayerSearchResultSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "Representative available, questionable, and out player results derived from the canonical player index.")}
@@ -18465,11 +18738,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Aggregate results summary", <PhaseAggregateSearchHeaderSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared results heading for winner, player-prop, and empty queries.")}
     {actualCard("Aggregate matchup group", <PhaseAggregateSearchGroupSpecimen reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />, "The shared matchup group for game markets and player-prop milestones, including a selected state.")}
     {actualCard("Aggregate results empty state", <PhaseAggregateSearchEmptySpecimen />, "The shared recovery molecule shown when no open markets match the query.")}
-    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={19} />, "The complete cumulative Phase 19 inventory with source-derived indexing, explicit exclusions, aliases, lifecycle, and phase ownership.")}
-  </> : phase === 20 ? <>
+    {actualCard("Search entity coverage", <PhaseSearchCoverageSpecimen phase={20} />, "The complete cumulative Phase 20 inventory with source-derived indexing, explicit exclusions, aliases, lifecycle, and phase ownership.")}
+  </> : phase === 21 ? <>
     {actualCard("Popular player card", <SportsPopularPlayersSpecimen league="NFL" />, "The exact selectable Popular players specimen used on Home and the sports market lobby.")}
     {actualCard("Hot streak card", <SportsHotStreaksSpecimen league="NFL" />, "The exact selectable Hot streak specimen used on Home and the sports market lobby.")}
-  </> : phase === 16 ? <>
+  </> : phase === 17 ? <>
     {actualCard("System contract", <PhaseYourUpdatesContractSpecimen />, "Visible documentation for eligibility, assembly, ranking, anatomy, and financial-language rules.")}
     {actualCard("Action update", <PhaseYourUpdatesActionSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Required actions, combined result-plus-next-action stories, and lower-priority reminders.")}
     {actualCard("Live delta update", <PhaseYourUpdatesLiveDeltaSpecimen reviewState={phaseThreeReviewState} onReviewState={setPhaseThreeReviewState} />, "Meaningful live changes without treating every tick as a new story.")}
@@ -18480,7 +18753,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Logged-out alternative", <PhaseYourUpdatesLoggedOutSpecimen />, "The signed-out recovery state never exposes account history.")}
     {actualCard("No meaningful updates", <PhaseYourUpdatesEmptySpecimen />, "When no candidate clears the threshold, the section yields to the rest of Home.")}
     {actualCard("Golden scenario matrix", <PhaseYourUpdatesScenarioMatrixSpecimen />, "All canonical scenarios, actions, lifetimes, and supersession rules.")}
-  </> : phase === 21 ? <>
+  </> : phase === 22 ? <>
     {actualCard("Release-readiness audit", <PhaseReleaseReadinessSpecimen />, "The final phase audits cumulative behavior at the canonical desktop, responsive, and mobile viewports without introducing another product component.")}
   </> : null;
 
@@ -18603,15 +18876,15 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     1: [{ key: "disconnected", label: "Disconnected" }, { key: "connecting", label: "Connecting" }, { key: "connected", label: "Connected" }],
     2: (Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => ({ key: state, label: NOTIFICATION_STATE_TAB_LABELS[state] })),
     5: [{ key: "default", label: "Default" }, { key: "invalid", label: "Invalid" }, { key: "valid", label: "Valid" }],
-  }[selectedComponentIndex] ?? []) : [14, 15].includes(phase) ? ({
+  }[selectedComponentIndex] ?? []) : [18, 19].includes(phase) ? ({
     4: [{ key: "expanded", label: "Expanded" }, { key: "collapsed", label: "Collapsed" }],
     5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
     6: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
-  }[selectedComponentIndex] ?? []) : phase === 10 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 12 ? ({
     0: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     1: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     2: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
-  }[selectedComponentIndex] ?? []) : phase === 19 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 20 ? ({
     1: [{ key: "scheduled", label: "Scheduled" }, { key: "ambiguous", label: "Ambiguous" }, { key: "no-game", label: "No game" }],
     2: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
     6: [{ key: "player-out", label: "Player out" }, { key: "team-no-game", label: "Team has no game" }],
@@ -18620,10 +18893,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     9: [{ key: "available", label: "Available" }, { key: "selected", label: "Selected" }, { key: "out", label: "Out" }, { key: "not-open", label: "Not open" }],
     10: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "empty", label: "Empty" }],
     11: [{ key: "winner", label: "Winner" }, { key: "player-prop", label: "Player prop" }, { key: "selected", label: "Selected" }],
-  }[selectedComponentIndex] ?? []) : phase === 20 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 21 ? ({
     0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
-  }[selectedComponentIndex] ?? []) : phase === 16 ? ({
+  }[selectedComponentIndex] ?? []) : phase === 17 ? ({
     1: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.action.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
     2: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS["live-delta"].map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
     5: PHASE_YOUR_UPDATES_VARIANT_SCENARIOS.result.map((key) => ({ key, label: YOUR_UPDATE_SCENARIO_BY_ID.get(key)?.headline ?? key })),
@@ -18711,7 +18984,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     <section className="phaseSpecimen" aria-labelledby="phase-component-title">
       <header>
         <span>Phase {phase}.a • Components</span>
-        <h1 id="phase-component-title">{[14, 15].includes(phase) ? `${current.name}: differences from NFL` : `${current.name} components`}</h1>
+        <h1 id="phase-component-title">{[18, 19].includes(phase) ? `${current.name}: differences from NFL` : `${current.name} components`}</h1>
       </header>
       <div className="phaseComponentBrowser">
         <div className="phaseComponentTabs" role="tablist" aria-label={`${current.name} components`}>

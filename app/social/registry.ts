@@ -87,9 +87,9 @@ export const SOCIAL_FEED_SCENARIOS: SocialFeedScenario[] = [
   { id: "feed-culture", domain: "culture", introducedInPhase: 12, handle: "bobcombos", when: "47m ago", selectionIds: ["mkt-bieber-boy"], stake: 20, reactions: [{ emoji: "🔥", count: 3, mine: false }] },
   { id: "feed-crypto-single", domain: "crypto", introducedInPhase: 12, handle: "kai_btc", when: "18m ago", selectionIds: ["mkt-btc-up"], stake: 20, reactions: [{ emoji: "🚀", count: 5, mine: false }] },
   { id: "feed-hurts", domain: "sports", introducedInPhase: 12, handle: "bobcombos", when: "1h ago", selectionIds: ["kc-ml", "kc-over", "mahomes-275", "kelce-6rec"], stake: 20, reactions: [{ emoji: "🚀", count: 3, mine: false }] },
-  { id: "feed-sga", domain: "sports", introducedInPhase: 18, handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
-  { id: "feed-jokic", domain: "sports", introducedInPhase: 18, handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
-  { id: "feed-mcdavid", domain: "sports", introducedInPhase: 17, handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
+  { id: "feed-sga", domain: "sports", introducedInPhase: 19, handle: "combopapi", when: "2h ago", selectionIds: ["sga-30"], stake: 10, reactions: [{ emoji: "🔥", count: 9, mine: true }, { emoji: "😂", count: 1, mine: false }] },
+  { id: "feed-jokic", domain: "sports", introducedInPhase: 19, handle: "linewatcher", when: "3h ago", selectionIds: ["jokic-10ast"], stake: 30, reactions: [{ emoji: "💯", count: 4, mine: false }] },
+  { id: "feed-mcdavid", domain: "sports", introducedInPhase: 18, handle: "northstar", when: "4h ago", selectionIds: ["mcdavid-point"], stake: 12, reactions: [] },
 ];
 
 export function validateSocialRegistry(scenarios: SocialFeedScenario[] = SOCIAL_FEED_SCENARIOS) {
@@ -100,7 +100,7 @@ export function validateSocialRegistry(scenarios: SocialFeedScenario[] = SOCIAL_
   for (const scenario of scenarios) {
     if (ids.has(scenario.id)) errors.push(`Duplicate Social scenario id: ${scenario.id}`);
     ids.add(scenario.id);
-    if (!Number.isInteger(scenario.introducedInPhase) || scenario.introducedInPhase < 13) errors.push(`Invalid Social launch phase: ${scenario.id}`);
+    if (!Number.isInteger(scenario.introducedInPhase) || scenario.introducedInPhase < 12) errors.push(`Invalid Social launch phase: ${scenario.id}`);
     if (scenario.selectionIds.length === 0) errors.push(`Social scenario has no selections: ${scenario.id}`);
   }
 

@@ -136,17 +136,17 @@ test("product candidate adapters cover every platform source and preserve typed 
 
 test("foundational search expands supported league queries in the new cumulative sequence", async () => {
   const page = await read("app/page.tsx");
-  assert.match(page, /introducedInPhase: league === "NFL" \? 11 : league === "NHL" \? 14 : 15/);
-  assert.match(page, /introducedInPhase: game\.league === "NFL" \? 11 : game\.league === "NHL" \? 14 : 15/);
-  assert.match(page, /indexedSearchEntities\(SEARCH_ENTITY_CANDIDATES, 11\)/);
-  assert.match(page, /demoPhase >= 11 && <div[\s\S]*?GlobalSearchField/);
+  assert.match(page, /introducedInPhase: league === "NFL" \? 15 : league === "NHL" \? 18 : 19/);
+  assert.match(page, /introducedInPhase: game\.league === "NFL" \? 15 : game\.league === "NHL" \? 18 : 19/);
+  assert.match(page, /indexedSearchEntities\(SEARCH_ENTITY_CANDIDATES, 15\)/);
+  assert.match(page, /demoPhase >= 15 && <div[\s\S]*?GlobalSearchField/);
 });
 
 test("product search and component documentation expose real keyboard and coverage contracts", async () => {
   const [page, docs] = await Promise.all([read("app/page.tsx"), read("docs/handoff/search-coverage.md")]);
   for (const semantic of ["role=\"combobox\"", "aria-activedescendant", "aria-controls", "ArrowDown", "ArrowUp"]) assert.match(page, new RegExp(semantic));
-  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{11\}/);
-  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{16\}/);
+  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{15\}/);
+  assert.match(page, /PhaseSearchCoverageSpecimen phase=\{20\}/);
   assert.match(page, /PhaseSearchLifecycleSpecimen/);
   assert.match(page, /PhaseSearchKeyboardSpecimen/);
   assert.match(docs, /source registries → candidate inventory → indexed or explicitly excluded/);

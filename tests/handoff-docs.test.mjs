@@ -36,6 +36,7 @@ const docs = {
   githubHandoffFriday: read("docs/handoff/github-handoff-2026-08-14.md"),
   githubHandoffSunday: read("docs/handoff/github-handoff-2026-08-16.md"),
   manifest: read("docs/component-state-manifest.md"),
+  marketContext: read("docs/handoff/market-context.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
   portfolio: read("docs/handoff/portfolio-scenarios.md"),
   page: read("app/page.tsx"),
@@ -78,7 +79,7 @@ test("phase registry is the source-backed contract for the handoff matrices", ()
   assert.ok(registry, "app/page.tsx must expose the DEMO_PHASES registry");
 
   const registryIds = [...registry[1].matchAll(/\{ id: (\d+), name:/g)].map((match) => Number(match[1]));
-  assert.deepEqual(registryIds, Array.from({ length: 21 }, (_, id) => id), "DEMO_PHASES must remain a unique ordered 0–20 registry");
+  assert.deepEqual(registryIds, Array.from({ length: 23 }, (_, id) => id), "DEMO_PHASES must remain a unique ordered 0–22 registry");
 
   for (const id of registryIds) {
     assert.match(docs.coverage, new RegExp(`^\\| ${id} \\|`, "m"), `Phase ${id} in DEMO_PHASES must have a coverage row`);
@@ -221,11 +222,27 @@ test("all handoff links resolve to files that exist", () => {
   assert.deepEqual(missing, [], `Missing local documentation links:\n${missing.join("\n")}`);
 });
 
+test("Market context handoff requires two design-system X cards and a truthful fallback", () => {
+  assert.match(docs.marketContext, /Case for Yes/);
+  assert.match(docs.marketContext, /Case for No/);
+  assert.match(docs.marketContext, /Longshot renders the post anatomy itself/);
+  assert.match(docs.marketContext, /live X embeds.*not used/i);
+  assert.match(docs.marketContext, /exact outcome IDs/);
+  assert.match(docs.marketContext, /Current evidence/);
+  assert.match(docs.marketContext, /Zero sourced takes suppresses/);
+  assert.match(docs.marketContext, /must not rewrite, sanitize, or strengthen/);
+  assert.match(docs.marketContext, /required caption track/);
+  assert.match(docs.marketContext, /malformed or duplicate source URL/);
+  assert.match(docs.marketContext, /Selected public commentary; not comprehensive/);
+  assert.match(docs.marketContext, /current authored pilot inventory is `more-ai-model-release`/);
+  assert.match(docs.marketContext, /desktop, 768px, and 390px/i);
+});
+
 test("canonical documents explicitly cover every phase", () => {
   const coverageTable = docs.coverage.split("## Detailed phase notes")[0];
   const routeManifest = docs.routes.split("## Cumulative demo manifest")[1] ?? "";
 
-  for (let phase = 0; phase <= 19; phase += 1) {
+  for (let phase = 0; phase <= 22; phase += 1) {
     assert.match(docs.scope, new RegExp(`^### Phase ${phase}(?!\\d)`, "m"));
     assert.match(docs.manifest, new RegExp(`^### ${phase} •`, "m"));
     assert.match(docs.acceptance, new RegExp(`^### .*Phase ${phase}(?!\\d)`, "m"));
@@ -253,9 +270,9 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 9 \| Date group \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Transaction details \|/m);
   assert.match(docs.componentIndex, /^\| 13 \| Culture prediction activity \|/m);
-  assert.match(docs.componentIndex, /^\| 17 \| Popular player card \|/m);
-  assert.match(docs.componentIndex, /^\| 17 \| Hot streak card \|/m);
-  assert.match(docs.componentIndex, /^\| 18 \| Logged-out alternative \|/m);
+  assert.match(docs.componentIndex, /^\| 21 \| Popular player card \|/m);
+  assert.match(docs.componentIndex, /^\| 21 \| Hot streak card \|/m);
+  assert.match(docs.componentIndex, /^\| 17 \| Logged-out alternative \|/m);
   assert.match(docs.routes, /On a hot streak companion rail/);
   assert.match(docs.coverage, /Phase 4 — Novel and culture[\s\S]*In Context deliberately reuses the shared detail/);
   assert.match(docs.coverage, /Scheduled → Live → Closed → Resolved/);
@@ -264,25 +281,30 @@ test("phase ownership and notable parity requirements remain explicit", () => {
 
 test("phase coverage gives every phase an explicit engineering status", () => {
   assert.match(docs.coverage, /\*\*Complete:\*\* Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 5 · Home Lobby; Phase 8 · Settings UI refresh\./);
-  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 6 · NFL market launch; Phase 9 · Transaction history; Phase 10 · Following profiles and Community Picks\./);
+  assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 6 · NFL market launch; Phase 9 · Transaction history; Phase 10 · Completed contest nudge; Phase 11 · Your updates MVP; Phase 12 · Following profiles and Community Picks\./);
   assert.match(docs.coverage, /\*\*Ready for handoff:\*\* Phase 7 · Market lobby \+ Recent winners section/);
-  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phases 11–19\./);
+  assert.match(docs.coverage, /\*\*WIP:\*\* Phase 0 · Universal foundations; Phases 13–22\./);
   assert.match(docs.coverage, /authoritative for NFL Portfolio[^\n]{0,120}Phase 0 mirrors/i);
   assert.match(docs.coverage, /Every phase now carries an explicit status/);
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
 });
 
-test("canonical Phase 9–17 sequence stays aligned across current contracts", () => {
+test("canonical Phase 9–22 sequence stays aligned across current contracts", () => {
   const sequence = [
     [9, "Transaction history"],
-    [10, "Following profiles and community picks"],
-    [11, "Search foundation"],
-    [12, "Trending markets"],
+    [10, "Completed contest nudge"],
+    [11, "Your updates MVP"],
+    [12, "Following profiles and community picks"],
     [13, "Culture and mentions activity feed"],
-    [14, "NHL market launch"],
-    [15, "NBA market launch"],
-    [16, "Advanced search"],
-    [17, "Popular players"],
+    [14, "Market context"],
+    [15, "Search foundation"],
+    [16, "Trending markets"],
+    [17, "Your updates fast follow"],
+    [18, "NHL market launch"],
+    [19, "NBA market launch"],
+    [20, "Advanced search"],
+    [21, "Popular players"],
+    [22, "Final"],
   ];
 
   for (const [phase, label] of sequence) {
@@ -291,11 +313,9 @@ test("canonical Phase 9–17 sequence stays aligned across current contracts", (
     assert.match(docs.scope, pattern);
   }
 
-  assert.match(docs.routes, /^\| League \| 11 \|/m);
-  assert.match(docs.routes, /^\| Game\/event \| 11 \|/m);
-  assert.match(docs.routes, /^\| Player \| 16 \|/m);
-  assert.match(docs.routes, /^\| Team \| 16 \|/m);
-  assert.match(docs.readme, /Current published prototype:[\s\S]*prediction activity[\s\S]*Phase 13/i);
+  assert.match(docs.routes, /\| Search foundation \|[^\n]*\| 15 \|/m);
+  assert.match(docs.routes, /\| Player\/team\/aggregate search \|[^\n]*\| 20 \|/m);
+  assert.match(docs.routes, /\| Culture\/Mentions activity and Chat \|[^\n]*\| 13 \|/m);
 });
 
 test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {
@@ -323,7 +343,7 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
   assert.match(docs.search, /exact historical title or alias match remains findable/i);
   assert.match(docs.search, /specific contest instance/i);
   assert.match(docs.search, /zero unexplained missing entities/i);
-  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{11\|16\}/);
+  assert.match(docs.search, /PhaseSearchCoverageSpecimen phase=\{15\|20\}/);
   assert.match(docs.search, /do not append their entity kind/);
   assert.match(docs.search, /No open options/);
   assert.match(docs.search, /Basketball Daily Roster uses the shared basketball glyph/);
@@ -342,8 +362,8 @@ test("Search handoff keeps representative specimens and exhaustive generated cov
     assert.match(source, /search (?:coverage|audit)|coverage audit|generated (?:coverage|audit)/i, `${name} must point to generated completeness evidence`);
   }
 
-  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{11\}/);
-  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{16\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{15\}/);
+  assert.match(docs.componentIndex, /PhaseSearchCoverageSpecimen phase=\{20\}/);
   assert.match(docs.routes, /Contract\/outcome\/asset\/subject alias[^\n]+Canonical neutral parent market/i);
   assert.match(docs.acceptance, /exact resolved or settled title\/alias queries remain findable/i);
 });
@@ -384,8 +404,8 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.designNotes, /hairlines sit at half that same gap/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);
   assert.match(docs.visualRegression, /Phase 6 is the transition baseline/);
-  assert.match(docs.routes, /inline market categories, which remain through Phase 14/);
-  assert.match(docs.routes, /Search field[\s\S]*shrinks before navigation wraps/i);
+  assert.match(docs.routes, /inline market categories, which remain in the single desktop header row through every later league launch/);
+  assert.match(docs.routes, /full Search field becomes the canonical 44px search-icon trigger before its label would truncate/i);
 });
 
 test("Social handoff preserves the mixed-domain Community Picks contract", () => {

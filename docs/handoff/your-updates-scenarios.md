@@ -1,10 +1,10 @@
 # Your updates scenario contract
 
-This document is the source of truth for the personalized **Your updates** section on Home, split into Phase 11 MVP and Phase 12 fast follow. It mirrors the canonical fixtures in `app/updates/registry.ts`; the registry owns rendered fixture values, while this document owns their product meaning, selection policy, and review expectations.
+This document is the source of truth for the personalized **Your updates** section on Home, split into Phase 11 MVP and Phase 17 fast follow. It mirrors the canonical fixtures in `app/updates/registry.ts`; the registry owns rendered fixture values, while this document owns their product meaning, selection policy, and review expectations.
 
 ## Phase 11 MVP
 
-**Status: Ready for handoff.** Engineering can implement this phase from the rules and fixtures below without inventing eligibility, ranking, copy, destinations, or empty-state behavior. Phase 12 remains a separate fast follow.
+**Status: Ready for handoff.** Engineering can implement this phase from the rules and fixtures below without inventing eligibility, ranking, copy, destinations, or empty-state behavior. Phase 17 remains a separate fast follow.
 
 ### Handoff boundary
 
@@ -24,7 +24,7 @@ This document is the source of truth for the personalized **Your updates** secti
 
 - The Phase 11 demo control exposes explicit **Single selection**, **Combo**, **Starting soon**, **Two markets (maximum)**, and **MVP · Hidden** states. Single and Combo use distinct owned-entry copy, evidence, and destinations while sharing the same ticker component. The two-card specimen must use two different markets, with the live market on the left and the starting-soon market on the right.
 
-## Phase 12 fast follow
+## Phase 17 fast follow
 
 Add the broader ranked digest documented below: results, reminders, achievements, multi-entry summaries, dedupe, supersession, and return-state coverage.
 

@@ -22,7 +22,7 @@ Use a stable viewport height, deterministic fixture time, reduced motion, loaded
 
 ## Route coverage
 
-Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–17 capture both `section=components` and `section=context` at the Desktop, Responsive, and Mobile viewports. Phase 19 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory. Wide desktop is targeted shell coverage rather than a fourth full phase matrix: capture the latest cumulative Home and Contests routes plus one representative dense Markets/detail route.
+Phase 0 captures its shared foundations and dedicated Slip, My entries, and Portfolio audit surfaces. Phases 1–21 capture both `section=components` and `section=context` at the Desktop, Responsive, and Mobile viewports. Phase 22 captures `section=components`, whose release-readiness audit is validation evidence rather than new customer-facing inventory. Wide desktop is targeted shell coverage rather than a fourth full phase matrix: capture the latest cumulative Home and Contests routes plus one representative dense Markets/detail route.
 
 At minimum, every phase includes:
 
@@ -42,7 +42,7 @@ At minimum, every phase includes:
 - Phase 1 proves Home, Mentions, and Culture are absent. Phase 3 captures both Mention inventory states: at one or more open markets, Mentions is enabled while Home and Culture remain absent; at zero, Mentions is removed from desktop and mobile navigation and the closing hairline moves to Crypto. Phase 4 captures Culture at one or more markets and at zero: the zero state removes Culture from the early desktop row, responsive inline categories, mobile drawer, and footer, then routes an active Culture lobby to Mentions when available or Crypto otherwise. Phase 5 proves Home appears first and active by default in both desktop navigation and the mobile drawer, and no NFL content leaks into the product.
 - At Phase 6 and every later cumulative Home capture, compare the Home NFL matchup rail with the Phase 6 **Compact matchup card** specimen. Both surfaces must use `CompactMatchupCard` and retain the same horizontal mobile team/time/team header, quick-pick controls, spacing, selection state, and card width; a Home-only stacked or taller renderer is drift.
 - Capture the Phase 1 logged-out shell with Portfolio omitted and the remaining item order unchanged. Phase 0 component-catalogue captures must not contain the product header.
-- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row and the Markets parent returns with NFL and its inline category group. In both that inline desktop group and the footer Markets column, launched leagues remain first and Culture is prioritized ahead of Crypto and Mentions. Phase 11 proves Markets precedes Contests. Phase 14 captures the full one-row header at constrained desktop widths and proves Search shrinks without wrapping or displacing a market category.
+- Phase 6 is the transition baseline: the direct Crypto/Mentions/Culture labels leave the primary row and the Markets parent returns with NFL and its inline category group. In both that inline desktop group and the footer Markets column, launched leagues remain first and Culture is prioritized ahead of Crypto and Mentions. Phase 11 proves Markets precedes Contests. Phase 15 captures the full one-row header at constrained desktop widths and proves Search shrinks without wrapping or displacing a market category.
 
 ### Slip scenarios
 
@@ -104,18 +104,24 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Pointer, keyboard, and touch checks cover the separate card-detail and public-Portfolio actions. Desktop modal checks cover its 44×44px X, scrim, and Escape dismissal; the 390px bottom sheet intentionally omits the X and covers drag-handle, scrim, and Escape dismissal. Focus-visible remains discernible and the dialog focus loop excludes CSS-hidden controls.
 - All-Markets and Home in-context captures each contain no more than three representative cards. Across those customer fixtures and the complete Phase 7 catalogue, the evidence covers Sports, Mentions, Crypto, and Culture without requiring all four categories in one customer row. A league-specific lobby remains scoped to its launched league.
 
-### Following profiles & Community picks — Phase 13
+### Following profiles & Community picks — Phase 12
 
 - Capture Community Picks at 1440px, 768px, and 390px before and after its deterministic refresh. Each state contains one eligible Sports, Crypto, Mentions, and Culture entry; refresh replacement must not duplicate a visible domain.
 - At 1440px and 768px, capture both Follow and Following card controls. At 390px confirm the card omits the Follow control, identity opens the public profile, and the profile exposes the same relationship state. At every width capture profile opening, copy-to-slip, reactions, and `+N more` disclosure. Visible Community controls expose 44px touch targets at 768px and 390px; reduced-motion refresh remains static.
 - Capture a public profile reached from Community Picks at all three widths. Follower and following counts, follow state, and entries match the selected identity; no unlaunched league inventory appears before its phase.
 
+### Market context — Phase 14
+
+- Capture the binary two-sided, Ox Alpha multi-outcome, and one-source fallback specimens at 1440px, 768px, and 390px.
+- Cover text-only, image, native-video, and video-poster combinations. At 390px the cards stack Yes then No with a 16px gap, no overlap, and no horizontal overflow; missing media leaves no reserved blank area.
+- Confirm the Longshot dark-card treatment, direct **View on X ↗** links, visible keyboard focus, exact outcome mapping, and complete suppression when no sourced take exists.
+
 ### Search
 
-- Capture Phase 14 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
+- Capture Phase 15 representative Open, Live, Resolved, Unavailable, alias-matched market rows and Open/Settled contest rows at 1440px, 768px, and 390px. Resolved/Settled labels and factual non-actionable copy remain visible without odds, fees, or countdowns.
 - Confirm ordinary rows have no trailing entity-kind labels. Capture Basketball Daily Roster with the basketball glyph and concise `Open • Tonight’s five-player slate` metadata.
-- Capture the Phase 14 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
-- Capture Phase 19 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
+- Capture the Phase 15 keyboard specimen with the active descendant moved to the second row. Input focus remains in the combobox while Arrow Up/Down changes the visible active row; Tab exits normally.
+- Capture Phase 20 scheduled, ambiguous, and no-game team states, including both Dallas team matches, plus player availability, profile follow state, market concept, and dynamic recent-history specimens. Include a zero-market player reading **No open options** without **Available**, and exercise at least one clickable example query from Demo Controls.
 - Capture both generated coverage audits with their summary, filters, complete ledger, explicit exclusion treatment, and horizontal table containment at 768px and 390px.
 
 ### Scoreboards and live surfaces
@@ -133,24 +139,24 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture the actual Mention detail flow—not the Phase 0 component documentation—at 390px for Scheduled/Placed, Live/Placed, Closed/Multiple, Resolved/Multiple, and Live/No entry. Verify the shared **Mentions/Results · My entries · Info · Chat** tab row, that My entries disappears when empty, that selected My entries content starts directly with cards without a repeated heading, that each tab reveals only its own section, and that inactive desktop/mobile duplicates are absent from the accessibility tree. Repeat the open **Picks** and resolved **Results** tab treatment for one Culture market: resolved Results begins directly with its factual outcome rows without a repeated `Final result` heading block, while the region retains that accessible name. Verify the same no-duplicate-heading rule for Sports and Crypto mobile entry tabs.
 - Capture a desktop Mention detail with My entries above a message feed long enough to overflow. The chat panel remains finite, the feed scrolls internally, and the composer is visible at the panel bottom without scrolling the whole event page. Closed/Multiple and Resolved/Multiple each show two distinct entry cards even after a Scheduled entry was previously submitted.
 - Capture Mention inventory at exact 0, 1, 2, and 3-card stops. The two-card standalone collection fills two equal columns with no empty third track; the three-card state returns to three columns. In the combined Markets layout, zero expands the crypto chart, one/two fill the adjacent rail, and only the third card moves to More mention markets.
-- Capture Phase 12 binary and multi-outcome Culture collection cards at 1440px, 768px, and 390px in default, keyboard-focus, and selected specimen states. Verify the compact 8px title-to-subtitle gap, shared 44px selector height, and compact 14px card labels at every size; verify aligned outcome rows for dated and intentionally undated peers at 1440px and 768px, and verify that a binary pair aligns with the final row of a multi-outcome card beside it. At 390px, cards retain their natural one-column flow without an added timing or bottom-alignment gap. Also verify separate whole-card/open and outcome targets, binary Yes/No pairing, three visible multi-outcome Yes shortcuts, plain `+N more` overflow text with no pill or focus stop, label truncation, and no nested-button or page-overflow regression. In context, each shortcut must open the matching detail with the same contract and side visibly selected.
+- Capture Phase 4 binary and multi-outcome Culture collection cards at 1440px, 768px, and 390px in default, keyboard-focus, and selected specimen states. Verify the compact 8px title-to-subtitle gap, shared 44px selector height, and compact 14px card labels at every size; verify aligned outcome rows for dated and intentionally undated peers at 1440px and 768px, and verify that a binary pair aligns with the final row of a multi-outcome card beside it. At 390px, cards retain their natural one-column flow without an added timing or bottom-alignment gap. Also verify separate whole-card/open and outcome targets, binary Yes/No pairing, three visible multi-outcome Yes shortcuts, plain `+N more` overflow text with no pill or focus stop, label truncation, and no nested-button or page-overflow regression. In context, each shortcut must open the matching detail with the same contract and side visibly selected.
 
-### Trending markets — Phase 15
+### Trending markets — Phase 16
 
 - Capture Home, Markets, and focused empty-query Search at 1440px, 768px, and 390px.
 - Verify identical rank, domain mix, assets, copy, and destination identity across all three surfaces; only the Search row layout may adapt.
 - Verify Sports, Crypto, Mentions, and Culture coverage; exclude stale, settled, unavailable, and duplicate destinations.
 
-### Culture and Mentions activity — Phase 16
+### Culture and Mentions activity — Phase 13
 
 - Capture one Culture and one Mention detail at 1440px, 768px, and 390px with the shared Activity / Chat panel. Capture Activity as the default and Chat after switching tabs.
 - Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.
-- Confirm phases before 16 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
+- Confirm phases before 13 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
 
-### Your updates MVP and fast follow — Phases 11–12
+### Your updates MVP and fast follow — Phases 11 and 17
 
 - For Phase 11, capture `PhaseYourUpdatesMvpTickerSpecimen` in its one-card default and two-card maximum at 1440px, 768px, and 390px. Verify the red live-content dot, repeating value ticker, no status chip, correct destination, reduced-motion fallback, and complete section suppression for `mvp-hidden` and logged-out states.
-- For Phase 12, capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at all three widths. The fast-follow contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list.
+- For Phase 17, capture `PhaseYourUpdatesContractSpecimen` and `PhaseYourUpdatesScenarioMatrixSpecimen` at all three widths. The fast-follow contract names one shared anatomy and exactly six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement. The generated matrix accounts for every ID in `YOUR_UPDATE_SCENARIOS` without a parallel fixture list.
 - Capture every In Context feed: Mixed priority, Live changes, Results, Celebrations, Actions & reminders, Multi-entry, and No meaningful change. Freeze dynamic time, rank, price, probability, and countdown evidence at the registry values.
 - The default Mixed priority capture shows exactly one visually dominant primary story followed by at most two supporting stories. Verify order by eligible priority—action due before live risk/material delta, then result, achievement, and reminder—and verify no fourth candidate or generic discovery backfill appears.
 - Capture object-level dedupe and supersession evidence: multiple owned entries aggregate into one contest story, advancement plus the next open pick combines into one continuation story, and a resolved state replaces obsolete live or reminder copy.

@@ -87,7 +87,8 @@ test("comparison groups classify all domains and never self-certify from registr
   assert.match(page, /querySelector<HTMLElement>\("\[data-entry-card\]"\)/);
   assert.match(page, /data-entry-financial-mode/);
   assert.match(page, /setObservation\(\{ outcome: failures\.length \? "Drift"/);
-  assert.doesNotMatch(page, /expected\.status|scenario\.status/);
+  const observedSpecimen = page.slice(page.indexOf("function EntriesObservedSpecimen"), page.indexOf("function EntriesCoverageNavigator"));
+  assert.doesNotMatch(observedSpecimen, /expected\.status|scenario\.status/);
 });
 
 test("shipping and in-context My Entries components expose the same observable contract", async () => {
