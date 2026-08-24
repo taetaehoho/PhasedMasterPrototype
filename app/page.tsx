@@ -178,7 +178,7 @@ type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-
 type PhaseFiveMentionState = "none" | "one" | "two" | "overflow";
 type CultureMarketCount = 0 | 1 | 2 | 3 | 4 | 5;
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
-type MoreDemoMarketState = "scheduled" | "resolved";
+type MoreDemoMarketState = "scheduled" | "resolved" | "resolved-multi";
 type XLinkState = "unlinked" | "linked";
 type SlipSpecimenState = "empty" | SlipDemoState | "logged-out" | "zero-stake" | "submitting" | "success";
 type DemoSection = "components" | "context" | "slips" | "portfolio" | "entries";
@@ -948,7 +948,7 @@ type DetailMarket = {
   rules: string[];
   context: string;
   contextTakes?: MarketContextTake[];
-  resolutionEvidence?: MarketContextTake;
+  resolutionEvidence?: MarketContextTake | MarketContextTake[];
   contextFallbackReason?: string;
   contextLeadStance?: "yes" | "no";
   /* Company-resolved earnings markets name their own investor-relations source,
@@ -3583,7 +3583,8 @@ export default function Home() {
   const [mentionEntryDemoState, setMentionEntryDemoState] = useState<SportsDemoEntryState>("placed");
   const [moreDemoMarketState, setMoreDemoMarketState] = useState<MoreDemoMarketState>(() => {
     if (typeof window === "undefined") return "scheduled";
-    return new URLSearchParams(window.location.search).get("marketState") === "resolved" ? "resolved" : "scheduled";
+    const state = new URLSearchParams(window.location.search).get("marketState");
+    return state === "resolved" || state === "resolved-multi" ? state : "scheduled";
   });
   const [cultureEntryDemoState, setCultureEntryDemoState] = useState<CultureDemoEntryState>("none");
   const [cultureSelectionArtwork, setCultureSelectionArtwork] = useState<CultureSelectionArtwork>("with-images");
@@ -3723,7 +3724,7 @@ export default function Home() {
     }), [selectedLeagues]);
   const detailMarket = DETAIL_MARKETS.find((market) => market.id === detailMarketId);
   const mentionLifecycle: MarketLifecycle = mentionDemoCallState;
-  const moreLifecycle: MarketLifecycle = moreDemoMarketState;
+  const moreLifecycle: MarketLifecycle = moreDemoMarketState === "scheduled" ? "scheduled" : "resolved";
   // Trending is an actionable inventory surface. Its culture destinations use
   // the same lifecycle control as their details, so resolved markets cannot
   // remain ranked with open-market odds or social proof.
@@ -3734,7 +3735,7 @@ export default function Home() {
     ? { ...detailMarket, lifecycle: mentionLifecycle }
     : detailMarket?.category === "More" && demoPhase >= 4
       ? demoPhase >= 14 && moreLifecycle === "resolved" && detailMarket.id === "more-ai-model-release"
-        ? RESOLVED_AI_MODEL_CONTEXT_MARKET
+        ? moreDemoMarketState === "resolved-multi" ? RESOLVED_MULTI_QUESTION_CONTEXT_MARKET : RESOLVED_AI_MODEL_CONTEXT_MARKET
         : { ...detailMarket, lifecycle: moreLifecycle }
     : detailMarket;
   const displayedMarketAcceptsTrades = Boolean(displayedDetailMarket) && (displayedDetailMarket?.category === "Mention"
@@ -10823,48 +10824,64 @@ function MarketContextTweet({ take, market, purpose = "commentary" }: { take: Ma
   );
 }
 
-function marketResolutionEvidenceValidationErrors(market: DetailMarket) {
+function marketResolutionEvidencePosts(market: DetailMarket) {
   const evidence = market.resolutionEvidence;
-  if (market.lifecycle !== "resolved" || !evidence) return [];
+  return evidence ? Array.isArray(evidence) ? evidence : [evidence] : [];
+}
+
+function marketResolutionEvidenceValidationErrors(market: DetailMarket) {
+  const evidencePosts = marketResolutionEvidencePosts(market);
+  if (market.lifecycle !== "resolved" || evidencePosts.length === 0) return [];
   const errors: string[] = [];
   const contractIds = new Set(market.contracts.map((contract) => contract.id));
   const historicalSourceUrls = new Set((market.contextTakes ?? []).map((take) => take.sourceUrl));
-  if (!evidence.id || !evidence.author || !evidence.handle || !evidence.postedAt || !evidence.body || !evidence.reviewedAt || !evidence.publishedAt) errors.push(`${market.id} resolution evidence is missing required source metadata.`);
-  if (!DIRECT_X_POST_URL.test(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence must link to an individual X post.`);
-  const sourceHandle = evidence.sourceUrl.match(/^https:\/\/(?:x\.com|twitter\.com)\/([^/]+)\/status\//)?.[1];
-  if (sourceHandle && sourceHandle.toLowerCase() !== evidence.handle.toLowerCase()) errors.push(`${market.id} resolution evidence URL does not match @${evidence.handle}.`);
-  if (evidence.sourceStatus === "unavailable") errors.push(`${market.id} resolution evidence is unavailable.`);
-  if (historicalSourceUrls.has(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence duplicates a pre-resolution source post.`);
-  if (evidence.reviewedAt && Number.isNaN(Date.parse(evidence.reviewedAt))) errors.push(`${market.id} resolution evidence has an invalid review date.`);
-  if (evidence.publishedAt && Number.isNaN(Date.parse(evidence.publishedAt))) errors.push(`${market.id} resolution evidence has an invalid publication date.`);
-  if (evidence.publishedAt && evidence.reviewedAt && Date.parse(evidence.publishedAt) > Date.parse(evidence.reviewedAt)) errors.push(`${market.id} resolution evidence cannot be reviewed before publication.`);
-  if ((evidence.outcomeIds ?? []).length === 0) errors.push(`${market.id} resolution evidence must map to at least one market outcome.`);
-  for (const outcomeId of evidence.outcomeIds ?? []) {
-    const contract = market.contracts.find((item) => item.id === outcomeId);
-    if (!contractIds.has(outcomeId)) errors.push(`${market.id} resolution evidence references unknown outcome ${outcomeId}.`);
-    else if (!contract?.settledSide) errors.push(`${market.id} resolution evidence requires an explicit settled side for ${outcomeId}.`);
-    else if (contract.settledSide !== evidence.stance) errors.push(`${market.id} resolution evidence contradicts the settled side for ${outcomeId}.`);
+  const evidenceSourceUrls = new Set<string>();
+  const evidencedOutcomeIds = new Set<string>();
+  for (const evidence of evidencePosts) {
+    if (!evidence.id || !evidence.author || !evidence.handle || !evidence.postedAt || !evidence.body || !evidence.reviewedAt || !evidence.publishedAt) errors.push(`${market.id} resolution evidence is missing required source metadata.`);
+    if (!DIRECT_X_POST_URL.test(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence must link to an individual X post.`);
+    const sourceHandle = evidence.sourceUrl.match(/^https:\/\/(?:x\.com|twitter\.com)\/([^/]+)\/status\//)?.[1];
+    if (sourceHandle && sourceHandle.toLowerCase() !== evidence.handle.toLowerCase()) errors.push(`${market.id} resolution evidence URL does not match @${evidence.handle}.`);
+    if (evidence.sourceStatus === "unavailable") errors.push(`${market.id} resolution evidence is unavailable.`);
+    if (historicalSourceUrls.has(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence duplicates a pre-resolution source post.`);
+    if (evidenceSourceUrls.has(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence duplicates another evidence post.`);
+    evidenceSourceUrls.add(evidence.sourceUrl);
+    if (evidence.reviewedAt && Number.isNaN(Date.parse(evidence.reviewedAt))) errors.push(`${market.id} resolution evidence has an invalid review date.`);
+    if (evidence.publishedAt && Number.isNaN(Date.parse(evidence.publishedAt))) errors.push(`${market.id} resolution evidence has an invalid publication date.`);
+    if (evidence.publishedAt && evidence.reviewedAt && Date.parse(evidence.publishedAt) > Date.parse(evidence.reviewedAt)) errors.push(`${market.id} resolution evidence cannot be reviewed before publication.`);
+    if ((evidence.outcomeIds ?? []).length === 0) errors.push(`${market.id} resolution evidence must map to at least one market outcome.`);
+    for (const outcomeId of evidence.outcomeIds ?? []) {
+      evidencedOutcomeIds.add(outcomeId);
+      const contract = market.contracts.find((item) => item.id === outcomeId);
+      if (!contractIds.has(outcomeId)) errors.push(`${market.id} resolution evidence references unknown outcome ${outcomeId}.`);
+      else if (!contract?.settledSide) errors.push(`${market.id} resolution evidence requires an explicit settled side for ${outcomeId}.`);
+      else if (contract.settledSide !== evidence.stance) errors.push(`${market.id} resolution evidence contradicts the settled side for ${outcomeId}.`);
+    }
+    if (evidence.media?.playbackSrc && !evidence.media.captionsSrc) errors.push(`${market.id} resolution evidence cannot play inline video without captions.`);
   }
-  if (evidence.media?.playbackSrc && !evidence.media.captionsSrc) errors.push(`${market.id} resolution evidence cannot play inline video without captions.`);
+  for (const contract of market.contracts.filter((item) => item.settledSide)) {
+    if (!evidencedOutcomeIds.has(contract.id)) errors.push(`${market.id} settled outcome ${contract.id} is missing resolution evidence.`);
+  }
   return errors;
 }
 
 function MarketResolutionContext({ market, historicalTakes, fixture }: { market: DetailMarket; historicalTakes: MarketContextTake[]; fixture: boolean }) {
-  const evidence = market.resolutionEvidence;
-  if (!evidence || (!fixture && marketResolutionEvidenceValidationErrors(market).length > 0)) return null;
-  const resolvedContracts = (evidence.outcomeIds ?? []).flatMap((outcomeId) => {
+  const evidencePosts = marketResolutionEvidencePosts(market);
+  if (evidencePosts.length === 0 || (!fixture && marketResolutionEvidenceValidationErrors(market).length > 0)) return null;
+  const resolvedContracts = [...new Set(evidencePosts.flatMap((evidence) => evidence.outcomeIds ?? []))].flatMap((outcomeId) => {
     const contract = market.contracts.find((item) => item.id === outcomeId);
     return contract?.settledSide ? [{ contract, result: contract.settledSide === "yes" ? "Resolved Yes" : "Resolved No" }] : [];
   });
   const publishableHistory = fixture ? historicalTakes.filter((take) => take.sourceStatus !== "unavailable") : publishableMarketContextTakes({ ...market, contextTakes: historicalTakes });
   const resultSummary = resolvedContracts.map(({ contract, result }) => `${contract.label}: ${result}`).join("; ");
+  const reviewedAt = evidencePosts.map((evidence) => evidence.reviewedAt).filter(Boolean).at(-1);
   return (
     <section className="marketContextSection marketContextSection--resolved" aria-labelledby={`market-context-${market.id}`}>
-      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What happened</h2><p>Final result confirmed from the declared source · Evidence reviewed {evidence.reviewedAt}</p></div></div>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What happened</h2><p>Final results confirmed from the declared sources{reviewedAt ? ` · Evidence reviewed ${reviewedAt}` : ""}</p></div></div>
       <div className="marketContextResolution" aria-label={resultSummary}>
         {resolvedContracts.map(({ contract, result }) => <div key={contract.id}><span>{result}</span><strong>{contract.label}</strong>{market.resolvedDate && <small>{market.resolvedDate}</small>}</div>)}
       </div>
-      <div className="marketContextEvidence"><MarketContextTweet take={evidence} market={market} purpose="resolution" /></div>
+      <div className={`marketContextEvidence${evidencePosts.length > 1 ? " marketContextEvidence--list" : ""}`}>{evidencePosts.map((evidence) => <MarketContextTweet key={evidence.id} take={evidence} market={market} purpose="resolution" />)}</div>
       {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
     </section>
   );
@@ -10872,7 +10889,7 @@ function MarketResolutionContext({ market, historicalTakes, fixture }: { market:
 
 function MarketContextTakes({ market, takes, fixture = false }: { market: DetailMarket; takes?: MarketContextTake[]; fixture?: boolean }) {
   const authoredTakes = takes ?? market.contextTakes ?? [];
-  if (market.lifecycle === "resolved" && market.resolutionEvidence) return <MarketResolutionContext market={market} historicalTakes={authoredTakes} fixture={fixture} />;
+  if (market.lifecycle === "resolved" && marketResolutionEvidencePosts(market).length > 0) return <MarketResolutionContext market={market} historicalTakes={authoredTakes} fixture={fixture} />;
   const availableTakes = authoredTakes.filter((take) => take.sourceStatus !== "unavailable");
   const yesTake = availableTakes.find((take) => take.stance === "yes");
   const noTake = availableTakes.find((take) => take.stance === "no");
@@ -13401,7 +13418,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
         {/* The entry rail only appears once the call is live, by which point the
             market has locked — so seeding entries needs its own control. */}
         {section === "context" && phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled" && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed", "multiple"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={mentionEntryState === state} onClick={() => onMentionEntryState(state)}>{state === "none" ? "No entry" : state === "placed" ? "Placed" : "Multiple"}</button>)}</div></div>}
-        {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Market state</span><div>{(["scheduled", "resolved"] as MoreDemoMarketState[]).map((state) => <button key={state} aria-pressed={moreMarketState === state} onClick={() => onMoreMarketState(state)}>{state === "scheduled" ? "Open" : "Resolved"}</button>)}</div></div>}
+        {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Market state</span><div>{(["scheduled", "resolved", "resolved-multi"] as MoreDemoMarketState[]).map((state) => <button key={state} aria-pressed={moreMarketState === state} onClick={() => onMoreMarketState(state)}>{state === "scheduled" ? "Open" : state === "resolved" ? "Resolved" : "Multi-question resolved"}</button>)}</div></div>}
         {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Selection artwork</span><div><button aria-pressed={cultureSelectionArtwork === "with-images"} onClick={() => onCultureSelectionArtwork("with-images")}>With images</button><button aria-pressed={cultureSelectionArtwork === "without-images"} onClick={() => onCultureSelectionArtwork("without-images")}>Without images</button></div></div>}
         {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : "Placed"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
@@ -16229,6 +16246,54 @@ const RESOLVED_AI_MODEL_CONTEXT_MARKET: DetailMarket = {
   },
 };
 
+const RESOLVED_MULTI_QUESTION_CONTEXT_MARKET: DetailMarket = {
+  ...RESOLVED_AI_MODEL_CONTEXT_MARKET,
+  id: "phase-14-resolved-multi-anthropic",
+  title: "Which Anthropic events happened before July 2026?",
+  description: "Each question settles independently from Anthropic's official product and availability updates.",
+  resolvedDate: "Jul 1, 2026",
+  contracts: [
+    { id: "anthropic-sonnet-5-before-july", label: "Anthropic launches Claude Sonnet 5", chartLabel: "Claude Sonnet 5 launches", settledSide: "yes", chance: 100, yes: 1.01, no: 20, volume: "$1.1M" },
+    { id: "anthropic-fable-5-before-july", label: "Anthropic restores Claude Fable 5 globally", chartLabel: "Claude Fable 5 restored globally", settledSide: "no", chance: 0, yes: 20, no: 1.01, volume: "$684K" },
+  ],
+  contextTakes: (DETAIL_MARKETS.find((market) => market.id === "more-ai-model-release")?.contextTakes ?? []).map((take) => ({ ...take, outcomeIds: ["anthropic-sonnet-5-before-july", "anthropic-fable-5-before-july"] })),
+  resolutionEvidence: [
+    {
+      id: "claude-sonnet-5-official-launch-multi",
+      stance: "yes",
+      author: "Claude",
+      handle: "claudeai",
+      postedAt: "Jun 30, 2026",
+      publishedAt: "2026-06-30T00:00:00Z",
+      body: "Introducing Claude Sonnet 5, our most agentic Sonnet yet. It makes plans, uses tools like browsers and terminals, and runs autonomously at a level that just a few months ago required larger and more expensive models.",
+      sourceUrl: "https://x.com/claudeai/status/2072017450611142835",
+      reviewedAt: "Aug 23, 2026",
+      sourceStatus: "available",
+      avatar: "/assets/avatars/x-anthropic.jpg",
+      outcomeIds: ["anthropic-sonnet-5-before-july"],
+      media: {
+        type: "image",
+        src: "https://www-cdn.anthropic.com/images/4zrzovbb/website/2039cc549c023bc855671308211d20d3382828a9-2880x1620.jpg",
+        alt: "Introducing Claude Sonnet 5 announcement artwork from Anthropic",
+      },
+    },
+    {
+      id: "claude-fable-5-restoration-timing",
+      stance: "no",
+      author: "Anthropic",
+      handle: "AnthropicAI",
+      postedAt: "Jun 30, 2026",
+      publishedAt: "2026-06-30T00:00:00Z",
+      body: "We'll begin restoring access tomorrow, and will share an update soon.",
+      sourceUrl: "https://x.com/AnthropicAI/status/2072106151890809341",
+      reviewedAt: "Aug 23, 2026",
+      sourceStatus: "available",
+      avatar: "/assets/avatars/x-anthropic.jpg",
+      outcomeIds: ["anthropic-fable-5-before-july"],
+    },
+  ],
+};
+
 const OX_ALPHA_CONTEXT_MARKET: DetailMarket = {
   id: "phase-14-ox-alpha",
   category: "More",
@@ -16281,8 +16346,8 @@ const OX_ALPHA_CONTEXT_MARKET: DetailMarket = {
   resolutionSource: "Longshot",
 };
 
-function PhaseMarketContextSpecimen({ variant }: { variant: "binary" | "multi" | "fallback" | "resolved" }) {
-  const market = variant === "multi" ? OX_ALPHA_CONTEXT_MARKET : variant === "resolved" ? RESOLVED_AI_MODEL_CONTEXT_MARKET : BINARY_MEDIA_CONTEXT_MARKET;
+function PhaseMarketContextSpecimen({ variant }: { variant: "binary" | "multi" | "fallback" | "resolved" | "resolved-multi" }) {
+  const market = variant === "multi" ? OX_ALPHA_CONTEXT_MARKET : variant === "resolved" ? RESOLVED_AI_MODEL_CONTEXT_MARKET : variant === "resolved-multi" ? RESOLVED_MULTI_QUESTION_CONTEXT_MARKET : BINARY_MEDIA_CONTEXT_MARKET;
   const takes = variant === "fallback" ? market.contextTakes?.map((take) => take.stance === "no" ? { ...take, sourceStatus: "unavailable" as const } : take) : market.contextTakes;
   return <div className="phaseActualComponent phaseActualComponent--market-main"><MarketContextTakes market={market} takes={takes} fixture /></div>;
 }
@@ -18803,6 +18868,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Multi-outcome market context", <PhaseMarketContextSpecimen variant="multi" />, "The Ox Alpha fixture maps each opposing take to the exact outcome rows it informs and includes the native video-preview treatment.")}
     {actualCard("One-source fallback", <PhaseMarketContextSpecimen variant="fallback" />, "The exception-only fallback keeps one sourced post and labels the section Current evidence instead of implying that both sides were found.")}
     {actualCard("Resolved market context", <PhaseMarketContextSpecimen variant="resolved" />, "What happened leads with the factual result and one official resolution-evidence post, then keeps the original opposing takes available in a collapsed Before resolution section.")}
+    {actualCard("Multi-question resolved context", <PhaseMarketContextSpecimen variant="resolved-multi" />, "Two independently settled questions show mixed Yes and No results, each mapped to its own official evidence post. The evidence grid supports mixed media and stacks cleanly on mobile.")}
   </> : phase === 16 ? <>
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
     {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}

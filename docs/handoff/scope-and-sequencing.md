@@ -199,11 +199,11 @@ from the lobby.
 
 - Add **What people are saying** directly after the outcome list on eligible market-detail pages.
 - Render two opposing, market-specific X posts by default, without visible colored stance headers or card outlines.
-- Extend the same phase to resolved markets with **What happened**, a neutral title-case result from an explicit settled side, authoritative non-duplicative resolution evidence, and collapsed **Before resolution** takes; make the complete state reviewable through the URL-backed in-context control and avoid turquoise/orange labels, all caps, outlines, and colored stance rails.
+- Extend the same phase to single- and multi-question resolved markets with **What happened**, neutral title-case results from explicit settled sides, complete per-question authoritative non-duplicative resolution evidence, and collapsed **Before resolution** takes; make both complete states reviewable through the URL-backed in-context control and avoid turquoise/orange labels, all caps, outlines, and colored stance rails.
 - Use Longshot’s dark surfaces, tokens, typography, spacing, radii, and focus treatment; do not load live X embeds or white third-party iframe chrome.
 - Map takes to exact outcome IDs on independently resolving or multi-outcome markets, including the Ox Alpha review fixture.
 - Permit a one-post **Current evidence** fallback only when no credible opposing source is available or launch timing requires it; zero sources suppress the section.
-- `14.a Components`: binary, multi-outcome, one-source fallback, and resolved evidence specimens, including text-only, image, and video-capable media paths.
+- `14.a Components`: binary, multi-outcome, one-source fallback, single-question resolved, and mixed-outcome multi-question resolved evidence specimens, including text-only, image, and video-capable media paths.
 - `14.b In context`: a Culture market detail using the same shipping renderer below its outcomes, with URL-backed Open / Resolved review state.
 - The normative scenario and interaction source is [Market context scenarios](./market-context.md).
 

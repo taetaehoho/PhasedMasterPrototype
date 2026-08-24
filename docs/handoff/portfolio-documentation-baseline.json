@@ -17,7 +17,7 @@
     },
     "docs/handoff/component-index.md": {
       "selection": "portfolio-blocks",
-      "sha256": "76c4947877c2a1539f170820e9720322d06e7168606ef2d031d59149b2eea6e4"
+      "sha256": "e8b787ce5756ae6aa5e0b1155af0d5365cc154b46236d729945ba20584d85958"
     },
     "docs/handoff/feature-requirements.md": {
       "selection": "portfolio-blocks",
@@ -25,7 +25,7 @@
     },
     "docs/handoff/phase-coverage-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "338e39e418299c6eac51b1b41b98de636c30b4e9cea5d057ae094f9ad3f6d19d"
+      "sha256": "9b744bc8fc819d77a48d7d5b93886dd5b8f489ac92d89879b7e36a40c64103ab"
     },
     "docs/handoff/portfolio-documentation-conservation.md": {
       "selection": "entire-file",
@@ -41,7 +41,7 @@
     },
     "docs/handoff/route-state-matrix.md": {
       "selection": "portfolio-blocks",
-      "sha256": "e53ea815427c660276ff118f81961fb05e6b884ebd7d6396b0e08aec8ca85345"
+      "sha256": "d50a04054945f4158479014f0f6a8f6abbeb8c09bf688ea1dbce03ced2a7b723"
     },
     "docs/handoff/scope-and-sequencing.md": {
       "selection": "portfolio-blocks",
