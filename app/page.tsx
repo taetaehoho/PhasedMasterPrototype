@@ -903,6 +903,7 @@ type MarketContextTake = {
   handle: string;
   postedAt: string;
   body: string;
+  longshotSummary?: string;
   sourceUrl: string;
   reviewedAt: string;
   publishedAt?: string;
@@ -1610,6 +1611,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
         handle: "Adam_Stirling",
         postedAt: "Apr 7",
         body: "Anthropic confirms existence of Claude Mythos model, exceeding even the abilities of its Claude Opus model, currently considered the leading frontier model on many benchmarks.",
+        longshotSummary: "This supports the Yes case by pointing to a possible flagship successor, but the market still requires a generally available release.",
         sourceUrl: "https://x.com/Adam_Stirling/status/2041596992477131046",
         reviewedAt: "Aug 21, 2026",
         sourceStatus: "available",
@@ -1623,6 +1625,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
         handle: "MartinShkreli",
         postedAt: "Apr 7",
         body: "so no more model releases for the public, u gotta be a spook to get this, got it",
+        longshotSummary: "This supports the No case by questioning whether the next model will be publicly available, which the resolution rules require.",
         sourceUrl: "https://x.com/MartinShkreli/status/2041609647971254773",
         reviewedAt: "Aug 21, 2026",
         sourceStatus: "available",
@@ -10779,8 +10782,8 @@ function MarketInfoPanel({ market, activeTab, onChange }: { market: DetailMarket
   const visibleTab = showMarketContext ? activeTab : "rules";
   return (
     <section className="rulesSection" aria-labelledby="rules-title">
-      {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Market context" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
-      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">Market context</h2><p>{market.context}</p></div>}
+      {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Background" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
+      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">Background</h2><p>{market.context}</p></div>}
     </section>
   );
 }
@@ -10845,12 +10848,14 @@ function MarketContextTweet({ take, market, purpose = "commentary" }: { take: Ma
   return (
     <div className={`marketContextTake marketContextTake--${take.stance}`}>
       <article className="marketContextTweet" aria-label={purpose === "resolution" ? `Resolution evidence from ${take.author} on X` : `${stanceLabel} from ${take.author} on X`}>
+        {purpose === "commentary" && <span className="marketContextTweet__stance">{stanceLabel}</span>}
         <header className="marketContextTweet__head">
           <MarketContextAvatar take={take} />
           <span className="marketContextTweet__identity"><strong>{take.author}</strong><span>@{take.handle} · {take.postedAt}</span></span>
           <img className="marketContextTweet__x" src="/assets/icons/XLogo.svg" alt="" />
         </header>
         <p>{take.body}</p>
+        {purpose === "commentary" && take.longshotSummary && <div className="marketContextTweet__summary"><strong>Longshot summary</strong><span>{take.longshotSummary}</span></div>}
         <MarketContextMedia take={take} />
         {relatedOutcomes.length > 0 && <div className="marketContextTweet__outcomes" aria-label="Relevant outcomes">{relatedOutcomes.map((label) => <span key={label}>{label}</span>)}</div>}
         <a href={take.sourceUrl} target="_blank" rel="noreferrer" aria-label={`View ${take.author}'s source post on X`}>View on X <span aria-hidden="true">↗</span></a>
@@ -10926,7 +10931,7 @@ function MarketContextTakes({ market, takes, fixture = false }: { market: Detail
   const reviewedAt = visibleTakes.map((take) => take.reviewedAt).filter(Boolean).at(-1);
   return (
     <section className={`marketContextSection${visibleTakes.length === 1 ? " marketContextSection--single" : ""}`} aria-labelledby={`market-context-${market.id}`}>
-      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p>{visibleTakes.length === 1 ? "Current evidence" : "Selected public commentary; not comprehensive"}{reviewedAt ? ` · Reviewed ${reviewedAt}` : ""}</p></div></div>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p>{visibleTakes.length === 1 ? "Current evidence" : "Selected public commentary; not comprehensive"}{reviewedAt ? ` · Reviewed ${reviewedAt}` : ""}</p><p className="marketContextSection__disclosure">Commentary is provided for context and does not determine resolution.</p></div></div>
       <div className="marketContextGrid">{visibleTakes.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div>
     </section>
   );
