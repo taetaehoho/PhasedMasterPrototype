@@ -815,11 +815,14 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(page, /body: "so no more model releases for the public, u gotta be a spook to get this, got it"/);
   assert.match(page, /avatar: "\/assets\/avatars\/x-adam-stirling\.jpg"/);
   assert.match(page, /avatar: "\/assets\/avatars\/x-martin-shkreli\.jpg"/);
-  assert.match(page, /sourceUrl: "https:\/\/x\.com\/AnthropicAI\/status\/1925591505332576377"/);
+  assert.match(page, /title: "Did Anthropic launch Claude Sonnet 5 before July 2026\?"/);
+  assert.match(page, /resolvedDate: "Jun 30, 2026"/);
+  assert.match(page, /body: "Introducing Claude Sonnet 5, our most agentic Sonnet yet\./);
+  assert.match(page, /sourceUrl: "https:\/\/x\.com\/claudeai\/status\/2072017450611142835"/);
   assert.match(page, /avatar: "\/assets\/avatars\/x-anthropic\.jpg"/);
   assert.match(page, /settledSide: "yes"/);
   assert.match(page, /DETAIL_MARKETS\.find\(\(market\) => market\.id === "more-ai-model-release"\)\?\.contextTakes[\s\S]*?outcomeIds: \["binary-media-launch"\]/);
-  assert.match(page, /opengraph-illustration\?name=Hand%20HeadShapes&backgroundColor=clay/);
+  assert.match(page, /2039cc549c023bc855671308211d20d3382828a9-2880x1620\.jpg/);
   assert.match(page, /get\("marketState"\) === "resolved"/);
   assert.match(page, /url\.searchParams\.set\("marketState", state\)/);
   assert.match(page, /moreLifecycle === "resolved" && detailMarket\.id === "more-ai-model-release"[\s\S]*?RESOLVED_AI_MODEL_CONTEXT_MARKET/);
