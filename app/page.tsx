@@ -20010,16 +20010,16 @@ function FooterHat() {
 
 function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailable, isLoggedOut, onNavigate, onMarketSection }: { demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean; isLoggedOut: boolean; onNavigate: (item: string) => void; onMarketSection: (section: MarketSection) => void }) {
   const columns = [
-    { title: "Contests", links: [
-      { label: "All contests", minPhase: 1, action: () => onNavigate("Contests") },
-      { label: "Streaks", minPhase: 1 },
-    ] },
     { title: "Markets", links: [
       { label: "All markets", minPhase: 6, action: () => onNavigate("Markets") },
       { label: demoPhase === 6 ? "NFL" : "Sports", minPhase: 6, action: () => onMarketSection("sports") },
       ...(cultureMarketsAvailable ? [{ label: "Culture", minPhase: 4, action: () => onMarketSection("more") }] : []),
       { label: "Crypto", minPhase: 0, action: () => onMarketSection("crypto") },
       ...(mentionMarketsAvailable ? [{ label: mentionSectionLabel(), minPhase: 3, action: () => onMarketSection("mentions") }] : []),
+    ] },
+    { title: "Contests", links: [
+      { label: "All contests", minPhase: 1, action: () => onNavigate("Contests") },
+      { label: "Streaks", minPhase: 1 },
     ] },
     { title: "Platform", links: [
       { label: "Portfolio", minPhase: 0, action: () => onNavigate("Portfolio") },
