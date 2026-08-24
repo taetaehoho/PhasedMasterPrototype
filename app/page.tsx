@@ -172,6 +172,7 @@ const sportsStateStarted = (state: SportsDemoGameState) => !SPORTS_UNSTARTED_STA
 type SportsDemoEntryState = "none" | "placed" | "multiple";
 type CultureDemoEntryState = "none" | "placed";
 type CultureSelectionArtwork = "with-images" | "without-images";
+type MarketContextMediaMode = "text-only" | "with-media";
 type SportsDemoAuthState = "logged-in" | "logged-out";
 type InviteDemoState = "has-invites" | "no-invites";
 type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-changed" | "suspended" | "repricing";
@@ -10980,6 +10981,18 @@ const mentionSectionLabel = () => "Mentions";
 type MarketEventSectionKey = "markets" | "entries" | "info" | "chat";
 
 function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onOpenProfile, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number }) {
+  const [marketContextMediaMode, setMarketContextMediaMode] = useState<MarketContextMediaMode>("text-only");
+  useEffect(() => {
+    const onMediaMode = (event: Event) => setMarketContextMediaMode((event as CustomEvent<MarketContextMediaMode>).detail);
+    window.addEventListener("longshot:market-context-media", onMediaMode);
+    return () => window.removeEventListener("longshot:market-context-media", onMediaMode);
+  }, []);
+  const reviewContextTakes = market.contextTakes?.map((take, index) => ({
+    ...take,
+    media: marketContextMediaMode === "with-media"
+      ? take.media ?? (index === 0 ? { type: "image" as const, src: "/assets/markets/culture-thumb-technology.jpg", alt: "Abstract blue digital architecture accompanying the source post" } : undefined)
+      : undefined,
+  }));
   const firstContract = market.contracts[0];
   const chartContract = market.contracts.find((contract) => contract.id === selections.at(-1)?.contractId) ?? firstContract;
   const pulseChartEndpoints = market.lifecycle !== "resolved";
@@ -11103,13 +11116,13 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
               {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} justMentioned={newlyMentionedTermId === contract.id} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} showCultureArtwork={isCultureMarket && cultureSelectionArtwork === "with-images"} />)}
             </div>
           </section>
-          {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--desktop"><MarketContextTakes market={market} /></div>}
+          {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--desktop"><MarketContextTakes market={market} takes={reviewContextTakes} /></div>}
         </div>
 
         {showEntriesTab && <div className="marketEventSection marketEventSection--mobile" data-section="entries">{isMentionMarket ? <MentionEntriesPanel market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />}</div>}
 
         <div className="marketEventSection" data-section="info">
-          {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--mobile"><MarketContextTakes market={market} /></div>}
+          {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--mobile"><MarketContextTakes market={market} takes={reviewContextTakes} /></div>}
           <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
           {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
         </div>
@@ -13363,6 +13376,11 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
 
 function SportsDemoControls({ portfolioState, onPortfolioState, transactionState, onTransactionState, phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, showCatchUpSummary, jerseyNumbers, onJerseyNumbers, appendixStreaksViewMode, onAppendixStreaksViewMode, appendixStreaksMode, onAppendixStreaksMode, appendixStreaksCrossSellEnabled, onAppendixStreaksCrossSellEnabled, appendixStreak, onAppendixStreak, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onCatchUpSummary, onExampleSearch, onMinimize, onClose, onOpen }: { portfolioState: PortfolioDemoState; onPortfolioState: (state: PortfolioDemoState) => void; transactionState: TransactionDemoState; onTransactionState: (state: TransactionDemoState) => void; phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; showCatchUpSummary: boolean; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; appendixStreaksViewMode: AppendixStreaksViewMode; onAppendixStreaksViewMode: (value: AppendixStreaksViewMode) => void; appendixStreaksMode: AppendixStreaksMode; onAppendixStreaksMode: (value: AppendixStreaksMode) => void; appendixStreaksCrossSellEnabled: boolean; onAppendixStreaksCrossSellEnabled: (value: boolean) => void; appendixStreak: number; onAppendixStreak: (value: number) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onCatchUpSummary: (visible: boolean) => void; onExampleSearch: (query: string) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
   const [appendixCryptoDailiesState, setAppendixCryptoDailiesState] = useState<AppendixCryptoDailiesState>("pre");
+  const [marketContextMediaMode, setMarketContextMediaMode] = useState<MarketContextMediaMode>("text-only");
+  const selectMarketContextMediaMode = (mode: MarketContextMediaMode) => {
+    setMarketContextMediaMode(mode);
+    window.dispatchEvent(new CustomEvent("longshot:market-context-media", { detail: mode }));
+  };
   const selectAppendixCryptoDailiesState = (state: AppendixCryptoDailiesState) => {
     setAppendixCryptoDailiesState(state);
     window.dispatchEvent(new CustomEvent("longshot:crypto-dailies-demo-state", { detail: state }));
@@ -13487,6 +13505,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
         {section === "context" && phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled" && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed", "multiple"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={mentionEntryState === state} onClick={() => onMentionEntryState(state)}>{state === "none" ? "No entry" : state === "placed" ? "Placed" : "Multiple"}</button>)}</div></div>}
         {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Market state</span><div>{(["scheduled", "resolved", "resolved-multi"] as MoreDemoMarketState[]).map((state) => <button key={state} aria-pressed={moreMarketState === state} onClick={() => onMoreMarketState(state)}>{state === "scheduled" ? "Open" : state === "resolved" ? "Resolved" : "Multi-question resolved"}</button>)}</div></div>}
         {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Selection artwork</span><div><button aria-pressed={cultureSelectionArtwork === "with-images"} onClick={() => onCultureSelectionArtwork("with-images")}>With images</button><button aria-pressed={cultureSelectionArtwork === "without-images"} onClick={() => onCultureSelectionArtwork("without-images")}>Without images</button></div></div>}
+        {section === "context" && phase === 14 && showMoreMarketState && moreMarketState === "scheduled" && <div className="sportsDemoControls__row"><span>Context media</span><div><button aria-pressed={marketContextMediaMode === "text-only"} onClick={() => selectMarketContextMediaMode("text-only")}>Text only</button><button aria-pressed={marketContextMediaMode === "with-media"} onClick={() => selectMarketContextMediaMode("with-media")}>With media</button></div></div>}
         {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : "Placed"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
         {section === "context" && phase === 6 && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
