@@ -239,6 +239,10 @@ test("Market context handoff requires two design-system X cards and a truthful f
   assert.match(docs.marketContext, /collapsed \*\*Before resolution\*\* disclosure/);
   assert.match(docs.marketContext, /surface contrast rather than turquoise\/orange text, outlines, all-caps type, or side-colored rails/);
   assert.match(docs.marketContext, /resolution evidence fails closed/i);
+  assert.match(docs.marketContext, /explicit `settledSide`/);
+  assert.match(docs.marketContext, /duplicates a pre-resolution take/);
+  assert.match(docs.marketContext, /accessible name identifies it as \*\*Resolution evidence\*\*/);
+  assert.match(docs.marketContext, /`marketState=resolved`/);
   assert.match(docs.marketContext, /desktop, 768px, and 390px/i);
 });
 

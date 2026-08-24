@@ -578,13 +578,14 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   const header = sliceBetween(page, "function MarketDetailHeader", "const WAVEFORM_BAR_DURATIONS");
   const lifecycleHandler = sliceBetween(page, "const selectMoreDemoMarketState", "const removeTradeSelection");
 
-  assert.match(page, /useState<MoreDemoMarketState>\("scheduled"\)/);
+  assert.match(page, /useState<MoreDemoMarketState>\(\(\) => \{[\s\S]*?get\("marketState"\) === "resolved"/);
   assert.match(page, /detailMarket\?\.category === "More" && demoPhase >= 4[\s\S]*?lifecycle: moreLifecycle/);
   assert.match(controls, /phase >= 4 && showMoreMarketState/);
   assert.match(controls, /state === "scheduled" \? "Open" : "Resolved"/);
   assert.match(header, /const showMarketLifecycleTag = market\.category !== "Mention" && lifecycle !== "scheduled" && !isResolvedMarket/);
   assert.doesNotMatch(header, /lifecycle === "scheduled" \? "Open"/, "the default Open state should not be repeated as a header tag");
   assert.match(lifecycleHandler, /if \(state === "scheduled"\) return/);
+  assert.match(lifecycleHandler, /url\.searchParams\.set\("marketState", state\)/);
   assert.match(lifecycleHandler, /clearTradeTicket\(\)/);
   assert.match(lifecycleHandler, /setMobileTradeOpen\(false\)/);
   assert.match(header, /Resolved •/);
@@ -804,6 +805,11 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(renderer, />Before resolution /);
   assert.match(renderer, /Final result confirmed from the declared source/);
   assert.match(renderer, /resolution evidence cannot be reviewed before publication/);
+  assert.match(renderer, /Resolution evidence from \$\{take\.author\} on X/);
+  assert.match(renderer, /resolution evidence duplicates a pre-resolution source post/);
+  assert.match(renderer, /resolution evidence requires an explicit settled side/);
+  assert.match(renderer, /resolution evidence contradicts the settled side/);
+  assert.doesNotMatch(renderer, /result: marketSettledSide\(contract\)/);
   assert.doesNotMatch(renderer, /twitter-tweet|platform\.twitter\.com|<iframe/);
   assert.match(page, /body: "Anthropic confirms existence of Claude Mythos model, exceeding even the abilities of its Claude Opus model, currently considered the leading frontier model on many benchmarks\."/);
   assert.match(page, /body: "so no more model releases for the public, u gotta be a spook to get this, got it"/);
@@ -811,6 +817,12 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(page, /avatar: "\/assets\/avatars\/x-martin-shkreli\.jpg"/);
   assert.match(page, /sourceUrl: "https:\/\/x\.com\/AnthropicAI\/status\/1925591505332576377"/);
   assert.match(page, /avatar: "\/assets\/avatars\/x-anthropic\.jpg"/);
+  assert.match(page, /settledSide: "yes"/);
+  assert.match(page, /DETAIL_MARKETS\.find\(\(market\) => market\.id === "more-ai-model-release"\)\?\.contextTakes[\s\S]*?outcomeIds: \["binary-media-launch"\]/);
+  assert.match(page, /opengraph-illustration\?name=Hand%20HeadShapes&backgroundColor=clay/);
+  assert.match(page, /get\("marketState"\) === "resolved"/);
+  assert.match(page, /url\.searchParams\.set\("marketState", state\)/);
+  assert.match(page, /moreLifecycle === "resolved" && detailMarket\.id === "more-ai-model-release"[\s\S]*?RESOLVED_AI_MODEL_CONTEXT_MARKET/);
   assert.match(page, /demoPhase >= 14 && <MarketContextTakes market=\{market\}/);
   assert.match(phaseFourteen, /Binary market context/);
   assert.match(phaseFourteen, /Multi-outcome market context/);

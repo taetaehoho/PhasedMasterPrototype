@@ -886,6 +886,7 @@ type BinaryContract = {
   id: string;
   label: string;
   chartLabel?: string;
+  settledSide?: TradeSide;
   chance: number;
   yes: number;
   no: number;
@@ -3580,7 +3581,10 @@ export default function Home() {
   const [cultureMarketCount, setCultureMarketCount] = useState<CultureMarketCount>(5);
   const [mentionDemoCallState, setMentionDemoCallState] = useState<MentionDemoCallState>("scheduled");
   const [mentionEntryDemoState, setMentionEntryDemoState] = useState<SportsDemoEntryState>("placed");
-  const [moreDemoMarketState, setMoreDemoMarketState] = useState<MoreDemoMarketState>("scheduled");
+  const [moreDemoMarketState, setMoreDemoMarketState] = useState<MoreDemoMarketState>(() => {
+    if (typeof window === "undefined") return "scheduled";
+    return new URLSearchParams(window.location.search).get("marketState") === "resolved" ? "resolved" : "scheduled";
+  });
   const [cultureEntryDemoState, setCultureEntryDemoState] = useState<CultureDemoEntryState>("none");
   const [cultureSelectionArtwork, setCultureSelectionArtwork] = useState<CultureSelectionArtwork>("with-images");
   const [xLinkState, setXLinkState] = useState<XLinkState>("linked");
@@ -3729,7 +3733,9 @@ export default function Home() {
   const displayedDetailMarket = detailMarket?.category === "Mention" && demoPhase === 3
     ? { ...detailMarket, lifecycle: mentionLifecycle }
     : detailMarket?.category === "More" && demoPhase >= 4
-      ? { ...detailMarket, lifecycle: moreLifecycle }
+      ? demoPhase >= 14 && moreLifecycle === "resolved" && detailMarket.id === "more-ai-model-release"
+        ? RESOLVED_AI_MODEL_CONTEXT_MARKET
+        : { ...detailMarket, lifecycle: moreLifecycle }
     : detailMarket;
   const displayedMarketAcceptsTrades = Boolean(displayedDetailMarket) && (displayedDetailMarket?.category === "Mention"
     ? displayedDetailMarket.lifecycle === undefined || displayedDetailMarket.lifecycle === "scheduled"
@@ -4346,6 +4352,9 @@ export default function Home() {
 
   const selectMoreDemoMarketState = (state: MoreDemoMarketState) => {
     setMoreDemoMarketState(state);
+    const url = new URL(window.location.href);
+    url.searchParams.set("marketState", state);
+    window.history.replaceState({}, "", url);
     if (state === "scheduled") return;
 
     // A resolved market is a factual record, not another entry surface.
@@ -10792,14 +10801,14 @@ function MarketContextMedia({ take }: { take: MarketContextTake }) {
   </div>;
 }
 
-function MarketContextTweet({ take, market }: { take: MarketContextTake; market: DetailMarket }) {
+function MarketContextTweet({ take, market, purpose = "commentary" }: { take: MarketContextTake; market: DetailMarket; purpose?: "commentary" | "resolution" }) {
   const relatedOutcomes = market.contracts.length > 1 ? (take.outcomeIds ?? [])
     .map((outcomeId) => market.contracts.find((contract) => contract.id === outcomeId)?.chartLabel ?? market.contracts.find((contract) => contract.id === outcomeId)?.label)
     .filter((label): label is string => Boolean(label)) : [];
   const stanceLabel = take.stance === "yes" ? "Case for Yes" : "Case for No";
   return (
     <div className={`marketContextTake marketContextTake--${take.stance}`}>
-      <article className="marketContextTweet" aria-label={`${stanceLabel} from ${take.author} on X`}>
+      <article className="marketContextTweet" aria-label={purpose === "resolution" ? `Resolution evidence from ${take.author} on X` : `${stanceLabel} from ${take.author} on X`}>
         <header className="marketContextTweet__head">
           <MarketContextAvatar take={take} />
           <span className="marketContextTweet__identity"><strong>{take.author}</strong><span>@{take.handle} · {take.postedAt}</span></span>
@@ -10819,16 +10828,23 @@ function marketResolutionEvidenceValidationErrors(market: DetailMarket) {
   if (market.lifecycle !== "resolved" || !evidence) return [];
   const errors: string[] = [];
   const contractIds = new Set(market.contracts.map((contract) => contract.id));
+  const historicalSourceUrls = new Set((market.contextTakes ?? []).map((take) => take.sourceUrl));
   if (!evidence.id || !evidence.author || !evidence.handle || !evidence.postedAt || !evidence.body || !evidence.reviewedAt || !evidence.publishedAt) errors.push(`${market.id} resolution evidence is missing required source metadata.`);
   if (!DIRECT_X_POST_URL.test(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence must link to an individual X post.`);
   const sourceHandle = evidence.sourceUrl.match(/^https:\/\/(?:x\.com|twitter\.com)\/([^/]+)\/status\//)?.[1];
   if (sourceHandle && sourceHandle.toLowerCase() !== evidence.handle.toLowerCase()) errors.push(`${market.id} resolution evidence URL does not match @${evidence.handle}.`);
   if (evidence.sourceStatus === "unavailable") errors.push(`${market.id} resolution evidence is unavailable.`);
+  if (historicalSourceUrls.has(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence duplicates a pre-resolution source post.`);
   if (evidence.reviewedAt && Number.isNaN(Date.parse(evidence.reviewedAt))) errors.push(`${market.id} resolution evidence has an invalid review date.`);
   if (evidence.publishedAt && Number.isNaN(Date.parse(evidence.publishedAt))) errors.push(`${market.id} resolution evidence has an invalid publication date.`);
   if (evidence.publishedAt && evidence.reviewedAt && Date.parse(evidence.publishedAt) > Date.parse(evidence.reviewedAt)) errors.push(`${market.id} resolution evidence cannot be reviewed before publication.`);
   if ((evidence.outcomeIds ?? []).length === 0) errors.push(`${market.id} resolution evidence must map to at least one market outcome.`);
-  for (const outcomeId of evidence.outcomeIds ?? []) if (!contractIds.has(outcomeId)) errors.push(`${market.id} resolution evidence references unknown outcome ${outcomeId}.`);
+  for (const outcomeId of evidence.outcomeIds ?? []) {
+    const contract = market.contracts.find((item) => item.id === outcomeId);
+    if (!contractIds.has(outcomeId)) errors.push(`${market.id} resolution evidence references unknown outcome ${outcomeId}.`);
+    else if (!contract?.settledSide) errors.push(`${market.id} resolution evidence requires an explicit settled side for ${outcomeId}.`);
+    else if (contract.settledSide !== evidence.stance) errors.push(`${market.id} resolution evidence contradicts the settled side for ${outcomeId}.`);
+  }
   if (evidence.media?.playbackSrc && !evidence.media.captionsSrc) errors.push(`${market.id} resolution evidence cannot play inline video without captions.`);
   return errors;
 }
@@ -10838,7 +10854,7 @@ function MarketResolutionContext({ market, historicalTakes, fixture }: { market:
   if (!evidence || (!fixture && marketResolutionEvidenceValidationErrors(market).length > 0)) return null;
   const resolvedContracts = (evidence.outcomeIds ?? []).flatMap((outcomeId) => {
     const contract = market.contracts.find((item) => item.id === outcomeId);
-    return contract ? [{ contract, result: marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" }] : [];
+    return contract?.settledSide ? [{ contract, result: contract.settledSide === "yes" ? "Resolved Yes" : "Resolved No" }] : [];
   });
   const publishableHistory = fixture ? historicalTakes.filter((take) => take.sourceStatus !== "unavailable") : publishableMarketContextTakes({ ...market, contextTakes: historicalTakes });
   const resultSummary = resolvedContracts.map(({ contract, result }) => `${contract.label}: ${result}`).join("; ");
@@ -10848,7 +10864,7 @@ function MarketResolutionContext({ market, historicalTakes, fixture }: { market:
       <div className="marketContextResolution" aria-label={resultSummary}>
         {resolvedContracts.map(({ contract, result }) => <div key={contract.id}><span>{result}</span><strong>{contract.label}</strong>{market.resolvedDate && <small>{market.resolvedDate}</small>}</div>)}
       </div>
-      <div className="marketContextEvidence"><MarketContextTweet take={evidence} market={market} /></div>
+      <div className="marketContextEvidence"><MarketContextTweet take={evidence} market={market} purpose="resolution" /></div>
       {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
     </section>
   );
@@ -16185,7 +16201,12 @@ const RESOLVED_AI_MODEL_CONTEXT_MARKET: DetailMarket = {
   closes: undefined,
   resolvedDate: "May 22, 2025",
   lifecycle: "resolved",
-  contracts: [{ id: "binary-media-launch", label: "Anthropic launches Claude 4", chance: 100, yes: 1.01, no: 20, volume: "$1.1M" }],
+  image: {
+    src: "https://www.anthropic.com/api/opengraph-illustration?name=Hand%20HeadShapes&backgroundColor=clay",
+    alt: "Geometric profile artwork from Anthropic’s Claude 4 announcement",
+  },
+  contracts: [{ id: "binary-media-launch", label: "Anthropic launches Claude 4", settledSide: "yes", chance: 100, yes: 1.01, no: 20, volume: "$1.1M" }],
+  contextTakes: (DETAIL_MARKETS.find((market) => market.id === "more-ai-model-release")?.contextTakes ?? []).map((take) => ({ ...take, outcomeIds: ["binary-media-launch"] })),
   resolutionSource: "Anthropic",
   resolutionEvidence: {
     id: "claude-4-official-launch",
@@ -16200,6 +16221,11 @@ const RESOLVED_AI_MODEL_CONTEXT_MARKET: DetailMarket = {
     sourceStatus: "available",
     avatar: "/assets/avatars/x-anthropic.jpg",
     outcomeIds: ["binary-media-launch"],
+    media: {
+      type: "image",
+      src: "https://www.anthropic.com/api/opengraph-illustration?name=Hand%20HeadShapes&backgroundColor=clay",
+      alt: "Geometric profile of a hand and head with overlapping abstract shapes from Anthropic’s Claude 4 announcement",
+    },
   },
 };
 
