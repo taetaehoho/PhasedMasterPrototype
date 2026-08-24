@@ -13978,7 +13978,7 @@ function LobbyIntro({ title, description, id, className = "" }: { title: string;
 }
 
 function SectionHeader({ title, description, headingId, actionLabel, onAction, trailing }: { title: string; description?: string; headingId?: string; actionLabel?: string; onAction?: () => void; trailing?: ReactNode }) {
-  return <div className="sectionHeader"><div className="sectionHeader__copy"><h2 id={headingId}>{title}</h2>{description ? <p>{description}</p> : null}</div>{actionLabel && onAction ? <button type="button" className="sectionArrowLink sectionHeader__action" onClick={onAction}>{actionLabel} <LibraryIcon name="ArrowRight" /></button> : trailing ? <div className="sectionHeader__trailing">{trailing}</div> : null}</div>;
+  return <div className="sectionHeader" data-contract-part="section-header"><div className="sectionHeader__copy"><h2 id={headingId}>{title}</h2>{description ? <p>{description}</p> : null}</div>{actionLabel && onAction ? <button type="button" className="sectionArrowLink sectionHeader__action" onClick={onAction}>{actionLabel} <LibraryIcon name="ArrowRight" /></button> : trailing ? <div className="sectionHeader__trailing">{trailing}</div> : null}</div>;
 }
 
 function PhaseLobbyHeaderFoundation() {
@@ -18525,7 +18525,131 @@ function phaseContestWinnerForReview(contest: WinnerContestReview, survivorForma
     );
 }
 
+type ComponentContractMeasurement = {
+  label: string;
+  selector: string;
+  property: string;
+  expected?: string;
+  token?: string;
+};
+
+const RECENT_WINNERS_COMPONENT_CONTRACT = {
+  id: "recent-winners-section",
+  version: "pilot-1.0",
+  phase: 7,
+  status: "Pilot contract",
+  surfaces: ["Home", "All markets", "League market lobbies"],
+  states: ["Loaded", "Loading", "Empty · section omitted", "Error · retry"],
+  anatomy: ["Section header", "Winner grid", "One to three winner cards", "Profile identity", "Payout summary"],
+  requirements: [
+    "Customer surfaces render no more than three cards.",
+    "Profile identity is a standalone 44px minimum link target.",
+    "Loading preserves a three-card footprint and announces once at section level.",
+    "Empty inventory omits the complete section; error inventory keeps the header and exposes Retry.",
+    "Desktop uses three columns, responsive uses two visible cards, and mobile becomes a horizontal snap rail.",
+  ],
+  measurements: [
+    { label: "Header to content", selector: "[data-contract-part='section-header']", property: "margin-bottom", token: "--section-header-to-content-gap" },
+    { label: "Grid gap", selector: "[data-contract-part='winner-grid']", property: "gap", token: "--space-16" },
+    { label: "Card padding", selector: "[data-contract-part='winner-card']", property: "padding", token: "--space-16" },
+    { label: "Card internal gap", selector: "[data-contract-part='winner-card']", property: "gap", token: "--space-20" },
+    { label: "Card radius", selector: "[data-contract-part='winner-card']", property: "border-radius", token: "--radius-16" },
+    { label: "Card surface", selector: "[data-contract-part='winner-card']", property: "background-color", token: "--color-surface-base" },
+    { label: "Profile target", selector: "[data-contract-part='winner-profile']", property: "min-height", expected: "44px" },
+    { label: "Payout type", selector: "[data-contract-part='winner-payout'] strong", property: "font-size", expected: "16px" },
+  ] satisfies ComponentContractMeasurement[],
+};
+
+type ComponentContractResult = { label: string; source: string; expected: string; actual: string; pass: boolean };
+
+function RecentWinnersContractPilot({ rootRef }: { rootRef: RefObject<HTMLElement | null> }) {
+  const [results, setResults] = useState<ComponentContractResult[]>([]);
+  const [layoutResult, setLayoutResult] = useState<ComponentContractResult | null>(null);
+  const [semanticResults, setSemanticResults] = useState<ComponentContractResult[]>([]);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const measure = () => {
+      const tokenProbe = document.createElement("span");
+      tokenProbe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;";
+      root.append(tokenProbe);
+      const measured = RECENT_WINNERS_COMPONENT_CONTRACT.measurements.map((measurement) => {
+        const node = root.querySelector<HTMLElement>(measurement.selector);
+        const actual = node ? getComputedStyle(node).getPropertyValue(measurement.property).trim() : "Missing part";
+        let expected = measurement.expected ?? "";
+        if (measurement.token) {
+          tokenProbe.style.removeProperty(measurement.property);
+          tokenProbe.style.setProperty(measurement.property, `var(${measurement.token})`);
+          expected = getComputedStyle(tokenProbe).getPropertyValue(measurement.property).trim();
+        }
+        return {
+          label: measurement.label,
+          source: measurement.token ?? "Contract value",
+          expected,
+          actual,
+          pass: actual === expected,
+        };
+      });
+      tokenProbe.remove();
+
+      const grid = root.querySelector<HTMLElement>("[data-contract-part='winner-grid']");
+      const cards = grid ? Array.from(grid.querySelectorAll<HTMLElement>("[data-contract-part='winner-card']")) : [];
+      const visibleCards = cards.filter((card) => getComputedStyle(card).display !== "none").length;
+      const gridStyle = grid ? getComputedStyle(grid) : null;
+      const viewportWidth = window.innerWidth;
+      const expectedLayout = viewportWidth <= 720 ? "Horizontal snap rail" : viewportWidth <= 1000 ? "Two visible columns" : "Three columns";
+      const actualLayout = !gridStyle
+        ? "Missing grid"
+        : viewportWidth <= 720
+          ? gridStyle.gridAutoFlow === "column" && ["auto", "scroll"].includes(gridStyle.overflowX) ? "Horizontal snap rail" : `${gridStyle.gridAutoFlow} flow · ${gridStyle.overflowX} overflow`
+          : viewportWidth <= 1000
+            ? visibleCards === 2 ? "Two visible columns" : `${visibleCards} visible columns`
+            : visibleCards === 3 ? "Three columns" : `${visibleCards} visible columns`;
+      setLayoutResult({ label: "Responsive mode", source: "Viewport contract", expected: expectedLayout, actual: actualLayout, pass: expectedLayout === actualLayout });
+
+      const profiles = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-contract-part='winner-profile']"));
+      const loadedCards = root.querySelectorAll("[data-contract-fixture='loaded'] [data-contract-part='winner-card']").length;
+      setSemanticResults([
+        { label: "Loaded inventory", source: "Content invariant", expected: "1–3 cards", actual: `${loadedCards} cards`, pass: loadedCards >= 1 && loadedCards <= 3 },
+        { label: "Profile destinations", source: "Accessibility invariant", expected: "Every card linked", actual: `${profiles.filter((profile) => Boolean(profile.getAttribute("href"))).length}/${profiles.length} linked`, pass: profiles.length > 0 && profiles.every((profile) => Boolean(profile.getAttribute("href"))) },
+        { label: "Loading announcement", source: "Accessibility invariant", expected: "One status", actual: `${root.querySelectorAll("[data-contract-fixture='loading'] [role='status']").length} status`, pass: root.querySelectorAll("[data-contract-fixture='loading'] [role='status']").length === 1 },
+        { label: "Error recovery", source: "Behavior invariant", expected: "Retry available", actual: root.querySelector("[data-contract-fixture='error'] button") ? "Retry available" : "Missing retry", pass: Boolean(root.querySelector("[data-contract-fixture='error'] button")) },
+      ]);
+      setResults(measured);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [rootRef]);
+
+  const allResults = [...results, ...(layoutResult ? [layoutResult] : []), ...semanticResults];
+  const passing = allResults.filter((result) => result.pass).length;
+  return <section className="componentContractPilot" aria-labelledby="recent-winners-contract-title">
+    <div className="componentContractPilot__head">
+      <div><span>Executable contract pilot</span><h3 id="recent-winners-contract-title">Recent winners section</h3><p>One structured contract drives this readable breakdown and checks the live fixture below it.</p></div>
+      <strong className={allResults.length > 0 && passing === allResults.length ? "componentContractPilot__status is-pass" : "componentContractPilot__status"}>{passing}/{allResults.length} checks pass</strong>
+    </div>
+    <dl className="componentContractPilot__meta">
+      <div><dt>Version</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.version}</dd></div>
+      <div><dt>Phase</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.phase}</dd></div>
+      <div><dt>Status</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.status}</dd></div>
+      <div><dt>Surfaces</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.surfaces.join(" · ")}</dd></div>
+    </dl>
+    <div className="componentContractPilot__summary">
+      <div><h4>Anatomy</h4><ul>{RECENT_WINNERS_COMPONENT_CONTRACT.anatomy.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div><h4>Required states</h4><ul>{RECENT_WINNERS_COMPONENT_CONTRACT.states.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div><h4>Behavior</h4><ul>{RECENT_WINNERS_COMPONENT_CONTRACT.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>
+    </div>
+    <div className="componentContractPilot__tableWrap">
+      <table><thead><tr><th>Check</th><th>Contract source</th><th>Expected</th><th>Rendered</th><th>Status</th></tr></thead><tbody>{allResults.map((result) => <tr key={result.label}><th>{result.label}</th><td><code>{result.source}</code></td><td>{result.expected}</td><td>{result.actual}</td><td><span className={result.pass ? "contractCheck is-pass" : "contractCheck is-fail"}>{result.pass ? "Pass" : "Drift"}</span></td></tr>)}</tbody></table>
+    </div>
+  </section>;
+}
+
 function PhaseRecentWinnersSectionSpecimen() {
+  const contractRootRef = useRef<HTMLElement>(null);
   const marketExamples = [
     { label: "Market · Sports combo", winner: phaseWinnerForReview("sports", "combo") },
     { label: "Market · Mentions single", winner: phaseWinnerForReview("mentions", "single") },
@@ -18540,7 +18664,8 @@ function PhaseRecentWinnersSectionSpecimen() {
     { label: "Contest · Crypto Dailies", winner: phaseContestWinnerForReview("crypto-dailies") },
   ].filter((item): item is { label: string; winner: ContestWinner } => Boolean(item.winner));
 
-  return <section className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
+  return <section ref={contractRootRef} className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
+    <RecentWinnersContractPilot rootRef={contractRootRef} />
     <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
     <div className="phaseWinnerSectionPreview__grid">
       {marketExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
@@ -18560,13 +18685,14 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
   const states = [
     { label: "Loaded · 3 cards", state: "loaded" as const, winners },
     { label: "Loading", state: "loading" as const, winners: [] },
+    { label: "Error · retry", state: "error" as const, winners: [] },
   ];
   return <section className="phaseWinnerStates" aria-labelledby="phase-winner-states-title">
     <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>Recent winners always loads as a complete three-card row, alongside its loading state.</p></div>
     <div className="phaseWinnerStates__grid">
       {states.map((example) => <article className="phaseWinnerStates__example" key={example.label}>
         <small>{example.label}</small>
-        <section className="recentWins recentWins--stateSpecimen" aria-label={`${example.label} Recent winners example`}>
+        <section className="recentWins recentWins--stateSpecimen" data-contract-fixture={example.state} aria-label={`${example.label} Recent winners example`}>
           <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
           <RecentWinnersFeedContent state={example.state} winners={example.winners} games={GAMES} onRetry={() => {}} />
         </section>
@@ -19587,14 +19713,15 @@ function SportsWinnerCard({ winner, games, onOpen, onOpenProfile }: { winner: Ma
   return (
     <article
       className={onOpen ? "winnerCard winnerCard--interactive" : "winnerCard"}
+      data-contract-part="winner-card"
     >
       <div className="winnerCard__top">
-        <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
+        <a className="winnerCard__who" data-contract-part="winner-profile" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
           <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
           <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
         </a>
         <div className="winnerCard__foot winnerCard__foot--corner">
-          <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
+          <span className="winnerCard__amount" data-contract-part="winner-payout"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{formatWinnerCurrency(winner.stake)} → {formatWinnerCurrency(winner.payout)}</small></span>
         </div>
       </div>
       <div className="winnerCard__what winnerCard__what--market">
@@ -19616,14 +19743,14 @@ function SportsWinnerCard({ winner, games, onOpen, onOpenProfile }: { winner: Ma
 function ContestWinnerCard({ winner, onOpenProfile }: { winner: ContestWinner; onOpenProfile?: (profile: Person) => void }) {
   const person = personFor(winner.handle);
   const badge = contestWinnerBadge(winner);
-  return <article className="winnerCard winnerCard--contest">
+  return <article className="winnerCard winnerCard--contest" data-contract-part="winner-card">
     <div className="winnerCard__top">
-      <a className="winnerCard__who" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
+      <a className="winnerCard__who" data-contract-part="winner-profile" href={publicPortfolioHref(person.handle)} target="_top" onClick={(event) => { event.stopPropagation(); if (onOpenProfile) { event.preventDefault(); onOpenProfile(person); } }}>
         <span className="winnerAvatar"><img src={person.avatar} alt="" /></span>
         <span className="winnerCard__id"><strong>{person.name}</strong><small>{winner.when}</small></span>
       </a>
       <div className="winnerCard__foot winnerCard__foot--corner">
-        <span className="winnerCard__amount"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{winner.stake > 0 ? `${formatWinnerCurrency(winner.stake)} → ${formatWinnerCurrency(winner.payout)}` : `Free → ${formatWinnerCurrency(winner.payout)}`}</small></span>
+        <span className="winnerCard__amount" data-contract-part="winner-payout"><strong>{formatWinnerCurrency(winner.payout)}</strong><small>{winner.stake > 0 ? `${formatWinnerCurrency(winner.stake)} → ${formatWinnerCurrency(winner.payout)}` : `Free → ${formatWinnerCurrency(winner.payout)}`}</small></span>
       </div>
     </div>
     <div className="winnerCard__what">
@@ -19795,11 +19922,11 @@ type RecentWinnersFeedState = "loaded" | "loading" | "empty" | "error";
 
 function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOpenProfile }: { state: RecentWinnersFeedState; winners: Winner[]; games: Game[]; onRetry: () => void; onOpen?: (winner: MarketWinner) => void; onOpenProfile?: (profile: Person) => void }) {
   if (state === "empty") return null;
-  if (state === "loading") return <div className="winnersGrid winnersGrid--loading" role="status" aria-label="Loading recent winners">
+  if (state === "loading") return <div className="winnersGrid winnersGrid--loading" data-contract-part="winner-grid" role="status" aria-label="Loading recent winners">
     {[0, 1, 2].map((item) => <div className="winnerCardSkeleton" aria-hidden="true" key={item}><span /><div><i /><i /><i /></div></div>)}
   </div>;
   if (state === "error") return <div className="recentWinnersError" role="status"><span><strong>Recent winners are unavailable</strong><small>Try again in a moment.</small></span><button type="button" className="secondaryButton" onClick={onRetry}>Try again</button></div>;
-  return <div className="winnersGrid">
+  return <div className="winnersGrid" data-contract-part="winner-grid">
     {winners.map((winner) => winner.kind === "contest"
       ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} onOpenProfile={onOpenProfile} />
       : <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={onOpen ? () => onOpen(winner) : undefined} onOpenProfile={onOpenProfile} />)}
