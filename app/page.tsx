@@ -2464,6 +2464,17 @@ function gameStartValue(game: Game) {
   return Date.UTC(2026, monthIndex, Number(day), hour, Number(minute));
 }
 
+const featuredPrebuiltForLeague = (league: LeagueId) => [...PREBUILTS[league]].sort((a, b) => {
+  const firstGame = GAMES.find((game) => game.id === a.gameId);
+  const secondGame = GAMES.find((game) => game.id === b.gameId);
+  return (firstGame ? gameStartValue(firstGame) : Number.MAX_SAFE_INTEGER)
+    - (secondGame ? gameStartValue(secondGame) : Number.MAX_SAFE_INTEGER);
+})[0];
+
+const selectionsForPrebuilt = (prebuilt: Prebuilt | undefined) => prebuilt
+  ? prebuilt.legIds.map((id) => BY_ID.get(id)).filter((selection): selection is Selection => Boolean(selection))
+  : [];
+
 function gamesByStart(games: Game[]) {
   return [...games].sort((a, b) => gameStartValue(a) - gameStartValue(b));
 }
@@ -4098,8 +4109,7 @@ export default function Home() {
   };
 
   const addPrebuilt = (prebuilt: Prebuilt) => {
-    const selections = prebuilt.legIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[];
-    setSlip(selections);
+    setSlip(selectionsForPrebuilt(prebuilt));
     setSubmitted(false);
     openEntry();
   };
@@ -4669,6 +4679,10 @@ export default function Home() {
         setMarketSection("sports");
         setSelectedLeagues([league]);
         setSportsDetailGameId(null);
+        if (nextPhase === 6) {
+          setSlip(selectionsForPrebuilt(featuredPrebuiltForLeague("NFL")));
+          setStake(0);
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
