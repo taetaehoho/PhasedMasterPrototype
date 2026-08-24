@@ -831,6 +831,11 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(page, /avatar: "\/assets\/avatars\/x-adam-stirling\.jpg"/);
   assert.match(page, /avatar: "\/assets\/avatars\/x-martin-shkreli\.jpg"/);
   assert.match(page, /title: "Did Anthropic launch Claude Sonnet 5 before July 2026\?"/);
+  assert.match(page, /This market resolves Yes if Anthropic or Claude officially announces Claude Sonnet 5/);
+  assert.match(page, /Each question resolves independently using official first-party updates from Anthropic or Claude/);
+  assert.match(page, /Claude Fable 5 resolves Yes only if Anthropic confirms access has been restored in every supported region/);
+  const resolvedFixtureSource = sliceBetween(page, "const RESOLVED_AI_MODEL_CONTEXT_MARKET", "const OX_ALPHA_CONTEXT_MARKET");
+  assert.doesNotMatch(resolvedFixtureSource, /Component-review fixture only/);
   assert.match(page, /resolvedDate: "Jun 30, 2026"/);
   assert.match(page, /body: "Introducing Claude Sonnet 5, our most agentic Sonnet yet\./);
   assert.match(page, /sourceUrl: "https:\/\/x\.com\/claudeai\/status\/2072017450611142835"/);

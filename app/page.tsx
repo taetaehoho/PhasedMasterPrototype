@@ -16220,6 +16220,11 @@ const RESOLVED_AI_MODEL_CONTEXT_MARKET: DetailMarket = {
   id: "phase-14-resolved-ai-model",
   title: "Did Anthropic launch Claude Sonnet 5 before July 2026?",
   description: "The official product announcement determines the result.",
+  rules: [
+    "This market resolves Yes if Anthropic or Claude officially announces Claude Sonnet 5 and makes it publicly available by June 30, 2026 at 11:59pm CT. Otherwise, it resolves No.",
+    "A private preview, rumor, leak, or announcement without public availability does not qualify.",
+    "The timestamp on Anthropic's or Claude's first-party announcement is used to determine whether the deadline was met.",
+  ],
   closes: undefined,
   resolvedDate: "Jun 30, 2026",
   lifecycle: "resolved",
@@ -16256,6 +16261,11 @@ const RESOLVED_MULTI_QUESTION_CONTEXT_MARKET: DetailMarket = {
   id: "phase-14-resolved-multi-anthropic",
   title: "Which Anthropic events happened before July 2026?",
   description: "Each question settles independently from Anthropic's official product and availability updates.",
+  rules: [
+    "Each question resolves independently using official first-party updates from Anthropic or Claude published by June 30, 2026 at 11:59pm CT.",
+    "Claude Sonnet 5 resolves Yes only if Anthropic announces the model and makes it publicly available by the deadline. A private preview, rumor, or announcement without public availability does not qualify.",
+    "Claude Fable 5 resolves Yes only if Anthropic confirms access has been restored in every supported region by the deadline. A plan to begin restoring access after the deadline does not qualify.",
+  ],
   resolvedDate: "Jul 1, 2026",
   contracts: [
     { id: "anthropic-sonnet-5-before-july", label: "Anthropic launches Claude Sonnet 5", chartLabel: "Claude Sonnet 5 launches", settledSide: "yes", chance: 100, yes: 1.01, no: 20, volume: "$1.1M" },

@@ -4,9 +4,9 @@ This record packages the Transaction history date-group correction and the lates
 
 ## Published boundary
 
-- **Latest Sites version:** 119
+- **Latest Sites version:** 120
 - **Latest published implementation commit:** recorded by the Sites version source after publication
-- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=119)
+- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=120)
 - **Phase 9 correction:** Sites version 112 from `21249095f123696d432e29e67ab65e0459de7881`
 - **Phase 9 review route:** [Transaction history](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&release=112)
 - **Documentation follow-up:** commit containing this handoff
@@ -27,6 +27,7 @@ This record packages the Transaction history date-group correction and the lates
 - The resolved market header owns the settlement date. It is intentionally omitted from every resolved Activity row rather than repeated alongside each winner.
 - **Final result** is the sole settlement summary. **What happened** contains only the official resolution evidence, so it does not repeat the same questions, settled sides, or dates.
 - Resolution evidence cards use the standard borderless Market context surface. They do not introduce a second raised surface color beneath the result summary.
+- The Rules tab contains customer-facing, question-specific settlement criteria. The inherited `Component-review fixture only` placeholder was internal prototype language and has been removed from both resolved examples.
 - These refinements apply to both single-question and multi-question resolved Market context at desktop, responsive 768px, and mobile 390px widths.
 
 ## Verification
@@ -45,7 +46,7 @@ This record packages the Transaction history date-group correction and the lates
 - No GitHub push or pull request is claimed by this record.
 - The local branch is currently ahead of its remote tracking branch; pushing it will include the cumulative reviewed commits, not only the final caret change.
 - Reviewers should compare the Phase 9 route against the earlier captured state: the only intended Transaction history visual change is removal of the date-group perimeter stroke; row separators remain.
-- Reviewers should compare Phase 14 release 119 against release 118 for the evidence-only **What happened** section and unified surface treatment. Release 118 remains the comparison boundary for the earlier resolved-result, source-link, disclosure-affordance, and settled-activity refinements.
+- Reviewers should compare Phase 14 release 120 against release 119 for the corrected customer-facing Rules content. Release 119 remains the comparison boundary for the evidence-only **What happened** section and unified surface treatment.
 
 ## Normative sources
 

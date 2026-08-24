@@ -16,6 +16,7 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 - A resolved market may add one `resolutionEvidence` post or an array of evidence posts. Each must come from an authoritative first-party or declared resolution source, map only to the outcome(s) it proves, retain an exact publication timestamp, and pass the same direct-post, identity, source-health, media-caption, and review-date checks as open-market takes. Every explicitly settled question must have evidence coverage.
 - Every evidence-linked outcome requires an explicit `settledSide`; current probability must never infer the official result. The evidence stance must match that settled side.
 - Resolution evidence fails closed when its source is unavailable, its handle does not match its direct X URL, it duplicates a pre-resolution take or another evidence post, contradicts the explicit settled side, maps to an unknown outcome, leaves a settled question uncovered, lacks publication/review metadata, or its publication date falls after its recorded review date. If no qualifying post exists, the resolved page keeps the official resolution-source link and does not manufacture tweet-shaped evidence.
+- Every In Context market uses customer-facing resolution criteria in the Rules tab. Internal fixture or component-review labels must never appear in the product view. Multi-question examples explain the deadline and qualifying condition for each question independently.
 
 ## Presentation contract
 
