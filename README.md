@@ -39,7 +39,7 @@ The current cumulative sequence is Phase 12 **Following profiles and community p
 The implementation handoff is the source of truth:
 
 - Published references are recorded in the dated handoffs below. Confirm the live Sites version and deployed commit at release time; this repository does not treat a private deployment version as a durable source of truth.
-- [GitHub preparation handoff — 2026-08-24](./docs/handoff/github-handoff-2026-08-24.md) — cumulative Phase 9 and Phase 14 correction boundary, latest published as Sites version 115 from `f930023c5b4ee9718d942f999adabce1020abb03`; no GitHub push or pull request is implied
+- [GitHub preparation handoff — 2026-08-24](./docs/handoff/github-handoff-2026-08-24.md) — cumulative Phase 9 and Phase 14 correction boundary, latest published as Sites version 116 with the resolved Winners feed; no GitHub push or pull request is implied
 - [Published handoff — 2026-08-23](./docs/handoff/github-handoff-2026-08-23.md) — historical Phase 14 open, single-question resolved, and multi-question resolved Market context boundary published as Sites version 111
 - [GitHub handoff — 2026-08-19](./docs/handoff/github-handoff-2026-08-19.md) — historical verified private Sites version 694 boundary and GitHub preflight; no GitHub push or pull request is implied
 - [Tuesday GitHub handoff — 2026-08-18](./docs/handoff/github-handoff-2026-08-18.md) — historical local candidate boundary

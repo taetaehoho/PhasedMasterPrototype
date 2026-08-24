@@ -679,7 +679,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,220}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
   assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
-  assert.match(socialPanel, /key: "activity", label: "Activity"[\s\S]*key: "chat", label: "Chat"/);
+  assert.match(socialPanel, /key: "activity", label: market\.lifecycle === "resolved" \? "Winners" : "Activity"[\s\S]*key: "chat", label: "Chat"/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
   assert.match(unifiedTabs, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the shared tabs must support keyboard navigation");
@@ -688,10 +688,10 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(activity, /made a \{item\.selections\.length\}-pick \{formatMultiplier\(multiplier\)\} entry/);
   assert.match(activity, /item\.selections\.map\(\(\{ contract, side \}\) => <div className="marketPredictionActivityRow__selection"/);
   assert.match(activity, /aria-label=\{isCombo \? `\$\{item\.selections\.length\} picks` : "1 pick"\}/);
-  assert.match(activity, /<time>\{formatActivityAge\(item\.ageSeconds\)\}<\/time>/);
+  assert.match(activity, /<time>\{isResolved \? market\.resolvedDate : formatActivityAge\(item\.ageSeconds\)\}<\/time>/);
   assert.match(activity, /<a className="marketPredictionActivityRow__identity" href=\{publicPortfolioHref\(person\.handle\)\} aria-label=\{`View \$\{person\.name\}'s portfolio`\}/, "activity identities must expose a real Portfolio destination");
   assert.match(activity, /event\.preventDefault\(\); onOpenProfile\(person\)/, "the live app must preserve in-app Portfolio navigation");
-  assert.match(activity, /role="feed" aria-label="Latest public predictions"/);
+  assert.match(activity, /role="feed" aria-label=\{isResolved \? "Winning public entries" : "Latest public predictions"\}/);
   assert.match(activity, /window\.setInterval\(\(\) => \{/);
   assert.match(activity, /setItems\(\(current\) => \[next, \.\.\.current\.map/, "the prototype must prepend incoming public entries");
   assert.match(activity, /item\.id\.includes\("-update-"\) \? "marketPredictionActivityRow marketPredictionActivityRow--entering"/, "only incoming public entries receive entry motion");
@@ -725,6 +725,18 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);
   assert.match(css, /\.detailTradeRail--market-chat \.eventChat__panel \{ min-height: 0; height: 100%; \}/, "the chat panel must constrain its message feed above the composer");
   assert.doesNotMatch(css, /\.marketSocialPanel__tabs\s*\{|\.rulesTab(?:--|\s*\{)|\.eventSectionTab(?:--|__|\s*\{)/, "market tabs must not retain separate visual implementations");
+});
+
+test("resolved market activity becomes a winner feed", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
+  const socialPanel = sliceTopLevelFunction(page, "MarketSocialPanel");
+  assert.match(page, /function marketPredictionWon\(item: MarketPredictionActivityItem\)/);
+  assert.match(activity, /const isResolved = market\.lifecycle === "resolved"/);
+  assert.match(activity, /activity\.filter\(marketPredictionWon\)/);
+  assert.match(activity, /if \(isResolved\) return;/);
+  assert.match(activity, /won <span className="marketPredictionActivityRow__won">\{formatWinnerCurrency\(payout\)\}<\/span>/);
+  assert.match(socialPanel, /market\.lifecycle === "resolved" \? "Winners" : "Activity"/);
 });
 
 test("completed Mention headers collapse to factual call date and duration", async () => {

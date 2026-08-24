@@ -12286,6 +12286,7 @@ type MarketPredictionActivityItem = {
   id: string;
   handle: string;
   ageSeconds: number;
+  stake: number;
   selections: Array<{
     contract: DetailMarket["contracts"][number];
     side: TradeSide;
@@ -12295,6 +12296,7 @@ type MarketPredictionActivityItem = {
 type MarketPredictionActivityFixture = {
   handle: string;
   ageSeconds: number;
+  stake?: number;
   picks: Array<{ contractIndex: number; side: TradeSide }>;
 };
 
@@ -12309,8 +12311,12 @@ function buildMarketPredictionActivity(market: DetailMarket, fixtures: MarketPre
       seen.add(contract.id);
       return [{ contract, side: pick.side }];
     });
-    return { id: `${market.id}-${idPrefix}-${fixtureIndex}`, handle: fixture.handle, ageSeconds: fixture.ageSeconds, selections };
+    return { id: `${market.id}-${idPrefix}-${fixtureIndex}`, handle: fixture.handle, ageSeconds: fixture.ageSeconds, stake: fixture.stake ?? 10, selections };
   }).filter((item) => item.selections.length > 0);
+}
+
+function marketPredictionWon(item: MarketPredictionActivityItem) {
+  return item.selections.every(({ contract, side }) => contract.settledSide === side);
 }
 
 function marketPredictionActivityFor(market: DetailMarket): MarketPredictionActivityItem[] {
@@ -12355,7 +12361,12 @@ function formatActivityAge(ageSeconds: number) {
 }
 
 function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }: { market: DetailMarket; hideHeading?: boolean; onOpenProfile?: (profile: Person) => void }) {
-  const [items, setItems] = useState<MarketPredictionActivityItem[]>(() => marketPredictionActivityFor(market));
+  const isResolved = market.lifecycle === "resolved";
+  const activityForMarket = () => {
+    const activity = marketPredictionActivityFor(market);
+    return isResolved ? activity.filter(marketPredictionWon) : activity;
+  };
+  const [items, setItems] = useState<MarketPredictionActivityItem[]>(activityForMarket);
   const [announcement, setAnnouncement] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const updateIndexRef = useRef(0);
@@ -12363,12 +12374,13 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
   const headingId = `market-activity-${market.id}`;
 
   useEffect(() => {
-    setItems(marketPredictionActivityFor(market));
+    setItems(activityForMarket());
     setAnnouncement("");
     updateIndexRef.current = 0;
-  }, [market]);
+  }, [market, isResolved]);
 
   useEffect(() => {
+    if (isResolved) return;
     const updates = marketPredictionUpdatesFor(market);
     if (!updates.length) return;
     const timer = window.setInterval(() => {
@@ -12383,7 +12395,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
       setAnnouncement(`${person.name} added ${next.selections.length > 1 ? `a ${next.selections.length}-pick entry` : "a prediction"}.`);
     }, 12000);
     return () => window.clearInterval(timer);
-  }, [market]);
+  }, [market, isResolved]);
 
   useLayoutEffect(() => {
     const previousHeight = pendingScrollHeightRef.current;
@@ -12394,25 +12406,26 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
   }, [items]);
 
   return (
-    <section className="marketPredictionActivity" aria-labelledby={hideHeading ? undefined : headingId} aria-label={hideHeading ? "Latest predictions" : undefined}>
+    <section className="marketPredictionActivity" aria-labelledby={hideHeading ? undefined : headingId} aria-label={hideHeading ? isResolved ? "Winning entries" : "Latest predictions" : undefined}>
       {!hideHeading && <div className="marketPredictionActivity__head">
-        <h2 id={headingId}>Activity</h2>
-        <span>Latest predictions</span>
+        <h2 id={headingId}>{isResolved ? "Winners" : "Activity"}</h2>
+        <span>{isResolved ? `${items.length} winning ${items.length === 1 ? "entry" : "entries"}` : "Latest predictions"}</span>
       </div>}
       <span className="srOnly" role="status" aria-live="polite">{announcement}</span>
-      <div className="marketPredictionActivity__list" ref={listRef} role="feed" aria-label="Latest public predictions" aria-busy="false">
+      <div className="marketPredictionActivity__list" ref={listRef} role="feed" aria-label={isResolved ? "Winning public entries" : "Latest public predictions"} aria-busy="false">
         {items.map((item) => {
           const person = personFor(item.handle);
           const multiplier = item.selections.reduce((total, selection) => total * selection.contract[selection.side], 1);
+          const payout = item.stake * multiplier;
           const isCombo = item.selections.length > 1;
           return (
             <article className={item.id.includes("-update-") ? "marketPredictionActivityRow marketPredictionActivityRow--entering" : "marketPredictionActivityRow"} key={item.id} aria-posinset={items.indexOf(item) + 1} aria-setsize={items.length}>
               <div className="marketPredictionActivityRow__header">
                 <a className="marketPredictionActivityRow__identity" href={publicPortfolioHref(person.handle)} aria-label={`View ${person.name}'s portfolio`} onClick={(event) => { if (!onOpenProfile) return; event.preventDefault(); onOpenProfile(person); }}>
                   <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
-                  <p><strong>{person.name}</strong> {isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
+                  <p><strong>{person.name}</strong> {isResolved ? <>won <span className="marketPredictionActivityRow__won">{formatWinnerCurrency(payout)}</span> on a {isCombo ? <>{item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "prediction"}</> : isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
                 </a>
-                <time>{formatActivityAge(item.ageSeconds)}</time>
+                <time>{isResolved ? market.resolvedDate : formatActivityAge(item.ageSeconds)}</time>
               </div>
               <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
                 {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>
@@ -12434,7 +12447,7 @@ function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages,
   const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
   const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
-    { key: "activity", label: "Activity", panelId: `${panelId}-activity-panel` },
+    { key: "activity", label: market.lifecycle === "resolved" ? "Winners" : "Activity", panelId: `${panelId}-activity-panel` },
     { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
   ];
   return (
