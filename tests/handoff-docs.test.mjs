@@ -250,8 +250,8 @@ test("Market context handoff requires two design-system X cards and a truthful f
 test("current handoff records the reviewed Phase 14 open and resolved boundary", () => {
   assert.match(docs.rootReadme, /github-handoff-2026-08-23\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-23\.md/);
-  assert.match(docs.githubHandoffMarketContext, /Sites version:\*\* 108/);
-  assert.match(docs.githubHandoffMarketContext, /e9a6d61d5b4df546a485e637409c0f72659126a2/);
+  assert.match(docs.githubHandoffMarketContext, /Sites version:\*\* 109/);
+  assert.match(docs.githubHandoffMarketContext, /dd17215f874f150eceb82941f5ce4d49cd629564/);
   assert.match(docs.githubHandoffMarketContext, /marketState=scheduled/);
   assert.match(docs.githubHandoffMarketContext, /marketState=resolved/);
   assert.match(docs.githubHandoffMarketContext, /without live embeds, white third-party chrome, card outlines, colored side rails, or visible turquoise\/orange all-caps stance headers/);

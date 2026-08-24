@@ -4,11 +4,11 @@ This record captures the reviewed Phase 14 Market context boundary published to 
 
 ## Published boundary
 
-- **Sites version:** 108
-- **Source commit:** `e9a6d61d5b4df546a485e637409c0f72659126a2`
-- **Open market:** [Phase 14 open Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=scheduled&release=108)
-- **Resolved market:** [Phase 14 resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved&release=108)
-- **Resolved component:** [Phase 14 resolved component at 390px](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&section=components&component=3&viewport=mobile&release=108)
+- **Sites version:** 109
+- **Feature source commit:** `dd17215f874f150eceb82941f5ce4d49cd629564`
+- **Open market:** [Phase 14 open Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=scheduled&release=109)
+- **Resolved market:** [Phase 14 resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved&release=109)
+- **Resolved component:** [Phase 14 resolved component at 390px](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&section=components&component=3&viewport=mobile&release=109)
 
 ## Implemented contract
 
