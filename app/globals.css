@@ -12907,7 +12907,7 @@ h1, h2, h3, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .transactionFilters__indicator { transition: none; } .transactionLedger__content { animation: none; } }
 .transactionGroup { display: grid; gap: 10px; }
 .transactionGroup > h2 { padding-inline: 4px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; text-transform: none; letter-spacing: normal; }
-.transactionGroup > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.transactionGroup > div { overflow: hidden; border: 0; border-radius: var(--radius-16); background: var(--color-surface-raised); }
 .transactionRow { width: 100%; min-height: 76px; padding: 14px 16px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; border-radius: 0; background: transparent; color: var(--color-text-primary); text-align: left; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard); }
 .transactionRow + .transactionRow { border-top: 1px solid var(--divider); }
 .transactionRow:hover { background: var(--color-surface-overlay); }

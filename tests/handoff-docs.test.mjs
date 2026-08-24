@@ -345,6 +345,7 @@ test("canonical Phase 9–22 sequence stays aligned across current contracts", (
 });
 
 test("Transaction history handoff defines production volume, calendar, and freshness behavior", () => {
+  assert.match(docs.transactionHistory, /Date-group surfaces have no outer stroke[\s\S]*divider token.*internally/i);
   assert.match(docs.transactionHistory, /server-side and cursor-based[\s\S]*limit: 50[\s\S]*opaque cursor/i);
   assert.match(docs.transactionHistory, /explicit \*\*Load more\*\*/i);
   assert.match(docs.transactionHistory, /later-page failure preserves already loaded rows/i);
