@@ -2,6 +2,8 @@
 
 Phase 14 adds market-specific context as a follow-up to the Phase 13 activity feed, immediately after the outcome list on eligible market-detail pages. The default is two opposing X posts in a deterministic authored order. Longshot renders the post anatomy itself so the cards use the product’s dark surfaces, typography, spacing, radii, focus treatment, and responsive rules without card outlines; live X embeds and their white iframe chrome are not used.
 
+Component-review fixtures use the same customer-facing rules and context language as product routes. Internal labels such as `Synthetic component-review content` or `Component-review fixture only` must never render in a review surface.
+
 ## Content contract
 
 - Every take has a stable ID, stance, exact author display name, handle, date, faithful post text, canonical X source URL, source-health state, review date, and optional verified profile artwork.

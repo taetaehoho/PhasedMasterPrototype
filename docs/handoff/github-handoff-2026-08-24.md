@@ -4,9 +4,9 @@ This record packages the Transaction history date-group correction and the lates
 
 ## Published boundary
 
-- **Latest Sites version:** 125
+- **Latest Sites version:** 126
 - **Latest published implementation commit:** recorded by the Sites version source after publication
-- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=125)
+- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=126)
 - **Phase 9 correction:** Sites version 112 from `21249095f123696d432e29e67ab65e0459de7881`
 - **Phase 9 review route:** [Transaction history](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&release=112)
 - **Documentation follow-up:** commit containing this handoff
@@ -28,6 +28,7 @@ This record packages the Transaction history date-group correction and the lates
 - **Final result** is the sole settlement summary. **What happened** contains only the official resolution evidence, so it does not repeat the same questions, settled sides, or dates.
 - Resolution evidence cards use the standard borderless Market context surface. They do not introduce a second raised surface color beneath the result summary.
 - The Rules tab contains customer-facing, question-specific settlement criteria. The inherited `Component-review fixture only` placeholder was internal prototype language and has been removed from both resolved examples.
+- Phase 14 component specimens likewise use customer-facing rules and market context; internal fixture labels are prohibited from rendered review surfaces.
 - Activity and Chat content switches immediately without sliding or fading. Only the shared 2px active-tab underline glides between tabs, and it moves immediately when reduced motion is requested. Both tabs occupy one stable viewport-relative rail height; only their internal feed scrolls, so changing tabs never resizes the card.
 - On phones, the page-share action opens an edge-anchored bottom sheet with a dimmed dismissible backdrop and safe-area padding. The share trigger remains a square 44px target and uses no filled hover, active, or expanded background state on mobile.
 - Signed-in mobile headers keep the wallet amount visible directly beside the profile avatar while the larger Deposit Match action remains hidden.

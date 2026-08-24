@@ -16183,12 +16183,15 @@ const BINARY_MEDIA_CONTEXT_MARKET: DetailMarket = {
   topic: "Technology",
   tag: "Technology",
   title: "Will a new flagship AI model launch before October?",
-  description: "Component-review fixture for optional media behavior.",
+  description: "Predict whether a new flagship AI model becomes publicly available before October.",
   closes: "Sep 30 • 11:59pm CT",
   volume: "$1.1M volume",
   contracts: [{ id: "binary-media-launch", label: "Flagship model launches", chance: 60, yes: 1.68, no: 2.14, volume: "$1.1M" }],
-  rules: ["Component-review fixture only."],
-  context: "Synthetic component-review content.",
+  rules: [
+    "This market resolves Yes if a major AI lab officially announces a new flagship model and makes it publicly available by September 30, 2026 at 11:59pm CT.",
+    "Private previews, rumors, leaks, and announcements without public availability do not qualify.",
+  ],
+  context: "Several labs have teased updated model families, but none has confirmed a general-availability date.",
   contextTakes: [
     {
       id: "binary-media-yes",

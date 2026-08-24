@@ -792,6 +792,7 @@ test("Mention details omit Market context", async () => {
 
 test("Phase 14 renders balanced market context as Longshot-styled X cards", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /Synthetic component-review content|Component-review fixture only/, "component fixtures must use customer-facing market copy");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const renderer = sliceBetween(page, "const DIRECT_X_POST_URL", "function RelatedMarketRow");
   const phaseFourteen = sliceBetween(page, ': phase === 14 ? <>', ': phase === 16 ? <>');
