@@ -10882,7 +10882,7 @@ function MarketResolutionContext({ market, historicalTakes, fixture }: { market:
         {resolvedContracts.map(({ contract, result }) => <div key={contract.id}><strong>{contract.label}</strong><span>{result}{market.resolvedDate ? ` · ${market.resolvedDate}` : ""}</span></div>)}
       </div>
       <div className={`marketContextEvidence${evidencePosts.length > 1 ? " marketContextEvidence--list" : ""}`}>{evidencePosts.map((evidence) => <MarketContextTweet key={evidence.id} take={evidence} market={market} purpose="resolution" />)}</div>
-      {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
+      {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span><LibraryIcon name="CaretDown" className="marketContextHistory__caret" /></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
     </section>
   );
 }

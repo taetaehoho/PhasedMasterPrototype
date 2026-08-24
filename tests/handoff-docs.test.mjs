@@ -239,6 +239,7 @@ test("Market context handoff requires two design-system X cards and a truthful f
   assert.match(docs.marketContext, /current authored pilot inventory is `more-ai-model-release`/);
   assert.match(docs.marketContext, /Resolved markets replace \*\*What people are saying\*\* with \*\*What happened\*\*/);
   assert.match(docs.marketContext, /collapsed \*\*Before resolution\*\* disclosure/);
+  assert.match(docs.marketContext, /downward disclosure caret[\s\S]*rotates when expanded[\s\S]*plus\/minus icons are reserved/i);
   assert.match(docs.marketContext, /plain text, not a chip or pill, and uses no turquoise\/orange text, outlines, all-caps type, or side-colored rails/);
   assert.match(docs.marketContext, /resolution evidence fails closed/i);
   assert.match(docs.marketContext, /explicit `settledSide`/);

@@ -4708,11 +4708,11 @@ h1, h2, h3, p { margin: 0; }
 .marketContextHistory { margin-top: var(--space-stack-lg); }
 .marketContextHistory > summary { min-height: 44px; padding: 0 var(--space-stack-sm); display: flex; align-items: center; justify-content: space-between; gap: var(--space-stack-md); border-radius: var(--radius-12); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; list-style: none; }
 .marketContextHistory > summary::-webkit-details-marker { display: none; }
-.marketContextHistory > summary::after { content: "+"; color: var(--color-text-tertiary); font-size: 20px; line-height: 1; font-weight: 400; }
-.marketContextHistory[open] > summary::after { content: "−"; }
 .marketContextHistory > summary:hover { background: var(--color-surface-base); color: var(--color-text-primary); }
 .marketContextHistory > summary:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .marketContextHistory > summary span { margin-left: auto; color: var(--color-text-tertiary); font-size: 13px; font-weight: 500; }
+.marketContextHistory__caret { width: 16px; height: 16px; flex: none; color: var(--color-text-tertiary); transition: transform var(--motion-micro) var(--ease-standard); }
+.marketContextHistory[open] .marketContextHistory__caret { transform: rotate(180deg); }
 .marketContextHistory .marketContextGrid { margin-top: var(--space-stack-md); }
 @media (max-width: 720px) {
   .marketContextGrid { grid-template-columns: minmax(0, 1fr); }

@@ -36,7 +36,7 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 - A neutral result summary places each market-question headline first, followed by static subdued `Resolved Yes` or `Resolved No` text and the resolution date directly underneath. The result is plain text, not a chip or pill, and uses no turquoise/orange text, outlines, all-caps type, or side-colored rails.
 - The authoritative evidence post appears immediately after the result summary. It keeps the same dark, borderless X-card anatomy and optional image/captioned-video behavior as an open-market take.
 - Its accessible name identifies it as **Resolution evidence**, never as a Case for Yes/No opinion.
-- Pre-resolution takes remain available in a collapsed **Before resolution** disclosure. The resolved result and evidence always precede historical commentary on desktop, tablet, and mobile.
+- Pre-resolution takes remain available in a collapsed **Before resolution** disclosure. It uses the design system's downward disclosure caret, which rotates when expanded; plus/minus icons are reserved for their established product meanings and are not used here. The resolved result and evidence always precede historical commentary on desktop, tablet, and mobile.
 
 The authored pilot stores reviewed prototype snapshots of the public profile artwork for [Adam Stirling](https://x.com/Adam_Stirling), [Martin Shkreli](https://x.com/MartinShkreli), and the resolved-state fixture’s [Anthropic](https://x.com/AnthropicAI) evidence post. Production must hydrate and refresh X identity/media through an approved X integration and comply with X display requirements; the local snapshots are handoff evidence, not a permanent synchronization strategy.
 

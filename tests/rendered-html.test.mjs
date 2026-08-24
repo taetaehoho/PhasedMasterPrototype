@@ -853,6 +853,9 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(css, /\.marketContextEvidence \.marketContextTweet \{[^}]*background: var\(--color-surface-raised\);/);
   assert.match(css, /\.marketContextEvidence--list \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.marketContextEvidence--list \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(page, /<LibraryIcon name="CaretDown" className="marketContextHistory__caret" \/>/, "Before resolution must use the shared disclosure caret");
+  assert.doesNotMatch(css, /\.marketContextHistory > summary::after/, "Before resolution must not reuse plus or minus reaction semantics");
+  assert.match(css, /\.marketContextHistory\[open\] \.marketContextHistory__caret \{ transform: rotate\(180deg\); \}/);
   assert.doesNotMatch(css, /\.marketContextHistory > summary \{[^}]*text-transform:\s*uppercase/);
   assert.doesNotMatch(css, /\.marketContextTweet \{[^}]*min-height: 100%/);
   assert.match(css, /\.marketContextTweet__media \{[^}]*aspect-ratio: 16 \/ 9;/);
