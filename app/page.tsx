@@ -11103,12 +11103,13 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
               {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} justMentioned={newlyMentionedTermId === contract.id} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} showCultureArtwork={isCultureMarket && cultureSelectionArtwork === "with-images"} />)}
             </div>
           </section>
-          {demoPhase >= 14 && <MarketContextTakes market={market} />}
+          {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--desktop"><MarketContextTakes market={market} /></div>}
         </div>
 
         {showEntriesTab && <div className="marketEventSection marketEventSection--mobile" data-section="entries">{isMentionMarket ? <MentionEntriesPanel market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />}</div>}
 
         <div className="marketEventSection" data-section="info">
+          {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--mobile"><MarketContextTakes market={market} /></div>}
           <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
           {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
         </div>

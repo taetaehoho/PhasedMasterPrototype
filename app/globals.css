@@ -4095,6 +4095,8 @@ h1, h2, h3, p { margin: 0; }
 .eventSectionTabs { display: none; }
 .marketEventSection { display: contents; }
 .marketEventSection--mobile { display: none; }
+.marketContextPlacement--desktop { display: contents; }
+.marketContextPlacement--mobile { display: none; }
 /* Mobile-only: the desktop table has room for the winner column in place. */
 .matchupWinnerPair { display: none; }
 .matchupDetail .lobbySectionHeader,
@@ -13633,6 +13635,8 @@ h1, h2, h3, p { margin: 0; }
     backdrop-filter: none;
   }
   .genericMarketDetail .marketEventSection { display: none; }
+  .marketContextPlacement--desktop { display: none; }
+  .marketContextPlacement--mobile { display: contents; }
   .genericMarketDetail[data-event-section="markets"] .marketEventSection[data-section="markets"],
   .genericMarketDetail[data-event-section="entries"] .marketEventSection[data-section="entries"],
   .genericMarketDetail[data-event-section="info"] .marketEventSection[data-section="info"],

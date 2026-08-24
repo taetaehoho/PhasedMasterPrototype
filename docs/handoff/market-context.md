@@ -1,6 +1,6 @@
 # Market context scenario contract
 
-Phase 14 adds market-specific context as a follow-up to the Phase 13 activity feed, immediately after the outcome list on eligible market-detail pages. The default is two opposing X posts in a deterministic authored order. Longshot renders the post anatomy itself so the cards use the product’s dark surfaces, typography, spacing, radii, focus treatment, and responsive rules without card outlines; live X embeds and their white iframe chrome are not used.
+Phase 14 adds market-specific context as a follow-up to the Phase 13 activity feed. On desktop and tablet it appears immediately after the outcome list on eligible market-detail pages; on phone it belongs in the **Info** tab and never extends the **Picks** tab. The default is two opposing X posts in a deterministic authored order. Longshot renders the post anatomy itself so the cards use the product’s dark surfaces, typography, spacing, radii, focus treatment, and responsive rules without card outlines; live X embeds and their white iframe chrome are not used.
 
 Component-review fixtures use the same customer-facing rules and context language as product routes. Internal labels such as `Synthetic component-review content` or `Component-review fixture only` must never render in a review surface.
 
@@ -23,6 +23,7 @@ Component-review fixtures use the same customer-facing rules and context languag
 ## Presentation contract
 
 - The section heading is **What people are saying**.
+- On phone, the section is the first content in **Info**. **Picks** contains only the outcome controls. Desktop and tablet retain the section directly after the outcomes in the main page flow.
 - A supporting line says **Selected public commentary; not comprehensive** and records the latest review date. The one-source state replaces the disclosure with **Current evidence** while retaining the review date.
 - Desktop and tablet use two equal-width columns while at least 721px is available. Phone stacks the cards in the market’s deterministic authored order. The order never changes by viewer or prediction selection. Cards keep their natural height so a text-only post does not grow an artificial blank media area beside a post with media.
 - Each card retains recognizable tweet anatomy: avatar, display name, handle, date, post text, X mark, and **View on X ↗**.

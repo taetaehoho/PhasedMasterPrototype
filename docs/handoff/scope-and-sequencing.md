@@ -197,7 +197,7 @@ from the lobby.
 
 ### Phase 14 — Market context
 
-- Add **What people are saying** directly after the outcome list on eligible market-detail pages.
+- Add **What people are saying** directly after the outcome list on eligible desktop and tablet market-detail pages. On phone it is the first section in **Info**, not part of **Picks**.
 - Render two opposing, market-specific X posts by default, without visible colored stance headers or card outlines.
 - Extend the same phase to single- and multi-question resolved markets with **What happened**, neutral title-case results from explicit settled sides, and complete per-question authoritative non-duplicative resolution evidence. Remove pre-resolution opinion takes after settlement; make both complete states reviewable through the URL-backed in-context control and avoid turquoise/orange labels, all caps, outlines, and colored stance rails.
 - Use Longshot’s dark surfaces, tokens, typography, spacing, radii, and focus treatment; do not load live X embeds or white third-party iframe chrome.
