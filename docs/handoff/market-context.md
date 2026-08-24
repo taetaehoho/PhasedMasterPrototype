@@ -27,7 +27,7 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 - Outcome chips appear only when needed to disambiguate a multi-outcome market; binary cards omit them even though their takes retain source-data outcome IDs.
 - Optional media stays inside the dark Longshot card. Images crop to a consistent 16:9 frame; video posters use a restrained play affordance and duration badge; supplied video files use native controls, `preload="metadata"`, and a default caption track rather than autoplay. A failed image or avatar falls back without leaving a broken or empty media frame.
 - Text-only, image, and video cards use the same content order and source-link treatment. Missing media never leaves a placeholder or reserved blank space.
-- The complete source link has a visible keyboard focus ring and an accessible name that identifies the author and X destination.
+- The complete source link has no persistent underline. It uses the design system's subdued-to-primary color change on hover, plus a visible keyboard focus ring and an accessible name that identifies the author and X destination.
 - Cards use design-system tokens and never introduce a white embed surface, third-party script, or page-width iframe.
 
 ## Resolved presentation

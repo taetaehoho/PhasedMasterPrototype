@@ -857,6 +857,7 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.doesNotMatch(css, /\.marketContextTweet \{[^}]*min-height: 100%/);
   assert.match(css, /\.marketContextTweet__media \{[^}]*aspect-ratio: 16 \/ 9;/);
   assert.match(css, /\.marketContextTweet__play/);
+  assert.match(css, /\.marketContextTweet > a \{[^}]*text-decoration: none;/, "Market context source links must not use browser-default solid underlines");
   assert.match(css, /\.marketContextTweet > a:focus-visible/);
 });
 
