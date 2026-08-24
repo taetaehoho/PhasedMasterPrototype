@@ -688,7 +688,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(activity, /made a \{item\.selections\.length\}-pick \{formatMultiplier\(multiplier\)\} entry/);
   assert.match(activity, /item\.selections\.map\(\(\{ contract, side \}\) => <div className="marketPredictionActivityRow__selection"/);
   assert.match(activity, /aria-label=\{isCombo \? `\$\{item\.selections\.length\} picks` : "1 pick"\}/);
-  assert.match(activity, /<time>\{isResolved \? market\.resolvedDate : formatActivityAge\(item\.ageSeconds\)\}<\/time>/);
+  assert.match(activity, /\{!isResolved && <time>\{formatActivityAge\(item\.ageSeconds\)\}<\/time>\}/);
   assert.match(activity, /<a className="marketPredictionActivityRow__identity" href=\{publicPortfolioHref\(person\.handle\)\} aria-label=\{`View \$\{person\.name\}'s portfolio`\}/, "activity identities must expose a real Portfolio destination");
   assert.match(activity, /event\.preventDefault\(\); onOpenProfile\(person\)/, "the live app must preserve in-app Portfolio navigation");
   assert.match(activity, /role="feed" aria-label=\{isResolved \? "Winning public entries" : "Latest public predictions"\}/);

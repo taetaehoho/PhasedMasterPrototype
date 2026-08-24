@@ -12425,7 +12425,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
                   <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
                   <p><strong>{person.name}</strong> {isResolved ? <>won <span className="marketPredictionActivityRow__won">{formatWinnerCurrency(payout)}</span> on a {isCombo ? <>{item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "prediction"}</> : isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
                 </a>
-                <time>{isResolved ? market.resolvedDate : formatActivityAge(item.ageSeconds)}</time>
+                {!isResolved && <time>{formatActivityAge(item.ageSeconds)}</time>}
               </div>
               <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
                 {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>

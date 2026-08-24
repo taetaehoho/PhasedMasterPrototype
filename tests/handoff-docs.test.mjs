@@ -271,7 +271,7 @@ test("current handoff records the reviewed Phase 14 open and resolved boundary",
 test("August 24 GitHub preparation records the cumulative correction boundary", () => {
   assert.match(docs.rootReadme, /github-handoff-2026-08-24\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-24\.md/);
-  assert.match(docs.githubHandoffCurrent, /Latest Sites version:\*\* 117/);
+  assert.match(docs.githubHandoffCurrent, /Latest Sites version:\*\* 118/);
   assert.match(docs.githubHandoffCurrent, /recorded by the Sites version source after publication/);
   assert.match(docs.githubHandoffCurrent, /earlier prototype was unintentional/);
   assert.match(docs.githubHandoffCurrent, /result pills were removed/);

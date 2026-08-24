@@ -33,7 +33,7 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 ## Resolved presentation
 
 - Resolved markets replace **What people are saying** with **What happened**.
-- The public social rail retains its **Activity** tab label after resolution, stops accepting simulated live updates, and lists only entries whose complete set of picks matches the settled results. Winner rows retain the same profile and pick anatomy as the open feed, while their sentence changes to the Crypto pattern: `won [payout] on a [single or multi-pick] entry`.
+- The public social rail retains its **Activity** tab label after resolution, stops accepting simulated live updates, and lists only entries whose complete set of picks matches the settled results. Winner rows retain the same profile and pick anatomy as the open feed, while their sentence changes to the Crypto pattern: `won [payout] on a [single or multi-pick] entry`. The market header owns the settlement date, so resolved Activity rows do not repeat it.
 - A neutral result summary places each market-question headline first, followed by static subdued `Resolved Yes` or `Resolved No` text and the resolution date directly underneath. The result is plain text, not a chip or pill, and uses no turquoise/orange text, outlines, all-caps type, or side-colored rails.
 - The authoritative evidence post appears immediately after the result summary. It keeps the same dark, borderless X-card anatomy and optional image/captioned-video behavior as an open-market take.
 - Its accessible name identifies it as **Resolution evidence**, never as a Case for Yes/No opinion.
