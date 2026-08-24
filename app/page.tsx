@@ -12447,7 +12447,7 @@ function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages,
   const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
   const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
-    { key: "activity", label: market.lifecycle === "resolved" ? "Winners" : "Activity", panelId: `${panelId}-activity-panel` },
+    { key: "activity", label: "Activity", panelId: `${panelId}-activity-panel` },
     { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
   ];
   return (

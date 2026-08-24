@@ -679,7 +679,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,220}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
   assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
-  assert.match(socialPanel, /key: "activity", label: market\.lifecycle === "resolved" \? "Winners" : "Activity"[\s\S]*key: "chat", label: "Chat"/);
+  assert.match(socialPanel, /key: "activity", label: "Activity"[\s\S]*key: "chat", label: "Chat"/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
   assert.match(unifiedTabs, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the shared tabs must support keyboard navigation");
@@ -736,7 +736,7 @@ test("resolved market activity becomes a winner feed", async () => {
   assert.match(activity, /activity\.filter\(marketPredictionWon\)/);
   assert.match(activity, /if \(isResolved\) return;/);
   assert.match(activity, /won <span className="marketPredictionActivityRow__won">\{formatWinnerCurrency\(payout\)\}<\/span>/);
-  assert.match(socialPanel, /market\.lifecycle === "resolved" \? "Winners" : "Activity"/);
+  assert.match(socialPanel, /key: "activity", label: "Activity"/);
 });
 
 test("completed Mention headers collapse to factual call date and duration", async () => {
