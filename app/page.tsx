@@ -4917,6 +4917,7 @@ export default function Home() {
                 </button>
                 <div className="mobileWalletAccount">
                   <span className="mobileWalletAccount__balance" aria-label="Wallet balance">$0.00</span>
+                  <button type="button" className="mobileAddFunds"><LibraryIcon name="Plus" /><span>Add funds</span></button>
                   <button className="avatar" aria-label="Account" aria-expanded={accountOpen && !accountClosing} onClick={() => { setAccountTab("account"); setAccountClosing(false); setAccountOpen(true); }}>{linkedXAccount ? <img src={linkedXAccount.avatar} alt="" /> : <span className="avatar__initial">G</span>}<span className="avatar__status" /></button>
                 </div>
               </>

@@ -207,6 +207,7 @@ h1, h2, h3, p { margin: 0; }
 .brandLogo--home { padding: 11px 4px; margin: -11px -4px; border: 0; background: transparent; height: auto; cursor: pointer; }
 .brandLogo--home:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; border-radius: var(--radius-4); }
 .mobileNavLeft { display: none; }
+.mobileAddFunds { display: none; }
 
 .globalSearch {
   position: relative;
@@ -2162,9 +2163,28 @@ h1, h2, h3, p { margin: 0; }
   .topNav__left, .depositMatchNav { display: none; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 6px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
-  .topNav__right { gap: 20px; }
+  .topNav__right { gap: 12px; }
   .mobileWalletAccount { gap: var(--space-12); }
   .mobileWalletAccount__balance { display: inline; }
+  .mobileAddFunds {
+    min-height: 40px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: var(--radius-control-pill);
+    background: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .mobileAddFunds svg { width: 16px; height: 16px; }
+  .mobileAddFunds:hover { background: var(--color-action-primary-bg-hover); }
+  .mobileAddFunds:active { background: var(--color-action-primary-bg-pressed); }
   .globalSearch { width: 44px; flex: none; margin-left: auto; margin-right: 0; }
   .globalSearchField { display: none; }
   .globalSearchMobileTrigger {
