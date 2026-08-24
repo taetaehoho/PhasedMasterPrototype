@@ -18535,9 +18535,9 @@ type ComponentContractMeasurement = {
 
 const RECENT_WINNERS_COMPONENT_CONTRACT = {
   id: "recent-winners-section",
-  version: "pilot-1.0",
+  version: "1.0",
   phase: 7,
-  status: "Pilot contract",
+  status: "Active",
   surfaces: ["Home", "All markets", "League market lobbies"],
   states: ["Loaded", "Loading", "Empty · section omitted", "Error · retry"],
   anatomy: ["Section header", "Winner grid", "One to three winner cards", "Profile identity", "Payout summary"],
@@ -18562,13 +18562,12 @@ const RECENT_WINNERS_COMPONENT_CONTRACT = {
 
 type ComponentContractResult = { label: string; source: string; expected: string; actual: string; pass: boolean };
 
-function RecentWinnersContractPilot({ rootRef }: { rootRef: RefObject<HTMLElement | null> }) {
+function RecentWinnersContractPilot({ root }: { root: HTMLElement | null }) {
   const [results, setResults] = useState<ComponentContractResult[]>([]);
   const [layoutResult, setLayoutResult] = useState<ComponentContractResult | null>(null);
   const [semanticResults, setSemanticResults] = useState<ComponentContractResult[]>([]);
 
   useLayoutEffect(() => {
-    const root = rootRef.current;
     if (!root) return;
     const measure = () => {
       const tokenProbe = document.createElement("span");
@@ -18622,14 +18621,14 @@ function RecentWinnersContractPilot({ rootRef }: { rootRef: RefObject<HTMLElemen
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     return () => observer.disconnect();
-  }, [rootRef]);
+  }, [root]);
 
   const allResults = [...results, ...(layoutResult ? [layoutResult] : []), ...semanticResults];
   const passing = allResults.filter((result) => result.pass).length;
   return <section className="componentContractPilot" aria-labelledby="recent-winners-contract-title">
     <div className="componentContractPilot__head">
-      <div><span>Executable contract pilot</span><h3 id="recent-winners-contract-title">Recent winners section</h3><p>One structured contract drives this readable breakdown and checks the live fixture below it.</p></div>
-      <strong className={allResults.length > 0 && passing === allResults.length ? "componentContractPilot__status is-pass" : "componentContractPilot__status"}>{passing}/{allResults.length} checks pass</strong>
+      <div><span>Executable component contract</span><h3 id="recent-winners-contract-title">Recent winners section</h3><p>One structured contract drives this readable breakdown and checks the live fixture below it.</p></div>
+      <strong className={allResults.length > 0 && passing === allResults.length ? "componentContractPilot__status is-pass" : "componentContractPilot__status"}>{allResults.length > 0 ? `${passing}/${allResults.length} checks pass` : "Checking…"}</strong>
     </div>
     <dl className="componentContractPilot__meta">
       <div><dt>Version</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.version}</dd></div>
@@ -18649,7 +18648,7 @@ function RecentWinnersContractPilot({ rootRef }: { rootRef: RefObject<HTMLElemen
 }
 
 function PhaseRecentWinnersSectionSpecimen() {
-  const contractRootRef = useRef<HTMLElement>(null);
+  const [contractRoot, setContractRoot] = useState<HTMLElement | null>(null);
   const marketExamples = [
     { label: "Market · Sports combo", winner: phaseWinnerForReview("sports", "combo") },
     { label: "Market · Mentions single", winner: phaseWinnerForReview("mentions", "single") },
@@ -18664,8 +18663,8 @@ function PhaseRecentWinnersSectionSpecimen() {
     { label: "Contest · Crypto Dailies", winner: phaseContestWinnerForReview("crypto-dailies") },
   ].filter((item): item is { label: string; winner: ContestWinner } => Boolean(item.winner));
 
-  return <section ref={contractRootRef} className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
-    <RecentWinnersContractPilot rootRef={contractRootRef} />
+  return <section ref={setContractRoot} className="phaseActualComponent phaseActualComponent--winner-section" aria-label="Recent winners section preview">
+    <RecentWinnersContractPilot root={contractRoot} />
     <SectionHeader title="Recent winners" actionLabel="View leaderboard" onAction={() => {}} />
     <div className="phaseWinnerSectionPreview__grid">
       {marketExamples.map(({ label, winner }) => <div className="phaseWinnerSectionPreview__item" key={label}>
