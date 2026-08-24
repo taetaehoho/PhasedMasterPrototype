@@ -4698,14 +4698,8 @@ h1, h2, h3, p { margin: 0; }
 .marketContextTweet > a { width: max-content; min-height: 44px; margin-top: auto; padding-top: var(--space-stack-lg); display: inline-flex; align-items: center; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: none; }
 .marketContextTweet > a:hover { color: var(--color-text-primary); }
 .marketContextTweet > a:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; border-radius: 2px; }
-.marketContextResolution { margin-bottom: var(--space-stack-md); padding: var(--space-container-inset-compact); border-radius: var(--radius-16); background: var(--color-surface-raised); }
-.marketContextResolution > div { min-width: 0; display: grid; gap: var(--space-stack-xs); }
-.marketContextResolution > div + div { margin-top: var(--space-stack-md); padding-top: var(--space-stack-md); border-top: 1px solid var(--divider); }
-.marketContextResolution span { color: var(--color-text-tertiary); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: normal; text-transform: none; }
-.marketContextResolution strong { min-width: 0; color: var(--color-text-primary); font-size: 16px; line-height: 22px; white-space: normal; }
 .marketContextEvidence { max-width: 880px; }
 .marketContextEvidence--list { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-stack-md); align-items: start; }
-.marketContextEvidence .marketContextTweet { background: var(--color-surface-raised); }
 .marketContextHistory { margin-top: var(--space-stack-lg); }
 .marketContextHistory > summary { min-height: 44px; padding: 0 var(--space-stack-sm); display: flex; align-items: center; justify-content: space-between; gap: var(--space-stack-md); border-radius: var(--radius-12); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; list-style: none; }
 .marketContextHistory > summary::-webkit-details-marker { display: none; }

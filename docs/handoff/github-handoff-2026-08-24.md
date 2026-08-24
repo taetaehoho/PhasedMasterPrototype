@@ -4,9 +4,9 @@ This record packages the Transaction history date-group correction and the lates
 
 ## Published boundary
 
-- **Latest Sites version:** 118
+- **Latest Sites version:** 119
 - **Latest published implementation commit:** recorded by the Sites version source after publication
-- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=118)
+- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=119)
 - **Phase 9 correction:** Sites version 112 from `21249095f123696d432e29e67ab65e0459de7881`
 - **Phase 9 review route:** [Transaction history](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&release=112)
 - **Documentation follow-up:** commit containing this handoff
@@ -25,6 +25,8 @@ This record packages the Transaction history date-group correction and the lates
 - **Before resolution** uses the shared downward disclosure caret and rotates it when expanded. The former plus/minus treatment was removed because plus is already reserved for chat reactions in the Longshot product language.
 - Resolved Culture markets retain the **Activity** tab label. Its settled feed keeps only completely correct public entries, states who won and the derived payout, preserves every winning Yes/No selection, and stops inserting simulated live predictions after settlement. Open markets continue to use the original live Activity feed.
 - The resolved market header owns the settlement date. It is intentionally omitted from every resolved Activity row rather than repeated alongside each winner.
+- **Final result** is the sole settlement summary. **What happened** contains only the official resolution evidence, so it does not repeat the same questions, settled sides, or dates.
+- Resolution evidence cards use the standard borderless Market context surface. They do not introduce a second raised surface color beneath the result summary.
 - These refinements apply to both single-question and multi-question resolved Market context at desktop, responsive 768px, and mobile 390px widths.
 
 ## Verification
@@ -43,7 +45,7 @@ This record packages the Transaction history date-group correction and the lates
 - No GitHub push or pull request is claimed by this record.
 - The local branch is currently ahead of its remote tracking branch; pushing it will include the cumulative reviewed commits, not only the final caret change.
 - Reviewers should compare the Phase 9 route against the earlier captured state: the only intended Transaction history visual change is removal of the date-group perimeter stroke; row separators remain.
-- Reviewers should compare Phase 14 release 118 against release 111 for the resolved-result, source-link, disclosure-affordance, and settled-activity refinements listed above.
+- Reviewers should compare Phase 14 release 119 against release 118 for the evidence-only **What happened** section and unified surface treatment. Release 118 remains the comparison boundary for the earlier resolved-result, source-link, disclosure-affordance, and settled-activity refinements.
 
 ## Normative sources
 

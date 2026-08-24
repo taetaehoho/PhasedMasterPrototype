@@ -10868,19 +10868,11 @@ function marketResolutionEvidenceValidationErrors(market: DetailMarket) {
 function MarketResolutionContext({ market, historicalTakes, fixture }: { market: DetailMarket; historicalTakes: MarketContextTake[]; fixture: boolean }) {
   const evidencePosts = marketResolutionEvidencePosts(market);
   if (evidencePosts.length === 0 || (!fixture && marketResolutionEvidenceValidationErrors(market).length > 0)) return null;
-  const resolvedContracts = [...new Set(evidencePosts.flatMap((evidence) => evidence.outcomeIds ?? []))].flatMap((outcomeId) => {
-    const contract = market.contracts.find((item) => item.id === outcomeId);
-    return contract?.settledSide ? [{ contract, result: contract.settledSide === "yes" ? "Resolved Yes" : "Resolved No" }] : [];
-  });
   const publishableHistory = fixture ? historicalTakes.filter((take) => take.sourceStatus !== "unavailable") : publishableMarketContextTakes({ ...market, contextTakes: historicalTakes });
-  const resultSummary = resolvedContracts.map(({ contract, result }) => `${contract.label}: ${result}`).join("; ");
   const reviewedAt = evidencePosts.map((evidence) => evidence.reviewedAt).filter(Boolean).at(-1);
   return (
     <section className="marketContextSection marketContextSection--resolved" aria-labelledby={`market-context-${market.id}`}>
-      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What happened</h2><p>Final results confirmed from the declared sources{reviewedAt ? ` · Evidence reviewed ${reviewedAt}` : ""}</p></div></div>
-      <div className="marketContextResolution" aria-label={resultSummary}>
-        {resolvedContracts.map(({ contract, result }) => <div key={contract.id}><strong>{contract.label}</strong><span>{result}{market.resolvedDate ? ` · ${market.resolvedDate}` : ""}</span></div>)}
-      </div>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What happened</h2><p>Official resolution evidence{reviewedAt ? ` · Reviewed ${reviewedAt}` : ""}</p></div></div>
       <div className={`marketContextEvidence${evidencePosts.length > 1 ? " marketContextEvidence--list" : ""}`}>{evidencePosts.map((evidence) => <MarketContextTweet key={evidence.id} take={evidence} market={market} purpose="resolution" />)}</div>
       {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span><LibraryIcon name="CaretDown" className="marketContextHistory__caret" /></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
     </section>
