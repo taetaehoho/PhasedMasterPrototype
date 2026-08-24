@@ -26,7 +26,7 @@ The viewport query is part of every copied Components review link and preserves 
 | Public profiles/following | Net new | 12 | Linked from Social feed/cards and public activity | No change |
 | Community Picks | Net new | 12 | Launches with profiles and following as one Social phase | No change |
 | Culture/Mentions activity and Chat | Net new market-detail support panel | 13 | Two accessible tabs: Activity first by default with public single and combo entries, complete inline outcomes/sides, and derived combo summaries; Chat second | No change |
-| Market context | Net new market-detail section | 14 | Two opposing market-specific X posts appear directly after outcomes; a one-source Current evidence state is exception-only | No change |
+| Market context | Net new market-detail section | 14 | Two opposing market-specific X posts appear directly after outcomes; one-source Current evidence is exception-only; resolved markets use explicit settlement truth, authoritative evidence, and collapsed pre-resolution takes | `marketState=resolved` is the shareable resolved review state |
 | Search foundation | Net new | 15 | Search bar absent through Phase 14; indexes launched NFL, markets, contests, and topics | No change |
 | Trending markets | Net new Home, Markets, and Search section | 16 | One ranked mixed-domain source; shared Home/Markets cards, wider two-card compact-desktop treatment, and compact focused-Search rows | No change |
 | NHL Markets slice | Net new/extension | 18 | Introduces parent Sports filter; NHL discovery, event routes, slip, Portfolio, and Search inventory launch together | No change |
@@ -247,10 +247,10 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 8 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
 | 9 | Transaction history — Account | All/Deposits/Withdrawals/Credits/Markets/Contests filters; completed, pending, failed, expired, entered, and won rows; transfer, Credits, Market, and Contest details; loading, filtered-empty, and error/retry states |
 | 12 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
-| 13 | Market context — market detail | Two opposing X-shaped source cards after outcomes; binary, multi-outcome mapping, and one-source fallback states |
-| 14 | Search foundation — Home/Search | NFL and launched-domain results, recent/suggested results, keyboard flow, destinations, and no-result recovery |
-| 15 | Trending markets — Home, Markets, Search | Shared Sports, Crypto, Mentions, and Culture ranking on Home and Markets; focused Search uses the same order and destinations |
-| 16 | Culture and Mentions activity — market detail | Activity-first Activity / Chat panel in the desktop support rail and mobile Chat section |
+| 13 | Culture and Mentions activity — market detail | Activity-first Activity / Chat panel in the desktop support rail and mobile Chat section |
+| 14 | Market context — market detail | Open two-sided, multi-outcome mapping, one-source fallback, and resolved What happened states; URL-backed resolved in-context review; optional image/video media |
+| 15 | Search foundation — Home/Search | NFL and launched-domain results, recent/suggested results, keyboard flow, destinations, and no-result recovery |
+| 16 | Trending markets — Home, Markets, Search | Shared Sports, Crypto, Mentions, and Culture ranking on Home and Markets; focused Search uses the same order and destinations |
 | 18 | NHL market launch • Sep 29 — Markets | Uses the existing Markets/Portfolio switch; NHL event, slip, Portfolio, and Search states |
 | 19 | NBA market launch • Oct 20 projected — Markets | Uses the existing Markets/Portfolio switch; NBA event, slip, Portfolio, and Search states |
 | 20 | Advanced search — Home/Search | Player pages, next matchup/injury status, team alternatives, cross-game results, and people search |

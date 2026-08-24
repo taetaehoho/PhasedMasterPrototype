@@ -155,9 +155,10 @@ This manifest is the parity contract for the prototype’s component pages. The 
 ### 14 • Market context
 
 - `MarketContextTakes` is the shared market-detail section placed immediately after outcomes from Phase 14 onward.
-- `MarketContextTweet` renders recognizable X-post anatomy using Longshot surfaces, borders, typography, spacing, radii, and focus tokens; live X embeds are unsupported.
-- The default specimen has Case for Yes and Case for No cards. The Ox Alpha specimen proves explicit outcome mapping for a multi-outcome market. The exception specimen proves one-post **Current evidence** fallback behavior.
-- Desktop uses two equal columns; 768px and 390px stack without changing Yes-then-No order. Zero takes suppress the section.
+- `MarketContextTweet` renders recognizable X-post anatomy using Longshot dark surfaces, typography, spacing, radii, and focus tokens without card outlines; live X embeds are unsupported.
+- The default specimen has two opposing cards with stance retained as accessible metadata but no colored/all-caps visible headers. The Ox Alpha specimen proves explicit outcome mapping for a multi-outcome market. The exception specimen proves one-post **Current evidence** fallback behavior.
+- `MarketResolutionContext` replaces the open heading with **What happened**, requires an explicit settled side, announces the authoritative post as resolution evidence, supports official image or captioned-video media, and keeps prior takes inside collapsed **Before resolution** history. Duplicate or contradictory evidence fails closed.
+- Desktop uses two equal columns; 768px and 390px stack without changing Yes-then-No order. The URL-backed in-context state is `marketState=resolved`; zero takes suppress the open section and invalid resolution evidence suppresses the resolved evidence block.
 
 ### 15 • Search foundation
 

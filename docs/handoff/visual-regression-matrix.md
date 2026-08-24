@@ -112,9 +112,10 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Market context — Phase 14
 
-- Capture the binary two-sided, Ox Alpha multi-outcome, and one-source fallback specimens at 1440px, 768px, and 390px.
+- Capture the binary two-sided, Ox Alpha multi-outcome, one-source fallback, and resolved **What happened** specimens at 1440px, 768px, and 390px. Also capture the complete `?phase=14&marketState=resolved` in-context page.
 - Cover text-only, image, native-video, and video-poster combinations. At 390px the cards stack Yes then No with a 16px gap, no overlap, and no horizontal overflow; missing media leaves no reserved blank area.
-- Confirm the Longshot dark-card treatment, direct **View on X ↗** links, visible keyboard focus, exact outcome mapping, and complete suppression when no sourced take exists.
+- Confirm the Longshot dark-card treatment, direct **View on X ↗** links, visible keyboard focus, exact outcome mapping, and complete suppression when no sourced take exists. No open-state card may show a turquoise/orange or all-caps stance header, outline, or colored side rail.
+- For the resolved state, confirm the explicit result, official evidence image, `Resolution evidence from … on X` accessible name, initially collapsed and keyboard-operable **Before resolution** disclosure, and fail-closed behavior for missing settlement truth, duplicate evidence, contradiction, unavailable sources, or uncaptioned inline video.
 
 ### Search
 

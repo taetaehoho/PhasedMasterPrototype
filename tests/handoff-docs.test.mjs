@@ -35,6 +35,7 @@ const docs = {
   githubHandoffThursday: read("docs/handoff/github-handoff-2026-08-13.md"),
   githubHandoffFriday: read("docs/handoff/github-handoff-2026-08-14.md"),
   githubHandoffSunday: read("docs/handoff/github-handoff-2026-08-16.md"),
+  githubHandoffMarketContext: read("docs/handoff/github-handoff-2026-08-23.md"),
   manifest: read("docs/component-state-manifest.md"),
   marketContext: read("docs/handoff/market-context.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
@@ -244,6 +245,22 @@ test("Market context handoff requires two design-system X cards and a truthful f
   assert.match(docs.marketContext, /accessible name identifies it as \*\*Resolution evidence\*\*/);
   assert.match(docs.marketContext, /`marketState=resolved`/);
   assert.match(docs.marketContext, /desktop, 768px, and 390px/i);
+});
+
+test("current handoff records the reviewed Phase 14 open and resolved boundary", () => {
+  assert.match(docs.rootReadme, /github-handoff-2026-08-23\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-23\.md/);
+  assert.match(docs.githubHandoffMarketContext, /Sites version:\*\* 108/);
+  assert.match(docs.githubHandoffMarketContext, /e9a6d61d5b4df546a485e637409c0f72659126a2/);
+  assert.match(docs.githubHandoffMarketContext, /marketState=scheduled/);
+  assert.match(docs.githubHandoffMarketContext, /marketState=resolved/);
+  assert.match(docs.githubHandoffMarketContext, /without live embeds, white third-party chrome, card outlines, colored side rails, or visible turquoise\/orange all-caps stance headers/);
+  assert.match(docs.githubHandoffMarketContext, /explicit `settledSide`/);
+  assert.match(docs.githubHandoffMarketContext, /Resolution evidence from \{author\} on X/);
+  assert.match(docs.githubHandoffMarketContext, /collapsed, keyboard-operable \*\*Before resolution\*\*/);
+  assert.match(docs.githubHandoffMarketContext, /344 \/ 344/);
+  assert.match(docs.githubHandoffMarketContext, /12 \/ 12/);
+  assert.match(docs.githubHandoffMarketContext, /manual screen-reader verification remains pending/i);
 });
 
 test("canonical documents explicitly cover every phase", () => {

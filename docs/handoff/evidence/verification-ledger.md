@@ -148,7 +148,7 @@ Browser-inspection note: the Codex in-app inspection layer reports `MutationObse
 | Phase 7 Recent Winners cards and Leaderboard action; market-detail focus entry, forward/reverse trap, Escape/scrim close, page scroll lock, and exact-invoker return | Pending named reviewer and exact browser + screen reader | 1440px / 768px / 390px | Pending — automated semantics and focus-management coverage do not substitute for manual AT evidence |
 | Phase 3 mobile slip focus entry, trap, Escape, and return | Pending named reviewer | 390px | Pending |
 | Phase 3 header/outcome/slip/Portfolio outer state controls | Pending keyboard + screen reader pass | 768px / 390px | Pending |
-| Phase 14 prop rails and slip update | Pending keyboard + touch-equivalent pass | 1440px / 768px / 390px | Pending |
+| Phase 14 Market context open/resolved source links, evidence naming, media, and Before resolution disclosure | Pending named keyboard + screen-reader reviewer | 1440px / 768px / 390px | Pending — automated semantics, layout, and interaction coverage recorded in the 2026-08-23 handoff do not substitute for manual AT evidence |
 | Phase 15 logged-out sign-in recovery | Pending keyboard + screen reader pass | 1440px / 768px / 390px | Pending |
 
 Manual rows must name the reviewer and exact browser/AT combination before changing to Pass.
