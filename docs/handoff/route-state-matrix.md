@@ -126,6 +126,7 @@ The outer panels use stable deep links: `#slip-scenarios` selects Core, `#slip-c
 | --- | --- | --- | --- |
 | Normal | Yes | Enabled when otherwise valid | None |
 | Cannot combine | Yes | Blocked | Identify conflict; remove or replace |
+| Correlated picks (Sports) | Yes | Blocked | Structured provider reason; preserve the entry, remove one implicated pick, then re-quote automatically. No retry. Unknown or unstructured failures use Price unavailable. |
 | Price unavailable | Yes | Blocked | Retry or view alternatives |
 | Price changed | Yes | Blocked until acknowledged | Show updated multiplier/payout; acknowledge |
 | Suspended/locked | Yes | Blocked | Sports: identify the affected market. Mentions: say `Temporarily unavailable`; do not turn it into an earnings-call lifecycle. Wait, remove, or view alternatives. |

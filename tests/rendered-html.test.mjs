@@ -3119,12 +3119,18 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   const specimen = sliceBetween(page, "function PhaseComponentSpecimen", "function RecentSportsWins");
   const sportsInventory = sliceBetween(specimen, "const nflComponents", "const leagueName");
   const leagueDeltas = sliceBetween(specimen, "const leagueDeltaComponents", "const actualCard");
+  const slipNotices = sliceBetween(page, "const SLIP_NOTICE_SPECIMENS", "function SportsSlipWarningsSpecimen");
 
   for (const sharedRenderer of ["SportsHeroBlockSpecimen", "SportsCompactMatchupSpecimen", "HomeComboCard", "SportsScoreboardSpecimen", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen"]) {
     assert.match(sportsInventory, new RegExp(`<${sharedRenderer}\\b`), `${sharedRenderer} must be rendered by the sports component pages`);
   }
   assert.match(sportsInventory, /<SportsSlipVariantsSpecimen game=\{specimenGame\}/);
   assert.match(sportsInventory, /<SportsSlipWarningsSpecimen/);
+  assert.match(sportsInventory, /Phase 0 and Phase 6 catalogue follows the eight-case priority/);
+  assert.match(slipNotices, /id: "correlated"[\s\S]*?title: "These picks can’t be quoted together"[\s\S]*?These outcomes are too closely related to price together\. Keep one and remove the rest\./);
+  assert.ok(slipNotices.indexOf('id: "suspended"') < slipNotices.indexOf('id: "correlated"'));
+  assert.ok(slipNotices.indexOf('id: "correlated"') < slipNotices.indexOf('id: "price-unavailable"'));
+  assert.match(slipNotices, /without IDs, show the notice without guessing which legs to highlight\. Unknown failures remain Price unavailable\./);
   assert.doesNotMatch(sportsInventory, /phaseMatchupCard|phaseComboCard|phaseScoreboard|phaseGameMatrix|phasePropRow|phaseLineupCard/, "Sports specimens must not use parallel mock renderers");
 
   for (const sharedRenderer of ["CompactMatchupCard", "SportsGameCardSpecimen", "SportsPropSpecimen", "SportsLineupsSpecimen", "SportsScoreboardSpecimen", "SportsSlipVariantsSpecimen", "SportsEntryStateSpecimen"]) {

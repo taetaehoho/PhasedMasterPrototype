@@ -109,6 +109,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 | Logged out | Preserve selections. Replace submit with a concise sign-up/sign-in action; do not add explanatory duplicate copy. |
 | No stake | Preserve selections and multiplier. Disable submit until the stake is positive. |
 | Cannot combine | Identify the conflicting selections and tell the user what to remove. Do not silently remove a pick. |
+| Correlated picks (Sports) | Preserve the configured entry and show **These picks can’t be quoted together**. Block submission, offer no retry, and re-quote automatically after removal. Highlight provider-returned selection IDs only; without IDs, do not guess. |
 | Price unavailable | Preserve the affected row and show that its price is temporarily unavailable. Disable submission. |
 | Price changed | Animate and identify the changed value in both expanded and collapsed mobile states. Require acknowledgement only when product rules require it. |
 | Repricing | Preserve selection identity, show progress in both expanded and collapsed mobile states, and prevent submission until complete. |
