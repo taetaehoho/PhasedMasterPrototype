@@ -1,6 +1,6 @@
 # Verification ledger
 
-Last updated: 2026-08-17
+Last updated: 2026-08-24
 
 ## Evidence record contract
 
@@ -10,6 +10,7 @@ Every new or refreshed evidence record must identify the execution date, exact s
 
 | Scope | Command | Result | Notes |
 | --- | --- | --- | --- |
+| Phase 9 date-group perimeter correction | Rendered UI and handoff-contract checks; Vinext production build; exact-commit release suite; Sites production deployment | Pass · 2026-08-24 · published source `21249095f123696d432e29e67ab65e0459de7881` · Sites version 112 | The date-group perimeter stroke was unintentional and was not an approved design-system treatment. Date groups now use the raised surface with no outer stroke while retaining internal row dividers. The production build passed and the clean exact-commit suite passed **397 tests with 0 failures**. |
 | Version 578 Recent Winners GitHub candidate | Vinext production build; complete nine-file release suite; Sites production deployment | Pass · 2026-08-17 · published source `8e1d990145238376133f9bfb4750ff1144c49b9c` · private Sites version 578 | Production build passed and the complete release suite passed **366 tests with 0 failures**. The cumulative Phase 7 polish includes the mobile `Winning entry` heading, tighter summary spacing, selective result-column behavior, top-aligned Sports team marks, and Mention rows without repeated company logos. Saved visual and named assistive-technology evidence remain Pending. |
 | Version 571 Recent Winners and Search reconciliation | Vinext production build; complete nine-file release suite; Sites production deployment | Pass · 2026-08-17 · published source `219eb784ca82f3bd524edc581004547623388a2d` · private Sites version 571 | Production build passed and the complete release suite passed **366 tests with 0 failures**. The protected Portfolio baseline was refreshed only for the three reviewed normative documents, with explicit product-owner approval. Coverage includes full-row keyboard active treatment, multi-result traversal evidence, illustrative lifecycle disclosure, future-league gating, exact-title League grouping, contest-family deduplication, mobile stacked winner results, public Portfolio links, factual Mention results, signed Crypto moves, Culture posters, and startup-crash prevention. This automated record does not replace the pending saved visual and named assistive-technology rows below. |
 | Phase 7 reopened contract and state catalogue | Documentation suite; TypeScript diagnostic; production build attempt | Partial pass · 2026-08-17 · uncommitted working tree | All **29 documentation tests passed**. The new Phase 7 code introduced no reported TypeScript diagnostic; the repository-wide check remains non-green because of existing unrelated errors and an unwritable incremental cache. The production build could not execute because macOS rejected the existing Rolldown native binding for a Team-ID signature mismatch. No current build, visual, or manual-accessibility Pass is claimed. |

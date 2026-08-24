@@ -4,12 +4,15 @@ This folder is the implementation source of truth for the UI expansion represent
 
 **Current Market context handoff — 2026-08-23.** Phase 14 now covers open, single-question resolved, and multi-question resolved eligible market details. Open markets default to two opposing, borderless Longshot-styled X cards without colored/all-caps stance headers. Resolved markets use **What happened**, explicit settled sides, complete authoritative per-question evidence with optional media, evidence-specific accessible names, and collapsed **Before resolution** history. Complete resolved pages are shareable with `?phase=14&marketState=resolved` and `?phase=14&marketState=resolved-multi`. The published boundary and verification evidence are recorded in [the 2026-08-23 handoff](./github-handoff-2026-08-23.md); the normative behavior remains in [Market context scenarios](./market-context.md), [Feature requirements](./feature-requirements.md), [Scope and sequencing](./scope-and-sequencing.md), and the [Phase coverage matrix](./phase-coverage-matrix.md).
 
+**GitHub-ready Phase 9 correction — 2026-08-24.** Transaction date groups use no outer stroke; the perimeter stroke in the earlier prototype was unintentional and was never an approved design-system treatment. Internal ledger-row dividers remain. The implementation is published as Sites version **112**, and the exact correction boundary is recorded in [the 2026-08-24 GitHub preparation handoff](./github-handoff-2026-08-24.md).
+
 ## Verification boundary
 
 `npm run build` verifies the production bundle but does not perform a TypeScript type check. Run `npm run typecheck` separately during handoff and treat any diagnostics as release-review work; it is not currently a passing release gate. This keeps the documented verification claim honest while the existing type baseline is reduced.
 
 ## Documents
 
+- [GitHub preparation handoff — 2026-08-24](./github-handoff-2026-08-24.md): Phase 9 date-group stroke correction, exact published revision, verification, and GitHub boundary.
 - [Current published handoff — 2026-08-23](./github-handoff-2026-08-23.md): Phase 14 open/single-resolved/multi-resolved Market context contract, Sites version 111 boundary, 2026 official-source evidence fixtures, responsive implementation, automated checks, and remaining manual evidence.
 - [Latest recorded GitHub handoff — 2026-08-21](./github-handoff-2026-08-21.md): historical published revision 90 under its original phase numbering, retained as deployment evidence rather than current-tree sequencing guidance.
 - [GitHub handoff — 2026-08-19](./github-handoff-2026-08-19.md): historical Phase 10 engineering-ready boundary, browser and automated review, production-integration contract, and GitHub preflight status. It does not claim a GitHub push or pull request.
