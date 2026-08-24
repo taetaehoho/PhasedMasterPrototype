@@ -18613,7 +18613,6 @@ function RecentWinnersContractPilot({ root }: { root: HTMLElement | null }) {
         { label: "Loaded inventory", source: "Content invariant", expected: "1–3 cards", actual: `${loadedCards} cards`, pass: loadedCards >= 1 && loadedCards <= 3 },
         { label: "Profile destinations", source: "Accessibility invariant", expected: "Every card linked", actual: `${profiles.filter((profile) => Boolean(profile.getAttribute("href"))).length}/${profiles.length} linked`, pass: profiles.length > 0 && profiles.every((profile) => Boolean(profile.getAttribute("href"))) },
         { label: "Loading announcement", source: "Accessibility invariant", expected: "One status", actual: `${root.querySelectorAll("[data-contract-fixture='loading'] [role='status']").length} status`, pass: root.querySelectorAll("[data-contract-fixture='loading'] [role='status']").length === 1 },
-        { label: "Error recovery", source: "Behavior invariant", expected: "Retry available", actual: root.querySelector("[data-contract-fixture='error'] button") ? "Retry available" : "Missing retry", pass: Boolean(root.querySelector("[data-contract-fixture='error'] button")) },
       ]);
       setResults(measured);
     };
@@ -18684,7 +18683,6 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
   const states = [
     { label: "Loaded · 3 cards", state: "loaded" as const, winners },
     { label: "Loading", state: "loading" as const, winners: [] },
-    { label: "Error · retry", state: "error" as const, winners: [] },
   ];
   return <section className="phaseWinnerStates" aria-labelledby="phase-winner-states-title">
     <div className="phaseWinnerStates__intro"><h3 id="phase-winner-states-title">Customer feed states</h3><p>Recent winners always loads as a complete three-card row, alongside its loading state.</p></div>
