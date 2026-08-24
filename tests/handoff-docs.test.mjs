@@ -36,6 +36,7 @@ const docs = {
   githubHandoffFriday: read("docs/handoff/github-handoff-2026-08-14.md"),
   githubHandoffSunday: read("docs/handoff/github-handoff-2026-08-16.md"),
   githubHandoffMarketContext: read("docs/handoff/github-handoff-2026-08-23.md"),
+  githubHandoffCurrent: read("docs/handoff/github-handoff-2026-08-24.md"),
   manifest: read("docs/component-state-manifest.md"),
   marketContext: read("docs/handoff/market-context.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
@@ -265,6 +266,19 @@ test("current handoff records the reviewed Phase 14 open and resolved boundary",
   assert.match(docs.githubHandoffMarketContext, /397 \/ 397/);
   assert.match(docs.githubHandoffMarketContext, /12 \/ 12/);
   assert.match(docs.githubHandoffMarketContext, /manual screen-reader verification remains pending/i);
+});
+
+test("August 24 GitHub preparation records the cumulative correction boundary", () => {
+  assert.match(docs.rootReadme, /github-handoff-2026-08-24\.md/);
+  assert.match(docs.readme, /github-handoff-2026-08-24\.md/);
+  assert.match(docs.githubHandoffCurrent, /Latest Sites version:\*\* 115/);
+  assert.match(docs.githubHandoffCurrent, /f930023c5b4ee9718d942f999adabce1020abb03/);
+  assert.match(docs.githubHandoffCurrent, /earlier prototype was unintentional/);
+  assert.match(docs.githubHandoffCurrent, /result pills were removed/);
+  assert.match(docs.githubHandoffCurrent, /without a persistent solid underline/);
+  assert.match(docs.githubHandoffCurrent, /plus is already reserved for chat reactions/);
+  assert.match(docs.githubHandoffCurrent, /397 \/ 397/);
+  assert.match(docs.githubHandoffCurrent, /does not claim that a GitHub push or pull request has been created/);
 });
 
 test("canonical documents explicitly cover every phase", () => {
