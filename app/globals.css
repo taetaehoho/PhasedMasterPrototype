@@ -538,6 +538,8 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .depositMatchNav svg { width: 16px; height: 16px; flex: none; }
+.mobileWalletAccount { display: flex; align-items: center; }
+.mobileWalletAccount__balance { display: none; color: var(--color-text-primary); font: var(--type-desktop-data-sm-font-style) var(--type-desktop-data-sm-font-weight) var(--type-desktop-data-sm-font-size)/var(--type-desktop-data-sm-line-height) var(--type-desktop-data-sm-font-family); letter-spacing: var(--type-desktop-data-sm-letter-spacing); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .authNavActions { display: flex; align-items: center; gap: var(--space-8); }
 .authNavLogin,
@@ -2161,6 +2163,8 @@ h1, h2, h3, p { margin: 0; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 6px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
   .topNav__right { gap: 20px; }
+  .mobileWalletAccount { gap: var(--space-12); }
+  .mobileWalletAccount__balance { display: inline; }
   .globalSearch { width: 44px; flex: none; margin-left: auto; margin-right: 0; }
   .globalSearchField { display: none; }
   .globalSearchMobileTrigger {

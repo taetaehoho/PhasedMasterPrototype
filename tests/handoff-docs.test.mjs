@@ -271,7 +271,7 @@ test("current handoff records the reviewed Phase 14 open and resolved boundary",
 test("August 24 GitHub preparation records the cumulative correction boundary", () => {
   assert.match(docs.rootReadme, /github-handoff-2026-08-24\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-24\.md/);
-  assert.match(docs.githubHandoffCurrent, /Latest Sites version:\*\* 124/);
+  assert.match(docs.githubHandoffCurrent, /Latest Sites version:\*\* 125/);
   assert.match(docs.githubHandoffCurrent, /recorded by the Sites version source after publication/);
   assert.match(docs.githubHandoffCurrent, /earlier prototype was unintentional/);
   assert.match(docs.githubHandoffCurrent, /result pills were removed/);
@@ -286,6 +286,7 @@ test("August 24 GitHub preparation records the cumulative correction boundary", 
   assert.match(docs.githubHandoffCurrent, /stable viewport-relative rail height/);
   assert.match(docs.githubHandoffCurrent, /edge-anchored bottom sheet/);
   assert.match(docs.githubHandoffCurrent, /square 44px target/);
+  assert.match(docs.githubHandoffCurrent, /wallet amount visible directly beside the profile avatar/);
   assert.match(docs.githubHandoffCurrent, /400 \/ 400/);
   assert.match(docs.githubHandoffCurrent, /does not claim that a GitHub push or pull request has been created/);
 });

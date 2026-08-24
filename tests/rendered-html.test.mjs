@@ -1993,8 +1993,14 @@ test("desktop top-nav wordmark uses the reviewed optical alignment", async () =>
 });
 
 test("mobile header keeps the wordmark close to the aligned menu control", async () => {
-  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
   assert.match(css, /\.menuButton \{ margin-left: -10px; margin-right: 10px; \}[\s\S]*?\.mobileBrandLogo \{ transform: translate\(-4px, 1px\); \}/, "The logo should sit four pixels nearer to the mobile menu without moving the menu glyph off the page edge");
+  assert.match(page, /<div className="mobileWalletAccount">[\s\S]*?<span className="mobileWalletAccount__balance" aria-label="Wallet balance">\$0\.00<\/span>[\s\S]*?<button className="avatar"/, "signed-in mobile navigation must group the wallet balance beside the avatar");
+  assert.match(css, /\.mobileWalletAccount__balance \{[^}]*display: none;[^}]*font-variant-numeric: tabular-nums;/, "the wallet balance must remain hidden in the desktop action group");
+  assert.match(css, /@media \(max-width: 1099px\) \{[\s\S]*?\.mobileWalletAccount \{ gap: var\(--space-12\); \}[\s\S]*?\.mobileWalletAccount__balance \{ display: inline; \}/, "the mobile wallet balance must appear next to the avatar with compact spacing");
 });
 
 test("Hot streak cards put the L5 chart in the upper-right identity row", async () => {
