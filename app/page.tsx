@@ -10953,10 +10953,9 @@ function MarketContextTakes({ market, takes, fixture = false }: { market: Detail
     : availableTakes.slice(0, 1);
   const visibleTakes = fixture ? fixtureTakes : publishableMarketContextTakes({ ...market, contextTakes: authoredTakes });
   if (visibleTakes.length === 0) return null;
-  const reviewedAt = visibleTakes.map((take) => take.reviewedAt).filter(Boolean).at(-1);
   return (
     <section className={`marketContextSection${visibleTakes.length === 1 ? " marketContextSection--single" : ""}`} aria-labelledby={`market-context-${market.id}`}>
-      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p>{visibleTakes.length === 1 ? "Current evidence" : "Selected public commentary; not comprehensive"}{reviewedAt ? ` · Reviewed ${reviewedAt}` : ""}</p><p className="marketContextSection__disclosure">Commentary is provided for context and does not determine resolution.</p></div></div>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p>{visibleTakes.length === 1 ? "One perspective on this market." : "Perspectives from both sides of this market."}</p><p className="marketContextSection__disclosure">These posts are for context only and don’t affect how the market resolves.</p></div></div>
       <div className="marketContextGrid">{visibleTakes.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div>
     </section>
   );
