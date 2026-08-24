@@ -10803,7 +10803,7 @@ function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel
 }
 
 function MarketInfoPanel({ market, activeTab, onChange }: { market: DetailMarket; activeTab: "rules" | "context"; onChange: (tab: "rules" | "context") => void }) {
-  const showMarketContext = market.category !== "Mention";
+  const showMarketContext = market.category === "Crypto";
   const visibleTab = showMarketContext ? activeTab : "rules";
   return (
     <section className="rulesSection" aria-labelledby="rules-title">
