@@ -4710,7 +4710,7 @@ h1, h2, h3, p { margin: 0; }
 .marketContextSection--single .marketContextGrid { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
 .marketContextTake { min-width: 0; display: flex; flex-direction: column; }
 .marketContextTweet { min-height: 0; padding: var(--space-container-inset-standard); display: flex; flex: 1 1 auto; flex-direction: column; border: 0; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.marketContextTweet__stance { margin-bottom: var(--space-stack-sm); color: var(--color-text-secondary); font-size: 14px; font-weight: 600; line-height: 20px; }
+.marketContextTweet__stance { margin-bottom: var(--space-stack-sm); color: var(--color-text-secondary); font-size: 14px; font-weight: 500; line-height: 20px; }
 .marketContextTweet__head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px; align-items: center; gap: var(--space-stack-sm); }
 .marketContextTweet__avatar { width: 44px; height: 44px; overflow: hidden; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-primary); font-weight: 700; }
 .marketContextTweet__avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
