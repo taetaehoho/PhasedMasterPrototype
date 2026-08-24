@@ -847,7 +847,9 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(css, /\.marketContextTake \{[^}]*display: flex;[^}]*flex-direction: column;/);
   assert.match(css, /\.marketContextTweet \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*border: 0;/);
   assert.doesNotMatch(css, /\.marketContextTake__stance/);
-  assert.match(css, /\.marketContextResolution span \{[^}]*letter-spacing: normal;[^}]*text-transform: none;/);
+  assert.match(page, /<strong>\{contract\.label\}<\/strong><span>\{result\}/, "resolved questions must lead with the headline and place the result underneath");
+  assert.match(css, /\.marketContextResolution span \{[^}]*color: var\(--color-text-tertiary\);[^}]*letter-spacing: normal;[^}]*text-transform: none;/);
+  assert.doesNotMatch(css, /\.marketContextResolution span \{[^}]*(?:background|border-radius|padding):/, "resolved result text must not be styled as a pill");
   assert.match(css, /\.marketContextEvidence \.marketContextTweet \{[^}]*background: var\(--color-surface-raised\);/);
   assert.match(css, /\.marketContextEvidence--list \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.marketContextEvidence--list \{ grid-template-columns: minmax\(0, 1fr\); \}/);

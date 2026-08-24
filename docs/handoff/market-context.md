@@ -33,7 +33,7 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 ## Resolved presentation
 
 - Resolved markets replace **What people are saying** with **What happened**.
-- A neutral, title-case result summary identifies the affected outcome, `Resolved Yes` or `Resolved No`, and the resolution date. It uses surface contrast rather than turquoise/orange text, outlines, all-caps type, or side-colored rails.
+- A neutral result summary places each market-question headline first, followed by static subdued `Resolved Yes` or `Resolved No` text and the resolution date directly underneath. The result is plain text, not a chip or pill, and uses no turquoise/orange text, outlines, all-caps type, or side-colored rails.
 - The authoritative evidence post appears immediately after the result summary. It keeps the same dark, borderless X-card anatomy and optional image/captioned-video behavior as an open-market take.
 - Its accessible name identifies it as **Resolution evidence**, never as a Case for Yes/No opinion.
 - Pre-resolution takes remain available in a collapsed **Before resolution** disclosure. The resolved result and evidence always precede historical commentary on desktop, tablet, and mobile.

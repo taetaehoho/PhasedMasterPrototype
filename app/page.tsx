@@ -10879,7 +10879,7 @@ function MarketResolutionContext({ market, historicalTakes, fixture }: { market:
     <section className="marketContextSection marketContextSection--resolved" aria-labelledby={`market-context-${market.id}`}>
       <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What happened</h2><p>Final results confirmed from the declared sources{reviewedAt ? ` · Evidence reviewed ${reviewedAt}` : ""}</p></div></div>
       <div className="marketContextResolution" aria-label={resultSummary}>
-        {resolvedContracts.map(({ contract, result }) => <div key={contract.id}><span>{result}</span><strong>{contract.label}</strong>{market.resolvedDate && <small>{market.resolvedDate}</small>}</div>)}
+        {resolvedContracts.map(({ contract, result }) => <div key={contract.id}><strong>{contract.label}</strong><span>{result}{market.resolvedDate ? ` · ${market.resolvedDate}` : ""}</span></div>)}
       </div>
       <div className={`marketContextEvidence${evidencePosts.length > 1 ? " marketContextEvidence--list" : ""}`}>{evidencePosts.map((evidence) => <MarketContextTweet key={evidence.id} take={evidence} market={market} purpose="resolution" />)}</div>
       {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
