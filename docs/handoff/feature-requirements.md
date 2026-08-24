@@ -236,6 +236,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 - Insert **What people are saying** after the outcome list on eligible market-detail pages.
 - Render two opposing market-specific X posts by default. Keep stance as structured and accessible metadata, but do not render colored stance headers or card outlines. Longshot owns the dark card presentation; live X embeds, external scripts, and white iframe surfaces are unsupported.
+- On resolved markets, replace the open commentary heading with **What happened**, lead with a neutral title-case result and one authoritative resolution-evidence post, and place the original opposing takes inside a collapsed **Before resolution** disclosure. Do not use turquoise/orange labels, all caps, outlines, or colored side rails to communicate the result.
 - Preserve the exact author display name, handle, date, faithful source text, verified X profile artwork when available, review date, source-health state, and a direct individual-post **View on X ↗** destination. Editorial summaries must sit outside tweet anatomy and identify Longshot as the author.
 - Map context to exact outcome IDs for independently resolving and multi-outcome markets. Do not imply a take applies to every row when it does not.
 - Allow one post only as an exception state labelled **Current evidence** with an authored fallback reason. Suppress the section when no sourced post exists or source validation fails.

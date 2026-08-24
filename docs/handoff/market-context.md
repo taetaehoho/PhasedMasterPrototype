@@ -13,6 +13,8 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 - Source text remains faithful to the linked post. Longshot may trim a trailing link or surrounding thread context for length but must not rewrite, sanitize, or strengthen language while presenting it under the source identity. Editorial interpretation belongs outside the tweet anatomy and must be labelled **Longshot summary**.
 - Production data is fail-closed. A malformed or duplicate source URL, same-side pair, unknown outcome ID, missing review metadata, uncaptioned inline video, or unexplained one-source state suppresses the section rather than publishing ambiguous attribution.
 - The current authored pilot inventory is `more-ai-model-release`. Other markets remain ineligible until Content Operations supplies and reviews their own source pair; component fixtures demonstrate additional shapes but do not create production coverage.
+- A resolved market may add one `resolutionEvidence` post. It must come from an authoritative first-party or declared resolution source, map to the outcome it proves, retain an exact publication timestamp, and pass the same direct-post, identity, source-health, media-caption, and review-date checks as open-market takes.
+- Resolution evidence fails closed when its source is unavailable, its handle does not match its direct X URL, it maps to an unknown outcome, it lacks publication/review metadata, or its publication date falls after its recorded review date. If no qualifying post exists, the resolved page keeps the official resolution-source link and does not manufacture tweet-shaped evidence.
 
 ## Presentation contract
 
@@ -27,8 +29,15 @@ Phase 14 adds market-specific context as a follow-up to the Phase 13 activity fe
 - The complete source link has a visible keyboard focus ring and an accessible name that identifies the author and X destination.
 - Cards use design-system tokens and never introduce a white embed surface, third-party script, or page-width iframe.
 
-The authored pilot stores reviewed prototype snapshots of the public profile artwork for [Adam Stirling](https://x.com/Adam_Stirling) and [Martin Shkreli](https://x.com/MartinShkreli). Production must hydrate and refresh X identity/media through an approved X integration and comply with X display requirements; the local snapshots are handoff evidence, not a permanent synchronization strategy.
+## Resolved presentation
+
+- Resolved markets replace **What people are saying** with **What happened**.
+- A neutral, title-case result summary identifies the affected outcome, `Resolved Yes` or `Resolved No`, and the resolution date. It uses surface contrast rather than turquoise/orange text, outlines, all-caps type, or side-colored rails.
+- The authoritative evidence post appears immediately after the result summary. It keeps the same dark, borderless X-card anatomy and optional image/captioned-video behavior as an open-market take.
+- Pre-resolution takes remain available in a collapsed **Before resolution** disclosure. The resolved result and evidence always precede historical commentary on desktop, tablet, and mobile.
+
+The authored pilot stores reviewed prototype snapshots of the public profile artwork for [Adam Stirling](https://x.com/Adam_Stirling), [Martin Shkreli](https://x.com/MartinShkreli), and the resolved-state fixture’s [Anthropic](https://x.com/AnthropicAI) evidence post. Production must hydrate and refresh X identity/media through an approved X integration and comply with X display requirements; the local snapshots are handoff evidence, not a permanent synchronization strategy.
 
 ## Component review and acceptance
 
-Phase 14 Components contains three clearly synthetic presentation specimens: a binary two-sided market with an image/text-only pair, the Ox Alpha multi-outcome example with explicit outcome mapping and a video preview, and the one-source fallback. They test presentation only and never enter production source validation. In Context opens the authored pilot Culture market whose cards link to individual public X posts rather than account profiles. Review desktop, 768px, and 390px widths; text-only/image/video combinations, long post copy, long outcome labels, missing avatars, keyboard focus, malformed or duplicate URLs, unavailable sources, and deleted-source recovery remain required production QA.
+Phase 14 Components contains four presentation specimens: a binary two-sided market with an image/text-only pair, the Ox Alpha multi-outcome example with explicit outcome mapping and a video preview, the one-source fallback, and a resolved Claude 4 example whose official [Anthropic announcement](https://x.com/AnthropicAI/status/1925591505332576377) proves the result. The first three use clearly synthetic review commentary; the resolved evidence post preserves the verified public X text. In Context opens the authored pilot Culture market whose cards link to individual public X posts rather than account profiles. Review desktop, 768px, and 390px widths; text-only/image/video combinations, long post copy, long outcome labels, missing avatars, keyboard focus, malformed or duplicate URLs, unavailable sources, deleted-source recovery, resolved evidence, and collapsed historical takes remain required production QA.

@@ -235,6 +235,10 @@ test("Market context handoff requires two design-system X cards and a truthful f
   assert.match(docs.marketContext, /malformed or duplicate source URL/);
   assert.match(docs.marketContext, /Selected public commentary; not comprehensive/);
   assert.match(docs.marketContext, /current authored pilot inventory is `more-ai-model-release`/);
+  assert.match(docs.marketContext, /Resolved markets replace \*\*What people are saying\*\* with \*\*What happened\*\*/);
+  assert.match(docs.marketContext, /collapsed \*\*Before resolution\*\* disclosure/);
+  assert.match(docs.marketContext, /surface contrast rather than turquoise\/orange text, outlines, all-caps type, or side-colored rails/);
+  assert.match(docs.marketContext, /resolution evidence fails closed/i);
   assert.match(docs.marketContext, /desktop, 768px, and 390px/i);
 });
 

@@ -901,6 +901,7 @@ type MarketContextTake = {
   body: string;
   sourceUrl: string;
   reviewedAt: string;
+  publishedAt?: string;
   sourceStatus?: "available" | "unavailable";
   avatar?: string;
   outcomeIds?: string[];
@@ -946,6 +947,7 @@ type DetailMarket = {
   rules: string[];
   context: string;
   contextTakes?: MarketContextTake[];
+  resolutionEvidence?: MarketContextTake;
   contextFallbackReason?: string;
   contextLeadStance?: "yes" | "no";
   /* Company-resolved earnings markets name their own investor-relations source,
@@ -10812,8 +10814,49 @@ function MarketContextTweet({ take, market }: { take: MarketContextTake; market:
   );
 }
 
+function marketResolutionEvidenceValidationErrors(market: DetailMarket) {
+  const evidence = market.resolutionEvidence;
+  if (market.lifecycle !== "resolved" || !evidence) return [];
+  const errors: string[] = [];
+  const contractIds = new Set(market.contracts.map((contract) => contract.id));
+  if (!evidence.id || !evidence.author || !evidence.handle || !evidence.postedAt || !evidence.body || !evidence.reviewedAt || !evidence.publishedAt) errors.push(`${market.id} resolution evidence is missing required source metadata.`);
+  if (!DIRECT_X_POST_URL.test(evidence.sourceUrl)) errors.push(`${market.id} resolution evidence must link to an individual X post.`);
+  const sourceHandle = evidence.sourceUrl.match(/^https:\/\/(?:x\.com|twitter\.com)\/([^/]+)\/status\//)?.[1];
+  if (sourceHandle && sourceHandle.toLowerCase() !== evidence.handle.toLowerCase()) errors.push(`${market.id} resolution evidence URL does not match @${evidence.handle}.`);
+  if (evidence.sourceStatus === "unavailable") errors.push(`${market.id} resolution evidence is unavailable.`);
+  if (evidence.reviewedAt && Number.isNaN(Date.parse(evidence.reviewedAt))) errors.push(`${market.id} resolution evidence has an invalid review date.`);
+  if (evidence.publishedAt && Number.isNaN(Date.parse(evidence.publishedAt))) errors.push(`${market.id} resolution evidence has an invalid publication date.`);
+  if (evidence.publishedAt && evidence.reviewedAt && Date.parse(evidence.publishedAt) > Date.parse(evidence.reviewedAt)) errors.push(`${market.id} resolution evidence cannot be reviewed before publication.`);
+  if ((evidence.outcomeIds ?? []).length === 0) errors.push(`${market.id} resolution evidence must map to at least one market outcome.`);
+  for (const outcomeId of evidence.outcomeIds ?? []) if (!contractIds.has(outcomeId)) errors.push(`${market.id} resolution evidence references unknown outcome ${outcomeId}.`);
+  if (evidence.media?.playbackSrc && !evidence.media.captionsSrc) errors.push(`${market.id} resolution evidence cannot play inline video without captions.`);
+  return errors;
+}
+
+function MarketResolutionContext({ market, historicalTakes, fixture }: { market: DetailMarket; historicalTakes: MarketContextTake[]; fixture: boolean }) {
+  const evidence = market.resolutionEvidence;
+  if (!evidence || (!fixture && marketResolutionEvidenceValidationErrors(market).length > 0)) return null;
+  const resolvedContracts = (evidence.outcomeIds ?? []).flatMap((outcomeId) => {
+    const contract = market.contracts.find((item) => item.id === outcomeId);
+    return contract ? [{ contract, result: marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" }] : [];
+  });
+  const publishableHistory = fixture ? historicalTakes.filter((take) => take.sourceStatus !== "unavailable") : publishableMarketContextTakes({ ...market, contextTakes: historicalTakes });
+  const resultSummary = resolvedContracts.map(({ contract, result }) => `${contract.label}: ${result}`).join("; ");
+  return (
+    <section className="marketContextSection marketContextSection--resolved" aria-labelledby={`market-context-${market.id}`}>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What happened</h2><p>Final result confirmed from the declared source · Evidence reviewed {evidence.reviewedAt}</p></div></div>
+      <div className="marketContextResolution" aria-label={resultSummary}>
+        {resolvedContracts.map(({ contract, result }) => <div key={contract.id}><span>{result}</span><strong>{contract.label}</strong>{market.resolvedDate && <small>{market.resolvedDate}</small>}</div>)}
+      </div>
+      <div className="marketContextEvidence"><MarketContextTweet take={evidence} market={market} /></div>
+      {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
+    </section>
+  );
+}
+
 function MarketContextTakes({ market, takes, fixture = false }: { market: DetailMarket; takes?: MarketContextTake[]; fixture?: boolean }) {
   const authoredTakes = takes ?? market.contextTakes ?? [];
+  if (market.lifecycle === "resolved" && market.resolutionEvidence) return <MarketResolutionContext market={market} historicalTakes={authoredTakes} fixture={fixture} />;
   const availableTakes = authoredTakes.filter((take) => take.sourceStatus !== "unavailable");
   const yesTake = availableTakes.find((take) => take.stance === "yes");
   const noTake = availableTakes.find((take) => take.stance === "no");
@@ -16134,6 +16177,32 @@ const BINARY_MEDIA_CONTEXT_MARKET: DetailMarket = {
   resolutionSource: "Longshot",
 };
 
+const RESOLVED_AI_MODEL_CONTEXT_MARKET: DetailMarket = {
+  ...BINARY_MEDIA_CONTEXT_MARKET,
+  id: "phase-14-resolved-ai-model",
+  title: "Did Anthropic launch Claude 4 before June 2025?",
+  description: "The official product announcement determines the result.",
+  closes: undefined,
+  resolvedDate: "May 22, 2025",
+  lifecycle: "resolved",
+  contracts: [{ id: "binary-media-launch", label: "Anthropic launches Claude 4", chance: 100, yes: 1.01, no: 20, volume: "$1.1M" }],
+  resolutionSource: "Anthropic",
+  resolutionEvidence: {
+    id: "claude-4-official-launch",
+    stance: "yes",
+    author: "Anthropic",
+    handle: "AnthropicAI",
+    postedAt: "May 22, 2025",
+    publishedAt: "2025-05-22T00:00:00Z",
+    body: "Introducing the next generation: Claude Opus 4 and Claude Sonnet 4. Claude Opus 4 is our most powerful model yet, and the world’s best coding model. Claude Sonnet 4 is a significant upgrade from its predecessor, delivering superior coding and reasoning.",
+    sourceUrl: "https://x.com/AnthropicAI/status/1925591505332576377",
+    reviewedAt: "Aug 23, 2026",
+    sourceStatus: "available",
+    avatar: "/assets/avatars/x-anthropic.jpg",
+    outcomeIds: ["binary-media-launch"],
+  },
+};
+
 const OX_ALPHA_CONTEXT_MARKET: DetailMarket = {
   id: "phase-14-ox-alpha",
   category: "More",
@@ -16186,8 +16255,8 @@ const OX_ALPHA_CONTEXT_MARKET: DetailMarket = {
   resolutionSource: "Longshot",
 };
 
-function PhaseMarketContextSpecimen({ variant }: { variant: "binary" | "multi" | "fallback" }) {
-  const market = variant === "multi" ? OX_ALPHA_CONTEXT_MARKET : BINARY_MEDIA_CONTEXT_MARKET;
+function PhaseMarketContextSpecimen({ variant }: { variant: "binary" | "multi" | "fallback" | "resolved" }) {
+  const market = variant === "multi" ? OX_ALPHA_CONTEXT_MARKET : variant === "resolved" ? RESOLVED_AI_MODEL_CONTEXT_MARKET : BINARY_MEDIA_CONTEXT_MARKET;
   const takes = variant === "fallback" ? market.contextTakes?.map((take) => take.stance === "no" ? { ...take, sourceStatus: "unavailable" as const } : take) : market.contextTakes;
   return <div className="phaseActualComponent phaseActualComponent--market-main"><MarketContextTakes market={market} takes={takes} fixture /></div>;
 }
@@ -18707,6 +18776,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Binary market context", <PhaseMarketContextSpecimen variant="binary" />, "Two opposing market-specific X posts appear in Longshot’s dark card system without colored stance headers or card outlines, with optional image/video media, direct source links, and no third-party embed chrome.")}
     {actualCard("Multi-outcome market context", <PhaseMarketContextSpecimen variant="multi" />, "The Ox Alpha fixture maps each opposing take to the exact outcome rows it informs and includes the native video-preview treatment.")}
     {actualCard("One-source fallback", <PhaseMarketContextSpecimen variant="fallback" />, "The exception-only fallback keeps one sourced post and labels the section Current evidence instead of implying that both sides were found.")}
+    {actualCard("Resolved market context", <PhaseMarketContextSpecimen variant="resolved" />, "What happened leads with the factual result and one official resolution-evidence post, then keeps the original opposing takes available in a collapsed Before resolution section.")}
   </> : phase === 16 ? <>
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}
     {actualCard("Culture trending card shapes", <PhaseTrendingMarketsSpecimen surface="markets" cultureShapes />, "Binary and independently resolving multi-selection Culture markets use the same card system; multi-selection cards preview outcome chips and the remaining count.")}
