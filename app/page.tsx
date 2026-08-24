@@ -10880,7 +10880,6 @@ function MarketContextTweet({ take, market, purpose = "commentary" }: { take: Ma
           <img className="marketContextTweet__x" src="/assets/icons/XLogo.svg" alt="" />
         </header>
         <p>{take.body}</p>
-        {purpose === "commentary" && take.longshotSummary && <div className="marketContextTweet__summary"><strong>Longshot summary</strong><span>{take.longshotSummary}</span></div>}
         <MarketContextMedia take={take} />
         {relatedOutcomes.length > 0 && <div className="marketContextTweet__outcomes" aria-label="Relevant outcomes">{relatedOutcomes.map((label) => <span key={label}>{label}</span>)}</div>}
         <a href={take.sourceUrl} target="_blank" rel="noreferrer" aria-label={`View ${take.author}'s source post on X`}>View on X <span aria-hidden="true">↗</span></a>
