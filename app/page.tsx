@@ -12447,10 +12447,10 @@ function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages,
       <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
       <div className="marketSocialPanel__body">
         <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
-          <MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} />
+          {activeTab === "activity" && <div key="activity" className="marketSocialPanel__transition"><MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} /></div>}
         </div>
         <div role="tabpanel" id={`${panelId}-chat-panel`} aria-labelledby={`${panelId}-chat-tab`} hidden={activeTab !== "chat"}>
-          <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />
+          {activeTab === "chat" && <div key="chat" className="marketSocialPanel__transition"><EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} /></div>}
         </div>
       </div>
     </section>

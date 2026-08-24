@@ -680,8 +680,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
   assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
   assert.match(socialPanel, /key: "activity", label: "Activity"[\s\S]*key: "chat", label: "Chat"/);
-  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} \/>/);
-  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?<EventChat[\s\S]*?hideHeading/);
+  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?activeTab === "activity"[\s\S]*?className="marketSocialPanel__transition"[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} \/>/);
+  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?activeTab === "chat"[\s\S]*?className="marketSocialPanel__transition"[\s\S]*?<EventChat[\s\S]*?hideHeading/);
   assert.match(unifiedTabs, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the shared tabs must support keyboard navigation");
   assert.match(unifiedTabs, /className=\{activeKey === item\.key \? "unifiedTab unifiedTab--active" : "unifiedTab"\}/);
   assert.match(page, /picks: Array<\{ contractIndex: number; side: TradeSide \}>/);
@@ -720,9 +720,12 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(eventChat, /message\.position && <span className=\{`eventChatPosition eventChatPosition--\$\{message\.position\.side\}`\}/);
   assert.match(eventChat, /aria-label=\{`\$\{message\.position\.side === "yes" \? "Yes" : "No"\} position on \$\{message\.position\.label\}`\}/, "truncated position chips must retain the full accessible contract label");
   assert.match(css, /\.eventChatPosition \{[^}]*max-width: min\(180px, 52%\);[^}]*text-overflow|\.eventChatPosition[\s\S]*?\.eventChatPosition span \{[^}]*text-overflow: ellipsis;/);
-  assert.match(css, /\.detailTradeRail--market-chat \{ gap: 24px; \}[\s\S]*?\.detailTradeRail--market-chat \{ overflow: hidden; \}/, "the desktop social rail must not clip-scroll the complete card");
+  assert.match(css, /\.detailTradeRail--market-chat \{[^}]*height: calc\(100dvh - var\(--nav-height\) - 48px\);[^}]*overflow: hidden;/, "the desktop social rail must keep one stable viewport-relative height across tabs");
   assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel \{[^}]*min-height: 280px;[^}]*flex: 1 1 auto;[^}]*display: flex;/, "the social panel must fill the rail space left by the slip");
   assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);
+  assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*grid-template-rows: minmax\(0, 1fr\);[^}]*overflow: hidden;/);
+  assert.match(css, /@keyframes marketSocialTabIn[\s\S]*?translateX\(8px\)[\s\S]*?translateX\(0\)/, "Activity and Chat must animate within the stable panel frame");
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.marketSocialPanel__transition \{ animation: none; \}/, "social tab motion must respect reduced-motion preferences");
   assert.match(css, /\.detailTradeRail--market-chat \.eventChat__panel \{ min-height: 0; height: 100%; \}/, "the chat panel must constrain its message feed above the composer");
   assert.doesNotMatch(css, /\.marketSocialPanel__tabs\s*\{|\.rulesTab(?:--|\s*\{)|\.eventSectionTab(?:--|__|\s*\{)/, "market tabs must not retain separate visual implementations");
 });
