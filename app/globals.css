@@ -2185,6 +2185,9 @@ h1, h2, h3, p { margin: 0; }
   .mobileAddFunds svg { width: 16px; height: 16px; }
   .mobileAddFunds:hover { background: var(--color-action-primary-bg-hover); }
   .mobileAddFunds:active { background: var(--color-action-primary-bg-pressed); }
+  .mobileAddFunds--funded { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
+  .mobileAddFunds--funded:hover { background: var(--color-action-secondary-bg-hover); }
+  .mobileAddFunds--funded:active { background: var(--color-action-secondary-bg-pressed); }
   .globalSearch { width: 44px; flex: none; margin-left: auto; margin-right: 0; }
   .globalSearchField { display: none; }
   .globalSearchMobileTrigger {
@@ -8905,7 +8908,7 @@ h1, h2, h3, p { margin: 0; }
   line-height: 20px;
 }
 
-.lobbyFooter__bottom span { flex: 1; }
+.lobbyFooter__bottom span { margin-left: auto; }
 
 @media (max-width: 1240px) {
   .footerHat,
@@ -9245,7 +9248,7 @@ h1, h2, h3, p { margin: 0; }
   }
 
   .lobbyFooter__bottom { gap: 12px; }
-  .lobbyFooter__bottom span { flex: none; }
+  .lobbyFooter__bottom span { margin-left: 0; }
 }
 
 /* Tablet: multi-market collections stay two-up, while an intentional single

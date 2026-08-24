@@ -3850,6 +3850,8 @@ export default function Home() {
     });
   };
   const isLoggedOut = sportsDemoAuthState === "logged-out";
+  const walletBalance = 0;
+  const hasWalletFunds = walletBalance > 0;
   // Authentication changes the slip action, not the event-page layout. Every
   // sports league keeps the same logged-out slip contract established by NFL.
   const sportsDetailChatInAside = sportsDemoGameState !== "pregame" && !isLoggedOut && (slip.length === 0 || submitted);
@@ -4919,8 +4921,8 @@ export default function Home() {
                   <span>Claim deposit match</span>
                 </button>
                 <div className="mobileWalletAccount">
-                  <span className="mobileWalletAccount__balance" aria-label="Wallet balance">$0.00</span>
-                  <button type="button" className="mobileAddFunds"><LibraryIcon name="Plus" /><span>Add funds</span></button>
+                  {hasWalletFunds && <span className="mobileWalletAccount__balance" aria-label="Wallet balance">${walletBalance.toFixed(2)}</span>}
+                  <button type="button" className={hasWalletFunds ? "mobileAddFunds mobileAddFunds--funded" : "mobileAddFunds"}><LibraryIcon name="Plus" /><span>Add funds</span></button>
                   <button className="avatar" aria-label="Account" aria-expanded={accountOpen && !accountClosing} onClick={() => { setAccountTab("account"); setAccountClosing(false); setAccountOpen(true); }}>{linkedXAccount ? <img src={linkedXAccount.avatar} alt="" /> : <span className="avatar__initial">G</span>}<span className="avatar__status" /></button>
                 </div>
               </>
@@ -20054,7 +20056,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailab
             ))}
           </div>
         </div>
-        <div className="lobbyFooter__bottom"><span>© Longshot 2026. All rights reserved.</span><button>Terms of Service</button><button>Privacy Policy</button></div>
+        <div className="lobbyFooter__bottom"><button>Terms of Service</button><button>Privacy Policy</button><span>© Longshot 2026. All rights reserved.</span></div>
       </div>
     </footer>
   );
