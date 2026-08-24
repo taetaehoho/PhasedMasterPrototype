@@ -5659,6 +5659,7 @@ h1, h2, h3, p { margin: 0; }
 .sportsDemoControls__phaseStatus { flex: none; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--color-surface-strong); font-size: 10px; line-height: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .sportsDemoControls__phaseStatus--complete { color: var(--color-accent-default); }
 .sportsDemoControls__phaseStatus--ready-for-handoff { color: var(--color-text-primary); }
+.sportsDemoControls__phaseStatus--under-qa-review { color: var(--color-warning-content); }
 .sportsDemoControls__phaseStatus--wip { color: var(--color-warning-content); }
 .sportsDemoControls__phaseCopy p { margin-top: 4px; color: var(--color-text-secondary); font-size: 10px; line-height: 15px; }
 .sportsDemoControls__phaseActions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -7374,6 +7375,12 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--winner-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
 .phaseActualComponent--winner-section { width: 100%; display: grid; gap: 16px; }
+.phaseActualComponent--transaction-contract { width: 100%; display: grid; gap: var(--space-16); }
+.phaseTransactionContractFixture { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+.phaseTransactionContractFixture__section { min-width: 0; display: grid; gap: 8px; }
+.phaseTransactionContractFixture__section > small { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.phaseTransactionContractFixture__reference { max-width: 520px; padding: var(--space-16); border-radius: var(--radius-16); background: var(--color-surface-base); }
+.phaseTransactionContractFixture__reference .transactionDetail__facts { margin-top: 0; }
 .componentContractPilot { min-width: 0; margin-bottom: var(--space-16); padding: var(--space-20); display: grid; gap: var(--space-20); border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-base); }
 .componentContractPilot__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-20); }
 .componentContractPilot__head > div { min-width: 0; }

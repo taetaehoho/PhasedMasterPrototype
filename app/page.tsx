@@ -239,7 +239,7 @@ type DemoPhase = {
   id: number;
   name: string;
   summary: string;
-  status: "Complete" | "Ready for review" | "Ready for handoff" | "WIP";
+  status: "Complete" | "Ready for review" | "Ready for handoff" | "Under QA Review" | "WIP";
 };
 
 type PhaseAnalyticsEvent = {
@@ -265,7 +265,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
-  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Ready for handoff" },
+  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Under QA Review" },
   { id: 10, name: "Completed contest nudge", summary: "Handoff-ready Streaks submission confirmation plus post-submission Contest, Streaks, and Crypto Dailies cross-sell patterns.", status: "Ready for handoff" },
   { id: 11, name: "Home: Your Updates", summary: "Latest updates appears on signed-in Home directly below the top navigation and before the standard discovery sections when an owned Sports, Mentions, or Culture market is live or starting soon; otherwise it is hidden. One card is the default and two is the hard maximum.", status: "Ready for handoff" },
   { id: 12, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff" },
@@ -8400,28 +8400,36 @@ const isTransactionAccent = (transaction: TransactionRecord) =>
 
 function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
   if (transaction.status === "Failed") {
-    return <span className="transactionMark transactionMark--error"><LibraryIcon name="WarningFill" /></span>;
+    return <span className="transactionMark transactionMark--error" data-contract-part="transaction-mark"><LibraryIcon name="WarningFill" /></span>;
   }
   if (transaction.type === "credits") {
-    return <span className="transactionMark transactionMark--credits"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>;
+    return <span className="transactionMark transactionMark--credits" data-contract-part="transaction-mark"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>;
   }
   if (transaction.type === "market") {
-    return <span className="transactionMark transactionMark--market"><span className="transactionStackIcon" aria-hidden="true"><img src="/assets/icons/StackFillBottom.svg" alt="" /><img src="/assets/icons/StackFillMiddle.svg" alt="" /><img src="/assets/icons/StackFillTop.svg" alt="" /></span></span>;
+    return <span className="transactionMark transactionMark--market" data-contract-part="transaction-mark"><span className="transactionStackIcon" aria-hidden="true"><img src="/assets/icons/StackFillBottom.svg" alt="" /><img src="/assets/icons/StackFillMiddle.svg" alt="" /><img src="/assets/icons/StackFillTop.svg" alt="" /></span></span>;
   }
   if (transaction.type === "contest") {
-    return <span className={`transactionMark transactionMark--${transaction.type}`}><span className="transactionMark__category" aria-hidden="true" /></span>;
+    return <span className={`transactionMark transactionMark--${transaction.type}`} data-contract-part="transaction-mark"><span className="transactionMark__category" aria-hidden="true" /></span>;
   }
-  return <span className={`transactionMark transactionMark--${transaction.type}`}><span className="transactionMark__transfer" aria-hidden="true" /></span>;
+  return <span className={`transactionMark transactionMark--${transaction.type}`} data-contract-part="transaction-mark"><span className="transactionMark__transfer" aria-hidden="true" /></span>;
 }
 
 function TransactionRow({ transaction, onOpen }: { transaction: TransactionRecord; onOpen: (transaction: TransactionRecord) => void }) {
   return (
-    <button type="button" className={`transactionRow${isTransactionAccent(transaction) ? " transactionRow--accent" : ""}`} onClick={() => onOpen(transaction)} aria-label={`Open ${transaction.title}, ${transaction.detail}, ${transaction.timestamp}, ${transactionAmount(transaction)}, ${transaction.status}`}>
+    <button type="button" className={`transactionRow${isTransactionAccent(transaction) ? " transactionRow--accent" : ""}`} data-contract-part="ledger-row" data-transaction-type={transaction.type} onClick={() => onOpen(transaction)} aria-label={`Open ${transaction.title}, ${transaction.detail}, ${transaction.timestamp}, ${transactionAmount(transaction)}, ${transaction.status}`}>
       <TransactionMark transaction={transaction} />
-      <span className="transactionRow__copy"><strong>{transaction.title}</strong><small>{transaction.detail} · {transaction.timestamp}</small></span>
+      <span className="transactionRow__copy"><strong>{transaction.title}</strong><small data-contract-part="row-secondary">{transaction.detail} · {transaction.timestamp}</small></span>
       <span className={`transactionRow__amount transactionRow__amount--${transaction.status.toLowerCase()}`}><strong>{transactionAmount(transaction)}</strong><small>{transaction.status}</small></span>
     </button>
   );
+}
+
+function TransactionCopyValue({ value, label, copied, onCopy, contractPart }: { value: string; label: string; copied: boolean; onCopy: () => void; contractPart?: string }) {
+  return <dd className="transactionDetail__id" data-contract-part={contractPart}>
+    <span>{value}</span>
+    <button type="button" className="transactionDetail__copyInline" aria-label={copied ? `${label} copied` : `Copy ${label}`} title={copied ? "Copied" : `Copy ${label}`} onClick={onCopy}><LibraryIcon name={copied ? "Check" : "Copy"} /></button>
+    <span className="srOnly" aria-live="polite">{copied ? `${label} copied` : ""}</span>
+  </dd>;
 }
 
 function TransactionDetail({ transaction, onClose }: { transaction: TransactionRecord; onClose: () => void }) {
@@ -8484,11 +8492,11 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
           <div><dt>Type</dt><dd>{transaction.type === "credits" ? "Credits" : transaction.type === "market" ? transaction.status === "Won" ? "Market winnings" : "Market entry" : transaction.type === "contest" ? transaction.status === "Won" ? "Contest winnings" : "Contest entry" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
           {transaction.network && <div><dt>Network</dt><dd>{transaction.network}</dd></div>}
           {transaction.wallet && <div><dt>{transaction.type === "deposit" ? "Destination" : "Recipient"}</dt><dd>{transaction.wallet}</dd></div>}
-          {transaction.transactionHash && <div><dt>Transaction ID</dt><dd className="transactionDetail__id"><span>{transaction.transactionHash}</span><button type="button" className="transactionDetail__copyInline" aria-label={copiedField === "transaction" ? "Transaction ID copied" : "Copy transaction ID"} title={copiedField === "transaction" ? "Copied" : "Copy transaction ID"} onClick={() => void copyDetailValue("transaction", transaction.transactionHashFull ?? transaction.transactionHash ?? "")}><LibraryIcon name={copiedField === "transaction" ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{copiedField === "transaction" ? "Transaction ID copied" : ""}</span></dd></div>}
+          {transaction.transactionHash && <div><dt>Transaction ID</dt><TransactionCopyValue value={transaction.transactionHash} label="transaction ID" copied={copiedField === "transaction"} onCopy={() => void copyDetailValue("transaction", transaction.transactionHashFull ?? transaction.transactionHash ?? "")} /></div>}
           {transaction.source && <div><dt>Source</dt><dd>{transaction.source}</dd></div>}
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
-          {transaction.reference && <div><dt>Entry reference</dt><dd className="transactionDetail__id"><span>{transaction.reference}</span><button type="button" className="transactionDetail__copyInline" aria-label={copiedField === "reference" ? "Entry reference copied" : "Copy entry reference"} title={copiedField === "reference" ? "Copied" : "Copy entry reference"} onClick={() => void copyDetailValue("reference", transaction.reference ?? "")}><LibraryIcon name={copiedField === "reference" ? "Check" : "Copy"} /></button><span className="srOnly" aria-live="polite">{copiedField === "reference" ? "Entry reference copied" : ""}</span></dd></div>}
+          {transaction.reference && <div><dt>Entry reference</dt><TransactionCopyValue value={transaction.reference} label="entry reference" copied={copiedField === "reference"} onCopy={() => void copyDetailValue("reference", transaction.reference ?? "")} contractPart="entry-reference" /></div>}
           {transaction.funding && <div><dt>Paid with</dt><dd>{transaction.funding}</dd></div>}
         </dl>
         {transaction.transactionHash && transaction.status === "Completed" && <div className="transactionDetail__actions">
@@ -8512,7 +8520,7 @@ function TransactionTypeFilterControl({ filter, onChange, className = "" }: { fi
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [filter]);
-  return <div className={`transactionFilters${className ? ` ${className}` : ""}`} role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{TRANSACTION_FILTER_OPTIONS.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>;
+  return <div className={`transactionFilters${className ? ` ${className}` : ""}`} data-contract-part="type-filter" role="tablist" aria-label="Transaction type"><span className="transactionFilters__indicator" aria-hidden="true" style={{ left: indicator.left, width: indicator.width, opacity: indicator.width ? 1 : 0 }} />{TRANSACTION_FILTER_OPTIONS.map((item) => <button ref={(node) => { if (node) refs.current.set(item.id, node); else refs.current.delete(item.id); }} type="button" key={item.id} role="tab" aria-selected={filter === item.id} data-transaction-filter={item.id} onClick={() => onChange(item.id)}>{item.label}</button>)}</div>;
 }
 
 function TransactionStateContent({ state, filter = "all", timeRange = "all", onRetry }: { state: Exclude<TransactionDemoState, "loaded">; filter?: TransactionFilter; timeRange?: TransactionTimeRange; onRetry?: () => void }) {
@@ -8606,7 +8614,7 @@ function TransactionHistoryPage({ specimenFilter, specimenTimeRange = "all", spe
         <div key={`${filter}-${timeRange}`} className="transactionLedger__content">
         {state !== "loaded" ? <TransactionStateContent state={state} filter={filter} timeRange={timeRange} onRetry={() => { setState("loaded"); onSpecimenStateChange?.("loaded"); }} />
             : groups.length === 0 ? <TransactionStateContent state="empty" filter={filter} timeRange={timeRange} />
-              : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div>{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
+              : groups.map((group) => <div className="transactionGroup" key={group}><h2>{group}</h2><div data-contract-part="date-group-surface">{transactions.filter((transaction) => transaction.group === group).map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={setSelected} />)}</div></div>)}
         </div>
       </section>
       {mobileFilterOpen && typeof document !== "undefined" && createPortal(<div className="sheetLayer transactionFilterSheetLayer" role="presentation">
@@ -8671,7 +8679,7 @@ function PhaseTransactionRowsSpecimen({ category }: { category: TransactionRowRe
 
 function PhaseTransactionDateGroupSpecimen() {
   const rows = sortTransactionsNewestFirst(TRANSACTION_HISTORY.filter((transaction) => ["market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id)));
-  return <div className="phaseActualComponent phaseActualComponent--transaction-group"><div className="transactionGroup"><h2>Today</h2><div>{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>;
+  return <div className="phaseActualComponent phaseActualComponent--transaction-group"><div className="transactionGroup"><h2>Today</h2><div data-contract-part="date-group-surface">{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>;
 }
 
 function PhaseTransactionDetailSpecimen({ transactionId }: { transactionId: string }) {
@@ -18562,6 +18570,42 @@ const RECENT_WINNERS_COMPONENT_CONTRACT = {
 
 type ComponentContractResult = { label: string; source: string; expected: string; actual: string; pass: boolean };
 
+type ComponentContractDefinition = {
+  id: string;
+  version: string;
+  phase: number;
+  status: string;
+  surfaces: string[];
+  states: string[];
+  anatomy: string[];
+  requirements: string[];
+  measurements: ComponentContractMeasurement[];
+};
+
+function ComponentContractPanel({ contract, title, titleId, description, results }: { contract: ComponentContractDefinition; title: string; titleId: string; description: string; results: ComponentContractResult[] }) {
+  const passing = results.filter((result) => result.pass).length;
+  return <section className="componentContractPilot" aria-labelledby={titleId}>
+    <div className="componentContractPilot__head">
+      <div><span>Executable component contract</span><h3 id={titleId}>{title}</h3><p>{description}</p></div>
+      <strong className={results.length > 0 && passing === results.length ? "componentContractPilot__status is-pass" : "componentContractPilot__status"}>{results.length > 0 ? `${passing}/${results.length} checks pass` : "Checking…"}</strong>
+    </div>
+    <dl className="componentContractPilot__meta">
+      <div><dt>Version</dt><dd>{contract.version}</dd></div>
+      <div><dt>Phase</dt><dd>{contract.phase}</dd></div>
+      <div><dt>Status</dt><dd>{contract.status}</dd></div>
+      <div><dt>Surfaces</dt><dd>{contract.surfaces.join(" · ")}</dd></div>
+    </dl>
+    <div className="componentContractPilot__summary">
+      <div><h4>Anatomy</h4><ul>{contract.anatomy.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div><h4>Required states</h4><ul>{contract.states.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div><h4>Behavior</h4><ul>{contract.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>
+    </div>
+    <div className="componentContractPilot__tableWrap">
+      <table><thead><tr><th>Check</th><th>Contract source</th><th>Expected</th><th>Rendered</th><th>Status</th></tr></thead><tbody>{results.map((result) => <tr key={result.label}><th>{result.label}</th><td><code>{result.source}</code></td><td>{result.expected}</td><td>{result.actual}</td><td><span className={result.pass ? "contractCheck is-pass" : "contractCheck is-fail"}>{result.pass ? "Pass" : "Drift"}</span></td></tr>)}</tbody></table>
+    </div>
+  </section>;
+}
+
 function RecentWinnersContractPilot({ root }: { root: HTMLElement | null }) {
   const [results, setResults] = useState<ComponentContractResult[]>([]);
   const [layoutResult, setLayoutResult] = useState<ComponentContractResult | null>(null);
@@ -18623,27 +18667,7 @@ function RecentWinnersContractPilot({ root }: { root: HTMLElement | null }) {
   }, [root]);
 
   const allResults = [...results, ...(layoutResult ? [layoutResult] : []), ...semanticResults];
-  const passing = allResults.filter((result) => result.pass).length;
-  return <section className="componentContractPilot" aria-labelledby="recent-winners-contract-title">
-    <div className="componentContractPilot__head">
-      <div><span>Executable component contract</span><h3 id="recent-winners-contract-title">Recent winners section</h3><p>One structured contract drives this readable breakdown and checks the live fixture below it.</p></div>
-      <strong className={allResults.length > 0 && passing === allResults.length ? "componentContractPilot__status is-pass" : "componentContractPilot__status"}>{allResults.length > 0 ? `${passing}/${allResults.length} checks pass` : "Checking…"}</strong>
-    </div>
-    <dl className="componentContractPilot__meta">
-      <div><dt>Version</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.version}</dd></div>
-      <div><dt>Phase</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.phase}</dd></div>
-      <div><dt>Status</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.status}</dd></div>
-      <div><dt>Surfaces</dt><dd>{RECENT_WINNERS_COMPONENT_CONTRACT.surfaces.join(" · ")}</dd></div>
-    </dl>
-    <div className="componentContractPilot__summary">
-      <div><h4>Anatomy</h4><ul>{RECENT_WINNERS_COMPONENT_CONTRACT.anatomy.map((item) => <li key={item}>{item}</li>)}</ul></div>
-      <div><h4>Required states</h4><ul>{RECENT_WINNERS_COMPONENT_CONTRACT.states.map((item) => <li key={item}>{item}</li>)}</ul></div>
-      <div><h4>Behavior</h4><ul>{RECENT_WINNERS_COMPONENT_CONTRACT.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>
-    </div>
-    <div className="componentContractPilot__tableWrap">
-      <table><thead><tr><th>Check</th><th>Contract source</th><th>Expected</th><th>Rendered</th><th>Status</th></tr></thead><tbody>{allResults.map((result) => <tr key={result.label}><th>{result.label}</th><td><code>{result.source}</code></td><td>{result.expected}</td><td>{result.actual}</td><td><span className={result.pass ? "contractCheck is-pass" : "contractCheck is-fail"}>{result.pass ? "Pass" : "Drift"}</span></td></tr>)}</tbody></table>
-    </div>
-  </section>;
+  return <ComponentContractPanel contract={RECENT_WINNERS_COMPONENT_CONTRACT} title="Recent winners section" titleId="recent-winners-contract-title" description="One structured contract drives this readable breakdown and checks the live fixture below it." results={allResults} />;
 }
 
 function PhaseRecentWinnersSectionSpecimen() {
@@ -18694,6 +18718,97 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
           <RecentWinnersFeedContent state={example.state} winners={example.winners} games={GAMES} onRetry={() => {}} />
         </section>
       </article>)}
+    </div>
+  </section>;
+}
+
+const TRANSACTION_HISTORY_COMPONENT_CONTRACT = {
+  id: "transaction-history",
+  version: "1.0",
+  phase: 9,
+  status: "Under QA Review",
+  surfaces: ["Account · Transaction history", "Desktop", "Responsive", "Mobile"],
+  states: ["Loaded", "Filtered", "Empty", "Loading", "Error · retry", "Detail open"],
+  anatomy: ["Type filters", "Time range", "Date groups", "Ledger row", "Transaction detail"],
+  requirements: [
+    "The five non-All type filters partition the ledger: no record appears in more than one type and their counts sum to All.",
+    "Market rows retain date and identifying context; Contest identity stays in the event title with date and time in the secondary line.",
+    "Day groups use their surface and 16px radius with no outer border; dividers remain between rows.",
+    "Entry references are short, human-quotable values and keep a 44px copy target.",
+    "Close, scrim, and Escape dismissal return focus to the exact row that opened transaction details.",
+  ],
+  measurements: [
+    { label: "Filter track radius", selector: "[data-contract-part='type-filter']", property: "border-radius", token: "--tab-track-radius" },
+    { label: "Filter track surface", selector: "[data-contract-part='type-filter']", property: "background-color", token: "--color-surface-base" },
+    { label: "Day-group border", selector: "[data-contract-part='date-group-surface']", property: "border-top-width", expected: "0px" },
+    { label: "Day-group radius", selector: "[data-contract-part='date-group-surface']", property: "border-radius", token: "--radius-16" },
+    { label: "Day-group surface", selector: "[data-contract-part='date-group-surface']", property: "background-color", token: "--color-surface-raised" },
+    { label: "Row divider", selector: "[data-contract-part='ledger-row']:nth-child(2)", property: "border-top-width", expected: "1px" },
+    { label: "Secondary type", selector: "[data-contract-part='row-secondary']", property: "font-size", expected: "12px" },
+    { label: "Reference target width", selector: "[data-contract-part='entry-reference'] button", property: "width", expected: "44px" },
+    { label: "Reference target height", selector: "[data-contract-part='entry-reference'] button", property: "height", expected: "44px" },
+  ] satisfies ComponentContractMeasurement[],
+};
+
+function TransactionHistoryContract({ root }: { root: HTMLElement | null }) {
+  const [results, setResults] = useState<ComponentContractResult[]>([]);
+  const [semanticResults, setSemanticResults] = useState<ComponentContractResult[]>([]);
+
+  useLayoutEffect(() => {
+    if (!root) return;
+    const measure = () => {
+      const tokenProbe = document.createElement("span");
+      tokenProbe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;";
+      root.append(tokenProbe);
+      const measured = TRANSACTION_HISTORY_COMPONENT_CONTRACT.measurements.map((measurement) => {
+        const node = root.querySelector<HTMLElement>(measurement.selector);
+        const actual = node ? getComputedStyle(node).getPropertyValue(measurement.property).trim() : "Missing part";
+        let expected = measurement.expected ?? "";
+        if (measurement.token) {
+          tokenProbe.style.removeProperty(measurement.property);
+          tokenProbe.style.setProperty(measurement.property, `var(${measurement.token})`);
+          expected = getComputedStyle(tokenProbe).getPropertyValue(measurement.property).trim();
+        }
+        return { label: measurement.label, source: measurement.token ?? "Contract value", expected, actual, pass: actual === expected };
+      });
+      tokenProbe.remove();
+
+      const filterButtons = root.querySelectorAll("[data-contract-fixture='loaded'] [data-transaction-filter]");
+      const partitionTotal = TRANSACTION_FILTER_OPTIONS.filter((item) => item.id !== "all").reduce((sum, item) => sum + TRANSACTION_HISTORY.filter((transaction) => transaction.type === item.id).length, 0);
+      const marketRowsHaveContext = TRANSACTION_HISTORY.filter((transaction) => transaction.type === "market").every((transaction) => transaction.detail.includes(" · "));
+      const contestRowsHaveIdentity = TRANSACTION_HISTORY.filter((transaction) => transaction.type === "contest").every((transaction) => transaction.title !== "Contest entry" && transaction.detail.length > 0);
+      const references = TRANSACTION_HISTORY.map((transaction) => transaction.reference).filter((reference): reference is string => Boolean(reference));
+      const marketMark = root.querySelector("[data-transaction-type='market'] .transactionMark--market");
+      const contestMark = root.querySelector("[data-transaction-type='contest'] .transactionMark--contest");
+      setSemanticResults([
+        { label: "Filter taxonomy", source: "Type invariant", expected: "6 exclusive options", actual: `${filterButtons.length} options`, pass: filterButtons.length === 6 },
+        { label: "Filter partition", source: "Data invariant", expected: `${TRANSACTION_HISTORY.length} = All`, actual: `${partitionTotal} across five types`, pass: partitionTotal === TRANSACTION_HISTORY.length },
+        { label: "Market / Contest marks", source: "Identity invariant", expected: "Distinct marks", actual: marketMark && contestMark ? "Layers + trophy" : "Missing identity", pass: Boolean(marketMark && contestMark) },
+        { label: "Row context", source: "Content invariant", expected: "Every entry identifiable", actual: marketRowsHaveContext && contestRowsHaveIdentity ? "All identifiable" : "Context missing", pass: marketRowsHaveContext && contestRowsHaveIdentity },
+        { label: "Entry references", source: "Content invariant", expected: "Short MKT / CON codes", actual: `${references.filter((reference) => /^(MKT|CON)-\d+$/.test(reference)).length}/${references.length} valid`, pass: references.length > 0 && references.every((reference) => /^(MKT|CON)-\d+$/.test(reference)) },
+      ]);
+      setResults(measured);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [root]);
+
+  return <ComponentContractPanel contract={TRANSACTION_HISTORY_COMPONENT_CONTRACT} title="Transaction history" titleId="transaction-history-contract-title" description="The QA findings are expressed as one readable contract and checked against the representative fixture below it." results={[...results, ...semanticResults]} />;
+}
+
+function PhaseTransactionContractSpecimen() {
+  const [contractRoot, setContractRoot] = useState<HTMLElement | null>(null);
+  const [filter, setFilter] = useState<TransactionFilter>("all");
+  const fixtureRows = ["market-entry-8421", "contest-entry-1907"].map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
+  const reference = fixtureRows[0]?.reference ?? "MKT-8421";
+  return <section ref={setContractRoot} className="phaseActualComponent phaseActualComponent--transaction-contract" aria-label="Transaction history contract preview">
+    <TransactionHistoryContract root={contractRoot} />
+    <div className="phaseTransactionContractFixture" data-contract-fixture="loaded">
+      <div className="phaseTransactionContractFixture__section"><small>Type filters</small><TransactionTypeFilterControl filter={filter} onChange={setFilter} /></div>
+      <div className="phaseTransactionContractFixture__section"><small>Market and Contest rows</small><div className="transactionGroup"><h2>Today</h2><div data-contract-part="date-group-surface">{fixtureRows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>
+      <div className="phaseTransactionContractFixture__section phaseTransactionContractFixture__reference"><small>Detail reference</small><dl className="transactionDetail__facts"><div><dt>Entry reference</dt><TransactionCopyValue value={reference} label="entry reference" copied={false} onCopy={() => {}} contractPart="entry-reference" /></div></dl></div>
     </div>
   </section>;
 }
@@ -19022,9 +19137,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Copyable account field", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant and copied feedback state.")}
     {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
   </> : phase === 9 ? <>
+    {actualCard("Transaction history contract", <PhaseTransactionContractSpecimen />, "The versioned source of truth for ledger taxonomy, row identity, group geometry, detail references, and focus return.")}
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
     {actualCard("Ledger row", <PhaseTransactionRowsSpecimen category={transactionRowReview.key} />, "One shared row component with Transfers, Credits, Markets, and Contests subtypes.")}
-    {actualCard("Date group", <PhaseTransactionDateGroupSpecimen />, "The date heading and bordered row group used to structure the ledger.")}
+    {actualCard("Date group", <PhaseTransactionDateGroupSpecimen />, "The date heading and surface-defined row group used to structure the ledger without an outer border.")}
     {actualCard("Transaction details", <PhaseTransactionDetailSpecimen transactionId={transactionDetailReview.id} />, "One shared responsive detail shell with transfer, Credits, market, and contest variants.")}
     {actualCard("Empty state • guidance", <PhaseTransactionStateSpecimen state="empty" />, "Concise guidance without an icon, background, or reset action.")}
     {actualCard("Loading state", <PhaseTransactionStateSpecimen state="loading" />, "The row skeleton without explanatory text.")}
