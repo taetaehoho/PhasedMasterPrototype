@@ -10868,23 +10868,21 @@ function marketResolutionEvidenceValidationErrors(market: DetailMarket) {
   return errors;
 }
 
-function MarketResolutionContext({ market, historicalTakes, fixture }: { market: DetailMarket; historicalTakes: MarketContextTake[]; fixture: boolean }) {
+function MarketResolutionContext({ market, fixture }: { market: DetailMarket; fixture: boolean }) {
   const evidencePosts = marketResolutionEvidencePosts(market);
   if (evidencePosts.length === 0 || (!fixture && marketResolutionEvidenceValidationErrors(market).length > 0)) return null;
-  const publishableHistory = fixture ? historicalTakes.filter((take) => take.sourceStatus !== "unavailable") : publishableMarketContextTakes({ ...market, contextTakes: historicalTakes });
   const reviewedAt = evidencePosts.map((evidence) => evidence.reviewedAt).filter(Boolean).at(-1);
   return (
     <section className="marketContextSection marketContextSection--resolved" aria-labelledby={`market-context-${market.id}`}>
       <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What happened</h2><p>Official resolution evidence{reviewedAt ? ` · Reviewed ${reviewedAt}` : ""}</p></div></div>
       <div className={`marketContextEvidence${evidencePosts.length > 1 ? " marketContextEvidence--list" : ""}`}>{evidencePosts.map((evidence) => <MarketContextTweet key={evidence.id} take={evidence} market={market} purpose="resolution" />)}</div>
-      {publishableHistory.length > 0 && <details className="marketContextHistory"><summary>Before resolution <span>{publishableHistory.length} {publishableHistory.length === 1 ? "take" : "takes"}</span><LibraryIcon name="CaretDown" className="marketContextHistory__caret" /></summary><div className="marketContextGrid">{publishableHistory.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div></details>}
     </section>
   );
 }
 
 function MarketContextTakes({ market, takes, fixture = false }: { market: DetailMarket; takes?: MarketContextTake[]; fixture?: boolean }) {
   const authoredTakes = takes ?? market.contextTakes ?? [];
-  if (market.lifecycle === "resolved" && marketResolutionEvidencePosts(market).length > 0) return <MarketResolutionContext market={market} historicalTakes={authoredTakes} fixture={fixture} />;
+  if (market.lifecycle === "resolved" && marketResolutionEvidencePosts(market).length > 0) return <MarketResolutionContext market={market} fixture={fixture} />;
   const availableTakes = authoredTakes.filter((take) => take.sourceStatus !== "unavailable");
   const yesTake = availableTakes.find((take) => take.stance === "yes");
   const noTake = availableTakes.find((take) => take.stance === "no");
@@ -18885,7 +18883,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Binary market context", <PhaseMarketContextSpecimen variant="binary" />, "Two opposing market-specific X posts appear in Longshot’s dark card system without colored stance headers or card outlines, with optional image/video media, direct source links, and no third-party embed chrome.")}
     {actualCard("Multi-outcome market context", <PhaseMarketContextSpecimen variant="multi" />, "The Ox Alpha fixture maps each opposing take to the exact outcome rows it informs and includes the native video-preview treatment.")}
     {actualCard("One-source fallback", <PhaseMarketContextSpecimen variant="fallback" />, "The exception-only fallback keeps one sourced post and labels the section Current evidence instead of implying that both sides were found.")}
-    {actualCard("Resolved market context", <PhaseMarketContextSpecimen variant="resolved" />, "What happened leads with the factual result and one official resolution-evidence post, then keeps the original opposing takes available in a collapsed Before resolution section.")}
+    {actualCard("Resolved market context", <PhaseMarketContextSpecimen variant="resolved" />, "What happened shows only the official resolution-evidence post. Pre-resolution opinion takes are removed after settlement.")}
     {actualCard("Multi-question resolved context", <PhaseMarketContextSpecimen variant="resolved-multi" />, "Two independently settled questions show mixed Yes and No results, each mapped to its own official evidence post. The evidence grid supports mixed media and stacks cleanly on mobile.")}
   </> : phase === 16 ? <>
     {actualCard("Trending markets rail", <PhaseTrendingMarketsSpecimen surface="home" />, "The shared ranked mixed-domain market module used on Home and the Markets lobby.")}

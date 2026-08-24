@@ -239,8 +239,8 @@ test("Market context handoff requires two design-system X cards and a truthful f
   assert.match(docs.marketContext, /source link has no persistent underline[\s\S]*subdued-to-primary color change on hover[\s\S]*visible keyboard focus ring/i);
   assert.match(docs.marketContext, /current authored pilot inventory is `more-ai-model-release`/);
   assert.match(docs.marketContext, /Resolved markets replace \*\*What people are saying\*\* with \*\*What happened\*\*/);
-  assert.match(docs.marketContext, /collapsed \*\*Before resolution\*\* disclosure/);
-  assert.match(docs.marketContext, /downward disclosure caret[\s\S]*rotates when expanded[\s\S]*plus\/minus icons are reserved/i);
+  assert.match(docs.marketContext, /removed from the customer-facing page after settlement/i);
+  assert.match(docs.marketContext, /do not render a \*\*Before resolution\*\* disclosure or historical commentary cards/i);
   assert.match(docs.marketContext, /plain text, not a chip or pill, and uses no turquoise\/orange text, outlines, all-caps type, or side-colored rails/);
   assert.match(docs.marketContext, /resolution evidence fails closed/i);
   assert.match(docs.marketContext, /explicit `settledSide`/);
@@ -271,12 +271,12 @@ test("current handoff records the reviewed Phase 14 open and resolved boundary",
 test("August 24 GitHub preparation records the cumulative correction boundary", () => {
   assert.match(docs.rootReadme, /github-handoff-2026-08-24\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-24\.md/);
-  assert.match(docs.githubHandoffCurrent, /Latest Sites version:\*\* 122/);
+  assert.match(docs.githubHandoffCurrent, /Latest Sites version:\*\* 123/);
   assert.match(docs.githubHandoffCurrent, /recorded by the Sites version source after publication/);
   assert.match(docs.githubHandoffCurrent, /earlier prototype was unintentional/);
   assert.match(docs.githubHandoffCurrent, /result pills were removed/);
   assert.match(docs.githubHandoffCurrent, /without a persistent solid underline/);
-  assert.match(docs.githubHandoffCurrent, /plus is already reserved for chat reactions/);
+  assert.match(docs.githubHandoffCurrent, /remove the pre-resolution opinion takes after settlement/);
   assert.match(docs.githubHandoffCurrent, /Resolved Culture markets retain the \*\*Activity\*\* tab label/);
   assert.match(docs.githubHandoffCurrent, /\*\*Final result\*\* is the sole settlement summary/);
   assert.match(docs.githubHandoffCurrent, /standard borderless Market context surface/);
@@ -285,7 +285,7 @@ test("August 24 GitHub preparation records the cumulative correction boundary", 
   assert.match(docs.githubHandoffCurrent, /stable viewport-relative rail height/);
   assert.match(docs.githubHandoffCurrent, /edge-anchored bottom sheet/);
   assert.match(docs.githubHandoffCurrent, /square 44px target/);
-  assert.match(docs.githubHandoffCurrent, /399 \/ 399/);
+  assert.match(docs.githubHandoffCurrent, /400 \/ 400/);
   assert.match(docs.githubHandoffCurrent, /does not claim that a GitHub push or pull request has been created/);
 });
 

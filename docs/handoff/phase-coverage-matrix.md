@@ -153,7 +153,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 - Owns the source-linked, tweet-shaped context cards and their responsive two-column/stacked layout.
 - Requires opposing Yes/No takes by default, an explicit one-source fallback, and exact outcome mapping for multi-outcome markets.
-- Resolved markets replace the section with **What happened**, derive the result only from an explicit settled side, label the official post as resolution evidence for assistive technology, reject duplicate/contradictory evidence, support official image or captioned-video media, and retain prior takes in collapsed **Before resolution** history.
+- Resolved markets replace the section with **What happened**, derive the result only from an explicit settled side, label the official post as resolution evidence for assistive technology, reject duplicate/contradictory evidence, and support official image or captioned-video media. Prior opinion takes and the **Before resolution** disclosure are removed after settlement.
 - Complete single- and multi-question resolved market pages are directly reviewable with `?phase=14&marketState=resolved` and `?phase=14&marketState=resolved-multi`; Components retains both isolated specimens at desktop, 768px, and 390px.
 - Uses [the Market context scenario contract](./market-context.md) as its source of truth.
 

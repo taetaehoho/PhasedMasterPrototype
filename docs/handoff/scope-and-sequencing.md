@@ -199,7 +199,7 @@ from the lobby.
 
 - Add **What people are saying** directly after the outcome list on eligible market-detail pages.
 - Render two opposing, market-specific X posts by default, without visible colored stance headers or card outlines.
-- Extend the same phase to single- and multi-question resolved markets with **What happened**, neutral title-case results from explicit settled sides, complete per-question authoritative non-duplicative resolution evidence, and collapsed **Before resolution** takes; make both complete states reviewable through the URL-backed in-context control and avoid turquoise/orange labels, all caps, outlines, and colored stance rails.
+- Extend the same phase to single- and multi-question resolved markets with **What happened**, neutral title-case results from explicit settled sides, and complete per-question authoritative non-duplicative resolution evidence. Remove pre-resolution opinion takes after settlement; make both complete states reviewable through the URL-backed in-context control and avoid turquoise/orange labels, all caps, outlines, and colored stance rails.
 - Use Longshot’s dark surfaces, tokens, typography, spacing, radii, and focus treatment; do not load live X embeds or white third-party iframe chrome.
 - Map takes to exact outcome IDs on independently resolving or multi-outcome markets, including the Ox Alpha review fixture.
 - Permit a one-post **Current evidence** fallback only when no credible opposing source is available or launch timing requires it; zero sources suppress the section.

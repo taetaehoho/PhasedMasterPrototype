@@ -817,7 +817,7 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(renderer, /market\.contextLeadStance === "no"/);
   assert.match(renderer, /function MarketResolutionContext/);
   assert.match(renderer, />What happened</);
-  assert.match(renderer, />Before resolution /);
+  assert.doesNotMatch(renderer, />Before resolution /);
   assert.match(renderer, /Official resolution evidence/);
   assert.match(renderer, /resolution evidence cannot be reviewed before publication/);
   assert.match(renderer, /Resolution evidence from \$\{take\.author\} on X/);
@@ -872,10 +872,8 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.doesNotMatch(css, /\.marketContextEvidence \.marketContextTweet \{[^}]*background:/, "resolution evidence must use the standard market-context surface");
   assert.match(css, /\.marketContextEvidence--list \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.marketContextEvidence--list \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(page, /<LibraryIcon name="CaretDown" className="marketContextHistory__caret" \/>/, "Before resolution must use the shared disclosure caret");
-  assert.doesNotMatch(css, /\.marketContextHistory > summary::after/, "Before resolution must not reuse plus or minus reaction semantics");
-  assert.match(css, /\.marketContextHistory\[open\] \.marketContextHistory__caret \{ transform: rotate\(180deg\); \}/);
-  assert.doesNotMatch(css, /\.marketContextHistory > summary \{[^}]*text-transform:\s*uppercase/);
+  assert.doesNotMatch(renderer, /marketContextHistory|publishableHistory/, "resolved markets must not retain pre-resolution opinion history");
+  assert.doesNotMatch(css, /\.marketContextHistory/, "retired resolved-history styling must not remain in the bundle");
   assert.doesNotMatch(css, /\.marketContextTweet \{[^}]*min-height: 100%/);
   assert.match(css, /\.marketContextTweet__media \{[^}]*aspect-ratio: 16 \/ 9;/);
   assert.match(css, /\.marketContextTweet__play/);
