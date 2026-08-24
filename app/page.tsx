@@ -4166,6 +4166,17 @@ export default function Home() {
     setMarketSection(section);
   };
 
+  // `marketState` is a shareable review override for the resolved Phase 14
+  // specimens, not a lifecycle flag for every Culture-market destination.
+  // Returning to inventory or opening a card must restore the normal active
+  // market state instead of leaking the review override into that market.
+  const clearMoreMarketReviewState = () => {
+    setMoreDemoMarketState("scheduled");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("marketState");
+    window.history.replaceState({}, "", url);
+  };
+
   const openDetailMarket = (id: string, prefill?: { contractId: string; side: TradeSide }) => {
     const market = DETAIL_MARKETS.find((item) => item.id === id);
     if (!market) return;
@@ -4180,6 +4191,7 @@ export default function Home() {
     setSportsDetailGameId(null);
     setDetailMarketId(id);
     if (market.category === "More") {
+      clearMoreMarketReviewState();
       setCultureSelectionArtwork(market.contracts.length > 1 ? "with-images" : "without-images");
     }
     setTradeSelections(prefill ? [{ marketId: id, contractId: prefill.contractId, side: prefill.side }] : []);
@@ -5080,7 +5092,7 @@ export default function Home() {
         ) : displayedDetailMarket
           && (displayedDetailMarket.category !== "Mention" || mentionMarketsAvailable)
           && (displayedDetailMarket.category !== "More" || cultureMarketsAvailable) ? (
-          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onOpenProfile={openProfile} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} />
+          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onOpenProfile={openProfile} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { if (displayedDetailMarket.category === "More") clearMoreMarketReviewState(); setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} />
         ) : sportsDetailGame ? (
           <div className="matchupDetailPage">
           <div className="matchupBreadcrumb">

@@ -577,6 +577,8 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   const rows = sliceBetween(page, "function MarketContractRow", "function MarketInfoPanel");
   const header = sliceBetween(page, "function MarketDetailHeader", "const WAVEFORM_BAR_DURATIONS");
   const lifecycleHandler = sliceBetween(page, "const selectMoreDemoMarketState", "const removeTradeSelection");
+  const reviewReset = sliceBetween(page, "const clearMoreMarketReviewState", "const openDetailMarket");
+  const marketNavigation = sliceBetween(page, "const openDetailMarket", "const openSportsDetail");
 
   assert.match(page, /useState<MoreDemoMarketState>\(\(\) => \{[\s\S]*?get\("marketState"\)[\s\S]*?state === "resolved" \|\| state === "resolved-multi"/);
   assert.match(page, /detailMarket\?\.category === "More" && demoPhase >= 4[\s\S]*?lifecycle: moreLifecycle/);
@@ -588,6 +590,10 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(lifecycleHandler, /url\.searchParams\.set\("marketState", state\)/);
   assert.match(lifecycleHandler, /clearTradeTicket\(\)/);
   assert.match(lifecycleHandler, /setMobileTradeOpen\(false\)/);
+  assert.match(reviewReset, /setMoreDemoMarketState\("scheduled"\)/);
+  assert.match(reviewReset, /url\.searchParams\.delete\("marketState"\)/);
+  assert.match(marketNavigation, /if \(market\.category === "More"\) \{[\s\S]*?clearMoreMarketReviewState\(\)/, "Culture lobby cards must not inherit a resolved review query");
+  assert.match(page, /onBack=\{\(\) => \{ if \(displayedDetailMarket\.category === "More"\) clearMoreMarketReviewState\(\)/, "returning to Culture inventory must clear resolved review state");
   assert.match(header, /Resolved •/);
   assert.match(header, /!isCompletedMention && !isResolvedMarket/);
   assert.match(detail, /const showMarketChart = \(!isResolvedMarket \|\| isCultureMarket\)/, "resolved Culture should retain the probability chart shown on sports results");
