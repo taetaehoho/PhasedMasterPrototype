@@ -13726,6 +13726,94 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
   );
 }
 
+const COMPLETED_CONTEST_NUDGE_COMPONENT_CONTRACT = {
+  id: "completed-contest-nudge",
+  version: "1.0",
+  phase: 10,
+  status: "Ready for handoff",
+  surfaces: ["Streaks", "Contest completion", "Crypto Dailies"],
+  states: ["Eligible completion", "Nudge visible", "Nudge suppressed", "Destination opened"],
+  anatomy: ["Completion confirmation", "While you wait heading", "Recommendation grid", "Market card", "Contest card"],
+  requirements: [
+    "The nudge appears only after a successful submission or settled result; it never replaces the completion confirmation.",
+    "When cross-sell is disabled or no eligible destinations exist, omit the complete nudge without reserving space.",
+    "Show exactly two distinct destinations: one open market and one open contest.",
+    "Reuse the shared Featured market and Featured contest cards instead of maintaining nudge-only variants.",
+    "Both destinations support pointer and keyboard activation and preserve the completed state when opened.",
+  ],
+  measurements: [
+    { label: "Heading to cards", selector: "[data-contract-part='nudge-heading']", property: "margin-bottom", token: "--space-16" },
+    { label: "Recommendation gap", selector: "[data-contract-part='nudge-grid']", property: "gap", token: "--space-16" },
+    { label: "Market card padding", selector: ".featuredMarketCard", property: "padding", token: "--space-20" },
+    { label: "Market card radius", selector: ".featuredMarketCard", property: "border-radius", token: "--radius-24" },
+    { label: "Market card surface", selector: ".featuredMarketCard", property: "background-color", token: "--color-surface-base" },
+    { label: "Contest card padding", selector: ".homeContestCard", property: "padding", token: "--space-24" },
+    { label: "Contest card radius", selector: ".homeContestCard", property: "border-radius", expected: "18px" },
+    { label: "Contest card surface", selector: ".homeContestCard", property: "background-color", token: "--color-surface-base" },
+  ] satisfies ComponentContractMeasurement[],
+};
+
+function CompletedContestNudgeContract({ root }: { root: HTMLElement | null }) {
+  const [results, setResults] = useState<ComponentContractResult[]>([]);
+  const [semanticResults, setSemanticResults] = useState<ComponentContractResult[]>([]);
+
+  useLayoutEffect(() => {
+    if (!root) return;
+    const measure = () => {
+      const tokenProbe = document.createElement("span");
+      tokenProbe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;";
+      root.append(tokenProbe);
+      const measured = COMPLETED_CONTEST_NUDGE_COMPONENT_CONTRACT.measurements.map((measurement) => {
+        const node = root.querySelector<HTMLElement>(measurement.selector);
+        const actual = node ? getComputedStyle(node).getPropertyValue(measurement.property).trim() : "Missing part";
+        let expected = measurement.expected ?? "";
+        if (measurement.token) {
+          tokenProbe.style.removeProperty(measurement.property);
+          tokenProbe.style.setProperty(measurement.property, `var(${measurement.token})`);
+          expected = getComputedStyle(tokenProbe).getPropertyValue(measurement.property).trim();
+        }
+        return { label: measurement.label, source: measurement.token ?? "Contract value", expected, actual, pass: actual === expected };
+      });
+      tokenProbe.remove();
+
+      const fixture = root.querySelector("[data-contract-fixture='eligible-completion']");
+      const marketCard = fixture?.querySelector<HTMLElement>(".featuredMarketCard") ?? null;
+      const contestCard = fixture?.querySelector<HTMLElement>(".homeContestCard") ?? null;
+      const destinations = fixture?.querySelectorAll(".featuredMarketCard, .homeContestCard").length ?? 0;
+      const keyboardDestinations = [marketCard, contestCard].filter((card) => card?.tabIndex === 0 && Boolean(card.getAttribute("role"))).length;
+      setSemanticResults([
+        { label: "Nudge inventory", source: "Content invariant", expected: "2 destinations", actual: `${destinations} destinations`, pass: destinations === 2 },
+        { label: "Destination mix", source: "Taxonomy invariant", expected: "1 market + 1 contest", actual: marketCard && contestCard ? "1 market + 1 contest" : "Destination missing", pass: Boolean(marketCard && contestCard) },
+        { label: "Shared components", source: "Implementation invariant", expected: "Featured market + contest cards", actual: marketCard && contestCard ? "Shared cards rendered" : "Parallel variant", pass: Boolean(marketCard && contestCard) },
+        { label: "Keyboard destinations", source: "Accessibility invariant", expected: "2/2 actionable", actual: `${keyboardDestinations}/2 actionable`, pass: keyboardDestinations === 2 },
+      ]);
+      setResults(measured);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [root]);
+
+  return <ComponentContractPanel contract={COMPLETED_CONTEST_NUDGE_COMPONENT_CONTRACT} title="Completed contest nudge" titleId="completed-contest-nudge-contract-title" description="One contract defines when the nudge appears, which shared destinations it contains, and the geometry that must survive handoff." results={[...results, ...semanticResults]} />;
+}
+
+function CompletedContestNudgeContractSpecimen({ onOpenContest }: { onOpenContest: () => void }) {
+  const [contractRoot, setContractRoot] = useState<HTMLElement | null>(null);
+  const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events");
+  if (!market) return null;
+  return <section ref={setContractRoot} className="appendixContractReport" aria-label="Completed contest nudge contract report">
+    <CompletedContestNudgeContract root={contractRoot} />
+    <section className="appendixStreaksCrossSell appendixContractFixture" data-contract-fixture="eligible-completion" aria-labelledby="completed-contest-contract-fixture-title">
+      <h2 id="completed-contest-contract-fixture-title" data-contract-part="nudge-heading">While you wait</h2>
+      <div className="appendixStreaksCrossSell__grid" data-contract-part="nudge-grid">
+        <FeaturedMarketCard market={market} contractLimit={3} onOpenMarket={() => undefined} />
+        <ContestFeaturedCards featuredSet="appendix" card="appendix-lineups" onOpenContest={onOpenContest} />
+      </div>
+    </section>
+  </section>;
+}
+
 function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStreaksDemoState }) {
   const streaksFrameRef = useRef<HTMLIFrameElement>(null);
   const cryptoDailiesFrameRef = useRef<HTMLIFrameElement>(null);
@@ -13823,6 +13911,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
   };
 
   return <div className="appendixCatalog">
+    <CompletedContestNudgeContractSpecimen onOpenContest={() => setView("contest")} />
     {view === "contest"
       ? <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} onOpenContestLobby={() => setView("lobby")} />
       : view === "lobby"
