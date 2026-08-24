@@ -2134,6 +2134,7 @@ h1, h2, h3, p { margin: 0; }
   .mobileSlipBar--priceChanged,
   .mobileSlipBar--priceChanged > span:nth-child(2) strong,
   .mobileSlipRepricing i { animation: none; }
+  .mobileSlipBar.mobileSlipBar--footerHidden { transition: none; }
 }
 
 .dialogLayer, .sheetLayer { position: fixed; inset: 0; z-index: 80; }
@@ -2426,6 +2427,13 @@ h1, h2, h3, p { margin: 0; }
     text-align: left;
     transform-origin: 50% 100%;
     animation: mobile-slip-bar-reveal 360ms var(--ease-sheet) both;
+  }
+  .mobileSlipBar--footerHidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(16px);
+    animation: none;
+    transition: opacity var(--motion-tab) var(--ease-standard), transform var(--motion-tab) var(--ease-standard);
   }
   /* The ready variant was re-opaquing the bar and cancelling the floating
      treatment above; keep the translucent surface and vary only the count. */

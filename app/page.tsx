@@ -3543,6 +3543,8 @@ export default function Home() {
   const [propCategory, setPropCategory] = useState("Featured");
   const [slip, setSlip] = useState<Selection[]>([]);
   const [mobileSlipOpen, setMobileSlipOpen] = useState(false);
+  const [footerInView, setFooterInView] = useState(false);
+  const footerRegionRef = useRef<HTMLElement>(null);
   const [desktopSlipOpen, setDesktopSlipOpen] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -3861,6 +3863,18 @@ export default function Home() {
   const slipVisibleAndExpanded = isMobileViewport
     ? mobileSlipOpen && slip.length > 0
     : sportsDetailShowsSlip || (!sportsDetailGame && desktopSlipOpen && slip.length > 0);
+  const mobileSlipHiddenAtFooter = isMobileViewport && footerInView;
+
+  useEffect(() => {
+    const footerRegion = footerRegionRef.current;
+    if (!footerRegion) {
+      setFooterInView(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setFooterInView(entry.isIntersecting), { threshold: 0 });
+    observer.observe(footerRegion);
+    return () => observer.disconnect();
+  }, [activePage, demoPhase, demoSection]);
   const usesEarlyFlatNav = demoPhase >= 1 && demoPhase <= 5;
   const earlyMarketGroupEnd = cultureMarketsAvailable ? "Culture" : mentionMarketsAvailable ? "Mentions" : "Crypto";
   const primaryNavItems = (usesEarlyFlatNav
@@ -5205,7 +5219,7 @@ export default function Home() {
 
       {portfolioConnections && <SocialConnectionsDialog profile={portfolioConnections.profile} initialTab={portfolioConnections.tab} following={following} isSelf={portfolioConnections.isSelf} onClose={() => setPortfolioConnections(null)} onToggleFollow={toggleFollow} onOpenProfile={openProfile} />}
 
-      {demoPhase >= 1 && demoPhase !== APPENDIX_DEMO_PHASE && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
+      {demoPhase >= 1 && demoPhase !== APPENDIX_DEMO_PHASE && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat regionRef={footerRegionRef} /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
 
       {slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
         <aside className="desktopEntryDrawer" aria-label="Slip">
@@ -5242,7 +5256,7 @@ export default function Home() {
         </button>
       )}
 
-      {slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className={`mobileSlipBar mobileSlipBar--ready${slipDemoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${slipDemoState === "repricing" ? " mobileSlipBar--repricing" : ""}`} onClick={() => setMobileSlipOpen(true)} aria-label={`Open slip, ${slipPickCount} ${slipPickCount === 1 ? "pick" : "picks"}`} aria-expanded={mobileSlipOpen} aria-busy={slipDemoState === "repricing"}>
+      {slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className={`mobileSlipBar mobileSlipBar--ready${slipDemoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${slipDemoState === "repricing" ? " mobileSlipBar--repricing" : ""}${mobileSlipHiddenAtFooter ? " mobileSlipBar--footerHidden" : ""}`} onClick={() => setMobileSlipOpen(true)} aria-label={`Open slip, ${slipPickCount} ${slipPickCount === 1 ? "pick" : "picks"}`} aria-expanded={mobileSlipOpen} aria-busy={slipDemoState === "repricing"} aria-hidden={mobileSlipHiddenAtFooter || undefined} tabIndex={mobileSlipHiddenAtFooter ? -1 : undefined}>
         <span className="mobileSlipCount"><SlipCountTicker count={slipPickCount} /></span>
         {slipDemoState === "repricing"
           ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
@@ -19985,7 +19999,7 @@ function PlayerHotStreaks({
   );
 }
 
-function FooterHat() {
+function FooterHat({ regionRef }: { regionRef?: RefObject<HTMLElement | null> }) {
   const prompts = [
     {
       title: "We want to hear from you",
@@ -20002,7 +20016,7 @@ function FooterHat() {
   ];
 
   return (
-    <section className="footerHat" aria-label="Contact and feedback">
+    <section ref={regionRef} className="footerHat" aria-label="Contact and feedback">
       <div className="footerHat__inner">
         {prompts.map((prompt) => (
           <article className="footerHat__prompt" key={prompt.title}>
