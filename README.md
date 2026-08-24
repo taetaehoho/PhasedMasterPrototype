@@ -39,7 +39,7 @@ The current cumulative sequence is Phase 12 **Following profiles and community p
 The implementation handoff is the source of truth:
 
 - Published references are recorded in the dated handoffs below. Confirm the live Sites version and deployed commit at release time; this repository does not treat a private deployment version as a durable source of truth.
-- [Current published handoff — 2026-08-23](./docs/handoff/github-handoff-2026-08-23.md) — Phase 14 open/resolved Market context boundary published as Sites version 109 with the 2026 Claude Sonnet 5 evidence fixture; no GitHub push or pull request is implied
+- [Current published handoff — 2026-08-23](./docs/handoff/github-handoff-2026-08-23.md) — Phase 14 open, single-question resolved, and multi-question resolved Market context boundary published as Sites version 111 with 2026 official-source evidence fixtures; no GitHub push or pull request is implied
 - [GitHub handoff — 2026-08-19](./docs/handoff/github-handoff-2026-08-19.md) — historical verified private Sites version 694 boundary and GitHub preflight; no GitHub push or pull request is implied
 - [Tuesday GitHub handoff — 2026-08-18](./docs/handoff/github-handoff-2026-08-18.md) — historical local candidate boundary
 - [Monday published handoff — 2026-08-17](./docs/handoff/github-handoff-2026-08-17.md) — historical private Sites version 571 boundary

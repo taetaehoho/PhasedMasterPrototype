@@ -250,15 +250,16 @@ test("Market context handoff requires two design-system X cards and a truthful f
 test("current handoff records the reviewed Phase 14 open and resolved boundary", () => {
   assert.match(docs.rootReadme, /github-handoff-2026-08-23\.md/);
   assert.match(docs.readme, /github-handoff-2026-08-23\.md/);
-  assert.match(docs.githubHandoffMarketContext, /Sites version:\*\* 109/);
-  assert.match(docs.githubHandoffMarketContext, /dd17215f874f150eceb82941f5ce4d49cd629564/);
+  assert.match(docs.githubHandoffMarketContext, /Sites version:\*\* 111/);
+  assert.match(docs.githubHandoffMarketContext, /c91027633398c868912febd459b555e8909b1990/);
   assert.match(docs.githubHandoffMarketContext, /marketState=scheduled/);
   assert.match(docs.githubHandoffMarketContext, /marketState=resolved/);
+  assert.match(docs.githubHandoffMarketContext, /marketState=resolved-multi/);
   assert.match(docs.githubHandoffMarketContext, /without live embeds, white third-party chrome, card outlines, colored side rails, or visible turquoise\/orange all-caps stance headers/);
   assert.match(docs.githubHandoffMarketContext, /explicit `settledSide`/);
   assert.match(docs.githubHandoffMarketContext, /Resolution evidence from \{author\} on X/);
   assert.match(docs.githubHandoffMarketContext, /collapsed, keyboard-operable \*\*Before resolution\*\*/);
-  assert.match(docs.githubHandoffMarketContext, /344 \/ 344/);
+  assert.match(docs.githubHandoffMarketContext, /397 \/ 397/);
   assert.match(docs.githubHandoffMarketContext, /12 \/ 12/);
   assert.match(docs.githubHandoffMarketContext, /manual screen-reader verification remains pending/i);
 });
