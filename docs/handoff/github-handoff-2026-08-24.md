@@ -4,9 +4,9 @@ This record packages the Transaction history date-group correction and the lates
 
 ## Published boundary
 
-- **Latest Sites version:** 123
+- **Latest Sites version:** 124
 - **Latest published implementation commit:** recorded by the Sites version source after publication
-- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=123)
+- **Phase 14 review route:** [Multi-question resolved Market context](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=14&marketState=resolved-multi&release=124)
 - **Phase 9 correction:** Sites version 112 from `21249095f123696d432e29e67ab65e0459de7881`
 - **Phase 9 review route:** [Transaction history](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&release=112)
 - **Documentation follow-up:** commit containing this handoff
@@ -28,7 +28,7 @@ This record packages the Transaction history date-group correction and the lates
 - **Final result** is the sole settlement summary. **What happened** contains only the official resolution evidence, so it does not repeat the same questions, settled sides, or dates.
 - Resolution evidence cards use the standard borderless Market context surface. They do not introduce a second raised surface color beneath the result summary.
 - The Rules tab contains customer-facing, question-specific settlement criteria. The inherited `Component-review fixture only` placeholder was internal prototype language and has been removed from both resolved examples.
-- Activity and Chat switch with a short horizontal fade that respects reduced-motion preferences. Both tabs occupy one stable viewport-relative rail height; only their internal feed scrolls, so changing tabs never resizes the card.
+- Activity and Chat content switches immediately without sliding or fading. Only the shared 2px active-tab underline glides between tabs, and it moves immediately when reduced motion is requested. Both tabs occupy one stable viewport-relative rail height; only their internal feed scrolls, so changing tabs never resizes the card.
 - On phones, the page-share action opens an edge-anchored bottom sheet with a dimmed dismissible backdrop and safe-area padding. The share trigger remains a square 44px target and uses no filled hover, active, or expanded background state on mobile.
 - These refinements apply to both single-question and multi-question resolved Market context at desktop, responsive 768px, and mobile 390px widths.
 
@@ -48,7 +48,7 @@ This record packages the Transaction history date-group correction and the lates
 - No GitHub push or pull request is claimed by this record.
 - The local branch is currently ahead of its remote tracking branch; pushing it will include the cumulative reviewed commits, not only the final caret change.
 - Reviewers should compare the Phase 9 route against the earlier captured state: the only intended Transaction history visual change is removal of the date-group perimeter stroke; row separators remain.
-- Reviewers should compare Phase 14 release 123 against release 122 for removal of the resolved-state **Before resolution** disclosure and its historical opinion cards. Release 122 remains the comparison boundary for the mobile share bottom sheet and neutral square icon state; release 121 remains the comparison boundary for the restored Activity/Chat transition and stable shared panel height.
+- Reviewers should compare Phase 14 release 124 against release 123 for the corrected tab motion: only the underline slides, while panel content stays still. Release 123 remains the comparison boundary for removal of the resolved-state **Before resolution** disclosure and its historical opinion cards; release 122 remains the comparison boundary for the mobile share bottom sheet and neutral square icon state.
 
 ## Normative sources
 

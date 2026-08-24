@@ -10729,6 +10729,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
 type UnifiedTabItem<Key extends string> = { key: Key; label: string; count?: number; panelId?: string };
 
 function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel, idPrefix, className = "" }: { items: readonly UnifiedTabItem<Key>[]; activeKey: Key; onChange: (key: Key) => void; ariaLabel: string; idPrefix?: string; className?: string }) {
+  const activeIndex = Math.max(0, items.findIndex((item) => item.key === activeKey));
   const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
@@ -10737,7 +10738,8 @@ function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel
     onChange(nextItem.key);
     event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-unified-tab="${nextItem.key}"]`)?.focus();
   };
-  return <div className={`unifiedTabs${className ? ` ${className}` : ""}`} role="tablist" aria-label={ariaLabel}>
+  return <div className={`unifiedTabs${className ? ` ${className}` : ""}`} role="tablist" aria-label={ariaLabel} style={{ "--unified-tab-count": items.length, "--unified-tab-index": activeIndex } as CSSProperties}>
+    <span className="unifiedTabs__indicator" aria-hidden="true" />
     {items.map((item, index) => <button key={item.key} type="button" role="tab" className={activeKey === item.key ? "unifiedTab unifiedTab--active" : "unifiedTab"} id={idPrefix ? `${idPrefix}-${item.key}-tab` : undefined} aria-controls={item.panelId} aria-selected={activeKey === item.key} tabIndex={activeKey === item.key ? 0 : -1} data-unified-tab={item.key} onClick={() => onChange(item.key)} onKeyDown={(event) => onKeyDown(event, index)}>{item.label}{item.count ? <span className="unifiedTab__count">{item.count}</span> : null}</button>)}
   </div>;
 }
@@ -12448,10 +12450,10 @@ function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages,
       <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
       <div className="marketSocialPanel__body">
         <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
-          {activeTab === "activity" && <div key="activity" className="marketSocialPanel__transition"><MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} /></div>}
+          {activeTab === "activity" && <MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} />}
         </div>
         <div role="tabpanel" id={`${panelId}-chat-panel`} aria-labelledby={`${panelId}-chat-tab`} hidden={activeTab !== "chat"}>
-          {activeTab === "chat" && <div key="chat" className="marketSocialPanel__transition"><EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} /></div>}
+          {activeTab === "chat" && <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />}
         </div>
       </div>
     </section>
