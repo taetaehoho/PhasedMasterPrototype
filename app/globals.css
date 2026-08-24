@@ -7376,6 +7376,14 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
 .phaseActualComponent--winner-section { width: 100%; display: grid; gap: 16px; }
 .phaseActualComponent--transaction-contract { width: 100%; display: grid; gap: var(--space-16); }
+.phaseActualComponent--contract-report { width: 100%; display: grid; gap: var(--space-16); }
+.phaseActualComponent--contract-report > .componentContractPilot { margin-bottom: 0; }
+.phaseActualComponent--contract-report > .phaseActualComponent--updates-card { width: 100%; }
+.phaseSocialContractFixture { min-width: 0; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-20); background: var(--color-surface-canvas); }
+.phaseSocialContractFixture__community { max-width: 610px; padding: var(--space-20); border-top: 1px solid var(--color-border-subtle); }
+@media (max-width: 620px) {
+  .phaseSocialContractFixture__community { padding: var(--space-16); }
+}
 .phaseTransactionContractFixture { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
 .phaseTransactionContractFixture__section { min-width: 0; display: grid; gap: 8px; }
 .phaseTransactionContractFixture__section > small { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; }

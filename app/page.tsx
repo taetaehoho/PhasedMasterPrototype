@@ -6846,12 +6846,12 @@ function YourUpdateTickerCard({ scenario, cardCount = 1, onOpen }: { scenario: Y
   const isSingleDesktopSelection = cardCount === 1 && tickerSelections.length === 1;
   const lifecycleLabel = countdown ? `Starts in ${countdown.value}` : isLive ? "Live" : scenario.status;
   const tickerCopies = [0, 1];
-  return <button type="button" className={`yourUpdateTickerCard${isSingleDesktopSelection ? " yourUpdateTickerCard--single-selection" : ""}`} onClick={onOpen}>
+  return <button type="button" data-contract-part="update-card" data-update-lifecycle={isLive ? "live" : "starting-soon"} className={`yourUpdateTickerCard${isSingleDesktopSelection ? " yourUpdateTickerCard--single-selection" : ""}`} onClick={onOpen}>
     <span className="yourUpdateTickerCard__top">
       <YourUpdateArtwork artwork={scenario.artwork} />
     </span>
     <span className="yourUpdateTickerCard__copy">
-      <strong>{scenario.headline}</strong>
+      <strong data-contract-part="update-headline">{scenario.headline}</strong>
       <span className="yourUpdateTickerCard__meta"><span className={`yourUpdateTickerCard__live${isLive ? " is-live" : ""}`} aria-label={lifecycleLabel}>{isLive && <i aria-hidden="true">•</i>}{lifecycleLabel}</span><span className="yourUpdateTickerCard__divider" aria-hidden="true">•</span><small>{scenario.context}</small></span>
     </span>
     <span className="yourUpdateTickerCard__footer">
@@ -6876,7 +6876,7 @@ function YourUpdateTickerCard({ scenario, cardCount = 1, onOpen }: { scenario: Y
         </span>)}
       </span>
     </span>}
-    <span className="sectionArrowLink yourUpdateTickerCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
+    <span data-contract-part="update-action" className="sectionArrowLink yourUpdateTickerCard__action">{scenario.actionLabel}<LibraryIcon name="ArrowRight" /></span>
     </span>
   </button>;
 }
@@ -7643,6 +7643,7 @@ function FollowButton({ handle, following, onToggle, size = "md", followLabel = 
   return (
     <button
       type="button"
+      data-contract-part="follow-control"
       className={`followButton followButton--${size} ${following ? "followButton--following" : ""}`}
       aria-pressed={following}
       aria-label={following ? `Following @${handle}` : `${followLabel} @${handle}`}
@@ -7682,7 +7683,7 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
 }) {
   const showConnectionCounts = followerCount > 0 || followingCount > 0;
   return (
-    <div className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
+    <div data-contract-part="profile-bar" className={`portfolioViewer__bar${collapsed ? " portfolioViewer__bar--socialCollapsed" : ""}`}>
       <div className="portfolioViewer__barInner">
         <div className="portfolioViewer__who">
           <SocialAvatar profile={profile} className="portfolioViewer__avatar" />
@@ -7696,8 +7697,8 @@ function PortfolioProfileFollowBar({ profile, following, isSelf = false, followe
         </div>
         <div className="portfolioViewer__social" hidden={collapsed || (!showConnectionCounts && isSelf)}>
           {showConnectionCounts && <div className="portfolioViewer__counts">
-            <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
-            <button type="button" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
+            <button type="button" data-contract-part="connection-stat" className="portfolioViewer__stat" onClick={() => onOpenConnections("followers")}><strong>{formatSocialCount(followerCount)}</strong><span>Followers</span></button>
+            <button type="button" data-contract-part="connection-stat" className="portfolioViewer__stat" onClick={() => onOpenConnections("following")}><strong>{formatSocialCount(followingCount)}</strong><span>Following</span></button>
           </div>}
           {!isSelf && <div className="portfolioViewer__follow"><FollowButton handle={profile.handle} following={following} onToggle={onToggleFollow} /></div>}
         </div>
@@ -8020,9 +8021,9 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
 
   return (
     <>
-    <article className={`feedCard${replacing ? " feedCard--replacing" : ""}${refreshed ? " feedCard--refreshed" : ""}`}>
+    <article data-contract-part="community-card" className={`feedCard${replacing ? " feedCard--replacing" : ""}${refreshed ? " feedCard--refreshed" : ""}`}>
       <header className="feedCard__head">
-        <button type="button" className="feedCard__who" onClick={() => onOpenProfile(person)}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
+        <button type="button" data-contract-part="community-profile" className="feedCard__who" onClick={() => onOpenProfile(person)}><span className="feedAvatar"><img src={person.avatar} alt="" /></span><span className="feedCard__id"><strong>{person.name}</strong><small>@{person.handle} • {entry.when}</small></span></button>
         <div className="feedCard__headActions">
           <FollowButton handle={entry.handle} following={following} onToggle={onToggleFollow} size="sm" />
           <SharePageMenu title={`${person.name}'s ${isParlay ? "parlay" : "pick"}`} className="feedShareMenu feedShareMenu--header" />
@@ -8034,7 +8035,7 @@ function CommunityPickCard({ entry, following, onToggleFollow, onOpenProfile, on
         </div>
         {hiddenCount > 0 && <button type="button" className="feedEntry__more" aria-haspopup="dialog" onClick={() => setEntryModalOpen(true)}>+ {hiddenCount} more</button>}
       </div>
-      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
+      <div className="feedCard__footer"><Reactions initial={entry.reactions} isLoggedOut={isLoggedOut} onAuth={onAuth} /><div className="feedCard__footActions"><button type="button" data-contract-part="copy-control" className={isTailed ? "feedCopyButton feedCopyButton--on" : "feedCopyButton"} aria-pressed={isTailed} aria-label={isTailed ? "Remove copied picks from slip" : `Copy to slip at ${formatMultiplier(multiplier)}`} onClick={copyAll}><img src={isTailed ? "/assets/icons/Check.svg" : "/assets/icons/CopySimpleFill.svg"} alt="" aria-hidden="true" />{isTailed ? "Copied" : formatMultiplier(multiplier)}</button></div></div>
     </article>
     {entryModalOpen && <div className="dialogLayer" role="presentation">
       <button type="button" className="dialogScrim winnerEntryModal__scrim" aria-label="Close full entry" onClick={() => setEntryModalOpen(false)} />
@@ -18311,7 +18312,7 @@ function PhaseYourUpdatesMvpTickerSpecimen({ count = 1 }: { count?: 1 | 2 }) {
     .map((id) => YOUR_UPDATE_SCENARIO_BY_ID.get(id))
     .filter((scenario): scenario is YourUpdateScenario => Boolean(scenario));
   return <div className="phaseActualComponent phaseActualComponent--pickup-card phaseActualComponent--updates-card">
-    <div className={`yourUpdatesTicker yourUpdatesTicker--count-${scenarios.length}`}>
+    <div data-contract-fixture="loaded" data-contract-part="update-grid" className={`yourUpdatesTicker yourUpdatesTicker--count-${scenarios.length}`}>
       {scenarios.map((scenario) => <YourUpdateTickerCard key={scenario.id} scenario={scenario} cardCount={scenarios.length} onOpen={() => {}} />)}
     </div>
   </div>;
@@ -18671,6 +18672,61 @@ type ComponentContractDefinition = {
   measurements: ComponentContractMeasurement[];
 };
 
+type ComponentContractSemanticCheck = (root: HTMLElement) => ComponentContractResult[];
+
+const YOUR_UPDATES_MVP_COMPONENT_CONTRACT: ComponentContractDefinition = {
+  id: "home-your-updates",
+  version: "1.0",
+  phase: 11,
+  status: "Ready for handoff",
+  surfaces: ["Signed-in Home", "Desktop", "Responsive", "Mobile"],
+  states: ["One eligible market", "Two-market maximum", "Live", "Starting soon", "Hidden"],
+  anatomy: ["Section header", "Update grid", "Market artwork", "Lifecycle and context", "Selection ticker", "Market destination"],
+  requirements: [
+    "Show only owned Sports, Mentions, or Culture markets that are live or starting soon.",
+    "Render no more than two distinct markets and place Live before Starting soon.",
+    "Omit the complete section for signed-out people or when no market is eligible.",
+    "Each card opens its matching owned market and retains a visible directional action.",
+    "Mobile stacks the cards into one column; reduced motion removes ticker and live-dot animation.",
+  ],
+  measurements: [
+    { label: "Grid gap", selector: "[data-contract-part='update-grid']", property: "gap", token: "--space-12" },
+    { label: "Card internal gap", selector: "[data-contract-part='update-card']", property: "gap", token: "--space-12" },
+    { label: "Card radius", selector: "[data-contract-part='update-card']", property: "border-radius", token: "--radius-20" },
+    { label: "Card surface", selector: "[data-contract-part='update-card']", property: "background-color", token: "--color-surface-base" },
+    { label: "Headline type", selector: "[data-contract-part='update-headline']", property: "font-size", expected: "24px" },
+    { label: "Action icon", selector: "[data-contract-part='update-action'] .libraryIcon", property: "width", expected: "18px" },
+  ],
+};
+
+const SOCIAL_COMPONENT_CONTRACT: ComponentContractDefinition = {
+  id: "following-and-community-picks",
+  version: "1.0",
+  phase: 12,
+  status: "Ready for handoff",
+  surfaces: ["Portfolio profiles", "Followers and Following dialog", "Community picks", "Account notifications"],
+  states: ["Own and public profiles", "Follow and Following", "Populated and zero counts", "Collapsed", "Expanded", "Copied", "No reactions"],
+  anatomy: ["Profile identity", "Connection counts", "Follow control", "Community author", "Selection rows", "Reactions", "Copy to slip"],
+  requirements: [
+    "One shared follow state drives the profile bar, connection lists, and community cards.",
+    "Own profiles omit Follow; linked X appears only when an account is connected.",
+    "Zero Followers and zero Following are independent states and preserve the other tab.",
+    "Community cards preserve each market domain’s selection anatomy and show at most three rows before disclosure.",
+    "Copy to slip preserves compatible selections and exposes a reversible Copied state.",
+    "The connections dialog traps focus and returns focus to the exact opener after every dismissal path.",
+  ],
+  measurements: [
+    { label: "Profile bar height", selector: "[data-contract-part='profile-bar']", property: "min-height", expected: "100px" },
+    { label: "Connection target", selector: "[data-contract-part='connection-stat']", property: "min-height", expected: "44px" },
+    { label: "Follow control", selector: "[data-contract-part='follow-control']", property: "min-height", expected: "32px" },
+    { label: "Community card padding", selector: "[data-contract-part='community-card']", property: "padding", expected: "16px" },
+    { label: "Community card gap", selector: "[data-contract-part='community-card']", property: "gap", expected: "14px" },
+    { label: "Community card radius", selector: "[data-contract-part='community-card']", property: "border-radius", token: "--radius-16" },
+    { label: "Community card surface", selector: "[data-contract-part='community-card']", property: "background-color", token: "--color-surface-base" },
+    { label: "Community avatar", selector: "[data-contract-part='community-profile'] .feedAvatar", property: "width", expected: "36px" },
+  ],
+};
+
 function ComponentContractPanel({ contract, title, titleId, description, results }: { contract: ComponentContractDefinition; title: string; titleId: string; description: string; results: ComponentContractResult[] }) {
   const passing = results.filter((result) => result.pass).length;
   return <section className="componentContractPilot" aria-labelledby={titleId}>
@@ -18691,6 +18747,94 @@ function ComponentContractPanel({ contract, title, titleId, description, results
     </div>
     <div className="componentContractPilot__tableWrap">
       <table><thead><tr><th>Check</th><th>Contract source</th><th>Expected</th><th>Rendered</th><th>Status</th></tr></thead><tbody>{results.map((result) => <tr key={result.label}><th>{result.label}</th><td><code>{result.source}</code></td><td>{result.expected}</td><td>{result.actual}</td><td><span className={result.pass ? "contractCheck is-pass" : "contractCheck is-fail"}>{result.pass ? "Pass" : "Drift"}</span></td></tr>)}</tbody></table>
+    </div>
+  </section>;
+}
+
+function ExecutableComponentContract({ root, contract, title, titleId, description, semanticCheck }: { root: HTMLElement | null; contract: ComponentContractDefinition; title: string; titleId: string; description: string; semanticCheck: ComponentContractSemanticCheck }) {
+  const [results, setResults] = useState<ComponentContractResult[]>([]);
+
+  useLayoutEffect(() => {
+    if (!root) return;
+    const measure = () => {
+      const tokenProbe = document.createElement("span");
+      tokenProbe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;";
+      root.append(tokenProbe);
+      const measurements = contract.measurements.map((measurement) => {
+        const node = root.querySelector<HTMLElement>(measurement.selector);
+        const actual = node ? getComputedStyle(node).getPropertyValue(measurement.property).trim() : "Missing part";
+        let expected = measurement.expected ?? "";
+        if (measurement.token) {
+          tokenProbe.style.removeProperty(measurement.property);
+          tokenProbe.style.setProperty(measurement.property, `var(${measurement.token})`);
+          expected = getComputedStyle(tokenProbe).getPropertyValue(measurement.property).trim();
+        }
+        return { label: measurement.label, source: measurement.token ?? "Contract value", expected, actual, pass: actual === expected };
+      });
+      tokenProbe.remove();
+      setResults([...measurements, ...semanticCheck(root)]);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [contract, root, semanticCheck]);
+
+  return <ComponentContractPanel contract={contract} title={title} titleId={titleId} description={description} results={results} />;
+}
+
+const yourUpdatesSemanticChecks: ComponentContractSemanticCheck = (root) => {
+  const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-contract-fixture='loaded'] [data-contract-part='update-card']"));
+  const actions = root.querySelectorAll("[data-contract-fixture='loaded'] [data-contract-part='update-action']");
+  const lifecycles = cards.map((card) => card.dataset.updateLifecycle ?? "missing");
+  const expectedPadding = window.innerWidth <= 760 ? "20px" : "24px";
+  const actualPadding = cards[0] ? getComputedStyle(cards[0]).padding : "Missing part";
+  return [
+    { label: "Two-market limit", source: "Inventory invariant", expected: "2 cards", actual: `${cards.length} cards`, pass: cards.length === 2 },
+    { label: "Lifecycle order", source: "Ranking invariant", expected: "live → starting-soon", actual: lifecycles.join(" → "), pass: lifecycles.join("|") === "live|starting-soon" },
+    { label: "Card destinations", source: "Interaction invariant", expected: "2 native buttons", actual: `${cards.filter((card) => card.tagName === "BUTTON").length}/2 buttons`, pass: cards.length === 2 && cards.every((card) => card.tagName === "BUTTON") },
+    { label: "Visible actions", source: "Content invariant", expected: "1 per card", actual: `${actions.length} actions`, pass: actions.length === cards.length && cards.length > 0 },
+    { label: "Responsive padding", source: "Viewport contract", expected: expectedPadding, actual: actualPadding, pass: actualPadding === expectedPadding },
+  ];
+};
+
+const socialSemanticChecks: ComponentContractSemanticCheck = (root) => {
+  const stats = root.querySelectorAll("[data-contract-fixture='loaded'] [data-contract-part='connection-stat']");
+  const followControls = root.querySelectorAll("[data-contract-fixture='loaded'] [data-contract-part='follow-control']");
+  const cards = root.querySelectorAll("[data-contract-fixture='loaded'] [data-contract-part='community-card']");
+  const visibleRows = root.querySelectorAll("[data-contract-fixture='loaded'] [data-contract-part='community-card'] .feedEntry");
+  const profile = root.querySelector<HTMLElement>("[data-contract-fixture='loaded'] [data-contract-part='community-profile']");
+  const copy = root.querySelector<HTMLElement>("[data-contract-fixture='loaded'] [data-contract-part='copy-control']");
+  return [
+    { label: "Connection counts", source: "Anatomy invariant", expected: "Followers + Following", actual: `${stats.length} targets`, pass: stats.length === 2 },
+    { label: "Shared follow controls", source: "State invariant", expected: "Profile + community", actual: `${followControls.length} controls`, pass: followControls.length === 2 },
+    { label: "Community inventory", source: "Content invariant", expected: "1 representative card", actual: `${cards.length} cards`, pass: cards.length === 1 },
+    { label: "Collapsed leg limit", source: "Disclosure invariant", expected: "1–3 visible rows", actual: `${visibleRows.length} rows`, pass: visibleRows.length >= 1 && visibleRows.length <= 3 },
+    { label: "Card actions", source: "Interaction invariant", expected: "Profile + copy buttons", actual: profile?.tagName === "BUTTON" && copy?.tagName === "BUTTON" ? "Both buttons" : "Action missing", pass: profile?.tagName === "BUTTON" && copy?.tagName === "BUTTON" },
+  ];
+};
+
+function PhaseYourUpdatesContractReportSpecimen() {
+  const [contractRoot, setContractRoot] = useState<HTMLElement | null>(null);
+  return <section ref={setContractRoot} className="phaseActualComponent phaseActualComponent--contract-report" aria-label="Home Your Updates contract preview">
+    <ExecutableComponentContract root={contractRoot} contract={YOUR_UPDATES_MVP_COMPONENT_CONTRACT} title="Home: Your Updates" titleId="your-updates-executable-contract-title" description="The handoff rules and computed styles are checked against the two-market fixture below." semanticCheck={yourUpdatesSemanticChecks} />
+    <PhaseYourUpdatesMvpTickerSpecimen count={2} />
+  </section>;
+}
+
+function PhaseSocialContractReportSpecimen() {
+  const [contractRoot, setContractRoot] = useState<HTMLElement | null>(null);
+  const [following, setFollowing] = useState(false);
+  const [selected, setSelected] = useState<Selection[]>([]);
+  const profile = personFor("bobcombos");
+  const entry = FOLLOW_FEED.find((item) => item.id === "feed-hurts") ?? FOLLOW_FEED[0];
+  return <section ref={setContractRoot} className="phaseActualComponent phaseActualComponent--contract-report" aria-label="Following profiles and community picks contract preview">
+    <ExecutableComponentContract root={contractRoot} contract={SOCIAL_COMPONENT_CONTRACT} title="Following profiles and community picks" titleId="social-executable-contract-title" description="The shared social state and rendered component geometry are checked against representative profile and community fixtures below." semanticCheck={socialSemanticChecks} />
+    <div className="phaseSocialContractFixture" data-contract-fixture="loaded">
+      <PortfolioProfileFollowBar profile={profile} following={following} followerCount={profile.followers ?? 0} followingCount={profile.following ?? 0} onToggleFollow={() => setFollowing((value) => !value)} onOpenConnections={() => {}} />
+      <div className="phaseSocialContractFixture__community">
+        {entry && <CommunityPickCard entry={entry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={(selections) => setSelected(selections)} selected={selected} />}
+      </div>
     </div>
   </section>;
 }
@@ -19247,6 +19391,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 12 ? <>
+    {actualCard("Executable contract QA report", <PhaseSocialContractReportSpecimen />, "The handoff contract checks the shared follow state, connection targets, representative community anatomy, copy action, and rendered design-system geometry in one place.")}
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} portfolioState={portfolioStateReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, populated or empty entry tabs, and populated, zero-Followers, and zero-Following connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
@@ -19260,6 +19405,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Culture selector · long-string market", <PhaseCultureLongLabelRuleSpecimen />, "The shipping Moderna multi-outcome market keeps the original short-label specimen intact and demonstrates the one-button-per-row threshold with sentence-length outcomes.")}
     {actualCard("Single-market Culture lobby card", <PhaseMarketCardSpecimen section="more" variant="single" singleMarket />, "The content-hugging, full-width card treatment used when the Culture lobby has one event.")}
   </> : phase === 11 ? <>
+    {actualCard("Executable contract QA report", <PhaseYourUpdatesContractReportSpecimen />, "The handoff contract checks eligibility-critical anatomy, the two-market ranking rule, market destinations, and rendered design-system geometry against the live fixture.")}
     {actualCard("Market update ticker · default", <PhaseYourUpdatesMvpTickerSpecimen />, "The full-width one-card default shown on signed-in Home directly below the top navigation. It shows Your selections as Selection • Yes/No, feathers both ticker edges, aligns the desktop CTA right, and lets the card hug content on mobile with its CTA bottom-right.")}
     {actualCard("Market update ticker · two-card maximum", <PhaseYourUpdatesMvpTickerSpecimen count={2} />, "The hard maximum supported MVP density: two different owned markets, with Live on the left and Starting soon on the right. Additional eligible markets remain outside this Home section.")}
     {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The current Phase 11 eligibility, Home placement, selection ticker, lifecycle, responsive, destination, motion, and hidden-state contract.")}
@@ -19443,9 +19589,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),
     6: [{ key: "live", label: "Live" }, { key: "won", label: "Won" }, { key: "lost", label: "Lost" }, { key: "void", label: "Void" }, { key: "partial", label: "Partial" }],
   }[selectedComponentIndex] ?? []) : phase === 12 ? ({
-    0: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
     1: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
-    2: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
+    2: [{ key: "someone-else", label: "Someone else" }, { key: "your-account", label: "Your account" }],
+    3: [{ key: "collapsed", label: "Collapsed" }, { key: "expanded", label: "Expanded" }, { key: "copied", label: "Copied" }, { key: "no-reactions", label: "No reactions" }],
   }[selectedComponentIndex] ?? []) : phase === 20 ? ({
     1: [{ key: "scheduled", label: "Scheduled" }, { key: "ambiguous", label: "Ambiguous" }, { key: "no-game", label: "No game" }],
     2: [{ key: "available", label: "Available" }, { key: "questionable", label: "Questionable" }, { key: "out", label: "Out" }],
