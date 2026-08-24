@@ -742,18 +742,21 @@ function SharePageMenu({ title, className = "" }: { title: string; className?: s
         />
       </button>
       {open && (
-        <div className="sharePagePopover" role="menu" aria-label="Share page">
-          <button type="button" role="menuitem" onClick={copyLink}>
-            <img src="/assets/icons/Link.svg" alt="" />
-            <span>{copied ? "Copied" : "Copy link"}</span>
-          </button>
-          <span className="sharePageDivider" aria-hidden="true" />
-          <button type="button" role="menuitem" onClick={shareOnX}>
-            <img src="/assets/icons/XLogo.svg" alt="" />
-            <span>Share on X</span>
-          </button>
-          <span className="srOnly" aria-live="polite">{copied ? "Link copied" : ""}</span>
-        </div>
+        <>
+          <button className="sharePageBackdrop" type="button" aria-label="Close share menu" onClick={() => setOpen(false)} />
+          <div className="sharePagePopover" role="menu" aria-label="Share page">
+            <button type="button" role="menuitem" onClick={copyLink}>
+              <img src="/assets/icons/Link.svg" alt="" />
+              <span>{copied ? "Copied" : "Copy link"}</span>
+            </button>
+            <span className="sharePageDivider" aria-hidden="true" />
+            <button type="button" role="menuitem" onClick={shareOnX}>
+              <img src="/assets/icons/XLogo.svg" alt="" />
+              <span>Share on X</span>
+            </button>
+            <span className="srOnly" aria-live="polite">{copied ? "Link copied" : ""}</span>
+          </div>
+        </>
       )}
     </div>
   );

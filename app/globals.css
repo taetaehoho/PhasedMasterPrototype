@@ -4123,6 +4123,7 @@ h1, h2, h3, p { margin: 0; }
 .sharePageTrigger:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .sharePageTrigger > img,
 .sharePageTrigger > .libraryIcon { width: 20px; height: 20px; }
+.sharePageBackdrop { display: none; }
 .sharePagePopover {
   position: absolute;
   z-index: 80;
@@ -9376,8 +9377,36 @@ h1, h2, h3, p { margin: 0; }
   .cryptoHistory__dates span:nth-child(even) { display: none; }
   .detailHeader { flex-direction: column; }
   .detailHeader > .sharePageMenu { position: absolute; top: 0; right: 0; }
-  .sharePagePopover { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; padding: 6px; border-radius: var(--radius-16); }
-  .sharePagePopover button { min-height: 52px; font-size: var(--type-desktop-default-md-font-size); }
+  .sharePageMenu:has(.sharePagePopover) { z-index: 100; }
+  .sharePageTrigger { width: 44px; height: 44px; padding: 12px; }
+  .sharePageTrigger:hover,
+  .sharePageTrigger:active,
+  .sharePageTrigger[aria-expanded="true"] { background: transparent; color: var(--color-text-primary); }
+  .sharePageBackdrop {
+    position: fixed;
+    z-index: 79;
+    inset: 0;
+    display: block;
+    border: 0;
+    border-radius: 0;
+    background: rgb(0 0 0 / .48);
+    animation: sharePageBackdropIn 150ms ease-out both;
+  }
+  .sharePagePopover {
+    position: fixed;
+    z-index: 80;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+    border-radius: var(--radius-24) var(--radius-24) 0 0;
+    animation: sharePageSheetIn var(--motion-panel) var(--ease-sheet) both;
+  }
+  .sharePagePopover button { min-height: 56px; padding-inline: 12px; font-size: var(--type-desktop-default-md-font-size); }
+  @keyframes sharePageBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sharePageSheetIn { from { opacity: .7; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
 
   .contractRow { padding: 12px; }
   /* The centre column cannot hold a date, broadcast, weather and the stats
@@ -9595,6 +9624,7 @@ h1, h2, h3, p { margin: 0; }
   .lobbyFooter__social,
   .lobbyFooter__social img,
   .sharePageTrigger,
+  .sharePageBackdrop,
   .sharePagePopover,
   .sharePagePopover button { animation: none; transition: none; }
 }

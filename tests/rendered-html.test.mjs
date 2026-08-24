@@ -3077,6 +3077,21 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.doesNotMatch(phaseTwelve, /<PhaseCommunityPicksSpecimen\b|<TailFadeFeed\b/, "The component page must not recreate the full feed");
 });
 
+test("mobile share uses an edge-anchored sheet without a filled icon state", async () => {
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  const shareMenu = sliceTopLevelFunction(page, "SharePageMenu");
+
+  assert.match(shareMenu, /className="sharePageBackdrop"[\s\S]*?aria-label="Close share menu"[\s\S]*?setOpen\(false\)/);
+  assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.sharePageTrigger \{ width: 44px; height: 44px; padding: 12px; \}/);
+  assert.match(css, /\.sharePageTrigger:hover,[\s\S]*?\.sharePageTrigger\[aria-expanded="true"\] \{ background: transparent; color: var\(--color-text-primary\); \}/);
+  assert.match(css, /\.sharePageBackdrop \{[^}]*position: fixed;[^}]*inset: 0;[^}]*background: rgb\(0 0 0 \/ \.48\);/);
+  assert.match(css, /\.sharePagePopover \{[^}]*position: fixed;[^}]*right: 0;[^}]*bottom: 0;[^}]*left: 0;[^}]*width: 100%;[^}]*border-radius: var\(--radius-24\) var\(--radius-24\) 0 0;/);
+  assert.match(css, /@keyframes sharePageSheetIn[\s\S]*?translateY\(100%\)[\s\S]*?translateY\(0\)/);
+});
+
 test("phase 1 exposes Featured contest card variants through one shared specimen", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
