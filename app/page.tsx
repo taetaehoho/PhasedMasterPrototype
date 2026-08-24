@@ -10955,7 +10955,7 @@ function MarketContextTakes({ market, takes, fixture = false }: { market: Detail
   if (visibleTakes.length === 0) return null;
   return (
     <section className={`marketContextSection${visibleTakes.length === 1 ? " marketContextSection--single" : ""}`} aria-labelledby={`market-context-${market.id}`}>
-      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p>{visibleTakes.length === 1 ? "One perspective on this market." : "Perspectives from both sides of this market."}</p><p className="marketContextSection__disclosure">These posts are for context only and don’t affect how the market resolves.</p></div></div>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p className="marketContextSection__disclosure">These posts are for context only and don’t affect how the market resolves.</p></div></div>
       <div className="marketContextGrid">{visibleTakes.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div>
     </section>
   );
