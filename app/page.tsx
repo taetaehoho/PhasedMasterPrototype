@@ -4669,6 +4669,14 @@ export default function Home() {
     navigatePrimary(item);
   };
 
+  const openAccountPanel = (tab: "notifications" | "account" = "account") => {
+    setDrawerOpen(false);
+    setMarketsDrawerExpanded(false);
+    setAccountTab(tab);
+    setAccountClosing(false);
+    setAccountOpen(true);
+  };
+
   const openSettings = () => {
     if (isLoggedOut) return;
     clearEntry();
@@ -4840,7 +4848,7 @@ export default function Home() {
       {!isComponentReviewEmbed && !isComponentCatalogView && <header className={searchOpen ? "topNav topNav--searchOpen" : activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch ? "topNav topNav--markets" : "topNav"}>
         <div className="topNav__inner">
           <div className="mobileNavLeft" data-ds-node="3455:1832">
-            <button className="menuButton" aria-label={drawerOpen ? "Close menu" : "Open menu"} aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => !open)}>
+            <button className="menuButton" aria-label={drawerOpen ? "Close menu" : "Open menu"} aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => { const nextOpen = !open; if (nextOpen) { setAccountOpen(false); setAccountClosing(false); } return nextOpen; })}>
               <LibraryIcon name={drawerOpen ? "X" : "List"} />
             </button>
             {/* The wordmark remains a direct Home shortcut once Home launches;
@@ -4971,7 +4979,7 @@ export default function Home() {
                 <div className="mobileWalletAccount">
                   {hasWalletFunds && <span className="mobileWalletAccount__balance" aria-label="Wallet balance">${walletBalance.toFixed(2)}</span>}
                   <button type="button" className={hasWalletFunds ? "mobileAddFunds mobileAddFunds--funded" : "mobileAddFunds"} aria-label="Claim deposit match"><GiftIcon /><span>Claim deposit match</span></button>
-                  <button className="avatar" aria-label="Account" aria-expanded={accountOpen && !accountClosing} onClick={() => { setAccountTab("account"); setAccountClosing(false); setAccountOpen(true); }}>{linkedXAccount ? <img src={linkedXAccount.avatar} alt="" /> : <span className="avatar__initial">G</span>}<span className="avatar__status" /></button>
+                  <button className="avatar" aria-label="Account" aria-expanded={accountOpen && !accountClosing} onClick={() => openAccountPanel("account")}>{linkedXAccount ? <img src={linkedXAccount.avatar} alt="" /> : <span className="avatar__initial">G</span>}<span className="avatar__status" /></button>
                 </div>
               </>
             )}
@@ -5343,7 +5351,7 @@ export default function Home() {
         </div>
       )}
 
-      {catchUpSummaryVisible && !isLoggedOut && demoPhase >= 12 && <NotificationCatchUpSummary count={3} onOpen={() => { setCatchUpSummaryVisible(false); setAccountTab("notifications"); setAccountClosing(false); setAccountOpen(true); }} onClose={() => setCatchUpSummaryVisible(false)} />}
+      {catchUpSummaryVisible && !isLoggedOut && demoPhase >= 12 && <NotificationCatchUpSummary count={3} onOpen={() => { setCatchUpSummaryVisible(false); openAccountPanel("notifications"); }} onClose={() => setCatchUpSummaryVisible(false)} />}
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} showNotifications={demoPhase >= 12} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} onLogout={() => selectSportsDemoAuthState("logged-out")} onOpenFollower={(profile) => { setAccountOpen(false); setAccountClosing(false); openProfile(profile); }} />}
 

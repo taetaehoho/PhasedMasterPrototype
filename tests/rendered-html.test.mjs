@@ -4333,6 +4333,14 @@ test("account panel waits for its dismissal animation before unmounting", async 
   assert.match(styles, /@media \(max-width: 720px\) \{[\s\S]*?\.accountPanel \{[^}]*height: min\(92dvh, 760px\);[^}]*overflow: hidden;[\s\S]*?\.accountPanel > \.accountBody \{[^}]*flex: 1 1 auto;[^}]*overflow-y: auto;/, "The mobile Notifications and Account tabs should share one stable sheet height and scroll internally");
 });
 
+test("mobile navigation and Account are mutually exclusive overlays", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /const openAccountPanel = \(tab:[\s\S]{0,260}setDrawerOpen\(false\);[\s\S]{0,120}setMarketsDrawerExpanded\(false\);[\s\S]{0,180}setAccountOpen\(true\);/, "opening Account should dismiss navigation first");
+  assert.match(page, /className="avatar"[\s\S]{0,180}onClick=\{\(\) => openAccountPanel\("account"\)\}/, "the avatar should use the exclusive Account opener");
+  assert.match(page, /className="menuButton"[\s\S]{0,420}if \(nextOpen\) \{ setAccountOpen\(false\); setAccountClosing\(false\); \}/, "opening navigation should dismiss Account first");
+  assert.match(page, /openAccountPanel\("notifications"\)/, "notification entry should share the same overlay ownership rule");
+});
+
 test("Transaction history is a Phase 9 account destination with transfer and Credits detail states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
