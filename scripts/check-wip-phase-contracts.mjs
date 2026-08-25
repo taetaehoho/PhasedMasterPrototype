@@ -57,6 +57,9 @@ const activitySpecimen = /function PhaseMarketPredictionActivitySpecimen[\s\S]*?
 if (!activitySpecimen.includes("<MarketSocialPanel") || activitySpecimen.includes("<MarketPredictionActivity")) {
   errors.push("Phase 13 component specimens must reuse the canonical in-context MarketSocialPanel renderer.");
 }
+if (!page.includes("<span>{contract.label}</span>\n                  <span className={`marketPredictionActivityRow__side")) {
+  errors.push("Phase 13 activity rows must place the question before the right-aligned selection chip.");
+}
 
 if (errors.length) {
   console.error(errors.join("\n"));
