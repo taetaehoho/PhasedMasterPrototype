@@ -105,6 +105,11 @@ if (!sameSet(requiredPhase13Destinations, phase13?.destinations?.map((item) => i
 if (!phase13?.changeMap?.new?.length || !phase13?.changeMap?.existing?.length || !phase13?.changeMap?.unchanged?.length || !phase13?.outOfScope?.length) {
   errors.push("Phase 13 must distinguish new, reused, unchanged, and out-of-scope work.");
 }
+const phase13ChangeItems = phase13?.changeMap ? [...phase13.changeMap.new, ...phase13.changeMap.existing, ...phase13.changeMap.unchanged] : [];
+const phase13ChangeExamples = phase13?.changeVisualExamples ?? [];
+if (!sameSet(phase13ChangeItems, phase13ChangeExamples.map((item) => item.item)) || phase13ChangeExamples.some((item) => !/^\/\?phase=(12|13)(?:&section=components&component=\d+&viewport=(desktop|responsive|mobile))?$/.test(item.destination))) {
+  errors.push("Every Phase 13 change-boundary item must link to one valid visual example.");
+}
 if (!phase13?.sourceOfTruth?.includes("In context") || !phase13?.sourceOfTruth?.includes("canonical") || (phase13?.acceptanceCriteria?.length ?? 0) < 7) {
   errors.push("Phase 13 must name In context as canonical and provide a complete acceptance smoke test.");
 }

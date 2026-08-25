@@ -25,6 +25,8 @@ Public Culture and Mention market pages help people understand what others picke
 
 Do not copy these components into a Phase 13 variant. Fix a shared defect in the owning shared component so Components and In context change together.
 
+Every item in the on-page **New**, **Reuse existing**, and **Unchanged** lists has a **View example** link. New Activity and reused support-panel behavior point to the Culture or Mention component specimen; ticker behavior points to the Comment pick chip specimen; unchanged market-detail behavior points to the Phase 13 In context page; pre-Phase-13 absence points to Phase 12. A change-boundary item is incomplete if it cannot be demonstrated by its linked surface.
+
 ### Unchanged
 
 - Market outcomes, chart, Info content, slip, and entry submission.

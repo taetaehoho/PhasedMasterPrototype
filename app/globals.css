@@ -7488,6 +7488,7 @@ h1, h2, h3, p { margin: 0; }
 .wipHandoffDetails ul,
 .wipHandoffDetails ol { margin: 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .wipHandoffDetails li + li { margin-top: 6px; }
+.wipHandoffDetails__changeMap li > span { display: block; }
 .wipHandoffDetails__tableWrap { min-width: 0; overflow-x: auto; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); }
 .wipHandoffDetails table { width: 100%; min-width: 920px; border-collapse: collapse; font-size: 12px; line-height: 18px; }
 .wipHandoffDetails caption { padding: 12px; border-bottom: 1px solid var(--color-border-subtle); color: var(--color-text-primary); font-size: 14px; font-weight: 600; text-align: left; }

@@ -18967,6 +18967,7 @@ type WipPhaseContract = {
   visualExamples?: Array<{ requirement: string; destination: string }>;
   sourceOfTruth?: string;
   changeMap?: { new: string[]; existing: string[]; unchanged: string[] };
+  changeVisualExamples?: Array<{ item: string; destination: string }>;
   stateDetails?: Array<{ state: string; trigger: string; behavior: string; acceptance: string }>;
   destinations?: Array<{ control: string; destination: string; availability: string; acceptance: string }>;
   acceptanceCriteria?: string[];
@@ -18996,6 +18997,8 @@ const WIP_HANDOFF_GATES = [
 
 function WipHandoffDetails({ source }: { source: WipPhaseContract }) {
   if (!source.changeMap && !source.stateDetails && !source.destinations && !source.acceptanceCriteria) return null;
+  const changeExampleLinks = Object.fromEntries((source.changeVisualExamples ?? []).map((item) => [item.item, item.destination]));
+  const changeItem = (item: string) => <li key={item}><span>{item}</span>{changeExampleLinks[item] ? <a className="componentContractPilot__exampleLink" href={changeExampleLinks[item]}>View example <LibraryIcon name="ArrowRight" /></a> : null}</li>;
   return <section className="wipHandoffDetails" aria-labelledby={`phase-${source.phase}-handoff-details-title`}>
     <header className="wipHandoffDetails__head">
       <span>Implementation contract</span>
@@ -19003,9 +19006,9 @@ function WipHandoffDetails({ source }: { source: WipPhaseContract }) {
       {source.sourceOfTruth ? <p><strong>Source of truth:</strong> {source.sourceOfTruth}</p> : null}
     </header>
     {source.changeMap ? <div className="wipHandoffDetails__changeMap">
-      <section><h4>New</h4><ul>{source.changeMap.new.map((item) => <li key={item}>{item}</li>)}</ul></section>
-      <section><h4>Reuse existing</h4><ul>{source.changeMap.existing.map((item) => <li key={item}>{item}</li>)}</ul></section>
-      <section><h4>Unchanged</h4><ul>{source.changeMap.unchanged.map((item) => <li key={item}>{item}</li>)}</ul></section>
+      <section><h4>New</h4><ul>{source.changeMap.new.map(changeItem)}</ul></section>
+      <section><h4>Reuse existing</h4><ul>{source.changeMap.existing.map(changeItem)}</ul></section>
+      <section><h4>Unchanged</h4><ul>{source.changeMap.unchanged.map(changeItem)}</ul></section>
     </div> : null}
     {source.stateDetails ? <div className="wipHandoffDetails__tableWrap">
       <table><caption>State contract</caption><thead><tr><th>State</th><th>Trigger</th><th>Required behavior</th><th>Done means</th></tr></thead><tbody>{source.stateDetails.map((item) => <tr key={item.state}><th>{item.state}</th><td>{item.trigger}</td><td>{item.behavior}</td><td>{item.acceptance}</td></tr>)}</tbody></table>

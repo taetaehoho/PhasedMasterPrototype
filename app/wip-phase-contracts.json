@@ -33,6 +33,21 @@
       "existing": ["MarketSocialPanel shell and support-rail placement", "UnifiedTabs keyboard and visual behavior", "MarketPredictionActivity row renderer", "EventChat messages, composer, authentication gate, and send flow", "Public profile identity and navigation", "Shared tokens, avatars, and focus treatment"],
       "unchanged": ["Market outcomes, chart, Info content, slip, and entry submission", "Chat message data and composer behavior", "Private stake, payout, and entry data remain private", "Phases before 13 do not render Activity"]
     },
+    "changeVisualExamples": [
+      { "item": "Public market-specific Activity history inside the existing support panel", "destination": "/?phase=13&section=components&component=2&viewport=desktop" },
+      { "item": "Public-activity data adapter for Culture and Mention markets", "destination": "/?phase=13&section=components&component=3&viewport=desktop" },
+      { "item": "Measured overflow behavior for comment position chips", "destination": "/?phase=13&section=components&component=1&viewport=desktop" },
+      { "item": "MarketSocialPanel shell and support-rail placement", "destination": "/?phase=13&section=components&component=2&viewport=desktop" },
+      { "item": "UnifiedTabs keyboard and visual behavior", "destination": "/?phase=13&section=components&component=2&viewport=mobile" },
+      { "item": "MarketPredictionActivity row renderer", "destination": "/?phase=13&section=components&component=2&viewport=desktop" },
+      { "item": "EventChat messages, composer, authentication gate, and send flow", "destination": "/?phase=13&section=components&component=2&viewport=mobile" },
+      { "item": "Public profile identity and navigation", "destination": "/?phase=13&section=components&component=2&viewport=desktop" },
+      { "item": "Shared tokens, avatars, and focus treatment", "destination": "/?phase=13&section=components&component=3&viewport=desktop" },
+      { "item": "Market outcomes, chart, Info content, slip, and entry submission", "destination": "/?phase=13" },
+      { "item": "Chat message data and composer behavior", "destination": "/?phase=13&section=components&component=2&viewport=mobile" },
+      { "item": "Private stake, payout, and entry data remain private", "destination": "/?phase=13&section=components&component=2&viewport=desktop" },
+      { "item": "Phases before 13 do not render Activity", "destination": "/?phase=12" }
+    ],
     "stateDetails": [
       { "state": "Loaded · single", "trigger": "At least one public single-pick entry exists", "behavior": "Show Activity first and Chat second; omit the redundant predicted subheader; place the exact question before a content-hugging Yes or No chip. Short questions keep the chip immediately adjacent; long questions wrap while the chip stays fixed.", "acceptance": "Done means the newest public single appears first with identity, relative time, exact question, and an adjacent side chip at 1512px, 768px, and 390px, with no stake or payout." },
       { "state": "Loaded · combo", "trigger": "A public multi-pick entry exists", "behavior": "Show the pick count and multiplier, then every authored question and side inline; each side chip hugs a short question and stays fixed after a wrapping long question; never flatten the combo into separate activity entries.", "acceptance": "Done means every combo leg remains readable, mapped to its authored side, and follows the same content-hugging rule at 1512px, 768px, and 390px." },
