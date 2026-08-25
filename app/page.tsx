@@ -11090,8 +11090,8 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
     { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : isMentionMarket ? "Mentions" : isCultureMarket ? "Picks" : "Markets" },
     ...(showEntriesTab ? [{ key: "entries" as const, label: "My entries", count: visibleEntries.length }] : []),
     { key: "info", label: "Info" },
-    ...(hasPredictionActivity ? [{ key: "activity" as const, label: "Activity" }] : []),
     { key: "chat", label: "Chat" },
+    ...(hasPredictionActivity ? [{ key: "activity" as const, label: "Activity" }] : []),
   ];
   const activeMobileSection = marketEventSections.some((item) => item.key === mobileSection) ? mobileSection : marketEventSections[0].key;
   const visibleEntryCountRef = useRef(visibleEntries.length);
@@ -19603,7 +19603,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
     { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
     { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself. An Activity error keeps Activity visible with Retry."] },
     { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. On mobile, Activity and Chat are peer market-level tabs and render directly without a nested tablist.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
-    { heading: "Layout and interaction", items: ["Activity appears before Chat when entries exist. On mobile it sits in the same section row as Picks, optional My entries, Info, and Chat; with no public entries, omit Activity but keep Chat. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
+    { heading: "Layout and interaction", items: ["Desktop Activity appears before Chat inside the support panel. Mobile reuses the established Crypto section pattern: Picks, optional My entries, Info, Chat, then Activity; with no public entries, omit Activity but keep Chat. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
     { heading: "Destinations and privacy", items: ["Desktop Activity and Chat switch views in place; mobile selects them from the market-level section row. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
     { heading: "Done means", items: ["Tab order, equal-height Activity and Chat panels, empty behavior, type breakpoint, destinations, privacy, and every required state match the In context Culture fixture."] },
   ] },

@@ -6674,7 +6674,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(detail, /const \[marketEventTabsStuck, setMarketEventTabsStuck\] = useState\(false\)/);
   assert.match(detail, /marketEventTabsProbeRef[\s\S]{0,900}new IntersectionObserver[\s\S]{0,360}setMarketEventTabsStuck\(!entry\.isIntersecting\)/, "the generic market rail should expose its pinned state using the Sports sentinel pattern");
   assert.match(detail, /section !== "chat"[\s\S]{0,220}marketEventTabsRef\.current\?\.scrollIntoView\(\{ block: "start" \}\)/, "opening Chat should pin its section rail before the feed is measured");
-  assert.match(detail, /key: "markets"[\s\S]{0,260}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,220}key: "activity"[\s\S]{0,180}key: "chat"/);
+  assert.match(detail, /key: "markets"[\s\S]{0,260}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"[\s\S]{0,220}key: "activity"/, "Culture and Mention mobile sections should reuse the Crypto order with Activity after Chat");
   assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Picks" : "Markets"/, "open Culture event tabs should describe the selectable content as Picks");
   assert.match(detail, /data-tabs-stuck=\{marketEventTabsStuck \? "true" : undefined\}/);
   assert.match(detail, /ref=\{marketEventTabsRef\} className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"[\s\S]{0,180}ref=\{marketEventTabsProbeRef\} className="eventTabsProbe"/);
