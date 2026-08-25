@@ -1,6 +1,6 @@
 # Phase 0 universal components
 
-Phase 0 owns the shared contract for Tabs, Chips, Avatars, Icon variants, Links, and Footer. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally.
+Phase 0 owns the shared contract for Tabs, Chips, Avatars, Links, and Footer. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally.
 
 The live Phase 0 System foundations page is the visual and behavioral source of truth. This document is the searchable handoff index. If the two disagree, reconcile them before handoff; do not ask engineering to choose.
 
@@ -43,14 +43,6 @@ Components consume semantic token names rather than copying hex values. Interact
 - **Public profile avatar:** person identity linking to the same public Portfolio destination as the adjacent name.
 - Avatars represent people only. Team, league, market, contest, and organization artwork belongs to its corresponding entity component, not this family.
 - Notification presence never changes the avatar's size, target, alignment, or destination.
-
-## Icon variants
-
-- **Standalone action:** close, share, search, add, or composer tools. The button supplies the accessible name.
-- **Leading:** reinforces a visible text label without repeating it to assistive technology.
-- **Trailing directional:** ArrowRight for navigation; CaretDown for disclosure.
-- **Status:** reinforces success, warning, locked, pending, or timing state and is always paired with text.
-- **Brand / service mark:** approved external-service artwork inside a destination-named link.
 
 ## Links
 

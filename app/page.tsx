@@ -14149,7 +14149,6 @@ function DemoPhaseSpecimen() {
       <PhaseTabFoundation />
       <PhaseChipFoundation />
       <PhaseAvatarFoundation />
-      <PhaseIconFoundation />
       <PhaseLinkFoundation />
       <PhaseFooterFoundation />
       <PhaseOverlayFoundation />
@@ -14216,17 +14215,6 @@ function PhaseAvatarFoundation() {
     { variant: "Public profile avatar", use: "Identify another person and link to their public Portfolio", surfaces: "Activity, Chat, Following, Recent winners, community picks", rule: "Image is decorative when the adjacent name supplies identity; avatar and name share the same profile destination." },
   ];
   return <section className="phaseUniversalFoundation" aria-labelledby="foundation-avatars-title"><header><div><strong id="foundation-avatars-title">Avatars</strong><p>Person-identity controls for the current account and navigable public profiles, including the account notification state.</p></div><span>Universal component</span></header><div className="phaseUniversalExamples phaseUniversalExamples--avatars"><div className="phaseUniversalAvatarExample"><button type="button" className="avatar" aria-label="Open Account"><img src="/assets/avatars/portrait-stylized.png" alt="" /></button><span>No notification</span></div><div className="phaseUniversalAvatarExample"><button type="button" className="avatar" aria-label="Open Account, unread notification"><img src="/assets/avatars/portrait-stylized.png" alt="" /><span className="avatar__status" /></button><span>Notification</span></div><div className="phaseUniversalAvatarExample"><a href="#foundation-avatars-title" className="phaseUniversalAvatarLink" aria-label="Open Combo Papi public Portfolio"><img src="/assets/avatars/crypto-astronaut.png" alt="" /></a><span>Public profile</span></div></div><UniversalVariantTable label="Universal avatar variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> the control maps to account or public-profile identity, notification presence matches unread state without changing avatar geometry, and every interactive avatar has an explicit destination and accessible name.</p></section>;
-}
-
-function PhaseIconFoundation() {
-  const rows: UniversalVariantRow[] = [
-    { variant: "Standalone action", use: "A familiar action without adjacent visible text", surfaces: "Close, share, search, add, composer tools", rule: "Button owns the accessible name; icon stays aria-hidden and uses at least a 44px touch target." },
-    { variant: "Leading", use: "Clarify the meaning of a text label", surfaces: "Add funds, deposit offer, filters, statuses", rule: "Text remains the accessible name; use the standard icon-to-label gap and never repeat the label for assistive technology." },
-    { variant: "Trailing directional", use: "Signal navigation or disclosure after a label", surfaces: "View all, Details, rows, accordions", rule: "ArrowRight means navigation; CaretDown means disclosure. Do not interchange them for decoration." },
-    { variant: "Status", use: "Reinforce success, warning, locked, pending, or time-sensitive state", surfaces: "Slip notices, QA contracts, transactions, contest states", rule: "Never communicate status by icon or color alone; pair it with explicit text." },
-    { variant: "Brand / service mark", use: "Identify an external service or branded destination", surfaces: "Footer social links, X sources, connected accounts", rule: "Use the approved asset, preserve its aspect ratio, and name the destination on the enclosing link." },
-  ];
-  return <section className="phaseUniversalFoundation" aria-labelledby="foundation-icons-title"><header><div><strong id="foundation-icons-title">Icon variants</strong><p>Icons inherit a semantic role from their container; size and placement vary by role, not by feature.</p></div><span>Universal component</span></header><div className="phaseUniversalExamples phaseUniversalExamples--icons"><button type="button" aria-label="Close"><LibraryIcon name="X" /></button><span><LibraryIcon name="Plus" />Add funds</span><span>View all <LibraryIcon name="ArrowRight" /></span><span><LibraryIcon name="WarningFill" />Action required</span><span><LibraryIcon name="CheckCircle" />Complete</span></div><UniversalVariantTable label="Universal icon variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> each icon has one documented semantic role, the enclosing control supplies its accessible name, and status remains understandable without the icon.</p></section>;
 }
 
 function PhaseLinkFoundation() {

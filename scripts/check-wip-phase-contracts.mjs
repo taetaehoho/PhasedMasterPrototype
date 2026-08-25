@@ -37,7 +37,7 @@ const phase14References = [
   "route-state-matrix.md",
 ].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
 const errors = [];
-for (const component of ["Tabs", "Chips", "Avatars", "Icon variants", "Links", "Footer"]) {
+for (const component of ["Tabs", "Chips", "Avatars", "Links", "Footer"]) {
   if (!page.includes(`>${component}<`) || !universalComponentsDoc.includes(`## ${component}`)) errors.push(`Phase 0 must visibly document the universal ${component} component and its handoff contract.`);
 }
 for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Contract rule", "Done means", "Changing selection must not resize the tab row or its owning panel", "Neutral metadata · text only", "Neutral metadata · leading icon", "No link variant gains an underline on hover", "Mobile · 390px", "Vault is not a footer destination at any viewport", "Markets precedes Contests", "copyright is always last"]) {
