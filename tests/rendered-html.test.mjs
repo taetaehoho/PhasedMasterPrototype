@@ -719,6 +719,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__identity:hover p strong \{[^}]*color: var\(--color-text-accent\)/, "Activity profile hover must not use the positive accent color");
   assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*display: flex;/);
   assert.match(css, /\.marketPredictionActivityRow__question \{[^}]*overflow: hidden;[^}]*white-space: nowrap;/, "activity questions must remain on one line");
+  assert.match(css, /\.marketPredictionActivityRow__question \{[^}]*mask-image: linear-gradient\(90deg, #000 0, #000 calc\(100% - 28px\), transparent 100%\)/, "activity questions must show a persistent trailing overflow feather");
+  assert.match(css, /\.marketPredictionActivityRow__selection:hover \.marketPredictionActivityRow__question--overflowing \.marketPredictionActivityRow__questionTicker/, "hovering the complete selection row must start an overflowing question ticker");
   assert.match(css, /@keyframes marketPredictionQuestionTicker[\s\S]*?var\(--activity-question-ticker-distance\)/, "overflowing activity questions must travel their measured distance");
   assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: grid;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");

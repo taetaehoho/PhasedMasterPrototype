@@ -119,8 +119,9 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 - Above 900px, Activity question copy uses 14px type with a 20px line height.
 - At exactly 900px and every narrower viewport, it changes to 12px type with a 16px line height. This includes the 768px responsive and 390px mobile review widths. The rule does not interpolate between sizes.
 - The row is content-hugging at every viewport. If the question and 12px gap plus the Yes or No chip fit, the chip sits immediately after the final glyph rather than at the far edge of the card.
-- The question uses one line and the Yes or No chip never shrinks. Long questions use the remaining width and become a measured-overflow ticker; the side chip stays anchored.
+- The question uses one line and the Yes or No chip never shrinks. Long questions use the remaining width and become a measured-overflow ticker; the side chip stays anchored. A persistent 28px trailing feather at rest signals that more text is available.
 - Measure after layout and resize. Overflow greater than 1px adds keyboard focus and hover behavior; fitting copy stays static and outside the tab order.
+- Hovering anywhere on the selection row or keyboard-focusing its overflowing question starts the ticker. During travel, 18px feathers at both edges show text entering and leaving the viewport.
 - Ticker speed is 24px per second with a four-second minimum leg and a 12% pause at each end. Travel the full measured overflow plus 2px so the final glyph is visible, then reset when interaction ends.
 - The question wrapper exposes the complete label as its accessible name. Do not add a browser `title` tooltip. Reduced motion disables the animation.
 - The same rule applies to single-pick rows and every combo leg in Components and In context.
