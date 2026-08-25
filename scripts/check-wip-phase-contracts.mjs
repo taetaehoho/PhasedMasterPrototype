@@ -77,6 +77,9 @@ if (!phase13?.specificChecks.includes("Single-pick entries omit the redundant pr
 if (!phase13?.specificChecks.includes("Activity question copy is 14px on desktop") || !styles.includes(".marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px;")) {
   errors.push("Phase 13 activity question copy must remain 14px on desktop.");
 }
+if (!phase13?.specificChecks.includes("Ticker content stays clipped within its chip without shifting the chat row") || !styles.includes("overflow: hidden; contain: paint; border-radius: var(--radius-pill)")) {
+  errors.push("Phase 13 ticker content must remain contained inside its position chip.");
+}
 
 if (errors.length) {
   console.error(errors.join("\n"));
