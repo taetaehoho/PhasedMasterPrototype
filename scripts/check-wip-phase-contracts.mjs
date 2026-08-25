@@ -4,6 +4,7 @@ const phases = JSON.parse(fs.readFileSync(new URL("../app/wip-phase-contracts.js
 const evidence = JSON.parse(fs.readFileSync(new URL("../app/wip-phase-evidence.json", import.meta.url), "utf8"));
 const exceptions = JSON.parse(fs.readFileSync(new URL("../app/design-contract-exceptions.json", import.meta.url), "utf8"));
 const page = fs.readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+const styles = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const errors = [];
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
@@ -72,6 +73,9 @@ if (!phase13?.specificChecks.includes("Overflowing chat position chips reveal th
 }
 if (!phase13?.specificChecks.includes("Single-pick entries omit the redundant predicted subheader") || page.includes(': "predicted"}</p>')) {
   errors.push("Phase 13 single-pick activity entries must not render the redundant predicted subheader.");
+}
+if (!phase13?.specificChecks.includes("Activity question copy is 14px on desktop") || !styles.includes(".marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px;")) {
+  errors.push("Phase 13 activity question copy must remain 14px on desktop.");
 }
 
 if (errors.length) {

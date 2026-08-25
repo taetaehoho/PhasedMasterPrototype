@@ -4418,10 +4418,13 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow__identity:hover p strong { text-decoration: underline; text-underline-offset: 2px; }
 .marketPredictionActivityRow__header time { padding-top: 1px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .marketPredictionActivityRow__selections { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+.marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .marketPredictionActivityRow__side { min-width: 36px; min-height: 22px; padding: 3px 7px; display: inline-flex; align-items: center; justify-content: center; justify-self: end; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .marketPredictionActivityRow--entering { animation: none; }
+}
+@media (max-width: 900px) {
+  .marketPredictionActivityRow__selection { font-size: 12px; line-height: 16px; }
 }
 .marketSocialPanel { min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .marketSocialPanel__body { min-height: 0; overflow: hidden; }
