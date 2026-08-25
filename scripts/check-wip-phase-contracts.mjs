@@ -70,6 +70,9 @@ if (!page.includes("const hasActivity = visibleMarketPredictionActivityFor(marke
 if (!phase13?.specificChecks.includes("Overflowing chat position chips reveal the full statement on hover or focus") || !page.includes("function EventChatPositionChip")) {
   errors.push("Phase 13 must preserve the accessible overflow behavior for chat position chips.");
 }
+if (!phase13?.specificChecks.includes("Single-pick entries omit the redundant predicted subheader") || page.includes(': "predicted"}</p>')) {
+  errors.push("Phase 13 single-pick activity entries must not render the redundant predicted subheader.");
+}
 
 if (errors.length) {
   console.error(errors.join("\n"));

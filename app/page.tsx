@@ -12512,7 +12512,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
               <div className="marketPredictionActivityRow__header">
                 <a className="marketPredictionActivityRow__identity" href={publicPortfolioHref(person.handle)} aria-label={`View ${person.name}'s portfolio`} onClick={(event) => { if (!onOpenProfile) return; event.preventDefault(); onOpenProfile(person); }}>
                   <span className="marketPredictionActivityRow__avatar"><img src={person.avatar} alt="" /></span>
-                  <p><strong>{person.name}</strong> {isResolved ? <>won <span className="marketPredictionActivityRow__won">{formatWinnerCurrency(payout)}</span> on a {isCombo ? <>{item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "prediction"}</> : isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "predicted"}</p>
+                  <p><strong>{person.name}</strong> {isResolved ? <>won <span className="marketPredictionActivityRow__won">{formatWinnerCurrency(payout)}</span> on a {isCombo ? <>{item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : "prediction"}</> : isCombo ? <>made a {item.selections.length}-pick {formatMultiplier(multiplier)} entry</> : null}</p>
                 </a>
                 {!isResolved && <time>{formatActivityAge(item.ageSeconds)}</time>}
               </div>
