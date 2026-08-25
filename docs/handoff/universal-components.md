@@ -4,7 +4,7 @@ Phase 0 owns the shared contract for Tabs, Chips, Avatars, Links, and Footer. Th
 
 The live Phase 0 System foundations page is the rendered source of truth. If it and this contract disagree, reconcile them before handoff; do not ask engineering to choose. Mandatory evidence widths are exactly **1512px desktop**, **768px responsive**, and **390px mobile**. Older 1400px or 1440px captures are historical QA evidence, not current acceptance widths.
 
-The handoff gate is behavioral, not a sentence-presence check. Run `pnpm run check:handoff-readiness` against the candidate URL. It measures the rendered components and fails when the behavior below is not demonstrated.
+The handoff gate is behavioral, not a sentence-presence check. `check:phase-zero-specimens` verifies the foundations page demonstrates this contract; it is not evidence that product routes comply. `check:product-rendered` audits semantic controls on real routes supplied through `PRODUCT_AUDIT_URL` and optional `PRODUCT_AUDIT_ROUTES`. Run `pnpm run check:handoff-readiness` with both the Phase 0 specimen URL and product candidate URL configured. Handoff requires both gates to pass.
 
 ## 390px interactive-target invariant
 
@@ -36,9 +36,8 @@ The color audit allows semantic tokens and documented derived colors such as tok
 - **Neutral metadata, leading icon:** the same chip may add one approved 14px decorative icon before the label, separated by 4px, when it materially improves scanning. It retains the exact text-only height, padding, radius, colors, and semantics; an icon does not create a new status meaning.
 - **Yes / positive:** authored Yes selection using shared positive tokens.
 - **No / negative:** authored No selection using shared negative tokens.
-- **Interactive filter:** button with selected state, visible focus, and 44px touch target.
 - **Overflowing position:** Market Chat only; Yes/No remains fixed while only a measured-overflow statement moves.
-- A chip is display-only unless its documented variant explicitly owns interaction. Page-local lookalikes are not allowed.
+- Chips are display-only. Interactive filters and other controls do not belong to this component family. Page-local lookalikes are not allowed.
 
 ## Avatars
 
@@ -50,9 +49,9 @@ The color audit allows semantic tokens and documented derived colors such as tok
 
 ## Links
 
-- **Identity / profile:** person name or avatar that opens the same public Portfolio destination. It uses `text/primary` at rest and `text/accent` on hover or keyboard focus.
+- **Identity / profile:** person name or avatar that opens the same public Portfolio destination. It uses `text/primary` at rest and neutral `text/secondary` on hover or keyboard focus.
 - **Neutral navigation:** named peer, parent, footer, or account destination. It uses `text/secondary` at rest and `text/primary` on hover or keyboard focus.
-- **Directional:** a related collection or detail destination paired with ArrowRight. The label and icon change from `text/secondary` to `text/primary` together.
+- **Directional:** a related collection or detail destination paired with ArrowRight. The label and icon change from `text/secondary` to `text/primary` together, and the arrow moves 3px right on hover or keyboard focus. Reduced-motion mode suppresses the transition.
 - **External:** explicitly names the outside service and includes its approved brand or external cue. It uses the neutral color behavior and does not recolor after it has been visited.
 - No link variant gains an underline on hover, active, or keyboard focus. Keyboard focus uses the shared 2px focus ring; it is never represented by hover color alone.
 - Product copy must not contain an ambiguous prose link distinguished only by a hover color. Use an explicit destination label or a persistent directional/external cue.
@@ -64,7 +63,7 @@ Done means every link maps to a named variant, names or clearly cues its destina
 
 - **Full navigation:** shared customer footer with all eligible launched destinations.
 - **Gated navigation:** unavailable destinations are removed without reserving space; header and footer read one availability registry.
-- **Mobile stacked:** the Phase 0 page includes a dedicated 390px visual specimen. At 390px, navigation is one column, every link target is at least 44px, and legal content remains last.
+- **Mobile stacked:** the Phase 0 page includes a dedicated 390px visual specimen. At 390px, navigation is one column, every link target is at least 44px, the navigation and legal sections are separated by 48px, and legal content remains last.
 - **Legal row:** Terms and Privacy precede copyright; copyright is always last.
 - Markets precedes Contests. The footer is a shared component, not page-specific markup.
 - Vault is not a footer destination at any viewport. Do not render it or reserve space for it on desktop, responsive, or mobile footers.

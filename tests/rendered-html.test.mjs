@@ -722,9 +722,11 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.unifiedTabs \{[^}]*width: 100%;[^}]*display: flex;/);
   assert.match(css, /\.unifiedTab \{[^}]*min-width: 0;[^}]*flex: 1 1 0;/);
   assert.match(css, /--tab-label-font-size: 14px;[\s\S]*?--tab-label-line-height: 20px;[\s\S]*?--tab-section-mobile-height: 44px;/, "shared underline tabs must keep compact labels inside a touch-safe target");
-  assert.match(page, /type EventChatPosition = \{ side: TradeSide; label: string \}/);
-  assert.match(cultureMessages, /position: marketChatPosition\(market, 0, "yes"\)/, "Culture chat should demonstrate authored market positions");
-  assert.match(cultureMessages, /position: marketChatPosition\(market, 1, "no"\)/, "Culture chat should support both Yes and No positions");
+  assert.match(page, /type EventChatPosition = \{ side: TradeSide; label: string; additionalPicks\?: number \}/);
+  assert.match(cultureMessages, /position: marketChatPositionForHandle\(market, "fourthandlong", 0, "yes"\)/, "Culture chat should demonstrate authored market positions");
+  assert.match(cultureMessages, /position: marketChatPositionForHandle\(market, "bobcombos", 1, "no"\)/, "Culture chat should support both Yes and No positions");
+  assert.match(page, /placedEntry\?\.selections\.length/, "chat combo counts must come from the user's placed entry");
+  assert.match(eventChat, /eventChatPosition__additional[\s\S]*?\+\{position\.additionalPicks\}/, "combo position chips must show the additional-pick count");
   assert.match(eventChat, /message\.position && <span className=\{`eventChatPosition eventChatPosition--\$\{message\.position\.side\}`\}/);
   assert.match(eventChat, /aria-label=\{`\$\{message\.position\.side === "yes" \? "Yes" : "No"\} position on \$\{message\.position\.label\}`\}/, "truncated position chips must retain the full accessible contract label");
   assert.match(css, /\.eventChatPosition \{[^}]*max-width: min\(180px, 52%\);[^}]*text-overflow|\.eventChatPosition[\s\S]*?\.eventChatPosition span \{[^}]*text-overflow: ellipsis;/);
@@ -2729,6 +2731,15 @@ test("desktop Markets navigation prioritizes Culture ahead of Crypto", async () 
   assert.ok(footerCultureIndex < footerCryptoIndex, "Culture must appear ahead of Crypto in the footer Markets column");
 });
 
+test("Home prioritizes Featured markets before the crypto chart at every width", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const feature = sliceBetween(page, "function HomeMarketsFeature", "function HomeOverview");
+
+  assert.ok(feature.indexOf("<FeaturedMarketRail") < feature.indexOf('<div className="homeCrypto">'), "Featured markets must precede the chart in DOM and mobile stack order");
+  assert.match(css, /\.marketFeatureSplit \{ grid-template-columns: minmax\(320px, \.82fr\) minmax\(0, 2fr\); \}/, "desktop Home must keep Featured markets narrow on the left and the chart wide on the right");
+});
+
 test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -2742,6 +2753,10 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   const reactions = sliceTopLevelFunction(page, "Reactions");
   const sportsSlip = sliceBetween(page, "function Slip({", "// Spinner dwell before the confirmation");
   const marketSlip = sliceBetween(page, "function MarketSlip({", "// Kept only as a development hot-reload boundary");
+  const accountPanel = sliceBetween(page, "function AccountPanel", "function HomeOverview");
+
+  assert.match(page, /<AccountPanel[\s\S]{0,1800}onLogout=\{\(\) => selectSportsDemoAuthState\("logged-out"\)\}/, "the account panel must invoke the canonical logout transition");
+  assert.match(accountPanel, /accountMenu__item accountMenu__item--danger" onClick=\{onLogout\}/, "the visible Log out action must be interactive");
 
   assert.match(detail, /const visibleEntries = authState === "logged-out" \? \[\] : entries;/, "shared market detail must enforce the private-entry boundary itself");
   assert.doesNotMatch(detail, /entries=\{entries\}/, "no desktop or mobile market rail may bypass the logged-out entry filter");

@@ -10,6 +10,8 @@ const handoffReadme = fs.readFileSync(new URL("../docs/handoff/README.md", impor
 const universalComponentsDoc = fs.readFileSync(new URL("../docs/handoff/universal-components.md", import.meta.url), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const renderedPhaseZeroGate = fs.readFileSync(new URL("./check-phase-zero-rendered.mjs", import.meta.url), "utf8");
+const renderedProductGate = fs.readFileSync(new URL("./check-product-rendered.mjs", import.meta.url), "utf8");
+const renderedPhase13Gate = fs.readFileSync(new URL("./check-phase-13-rendered.mjs", import.meta.url), "utf8");
 const phase13References = [
   "component-index.md",
   "scope-and-sequencing.md",
@@ -49,9 +51,17 @@ if (!handoffReadme.includes("universal-components.md")) errors.push("The handoff
 for (const requirement of ["canonical searchable Phase 0 contract", "1512px desktop", "behavioral, not a sentence-presence check", "documented derived colors", "Avatar fallback is not part of this contract"]) {
   if (!universalComponentsDoc.includes(requirement)) errors.push(`The canonical Phase 0 contract is missing: ${requirement}`);
 }
-if (!packageJson.scripts?.["check:phase-zero-rendered"]?.includes("check-phase-zero-rendered.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:phase-zero-rendered")) errors.push("Handoff readiness must execute the rendered Phase 0 browser gate.");
+if (!packageJson.scripts?.["check:phase-zero-specimens"]?.includes("check-phase-zero-specimens.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:phase-zero-specimens")) errors.push("Handoff readiness must execute the Phase 0 specimen browser gate.");
+if (!packageJson.scripts?.["check:product-rendered"]?.includes("check-product-rendered.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:product-rendered")) errors.push("Handoff readiness must execute the rendered product-route browser gate.");
+if (!packageJson.scripts?.["check:phase-13-rendered"]?.includes("check-phase-13-rendered.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:phase-13-rendered")) errors.push("Handoff readiness must execute the rendered Phase 13 prevention gate.");
 for (const renderedRequirement of ["1512, 768, 390", "44×44", "accessible names", "Tab selection changed", "changes decoration", "Vault appears", "Display-only chip variants"]) {
   if (!renderedPhaseZeroGate.includes(renderedRequirement)) errors.push(`The rendered Phase 0 gate is missing: ${renderedRequirement}`);
+}
+for (const renderedRequirement of ["PRODUCT_AUDIT_URL", "PRODUCT_AUDIT_ROUTES", "interactiveSelector", "[role=tablist]", "ArrowRight", "fill", "stroke", "new Date().getFullYear()", "semantic color-token discovery unavailable"]) {
+  if (!renderedProductGate.includes(renderedRequirement)) errors.push(`The rendered product gate is missing: ${renderedRequirement}`);
+}
+for (const renderedRequirement of ["phase-13-audit-manifest.json", "requiredWidths", "MarketSocialPanel", "ArrowRight", "reducedMotion", "private financial data"]) {
+  if (!renderedPhase13Gate.includes(renderedRequirement)) errors.push(`The rendered Phase 13 gate is missing: ${renderedRequirement}`);
 }
 for (const requirement of ["390px interaction target contract", "Every interactive element rendered at the canonical 390px viewport", "width or height is below 44px", "Color token sheet", "PHASE_ZERO_COLOR_GROUPS", "default, hover, pressed, disabled, focus, positive, negative, warning, and error ramps"]) {
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 accessibility/token foundation is missing: ${requirement}`);
@@ -219,7 +229,7 @@ if (!phase13?.specificChecks.includes("Ticker content stays clipped within its c
 if (!phase13?.specificChecks.includes("Short means the rendered statement fits within the measured chip viewport; long means it overflows that viewport by more than 1px and uses the ticker") || !styles.includes("max-width: min(220px, 60%)") || !page.includes("const rawDistance = text.scrollWidth - viewport.clientWidth;") || !page.includes("const distance = rawDistance > 1 ? rawDistance + 2 : 0;")) {
   errors.push("Phase 13 must define and enforce short versus long position statements by measured overflow, not character count.");
 }
-if (!page.includes('aria-label={`${sideLabel} position on ${position.label}`}') || !page.includes("tabIndex={ticker.overflow ? 0 : undefined}")) {
+if (!page.includes('aria-label={`${sideLabel} position on ${position.label}${position.additionalPicks ? ` plus ${position.additionalPicks} more ${position.additionalPicks === 1 ? "pick" : "picks"}` : ""}`}') || !page.includes("tabIndex={ticker.overflow ? 0 : undefined}")) {
   errors.push("Phase 13 position chips must expose complete accessible text and be keyboard-focusable only when overflow behavior is needed.");
 }
 if (!styles.includes(".eventChatPosition b { flex: none;") || !styles.includes("animation: eventChatPositionTicker var(--event-chat-ticker-duration) linear infinite alternate;") || !styles.includes("@media (prefers-reduced-motion: reduce)")) {

@@ -6,18 +6,23 @@ if (!auditUrl) {
   process.exit(1);
 }
 
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const browser = await chromium.launch({ headless: true, executablePath });
+const launchOptions = { headless: true };
+if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) launchOptions.executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+const browser = await chromium.launch(launchOptions);
 const errors = [];
-const warnings = [];
 const page = await browser.newPage({ viewport: { width: 1512, height: 1100 } });
 
 const fail = (message) => errors.push(message);
 await page.goto(auditUrl, { waitUntil: "networkidle" });
+await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}" });
+const settle = () => page.evaluate(async () => {
+  await document.fonts?.ready;
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+});
 
 for (const width of [1512, 768, 390]) {
   await page.setViewportSize({ width, height: 1100 });
-  await page.waitForTimeout(120);
+  await settle();
   const foundationCount = await page.locator(".phaseUniversalFoundation, .phaseTabFoundation").count();
   if (!foundationCount) fail(`${width}px: Phase 0 universal specimens did not render.`);
 }
@@ -79,25 +84,25 @@ const footerFacts = await page.locator(".phaseFooterFoundation").evaluate((root)
 if (footerFacts.hasVault) fail("Vault appears in the universal footer.");
 if (!footerFacts.orderCorrect) fail("Markets must precede Contests in the universal footer.");
 if (footerFacts.mobileTargets.length) fail(`Footer mobile targets below 44×44: ${footerFacts.mobileTargets.join(", ")}`);
-if (footerFacts.legal.some((line) => !/© Longshot 2026\. All rights reserved\.$/.test(line))) fail("Copyright must be the last footer item.");
+const currentYear = new Date().getFullYear();
+if (footerFacts.legal.some((line) => !new RegExp(`© Longshot ${currentYear}\\. All rights reserved\\.$`).test(line))) fail("Copyright must be the last footer item and use the current year.");
 
 const chipFacts = await page.locator("#foundation-chips").evaluate((root) => ({
   hasTextNeutral: Boolean(root.querySelector(".phaseUniversalChip:not(.phaseUniversalChip--icon)")),
   hasIconNeutral: Boolean(root.querySelector(".phaseUniversalChip--icon .libraryIcon")),
   displayChipsInteractive: [...root.querySelectorAll(".phaseUniversalChip, .marketPredictionActivityRow__side, .eventChatPosition")].some((node) => node.matches("button, a, [role=button], [role=link], [role=tab]")),
-  filterTargets: [...root.querySelectorAll(".phaseUniversalFilter")].flatMap((node) => { const rect = node.getBoundingClientRect(); return rect.width + .01 < 44 || rect.height + .01 < 44 ? [`${rect.width.toFixed(1)}×${rect.height.toFixed(1)}`] : []; }),
 }));
 if (!chipFacts.hasTextNeutral || !chipFacts.hasIconNeutral) fail("Neutral metadata must demonstrate both text-only and leading-icon variants.");
 if (chipFacts.displayChipsInteractive) fail("Display-only chip variants expose interactive semantics.");
-if (chipFacts.filterTargets.length) fail(`Interactive chip targets below 44×44: ${chipFacts.filterTargets.join(", ")}`);
 
-const unexplainedColors = await page.locator(".phaseUniversalFoundation, .phaseTabFoundation").evaluateAll((roots) => {
+const colorAudit = await page.locator(".phaseUniversalFoundation, .phaseTabFoundation").evaluateAll((roots) => {
   const tokenValues = new Set();
   const rootStyle = getComputedStyle(document.documentElement);
   const probe = document.createElement("i");
   probe.style.display = "none";
   document.body.append(probe);
-  for (const name of [...document.styleSheets].flatMap((sheet) => { try { return [...sheet.cssRules].flatMap((rule) => rule.style ? [...rule.style].map((property) => property.startsWith("--color-") ? property : null).filter(Boolean) : []); } catch { return []; } })) {
+  const tokenNames = [...rootStyle].filter((name) => name.startsWith("--color-"));
+  for (const name of tokenNames) {
     const value = rootStyle.getPropertyValue(name).trim();
     if (value) {
       probe.style.color = value;
@@ -107,18 +112,26 @@ const unexplainedColors = await page.locator(".phaseUniversalFoundation, .phaseT
     }
   }
   probe.remove();
-  const properties = ["color", "backgroundColor", "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor", "outlineColor"];
   const found = new Set();
-  for (const root of roots) for (const node of [root, ...root.querySelectorAll("*")]) for (const property of properties) {
-    const value = getComputedStyle(node)[property];
-    if (value && value !== "rgba(0, 0, 0, 0)" && value !== "transparent" && !tokenValues.has(value)) found.add(`${node.className || node.tagName}:${property}=${value}`);
+  for (const root of roots) for (const node of [root, ...root.querySelectorAll("*")]) {
+    const style = getComputedStyle(node);
+    const properties = ["color"];
+    if (style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent") properties.push("backgroundColor");
+    for (const side of ["Top", "Right", "Bottom", "Left"]) if (style[`border${side}Style`] !== "none" && parseFloat(style[`border${side}Width`]) > 0) properties.push(`border${side}Color`);
+    if (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) properties.push("outlineColor");
+    if (node instanceof SVGElement) properties.push("fill", "stroke");
+    for (const property of properties) {
+      if (property === "backgroundColor" && node.matches?.(".avatar")) continue;
+      const value = style[property];
+      if (value && value !== "none" && value !== "rgba(0, 0, 0, 0)" && value !== "transparent" && !tokenValues.has(value)) found.add(`${node.className || node.tagName}:${property}=${value}`);
+    }
   }
-  return [...found].slice(0, 30);
+  return { tokenCount: tokenNames.length, unexplained: [...found] };
 });
-if (unexplainedColors.length) warnings.push(`Review derived or unexplained computed colors (non-blocking until mapped to a documented exception):\n${unexplainedColors.join("\n")}`);
+if (colorAudit.tokenCount < 10) fail(`Semantic color-token discovery unavailable (${colorAudit.tokenCount} tokens found).`);
+if (colorAudit.unexplained.length) fail(`Derived or unexplained computed colors require a documented exception:\n${colorAudit.unexplained.join("\n")}`);
 
 await browser.close();
-for (const warning of warnings) console.warn(`WARN: ${warning}`);
 if (errors.length) {
   for (const error of errors) console.error(`FAIL: ${error}`);
   process.exit(1);

@@ -1,0 +1,38 @@
+{
+  "phase": 13,
+  "contract": "docs/handoff/phase-13-activity-contract.md",
+  "requiredWidths": [1512, 901, 900, 768, 390],
+  "requiredStates": ["loaded-single", "loaded-combo", "loading", "no-activity", "activity-error", "long-content", "signed-out", "reduced-motion"],
+  "scenarios": [
+    {
+      "id": "P13-CHIP-01",
+      "kind": "comment-chip",
+      "route": "/?phase=13&section=components&component=1&embed=component-review",
+      "states": ["long-content", "reduced-motion"],
+      "assertions": ["24px geometry", "measured overflow", "full accessible name", "normal and reduced motion"]
+    },
+    {
+      "id": "P13-PANEL-CULTURE-01",
+      "kind": "activity-panel",
+      "market": "Culture",
+      "route": "/?phase=13&section=components&component=2&embed=component-review",
+      "states": ["loaded-single"],
+      "assertions": ["canonical panel", "Activity before Chat", "responsive typography", "privacy", "stable panel height"]
+    },
+    {
+      "id": "P13-PANEL-MENTION-01",
+      "kind": "activity-panel",
+      "market": "Mention",
+      "route": "/?phase=13&section=components&component=3&embed=component-review",
+      "states": ["loaded-combo"],
+      "assertions": ["canonical panel", "combo remains grouped", "question-side mapping", "privacy", "stable panel height"]
+    }
+  ],
+  "manualStateEvidence": {
+    "loading": "Phase 13 Culture or Mention Activity request held pending while Chat remains usable",
+    "no-activity": "Market with zero public entries renders Chat only",
+    "activity-error": "Activity request fails with contained Retry while Chat remains usable",
+    "signed-out": "Public market loaded without an authenticated account",
+    "reduced-motion": "Comment-chip scenario is rerun with prefers-reduced-motion: reduce"
+  }
+}

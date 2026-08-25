@@ -37,6 +37,14 @@ Every item in the on-page **New**, **Reuse existing**, and **Unchanged** lists h
 
 ## State contract
 
+### Executable prevention IDs
+
+- **P13-CHIP-01** — comment-chip geometry, measured overflow, complete accessible name, normal motion, and reduced-motion fallback.
+- **P13-PANEL-CULTURE-01** — canonical Culture loaded-single panel, Activity/Chat order, responsive typography, privacy, keyboard behavior, and stable height.
+- **P13-PANEL-MENTION-01** — canonical Mention loaded-combo panel, grouped question-to-side mapping, privacy, keyboard behavior, and stable height.
+
+These IDs connect this normative contract to `app/phase-13-audit-manifest.json`, `check:phase-13-contract`, and `check:phase-13-rendered`. Automated boundary widths are 1512px, 901px, 900px, 768px, and 390px. Loading, no-activity, Activity-error, and signed-out evidence remain named manual scenarios until their production data adapters expose deterministic routed fixtures; they may not be represented by parallel specimen markup.
+
 ### Non-negotiable tab-height invariant
 
 Activity and Chat must have the same outer panel height within a viewport. The shell is 440px when the viewport is wider than 900px and 520px at 900px and below. Switching tabs must not change the shell height. Longer Activity history or Chat conversation scrolls inside the active tab; content length never determines the panel height.
@@ -68,12 +76,17 @@ Done means the panel's measured outer height is identical before and after switc
 
 ## Comment position chip
 
+- A single-pick entry shows its side and market statement only.
+- A combo shows the lead side and statement followed by `+N`, where `N` is the number of additional picks in that user's placed entry. The count comes from entry data, not message copy.
+- The accessible name expands the shorthand (for example, “plus 2 more picks”).
+
 The dedicated Components specimen is the geometry and motion reference for desktop and mobile.
 
 - Height: 24px. Horizontal padding: 10px. Type: 12px / 16px.
 - Desktop and mobile maximum width: `min(220px, 60% of row header)`.
 - “Short” and “long” are measured after layout, never inferred from character count. A statement is short when `statement.scrollWidth - viewport.clientWidth ≤ 1px`; it is long when that difference is greater than 1px. Only the long case receives ticker behavior.
 - Yes or No is fixed at 700 weight. Only the statement may move.
+- The fixed Yes or No prefix uses its market-direction content color. The statement uses neutral `text/secondary`; Components and In context must not recolor the statement turquoise or orange.
 - Measure overflow after layout and again on resize, pointer hover, and keyboard focus.
 - Animate only when measured overflow is positive: 24px per second, minimum 3.5 seconds per leg, with the first and last 12% paused.
 - Travel the full overflow distance plus 2px so the final glyph is visible; reset when hover or focus ends.
