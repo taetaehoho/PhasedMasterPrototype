@@ -2707,7 +2707,8 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(page, /const mobileDrawerItems: MobileDrawerRow\[\] = \[[\s\S]{0,180}\.\.\.\(demoPhase >= 5[\s\S]{0,180}label: "Home"[\s\S]{0,80}divider: true[\s\S]{0,120}navigatePrimary\("Home"\)/, "the mobile drawer must add a working, divided Home destination at Phase 5 and keep it absent before launch");
   assert.match(page, /\{ label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: \(\) => navigatePrimary\("Markets"\) \}/, "the mobile drawer must retain a direct route to the all-markets lobby");
   assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
-  assert.match(css, /\.drawerSubLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "mobile market destinations must match the drawer's 24px navigation role");
+  assert.match(css, /\.drawerGroup--accordion \.drawerSubLink \{[\s\S]*?min-height: 48px;[\s\S]*?font-size: 20px;[\s\S]*?line-height: 28px;/, "expanded market destinations should use the compact accordion-child role");
+  assert.match(css, /\.mobileDrawer \{[\s\S]*?overflow: hidden;/, "the mobile navigation drawer must fit without its own scroll container");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
@@ -2731,6 +2732,9 @@ test("mobile All markets is grouped with the market destinations", async () => {
 
   assert.match(marketsGroup, /items: \[\s*\{ label: "All markets"/, "All markets must appear first inside the bordered market group");
   assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: "All markets"/, "All markets must not sit above the market-group separator");
+  assert.match(page, /drawerGroup--accordion[\s\S]{0,500}className=\{`drawerGroupTrigger[\s\S]{0,300}aria-expanded=\{marketsDrawerExpanded\}[\s\S]{0,120}aria-controls="mobile-market-destinations"/, "Phase 6+ must expose Markets as one accessible accordion trigger");
+  assert.match(page, /className="drawerGroup__items" hidden=\{demoPhase >= 6 && !marketsDrawerExpanded\}/, "collapsed market children must leave layout and keyboard order");
+  assert.match(page, /if \(!drawerOpen\) setMarketsDrawerExpanded\(false\)/, "closing the mobile drawer should reset Markets to collapsed");
 });
 
 test("desktop Markets navigation prioritizes Culture ahead of Crypto", async () => {

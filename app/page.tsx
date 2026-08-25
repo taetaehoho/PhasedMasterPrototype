@@ -3565,6 +3565,7 @@ export default function Home() {
   const [desktopSlipOpen, setDesktopSlipOpen] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [marketsDrawerExpanded, setMarketsDrawerExpanded] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSearchOptionIndex, setActiveSearchOptionIndex] = useState(-1);
@@ -4067,6 +4068,10 @@ export default function Home() {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", closeOnEscape);
     };
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    if (!drawerOpen) setMarketsDrawerExpanded(false);
   }, [drawerOpen]);
 
   useEffect(() => {
@@ -4978,10 +4983,13 @@ export default function Home() {
         <nav className="mobileDrawer mobileDrawer--open" aria-label="Mobile navigation">
           <div className="mobileDrawer__inner">
             {mobileDrawerItems.map((item) => ("group" in item ? (
-              <div className="drawerGroup" key={item.group} aria-label={item.group}>
-                {item.items.map((child) => (
-                  <button key={child.label} className={child.active ? "drawerSubLink drawerSubLink--active" : "drawerSubLink"} onClick={child.onSelect}>{child.label}</button>
-                ))}
+              <div className={`drawerGroup${demoPhase >= 6 ? " drawerGroup--accordion" : ""}`} key={item.group} aria-label={item.group}>
+                {demoPhase >= 6 && <button type="button" className={`drawerGroupTrigger${item.items.some((child) => child.active) ? " drawerGroupTrigger--active" : ""}`} aria-expanded={marketsDrawerExpanded} aria-controls="mobile-market-destinations" onClick={() => setMarketsDrawerExpanded((expanded) => !expanded)}><span>{item.group}</span><LibraryIcon name="CaretDown" rotate={marketsDrawerExpanded ? 180 : 0} /></button>}
+                <div id={demoPhase >= 6 ? "mobile-market-destinations" : undefined} className="drawerGroup__items" hidden={demoPhase >= 6 && !marketsDrawerExpanded}>
+                  {item.items.map((child) => (
+                    <button key={child.label} className={child.active ? "drawerSubLink drawerSubLink--active" : "drawerSubLink"} onClick={child.onSelect}>{child.label}</button>
+                  ))}
+                </div>
               </div>
             ) : (
               <button key={item.label} className={`drawerLink${item.active ? " drawerLink--active" : ""}${"divider" in item && item.divider ? " drawerLink--divided" : ""}`} onClick={item.onSelect}>{item.label}</button>
