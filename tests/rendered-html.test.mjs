@@ -550,12 +550,14 @@ test("event chat uses the universal Phase 0 composer for signed-in and signed-ou
   assert.match(composer, /eventChat__composer--loggedOut" onClick=\{onAuth\}/, "the restricted composer should open authentication");
   assert.match(composer, /placeholder="Say something…"/, "the logged-in composer should retain the universal placeholder");
   assert.match(composer, /className="eventChat__send"[\s\S]*?name="PaperPlaneRightFill"/, "the enabled send action should use the filled glyph");
+  assert.doesNotMatch(composer, /name="PaperPlaneRight"/, "the universal composer must not regress to the outline send glyph");
   assert.match(phaseZero, /id="foundation-chat-composer-title">Chat composer<[\s\S]*?<PhaseChatComposerSpecimen \/>/, "Phase 0 must own the composer catalogue entry");
   assert.match(css, /\.eventChat__composer--loggedOut \{[\s\S]*?width: calc\(100% - 28px\);[\s\S]*?padding: 0 3px 0 18px;/, "the logged-out composer should share the signed-in shell padding");
   assert.match(css, /\.eventChat__loginPrompt \.libraryIcon \{ width: 16px; height: 16px; \}/);
   assert.match(css, /\.eventChat__tools--loggedOut \{ color: var\(--color-icon-secondary\); \}/, "logged-out accessory icons should use the same neutral color as signed-in tools");
   assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \{ width: 38px; \}/);
   assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 38px; height: 21px; \}/, "the GIF mark should retain the signed-in optical size");
+  assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?padding: 0 16px max\(4px, calc\(env\(safe-area-inset-bottom\) - 12px\)\);/, "every mobile market composer should retain the universal 16px edge gutter");
   assert.match(css, /\.eventChat__tools--loggedOut > \.eventChat__send \{ width: 36px; height: 36px;[^}]*color: var\(--color-action-disabled-content\); \}/);
   assert.match(css, /\.eventChat__tools > \.eventChat__send \{[^}]*border: 0;[^}]*background: var\(--color-action-primary-bg\);[^}]*box-shadow: none;/, "the send disc should be a solid primary action without an outline or shadow");
   assert.match(sendIcon, /viewBox="0 0 24\.994 27\.9944"/, "the composer should use the exact filled PaperPlaneRight export from Icon Library node 1:541");
