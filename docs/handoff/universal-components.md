@@ -1,8 +1,10 @@
 # Phase 0 universal components
 
-Phase 0 owns the shared contract for Tabs, Chips, Avatars, Links, and Footer. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally.
+Phase 0 owns the shared contract for Tabs, Chips, Avatars, Links, and Footer. This file is the canonical searchable Phase 0 contract. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally. Other handoff documents may summarize ownership and link here; they must not duplicate these detailed rules.
 
-The live Phase 0 System foundations page is the visual and behavioral source of truth. This document is the searchable handoff index. If the two disagree, reconcile them before handoff; do not ask engineering to choose.
+The live Phase 0 System foundations page is the rendered source of truth. If it and this contract disagree, reconcile them before handoff; do not ask engineering to choose. Mandatory evidence widths are exactly **1512px desktop**, **768px responsive**, and **390px mobile**. Older 1400px or 1440px captures are historical QA evidence, not current acceptance widths.
+
+The handoff gate is behavioral, not a sentence-presence check. Run `pnpm run check:handoff-readiness` against the candidate URL. It measures the rendered components and fails when the behavior below is not demonstrated.
 
 ## 390px interactive-target invariant
 
@@ -17,6 +19,8 @@ Done means an automated 390px audit finds zero interactive elements with rendere
 Phase 0 presents the canonical semantic color grid grouped into Foundation, Text and icons, Brand and actions, and Status and market direction. Every swatch shows the semantic name, CSS custom property, current reference value, and intended role.
 
 Components consume semantic token names rather than copying hex values. Interactive families must preserve their documented default, hover, pressed, disabled, and focus ramp. Market-up/down colors communicate authored direction, not generic success/error. Warning, error, and live colors remain purpose-specific and are never selected by visual resemblance alone.
+
+The color audit allows semantic tokens and documented derived colors such as token-based `color-mix()`, opacity, chart series, overlays, and market visualizations. It reports unexplained literal colors; it does not reject every computed value that differs from a base-token value. Every derived-color exception must name its selector or owning component, property, token inputs, purpose, and approver. Avatar fallback is not part of this contract, and entity artwork is audited with its owning team, league, market, or contest component.
 
 ## Tabs
 
@@ -67,4 +71,4 @@ Done means every link maps to a named variant, names or clearly cues its destina
 
 ## Handoff acceptance
 
-Done means every product use maps to one named variant, renders the shared component, follows the documented responsive and accessibility rules, passes the 390px 44px-target audit, consumes semantic colors from the Phase 0 token sheet, and introduces no page-local geometry override. Any new variant must be added to Phase 0 with a visual specimen, use case, surface list, prohibited use, and acceptance line before a feature phase consumes it.
+Done means every product use maps to one named variant, renders the shared component, follows the documented responsive and accessibility rules, passes the rendered checks at 1512px, 768px, and 390px, consumes semantic colors from the Phase 0 token sheet, and introduces no page-local geometry override. The rendered checks prove: 390px interactive targets are at least 44×44; icon-only controls have accessible names; tab height, owning-panel height, and label weight remain stable across selection; link decoration does not change on hover or focus; footer order, eligibility, mobile targets, and explicit Vault absence are correct; and chip semantics and interactive targets are correct. Any new variant must be added to Phase 0 with a visual specimen, use case, surface list, prohibited use, and acceptance line before a feature phase consumes it.

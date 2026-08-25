@@ -23,7 +23,7 @@ Apply this checklist to every phase and feature. The feature-specific requiremen
 - Every interactive control is operable with pointer, keyboard, and touch where applicable, and has a visible focus state.
 - Loading, empty, partial, error, disabled/locked, and retry states do not cause layout collapse or dead ends.
 - Motion has a reduced-motion equivalent and does not block task completion.
-- Required responsive QA uses the three canonical review modes—390px mobile, 768px responsive, and 1440px desktop—without collision or horizontal page overflow. Additional widths remain exploratory checks rather than unrecorded release gates.
+- Required responsive QA uses the three canonical review modes—390px mobile, 768px responsive, and 1512px desktop—without collision or horizontal page overflow. Additional widths remain exploratory checks rather than unrecorded release gates.
 - Mobile product content uses 16px left/right margins and all interactive tap targets are at least 44×44px.
 - Copy, icons, surfaces, typography, spacing, and terminology use shared tokens/contracts rather than page-local approximations.
 - Customer-facing wall-clock copy uses lowercase compact meridiem with no preceding space and omits `:00` on whole hours (`7pm`, `7:20pm`, `11:59pm`). Ranges use one suffix (`10–10:05am`). Date/time metadata generally uses ` • ` (`Mar 8 • 7pm`), but Portfolio cards and details use a comma between the date and time (`Mar 8, 7pm`) and reserve bullets for state or other metadata. Required zones follow the compact time (`7pm CT`). Game clocks, countdowns, durations, and machine timestamps are exempt.
@@ -111,7 +111,7 @@ broadcasts move to Phase 4.
 - Home is absent from the Phase 1–4 flat desktop header and exposes no route or content. Phase 5 introduces it as both the first working destination and the default route.
 - With open inventory, the signed-in Phase 3 header uses `Contests / Crypto / Mentions / Portfolio / Leaderboard`; Phase 4 inserts Culture after Mentions; Phase 5 uses exactly `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`; logged-out omits Portfolio. At zero open Mention or Culture markets, the affected destination is absent from desktop, mobile, inline-category, and footer navigation, and an active unavailable category returns to the next valid market destination. From Phase 6, launched leagues lead the expanded desktop Markets category row, followed by `Culture / Crypto / Mentions`; the footer Markets column mirrors that category priority after its optional **All markets** and Sports/NFL links. The footer does not expose **All markets** until the combined Markets lobby arrives in Phase 6. The right action group remains anchored regardless of Search visibility.
 - Leaderboard is no longer a placeholder label: desktop navigation, the mobile drawer, Recent Winners, and the Home **Full leaderboard** action all open the embedded supplied destination. The shared header remains the only navigation inside that route, Weekly is the default state, and PnL/Combo plus Daily/Weekly/Monthly controls remain functional.
-- At 1440px and below the supplied Leaderboard geometry and breakpoints remain unchanged. On wider monitors its independent document reaches the same 1760px outer cap and 1560px maximum content width as the application shell, with a 100px internal gutter.
+- At 1512px and below the supplied Leaderboard geometry and breakpoints remain unchanged. On wider monitors its independent document reaches the same 1760px outer cap and 1560px maximum content width as the application shell, with a 100px internal gutter.
 - Home works logged in and logged out without fabricating personal activity.
 - On mobile, Phase 5 adds Home as the first drawer destination and the wordmark also returns to Home from every route. Before Phase 5, the Home drawer row is absent and the wordmark remains a non-interactive label.
 - Recent Winners remains absent until Phase 7, when one shared implementation appears on Home and Markets.
@@ -390,7 +390,7 @@ broadcasts move to Phase 4.
 - Live scores, transcripts, odds, slip counts, provider/recovery states, and submission certainty use appropriately scoped and debounced announcements; decorative chart motion is never the only status signal.
 - Mobile sheets trap focus, provide an accessible close path, and return focus to the launcher or triggering control. Pointer and touch dismissal paths are verified separately.
 - `prefers-reduced-motion` removes nonessential pulse, count-roll, price-flash, and sheet travel while preserving state changes and progress meaning.
-- Screenshot regression coverage uses the canonical 1440px desktop, 768px responsive, and 390px mobile viewports across Components and In Context. Bottom sheets are captured open and immediately visible, not below the review fold.
+- Screenshot regression coverage uses the canonical 1512px desktop, 768px responsive, and 390px mobile viewports across Components and In Context. Bottom sheets are captured open and immediately visible, not below the review fold.
 - The release evidence and manual checks are maintained in [Accessibility verification](./accessibility-verification.md) and [Visual regression matrix](./visual-regression-matrix.md).
 
 ### Verification status carried into final audit

@@ -8,6 +8,8 @@ const styles = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "
 const phase13Doc = fs.readFileSync(new URL("../docs/handoff/phase-13-activity-contract.md", import.meta.url), "utf8");
 const handoffReadme = fs.readFileSync(new URL("../docs/handoff/README.md", import.meta.url), "utf8");
 const universalComponentsDoc = fs.readFileSync(new URL("../docs/handoff/universal-components.md", import.meta.url), "utf8");
+const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const renderedPhaseZeroGate = fs.readFileSync(new URL("./check-phase-zero-rendered.mjs", import.meta.url), "utf8");
 const phase13References = [
   "component-index.md",
   "scope-and-sequencing.md",
@@ -44,6 +46,13 @@ for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Cont
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 universal component contract is missing: ${requirement}`);
 }
 if (!handoffReadme.includes("universal-components.md")) errors.push("The handoff index must link to the Phase 0 universal component contract.");
+for (const requirement of ["canonical searchable Phase 0 contract", "1512px desktop", "behavioral, not a sentence-presence check", "documented derived colors", "Avatar fallback is not part of this contract"]) {
+  if (!universalComponentsDoc.includes(requirement)) errors.push(`The canonical Phase 0 contract is missing: ${requirement}`);
+}
+if (!packageJson.scripts?.["check:phase-zero-rendered"]?.includes("check-phase-zero-rendered.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:phase-zero-rendered")) errors.push("Handoff readiness must execute the rendered Phase 0 browser gate.");
+for (const renderedRequirement of ["1512, 768, 390", "44×44", "accessible names", "Tab selection changed", "changes decoration", "Vault appears", "Display-only chip variants"]) {
+  if (!renderedPhaseZeroGate.includes(renderedRequirement)) errors.push(`The rendered Phase 0 gate is missing: ${renderedRequirement}`);
+}
 for (const requirement of ["390px interaction target contract", "Every interactive element rendered at the canonical 390px viewport", "width or height is below 44px", "Color token sheet", "PHASE_ZERO_COLOR_GROUPS", "default, hover, pressed, disabled, focus, positive, negative, warning, and error ramps"]) {
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 accessibility/token foundation is missing: ${requirement}`);
 }

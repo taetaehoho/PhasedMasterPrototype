@@ -4790,7 +4790,7 @@ h1, h2, h3, p { margin: 0; }
   cursor: pointer;
   transition: color var(--motion-tab) var(--ease-standard);
 }
-.unifiedTab--active { color: var(--color-text-primary); font-weight: 600; }
+.unifiedTab--active { color: var(--color-text-primary); }
 .unifiedTab__count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: var(--radius-control-pill); background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-size: 10px; line-height: 14px; font-weight: 600; font-variant-numeric: tabular-nums; vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) {
   .unifiedTabs__indicator { transition: none; }
@@ -6815,6 +6815,10 @@ h1, h2, h3, p { margin: 0; }
 .phaseTabFoundation__spec dt { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .phaseTabFoundation__spec dd { margin: 2px 0 0; color: var(--color-text-primary); font-size: 12px; font-weight: 600; line-height: 16px; }
 .phaseUniversalFoundation { margin-top: 32px; padding: 24px; border: 1px solid var(--divider); border-radius: var(--radius-16); background: var(--color-surface-base); }
+.phaseZeroQuickLinks { margin-top: 28px; padding: 12px; display: flex; flex-wrap: wrap; gap: 4px; border: 1px solid var(--divider); border-radius: var(--radius-12); background: var(--color-surface-base); }
+.phaseZeroQuickLinks .phaseUniversalLink { flex: 0 0 auto; }
+.phaseSpecimen [id^="foundation-"],
+#phase-zero-overview { scroll-margin-top: 24px; }
 .phaseUniversalFoundation > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .phaseUniversalFoundation > header strong { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 20px; line-height: 28px; }
 .phaseUniversalFoundation > header p { max-width: 760px; margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
@@ -6860,6 +6864,9 @@ h1, h2, h3, p { margin: 0; }
 .phaseFooterFoundation__previews > article > strong { display: block; margin-bottom: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .phaseFooterFoundation__preview { overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius-12); }
 .phaseFooterFoundation__preview .lobbyFooter { margin: 0; }
+.phaseFooterFoundation__preview .lobbyFooter__column button,
+.phaseFooterFoundation__preview .lobbyFooter__bottom button,
+.phaseFooterFoundation__preview .lobbyFooter__social { min-width: 44px; min-height: 44px; }
 .phaseFooterFoundation__mobileSpecimen { width: min(100%, 390px); }
 .phaseFooterFoundation__preview--mobile .lobbyFooter__top,
 .phaseFooterFoundation__preview--mobile .lobbyFooter__bottom { padding: 40px 16px 64px; flex-direction: column; align-items: flex-start; gap: 40px; }
@@ -6867,8 +6874,9 @@ h1, h2, h3, p { margin: 0; }
 .phaseFooterFoundation__preview--mobile .lobbyFooter__column,
 .phaseFooterFoundation__preview--mobile .lobbyFooter__bottom { gap: 8px; }
 .phaseFooterFoundation__preview--mobile .lobbyFooter__column button,
-.phaseFooterFoundation__preview--mobile .lobbyFooter__bottom button { min-height: 44px; display: inline-flex; align-items: center; }
-.phaseFooterFoundation__preview--mobile .lobbyFooter__social { min-height: 44px; }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__bottom button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__social { min-width: 44px; min-height: 44px; justify-content: center; }
+.phaseUniversalExamples--avatars .avatar { width: 44px; height: 44px; }
 .phaseFooterFoundation__preview--mobile .lobbyFooter__bottom span { margin-left: 0; }
 .phaseTouchTargetFoundation__examples { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .phaseTouchTargetFoundation__examples article { padding: 16px; display: grid; align-content: start; gap: 12px; border: 1px solid var(--divider); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
@@ -7077,6 +7085,8 @@ h1, h2, h3, p { margin: 0; }
    immediately. Shipping screens continue to portal the fixed overlay. */
 @media (max-width: 720px) {
   .phaseUniversalFoundation { padding: 20px 16px; }
+  .phaseZeroQuickLinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .phaseZeroQuickLinks::-webkit-scrollbar { display: none; }
   .phaseUniversalFoundation > header { flex-direction: column; gap: 12px; }
   .phaseUniversalTable { min-width: 680px; }
   .phaseTouchTargetFoundation__examples { grid-template-columns: 1fr; }

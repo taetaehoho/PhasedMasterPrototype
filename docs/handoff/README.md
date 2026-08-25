@@ -2,7 +2,7 @@
 
 This folder is the implementation source of truth for the UI expansion represented by the `marketspage-sports` prototype.
 
-Universal primitives and their variants are indexed in [Phase 0 universal components](./universal-components.md). Feature phases must reuse those contracts rather than restating or forking Tabs, Chips, Avatars, Icon variants, or Footer.
+Universal primitives and their variants are indexed in [Phase 0 universal components](./universal-components.md). Feature phases must reuse those contracts rather than restating or forking Tabs, Chips, Avatars, Links, or Footer.
 
 **Current Market context handoff — 2026-08-23.** Phase 14 now covers open, single-question resolved, and multi-question resolved eligible market details. Open markets default to two opposing, borderless Longshot-styled X cards without colored/all-caps stance headers. Resolved markets use **What happened**, explicit settled sides, complete authoritative per-question evidence with optional media, and evidence-specific accessible names; pre-resolution opinion takes are removed after settlement. Complete resolved pages are shareable with `?phase=14&marketState=resolved` and `?phase=14&marketState=resolved-multi`. The published boundary and verification evidence are recorded in [the 2026-08-23 handoff](./github-handoff-2026-08-23.md); the normative behavior remains in [Market context scenarios](./market-context.md), [Feature requirements](./feature-requirements.md), [Scope and sequencing](./scope-and-sequencing.md), and the [Phase coverage matrix](./phase-coverage-matrix.md).
 

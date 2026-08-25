@@ -17,7 +17,8 @@
     "check:typography": "node scripts/check-typography.mjs",
     "check:wip-contracts": "node scripts/check-wip-phase-contracts.mjs",
     "check:appendix-frames": "node scripts/check-appendix-frame-contract.mjs",
-    "check:handoff-readiness": "node scripts/check-wip-phase-contracts.mjs",
+    "check:phase-zero-rendered": "node scripts/check-phase-zero-rendered.mjs",
+    "check:handoff-readiness": "pnpm run check:wip-contracts && pnpm run check:phase-zero-rendered",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.2.6",
+    "playwright-core": "1.51.1",
     "react-server-dom-webpack": "19.2.6",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
