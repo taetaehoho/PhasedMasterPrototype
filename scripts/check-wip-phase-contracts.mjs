@@ -122,8 +122,13 @@ for (const [file, content] of phase13References) {
 if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('actualCard("Comment pick chip", <PhaseCommentPickChipSpecimen />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("First and last 12% of each leg")) {
   errors.push("Phase 13 must include a dedicated comment pick chip component specification with desktop, mobile, and ticker timing values.");
 }
-if (!page.includes('requirementLinks={phase === 13 ? { "Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility": "/?phase=13&section=components&component=1&viewport=desktop" } : undefined}')) {
-  errors.push("The Phase 13 handoff checklist must link its comment-chip requirement directly to the dedicated component specimen.");
+const phase13ProductBehaviors = [...(phase13?.specificChecks ?? []), ...(phase13?.behaviorDetails ?? [])];
+const phase13VisualExamples = phase13?.visualExamples ?? [];
+if (!sameSet(phase13ProductBehaviors, phase13VisualExamples.map((item) => item.requirement)) || phase13VisualExamples.some((item) => !/^\/\?phase=13&section=components&component=\d+&viewport=(desktop|responsive|mobile)$/.test(item.destination))) {
+  errors.push("Every Phase 13 product behavior must link to one valid component specimen and viewport.");
+}
+if (!page.includes("View example") || !page.includes("processRequirements={WIP_HANDOFF_GATES.map")) {
+  errors.push("The Phase 13 checklist must show explicit visual-example links and keep handoff gates separate from product behavior.");
 }
 const requiredPositionChipBehavior = [
   "Classification uses rendered width after layout, never character count: short when statement scrollWidth minus viewport clientWidth is 1px or less; long when it is greater than 1px",

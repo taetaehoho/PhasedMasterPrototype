@@ -18927,7 +18927,7 @@ const SOCIAL_COMPONENT_CONTRACT: ComponentContractDefinition = {
   ],
 };
 
-function ComponentContractPanel({ contract, title, titleId, description, results, requirementLinks }: { contract: ComponentContractDefinition; title: string; titleId: string; description: string; results: ComponentContractResult[]; requirementLinks?: Record<string, string> }) {
+function ComponentContractPanel({ contract, title, titleId, description, results, requirementLinks, processRequirements }: { contract: ComponentContractDefinition; title: string; titleId: string; description: string; results: ComponentContractResult[]; requirementLinks?: Record<string, string>; processRequirements?: string[] }) {
   const passing = results.filter((result) => result.pass).length;
   const pending = results.filter((result) => result.status === "pending").length;
   const statusLabel = pending > 0 ? `${pending} pending before handoff` : results.length > 0 ? `${passing}/${results.length} checks pass` : "Checking…";
@@ -18945,8 +18945,9 @@ function ComponentContractPanel({ contract, title, titleId, description, results
     <div className="componentContractPilot__summary">
       <div><h4>Anatomy</h4><ul>{contract.anatomy.map((item) => <li key={item}>{item}</li>)}</ul></div>
       <div><h4>Required states</h4><ul>{contract.states.map((item) => <li key={item}>{item}</li>)}</ul></div>
-      <div><h4>Behavior</h4><ul>{contract.requirements.map((item) => <li key={item}>{requirementLinks?.[item] ? <a href={requirementLinks[item]}>{item}</a> : item}</li>)}</ul></div>
+      <div><h4>Behavior</h4><ul>{contract.requirements.map((item) => <li key={item}><span>{item}</span>{requirementLinks?.[item] ? <a className="componentContractPilot__exampleLink" href={requirementLinks[item]}>View example <LibraryIcon name="ArrowRight" /></a> : null}</li>)}</ul></div>
     </div>
+    {processRequirements?.length ? <div className="componentContractPilot__gates"><h4>Handoff gates</h4><ul>{processRequirements.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}
     <div className="componentContractPilot__tableWrap">
       <table><thead><tr><th>Check</th><th>Contract source</th><th>Expected</th><th>Current</th><th>Status</th></tr></thead><tbody>{results.map((result) => {
         const status = result.status ?? (result.pass ? "pass" : "fail");
@@ -18963,6 +18964,7 @@ type WipPhaseContract = {
   states: string[];
   specificChecks: string[];
   behaviorDetails?: string[];
+  visualExamples?: Array<{ requirement: string; destination: string }>;
   sourceOfTruth?: string;
   changeMap?: { new: string[]; existing: string[]; unchanged: string[] };
   stateDetails?: Array<{ state: string; trigger: string; behavior: string; acceptance: string }>;
@@ -19030,7 +19032,7 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
     surfaces: source.surfaces,
     anatomy: ["Shipping renderer", "Component breakdown", "Responsive fixtures", "Executable checks", "QA evidence"],
     states: source.states,
-    requirements: [...source.specificChecks, ...(source.behaviorDetails ?? []), ...WIP_HANDOFF_GATES.map(([, requirement]) => requirement)],
+    requirements: [...source.specificChecks, ...(source.behaviorDetails ?? [])],
     measurements: [],
   };
   const sameSet = (expected: string[], actual: string[]) => expected.length === actual.length && expected.every((item) => actual.includes(item));
@@ -19057,7 +19059,8 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
       titleId={`phase-${phase}-wip-contract-title`}
       description="This is the design handoff checklist. Finish the prototype at all three review widths and resolve or ticket open questions before changing the phase to Ready for handoff. Engineering-build QA happens later, before Complete."
       results={results}
-      requirementLinks={phase === 13 ? { "Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility": "/?phase=13&section=components&component=1&viewport=desktop" } : undefined}
+      requirementLinks={Object.fromEntries((source.visualExamples ?? []).map((item) => [item.requirement, item.destination]))}
+      processRequirements={WIP_HANDOFF_GATES.map(([, requirement]) => requirement)}
     />
     <WipHandoffDetails source={source} />
   </div>;

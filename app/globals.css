@@ -7455,8 +7455,14 @@ h1, h2, h3, p { margin: 0; }
 .componentContractPilot__summary h4 { margin: 0 0 8px; font-size: 14px; line-height: 20px; }
 .componentContractPilot__summary ul { margin: 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .componentContractPilot__summary li + li { margin-top: 4px; }
-.componentContractPilot__summary a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
-.componentContractPilot__summary a:hover { color: var(--color-text-primary); text-decoration-color: currentColor; }
+.componentContractPilot__exampleLink { width: fit-content; margin-top: 3px; display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-primary); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
+.componentContractPilot__exampleLink:hover { text-decoration-color: currentColor; }
+.componentContractPilot__exampleLink .libraryIcon { width: 12px; height: 12px; }
+.componentContractPilot__gates { padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-subtle); }
+.componentContractPilot__gates h4 { margin: 0 0 8px; font-size: 14px; line-height: 20px; }
+.componentContractPilot__gates ul { margin: 0; padding-left: 18px; columns: 2; column-gap: var(--space-24); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.componentContractPilot__gates li { break-inside: avoid; }
+.componentContractPilot__gates li + li { margin-top: 4px; }
 .componentContractPilot__tableWrap { min-width: 0; overflow-x: auto; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); }
 .componentContractPilot table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; line-height: 16px; }
 .componentContractPilot th,
@@ -7497,6 +7503,7 @@ h1, h2, h3, p { margin: 0; }
   .componentContractPilot__meta > div:nth-child(3) { border-left: 0; border-top: 1px solid var(--color-border-subtle); }
   .componentContractPilot__meta > div:nth-child(4) { border-top: 1px solid var(--color-border-subtle); }
   .componentContractPilot__summary { grid-template-columns: 1fr; }
+  .componentContractPilot__gates ul { columns: 1; }
   .wipHandoffDetails__changeMap,
   .wipHandoffDetails__bottom { grid-template-columns: 1fr; }
 }

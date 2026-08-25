@@ -73,6 +73,20 @@ The dedicated Components specimen is the geometry and motion reference for deskt
 - The complete side and statement are the chip’s accessible name. Overflowing chips enter the tab order. Do not add a browser `title` tooltip.
 - Under reduced motion, do not animate; expand statically up to `min(420px, 72vw)`.
 
+## Behavior-to-specimen map
+
+Every product-behavior bullet in the Phase 13 readiness report includes a separate **View example** link. The link opens the authoritative component specimen at the viewport where the rule is easiest to verify; the prose and the visual must agree.
+
+| Behavior family | Visual reference | What to verify |
+| --- | --- | --- |
+| Activity before Chat, single-pick anatomy, 14px desktop question copy, adjacent short-question chip, and public identity | Components 02, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
+| Zero activity | Components 02, **Culture Activity + Chat panel**, Mobile | With zero qualifying public entries, Activity and its tabpanel are absent and Chat is the only support view. |
+| Combo anatomy | Components 03, **Mention Activity + Chat panel**, Desktop | One public combo stays one activity entry and retains every authored question-to-side mapping. |
+| Short versus long classification, fixed Yes/No prefix, clipping boundary, ticker timing, hover/focus remeasurement, reset, and no browser tooltip | Components 01, **Comment pick chip**, Desktop | Compare the “Fits at rest” and “Overflow state” examples, then hover and keyboard-focus the overflowing chip. |
+| Accessible full name and reduced-motion fallback | Components 01, **Comment pick chip**, Mobile | The full side and statement remain exposed; reduced motion replaces animation with static expansion inside the viewport. |
+
+The report’s **Handoff gates** are process checks, not UI behavior. They are shown separately and do not substitute for a visual product example.
+
 ## Activity selection row
 
 - Desktop uses 14px / 20px question copy; mobile and responsive use 12px / 16px.
