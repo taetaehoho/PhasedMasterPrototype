@@ -12532,6 +12532,48 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
 
 type MarketSocialTab = "activity" | "chat";
 
+function EventChatPositionChip({ position }: { position: EventChatPosition }) {
+  const viewportRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [ticker, setTicker] = useState({ overflow: false, distance: 0, duration: 0 });
+  const sideLabel = position.side === "yes" ? "Yes" : "No";
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const viewport = viewportRef.current;
+      const text = textRef.current;
+      if (!viewport || !text) return;
+      const distance = Math.max(0, text.scrollWidth - viewport.clientWidth);
+      setTicker({ overflow: distance > 1, distance, duration: Math.max(3.5, distance / 24) });
+    };
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    if (viewportRef.current) observer?.observe(viewportRef.current);
+    if (textRef.current) observer?.observe(textRef.current);
+    return () => observer?.disconnect();
+  }, [position.label]);
+
+  return (
+    <span
+      className={`eventChatPosition eventChatPosition--${position.side}${ticker.overflow ? " eventChatPosition--overflowing" : ""}`}
+      aria-label={`${sideLabel} position on ${position.label}`}
+      tabIndex={ticker.overflow ? 0 : undefined}
+      title={ticker.overflow ? `${sideLabel}: ${position.label}` : undefined}
+    >
+      <b>{sideLabel}</b>
+      <span className="eventChatPosition__viewport" ref={viewportRef}>
+        <span
+          className="eventChatPosition__ticker"
+          ref={textRef}
+          style={{ "--event-chat-ticker-distance": `${ticker.distance}px`, "--event-chat-ticker-duration": `${ticker.duration}s` } as CSSProperties}
+        >
+          {position.label}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages, idSuffix }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile?: (profile: Person) => void; messages: EventChatMessage[]; idSuffix: string }) {
   const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
@@ -12811,7 +12853,7 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
                 <div className="eventChatRow__body">
                   <p className="eventChatRow__head">
                     <strong>{person.handle}</strong>
-                    {message.position && <span className={`eventChatPosition eventChatPosition--${message.position.side}`} aria-label={`${message.position.side === "yes" ? "Yes" : "No"} position on ${message.position.label}`}><b>{message.position.side === "yes" ? "Yes" : "No"}</b><span>{message.position.label}</span></span>}
+                    {message.position && <EventChatPositionChip position={message.position} />}
                     <time>{message.when}</time>
                   </p>
                   {message.replyTo && <p className="eventChatRow__replying">Replying to @{message.replyTo}</p>}

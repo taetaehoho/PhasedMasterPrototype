@@ -4468,9 +4468,26 @@ h1, h2, h3, p { margin: 0; }
 .eventChatRow__head time { flex: none; margin-left: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .eventChatPosition { min-width: 0; max-width: min(180px, 52%); height: 24px; padding: 0 9px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; }
 .eventChatPosition b { flex: none; font-weight: 700; }
-.eventChatPosition span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eventChatPosition__viewport { min-width: 0; overflow: hidden; white-space: nowrap; }
+.eventChatPosition__ticker { width: max-content; display: block; overflow: visible; text-overflow: clip; white-space: nowrap; }
+.eventChatPosition--overflowing { cursor: ew-resize; }
+.eventChatPosition--overflowing:hover .eventChatPosition__ticker,
+.eventChatPosition--overflowing:focus-visible .eventChatPosition__ticker {
+  animation: eventChatPositionTicker var(--event-chat-ticker-duration) linear infinite alternate;
+}
+.eventChatPosition--overflowing:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+@keyframes eventChatPositionTicker {
+  0%, 12% { transform: translateX(0); }
+  88%, 100% { transform: translateX(calc(-1 * var(--event-chat-ticker-distance))); }
+}
 .eventChatPosition--yes { background: var(--color-market-up-bg); color: var(--color-market-up-content); }
 .eventChatPosition--no { background: var(--color-market-down-bg); color: var(--color-market-down-content); }
+@media (prefers-reduced-motion: reduce) {
+  .eventChatPosition--overflowing:hover,
+  .eventChatPosition--overflowing:focus-visible { max-width: min(420px, 72vw); }
+  .eventChatPosition--overflowing:hover .eventChatPosition__ticker,
+  .eventChatPosition--overflowing:focus-visible .eventChatPosition__ticker { animation: none; }
+}
 .eventChatRow__text { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .eventChatRow__replying { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: 16px; }
 .eventChatRow__gif { width: min(240px, 100%); height: 92px; margin-top: 4px; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-12); background: radial-gradient(circle at 30% 20%, #4b2768 0, transparent 45%), linear-gradient(135deg, #22262d, #111215); }

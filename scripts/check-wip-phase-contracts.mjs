@@ -67,6 +67,9 @@ if (!phase13?.specificChecks.includes("Hide Activity until at least one public e
 if (!page.includes("const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;") || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {
   errors.push("The canonical market social panel must hide Activity and render Chat only when there are no public entries.");
 }
+if (!phase13?.specificChecks.includes("Overflowing chat position chips reveal the full statement on hover or focus") || !page.includes("function EventChatPositionChip")) {
+  errors.push("Phase 13 must preserve the accessible overflow behavior for chat position chips.");
+}
 
 if (errors.length) {
   console.error(errors.join("\n"));
