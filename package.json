@@ -8,13 +8,14 @@
   "scripts": {
     "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext dev",
     "typecheck": "tsc --noEmit --incremental false",
-    "build": "node scripts/preserve-previous-build-assets.mjs && WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
+    "build": "pnpm run check:wip-contracts && node scripts/preserve-previous-build-assets.mjs && WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
     "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
     "test": "pnpm run build && node --test tests/rendered-html.test.mjs tests/handoff-docs.test.mjs tests/wallet-slip-parity.test.mjs tests/portfolio-registry.test.mjs tests/entries-registry.test.mjs tests/slip-registry.test.mjs tests/search-registry.test.mjs tests/social-registry.test.mjs tests/crypto-slip-source-parity.test.mjs tests/leaderboard-integration.test.mjs",
     "test:docs": "node --test tests/handoff-docs.test.mjs",
     "lint": "pnpm run check:tokens && pnpm run check:typography && eslint . --ignore-pattern dist --ignore-pattern .next",
     "check:tokens": "node scripts/check-token-parity.mjs",
     "check:typography": "node scripts/check-typography.mjs",
+    "check:wip-contracts": "node scripts/check-wip-phase-contracts.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

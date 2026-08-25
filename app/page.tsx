@@ -11,6 +11,7 @@ import CryptoParlaySheet from "./crypto/full/components/ParlaySheet.jsx";
 import { buildEntrySnapshot as buildCryptoEntrySnapshot, computeSlip as computeCryptoSlip } from "./crypto/full/data/slipMath.js";
 import { resolveEntry as resolveCryptoEntry } from "./crypto/full/data/settle.js";
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
+import wipPhaseContracts from "./wip-phase-contracts.json";
 import {
   PORTFOLIO_CONTEST_SCENARIOS as REGISTERED_PORTFOLIO_CONTESTS,
   PORTFOLIO_CRYPTO_SCENARIOS as REGISTERED_PORTFOLIO_CRYPTO,
@@ -88,6 +89,18 @@ type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
 type AppPage = "Home" | "Contests" | "Markets" | "Portfolio" | "Leaderboard" | "Settings" | "Transaction history";
 const EARLY_PHASE_NAV_ITEMS = ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"] as const;
 type EarlyPhaseNavItem = (typeof EARLY_PHASE_NAV_ITEMS)[number];
+/* One availability source is shared by desktop navigation, the mobile drawer,
+   market tabs, and the footer. A phase must not expose a destination on only
+   one of those surfaces. */
+const DESTINATION_PHASE_GATES = {
+  allMarkets: 6,
+  sports: 6,
+  crypto: 0,
+  mentions: 3,
+  culture: 4,
+  contests: 1,
+} as const;
+const destinationAvailable = (phase: number, destination: keyof typeof DESTINATION_PHASE_GATES) => phase >= DESTINATION_PHASE_GATES[destination];
 type DetailCategory = "Crypto" | "Mention" | "More";
 type TradeSide = "yes" | "no";
 type MarketLifecycle = "scheduled" | "live" | "suspended" | "closed" | "resolved";
@@ -3924,7 +3937,7 @@ export default function Home() {
       group: "Markets",
       items: [
         { label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
-        ...(demoPhase >= 6
+        ...(destinationAvailable(demoPhase, "sports")
           ? [{
               label: demoPhase >= 18 ? "Sports markets" : "NFL markets",
               active: activePage === "Markets" && marketSection === "sports",
@@ -3949,7 +3962,7 @@ export default function Home() {
             window.scrollTo({ top: 0, behavior: "smooth" });
           },
         },
-        ...(demoPhase >= 3 && mentionMarketsAvailable
+        ...(destinationAvailable(demoPhase, "mentions") && mentionMarketsAvailable
           ? [{
               label: `${mentionSectionLabel()} markets`,
               active: activePage === "Markets" && marketSection === "mentions",
@@ -5066,7 +5079,7 @@ export default function Home() {
               {demoPhase > 5 && <div className={marketSection === "all" ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
                 <button role="tab" aria-selected={marketSection === "all"} className="marketTopicButton" onClick={() => selectMarketSection("all")}>All topics</button>
               </div>}
-              {demoPhase >= 6 && demoPhase < 12 && (
+              {destinationAvailable(demoPhase, "sports") && demoPhase < 12 && (
                 <div className={marketSection === "sports" ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
                   <button
                     role="tab"
@@ -5090,9 +5103,9 @@ export default function Home() {
                 </div>
               </div>}
               {([
-                ["crypto", "Crypto", 1],
-                ["mentions", mentionSectionLabel(), 3, mentionMarketsAvailable],
-                ["more", "Culture", 4, cultureMarketsAvailable],
+                ["crypto", "Crypto", DESTINATION_PHASE_GATES.crypto],
+                ["mentions", mentionSectionLabel(), DESTINATION_PHASE_GATES.mentions, mentionMarketsAvailable],
+                ["more", "Culture", DESTINATION_PHASE_GATES.culture, cultureMarketsAvailable],
               ] as [MarketSection, string, number, boolean?][]).filter(([, , phase, available = true]) => demoPhase >= phase && available).map(([id, label]) => (
                 <div key={id} className={marketSection === id ? "marketTopicBubble marketTopicBubble--active" : "marketTopicBubble"}>
                   <button role="tab" aria-selected={marketSection === id} className="marketTopicButton" onClick={() => selectMarketSection(id)}>{label}</button>
@@ -18781,6 +18794,56 @@ function ComponentContractPanel({ contract, title, titleId, description, results
   </section>;
 }
 
+type WipPhaseContract = {
+  phase: number;
+  name: string;
+  surfaces: string[];
+  states: string[];
+  specificChecks: string[];
+};
+
+const WIP_HANDOFF_GATES = [
+  ["Shared gates", "One data source drives navigation and footer availability"],
+  ["Desktop review", "1512px fixture and component breakdown reviewed"],
+  ["Responsive review", "768px fixture and component breakdown reviewed"],
+  ["Mobile review", "390px fixture reviewed with 44px targets verified"],
+  ["Inspector review", "Font, tracking, spacing, radius, fill, and target values inspected"],
+  ["Source precedence", "Contract wins; approved token exceptions are named and documented"],
+  ["Reconciliation", "Prototype, readable contract, and QA evidence updated together"],
+] as const;
+
+function WipPhaseContractReport({ phase }: { phase: number }) {
+  const source = (wipPhaseContracts as WipPhaseContract[]).find((item) => item.phase === phase);
+  if (!source) return null;
+  const contract: ComponentContractDefinition = {
+    id: `phase-${phase}-wip-readiness`,
+    version: "0.1",
+    phase,
+    status: "WIP · handoff blocked",
+    surfaces: source.surfaces,
+    anatomy: ["Shipping renderer", "Component breakdown", "Responsive fixtures", "Executable checks", "QA evidence"],
+    states: source.states,
+    requirements: [...source.specificChecks, ...WIP_HANDOFF_GATES.map(([, requirement]) => requirement)],
+    measurements: [],
+  };
+  const results: ComponentContractResult[] = WIP_HANDOFF_GATES.map(([label, expected]) => ({
+    label,
+    source: "Required handoff gate",
+    expected,
+    actual: "Required before status changes",
+    pass: false,
+  }));
+  return <div data-wip-contract-phase={phase}>
+    <ComponentContractPanel
+      contract={contract}
+      title={`${source.name} readiness`}
+      titleId={`phase-${phase}-wip-contract-title`}
+      description="This phase cannot leave WIP until every shared, responsive, inspected-value, and reconciliation gate below has evidence. The build enforces the presence of this contract."
+      results={results}
+    />
+  </div>;
+}
+
 function ExecutableComponentContract({ root, contract, title, titleId, description, semanticCheck }: { root: HTMLElement | null; contract: ComponentContractDefinition; title: string; titleId: string; description: string; semanticCheck: ComponentContractSemanticCheck }) {
   const [results, setResults] = useState<ComponentContractResult[]>([]);
 
@@ -19497,6 +19560,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 
   const analyticsRecommendation = PHASE_ANALYTICS[phase];
   const componentCards = [
+    ...(current.status === "WIP" && phase >= 13
+      ? [actualCard("WIP contract QA report", <WipPhaseContractReport phase={phase} />, "Required handoff gates stay visible while the phase is in progress. Status cannot advance without a phase-specific executable report and reviewed evidence at desktop, responsive, and mobile widths.")]
+      : []),
     ...flattenPhaseComponentNodes(content),
     ...(analyticsRecommendation ? [<PhaseAnalyticsCard key={`phase-${phase}-analytics`} recommendation={analyticsRecommendation} />] : []),
   ];
@@ -20537,15 +20603,15 @@ function FooterHat({ regionRef }: { regionRef?: RefObject<HTMLElement | null> })
 function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailable, isLoggedOut, onNavigate, onMarketSection }: { demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean; isLoggedOut: boolean; onNavigate: (item: string) => void; onMarketSection: (section: MarketSection) => void }) {
   const columns = [
     { title: "Markets", links: [
-      { label: "All markets", minPhase: 6, action: () => onNavigate("Markets") },
-      { label: demoPhase === 6 ? "NFL" : "Sports", minPhase: 6, action: () => onMarketSection("sports") },
-      ...(cultureMarketsAvailable ? [{ label: "Culture", minPhase: 4, action: () => onMarketSection("more") }] : []),
-      { label: "Crypto", minPhase: 0, action: () => onMarketSection("crypto") },
-      ...(mentionMarketsAvailable ? [{ label: mentionSectionLabel(), minPhase: 3, action: () => onMarketSection("mentions") }] : []),
+      { label: "All markets", minPhase: DESTINATION_PHASE_GATES.allMarkets, action: () => onNavigate("Markets") },
+      { label: demoPhase === 6 ? "NFL" : "Sports", minPhase: DESTINATION_PHASE_GATES.sports, action: () => onMarketSection("sports") },
+      ...(cultureMarketsAvailable ? [{ label: "Culture", minPhase: DESTINATION_PHASE_GATES.culture, action: () => onMarketSection("more") }] : []),
+      { label: "Crypto", minPhase: DESTINATION_PHASE_GATES.crypto, action: () => onMarketSection("crypto") },
+      ...(mentionMarketsAvailable ? [{ label: mentionSectionLabel(), minPhase: DESTINATION_PHASE_GATES.mentions, action: () => onMarketSection("mentions") }] : []),
     ] },
     { title: "Contests", links: [
-      { label: "All contests", minPhase: 1, action: () => onNavigate("Contests") },
-      { label: "Streaks", minPhase: 1 },
+      { label: "All contests", minPhase: DESTINATION_PHASE_GATES.contests, action: () => onNavigate("Contests") },
+      { label: "Streaks", minPhase: DESTINATION_PHASE_GATES.contests },
     ] },
     { title: "Platform", links: [
       { label: "Portfolio", minPhase: 0, action: () => onNavigate("Portfolio") },

@@ -9273,6 +9273,11 @@ h1, h2, h3, p { margin: 0; }
     padding: 40px 16px 32px;
   }
 
+  /* Contests owns a shorter handoff into the shared footer hat. Keep this
+     surface exception with the footer contract instead of as a late page
+     override. */
+  .contestsPage + .footerHat { padding-top: 24px; }
+
   .footerHat__inner {
     max-width: none;
     grid-template-columns: 1fr;
@@ -9314,6 +9319,22 @@ h1, h2, h3, p { margin: 0; }
 
   .lobbyFooter__bottom { gap: 12px; }
   .lobbyFooter__bottom span { margin-left: 0; }
+
+}
+
+/* Footer interaction geometry is reviewed at the canonical 390px viewport.
+   Keep the complete mobile contract beside the base footer instead of in the
+   later global touch-target sweep. */
+@media (max-width: 720px) {
+  .lobbyFooter__column,
+  .lobbyFooter__bottom { gap: 8px; }
+  .lobbyFooter__column button,
+  .lobbyFooter__bottom button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .lobbyFooter__social { min-height: 44px; }
 }
 
 /* Tablet: multi-market collections stay two-up, while an intentional single
@@ -11389,7 +11410,6 @@ h1, h2, h3, p { margin: 0; }
 @media (max-width: 900px) {
   .homePage,
   .contestsPage { padding: calc(var(--nav-height-mobile) + 16px) 16px 24px; }
-  .contestsPage + .footerHat { padding-top: 24px; }
   /* Figma Contests 1745:13491: settled mobile rows use a 44px topic visual,
      8px identity gap, and an unframed 16px trophy marker. */
   .contestDirectory--settled .contestDirectoryBadge {
@@ -13815,8 +13835,6 @@ h1, h2, h3, p { margin: 0; }
   .drawerLink,
   .globalSearchOption,
   .sectionArrowLink,
-  .lobbyFooter__column button,
-  .lobbyFooter__bottom button,
   .matchupLinkHeader {
     min-height: 44px;
   }
@@ -13923,8 +13941,7 @@ h1, h2, h3, p { margin: 0; }
   .entryCard__leg--unmarked .entryCard__legCopy > small { grid-column: 1; }
   /* Chat controls and the footer social link sat between 24px and 40px. */
   .eventChatReaction,
-  .eventChatAction,
-  .lobbyFooter__social { min-height: 44px; }
+  .eventChatAction { min-height: 44px; }
   /* Keep the reaction's 44px touch target, but paint the compact 30px chip in
      its centre. Otherwise the desktop pill stretches vertically on phones. */
   .eventChatReaction {
@@ -14214,14 +14231,6 @@ h1, h2, h3, p { margin: 0; }
     content: "";
     position: absolute;
     inset: -10px 0;
-  }
-
-  .lobbyFooter__column,
-  .lobbyFooter__bottom { gap: 8px; }
-  .lobbyFooter__column button,
-  .lobbyFooter__bottom button {
-    display: inline-flex;
-    align-items: center;
   }
 
   .aggregateSearchMatchupHeader { padding: 14px 16px; }
