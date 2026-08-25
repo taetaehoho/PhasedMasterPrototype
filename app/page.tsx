@@ -13913,6 +13913,35 @@ function CompletedContestNudgeContractSpecimen({ onOpenContest }: { onOpenContes
   </section>;
 }
 
+async function installParentDesignSystem(frameDocument: Document): Promise<boolean> {
+  if (frameDocument.head.querySelector('[data-parent-design-system="ready"]')) return true;
+  frameDocument.head.querySelectorAll('[data-parent-design-system]').forEach((node) => node.remove());
+  const sources = document.head.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('link[rel="stylesheet"], style');
+  const pending: Promise<boolean>[] = [];
+  sources.forEach((source) => {
+    if (source instanceof HTMLLinkElement) {
+      const clone = source.cloneNode(true) as HTMLLinkElement;
+      clone.href = source.href;
+      clone.dataset.parentDesignSystem = "loading";
+      pending.push(new Promise((resolve) => {
+        clone.addEventListener("load", () => resolve(true), { once: true });
+        clone.addEventListener("error", () => resolve(false), { once: true });
+      }));
+      frameDocument.head.append(clone);
+      return;
+    }
+    const clone = source.cloneNode(true) as HTMLStyleElement;
+    clone.dataset.parentDesignSystem = "loading";
+    frameDocument.head.append(clone);
+  });
+  const loaded = await Promise.all(pending);
+  if (loaded.some((result) => !result)) return false;
+  const marker = frameDocument.createElement("meta");
+  marker.dataset.parentDesignSystem = "ready";
+  frameDocument.head.append(marker);
+  return true;
+}
+
 function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStreaksDemoState }) {
   const streaksFrameRef = useRef<HTMLIFrameElement>(null);
   const cryptoDailiesFrameRef = useRef<HTMLIFrameElement>(null);
@@ -13932,6 +13961,18 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [view]);
+
+  const attachStreaksFrame = (node: HTMLIFrameElement | null) => {
+    streaksFrameRef.current = node;
+    const frameDocument = node?.contentDocument;
+    if (frameDocument?.readyState === "complete" && !frameDocument.head.querySelector('[data-parent-design-system="ready"]')) void prepareStreaksFrame();
+  };
+
+  const attachCryptoDailiesFrame = (node: HTMLIFrameElement | null) => {
+    cryptoDailiesFrameRef.current = node;
+    const frameDocument = node?.contentDocument;
+    if (frameDocument?.readyState === "complete" && !frameDocument.head.querySelector('[data-parent-design-system="ready"]')) void prepareCryptoDailiesFrame();
+  };
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -13964,30 +14005,30 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
     streaksFrameRef.current?.contentWindow?.postMessage({ type: "longshot:streaks-demo-state", ...streaksDemoState }, window.location.origin);
   };
 
-  const prepareStreaksFrame = () => {
+  const prepareStreaksFrame = async () => {
     const frameDocument = streaksFrameRef.current?.contentDocument;
-    if (frameDocument && !frameDocument.head.querySelector('[data-parent-design-system]')) {
-      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((stylesheet) => {
-        const clone = stylesheet.cloneNode(true) as HTMLLinkElement;
-        clone.dataset.parentDesignSystem = "true";
-        frameDocument.head.prepend(clone);
-      });
-    }
+    if (!frameDocument) return;
+    if (!await installParentDesignSystem(frameDocument)) return;
     setStreaksFrameReady(true);
     syncStreaksDemoState();
   };
 
-  const prepareCryptoDailiesFrame = () => {
+  const prepareCryptoDailiesFrame = async () => {
     const frameDocument = cryptoDailiesFrameRef.current?.contentDocument;
-    if (frameDocument && !frameDocument.head.querySelector('[data-parent-design-system]')) {
-      document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((stylesheet) => {
-        const clone = stylesheet.cloneNode(true) as HTMLLinkElement;
-        clone.dataset.parentDesignSystem = "true";
-        frameDocument.head.prepend(clone);
-      });
-    }
+    if (!frameDocument) return;
+    if (!await installParentDesignSystem(frameDocument)) return;
     setCryptoDailiesFrameEpoch((current) => current + 1);
   };
+
+  useEffect(() => {
+    const frame = view === "streaks" ? streaksFrameRef.current : view === "crypto-dailies" ? cryptoDailiesFrameRef.current : null;
+    if (!frame?.contentDocument || frame.contentDocument.readyState !== "complete") return;
+    if (view === "streaks") void prepareStreaksFrame();
+    if (view === "crypto-dailies") void prepareCryptoDailiesFrame();
+    // A cached static frame can finish before React attaches its onLoad handler.
+    // The view transition is therefore a second, deterministic readiness path.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
 
   const cryptoDailiesStateQuery = cryptoDailiesState === "post"
     ? "&state=done&pick=81240"
@@ -14034,11 +14075,11 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
           </div>
         : view === "crypto-dailies"
           ? <>
-              <iframe ref={cryptoDailiesFrameRef} className="appendixCatalog__frame" src={`/reference/crypto-dailies/index.html?revision=${encodeURIComponent(appendixRevision)}${cryptoDailiesStateQuery}`} title="Crypto Dailies contest page" onLoad={prepareCryptoDailiesFrame} />
+              <iframe ref={attachCryptoDailiesFrame} className="appendixCatalog__frame" src={`/reference/crypto-dailies/index.html?revision=${encodeURIComponent(appendixRevision)}${cryptoDailiesStateQuery}`} title="Crypto Dailies contest page" onLoad={prepareCryptoDailiesFrame} />
               {cryptoDailiesFrameEpoch > 0 && (() => {
                 const mount = cryptoDailiesFrameRef.current?.contentDocument?.getElementById("appendix-crypto-dailies-cross-sell-root");
                 const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events");
-                if (!mount || !market) return null;
+                if (!mount || !market || !mount.ownerDocument.head.querySelector('[data-parent-design-system="ready"]')) return null;
                 return createPortal(
                   <div className="appendixStreaksCrossSell__grid">
                     <FeaturedMarketCard market={market} contractLimit={3} onOpenMarket={() => undefined} />
@@ -14049,11 +14090,11 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
               })()}
             </>
           : <>
-              <iframe ref={streaksFrameRef} className="appendixCatalog__frame" src={`/reference/streaks/internal/index.html?revision=${encodeURIComponent(appendixRevision)}`} title="Internal Streaks page" onLoad={prepareStreaksFrame} />
+              <iframe ref={attachStreaksFrame} className="appendixCatalog__frame" src={`/reference/streaks/internal/index.html?revision=${encodeURIComponent(appendixRevision)}`} title="Internal Streaks page" onLoad={prepareStreaksFrame} />
               {streaksFrameReady && streaksSubmitted && streaksDemoState.crossSellEnabled && (() => {
                 const mount = streaksFrameRef.current?.contentDocument?.getElementById("appendix-streaks-cross-sell-root");
                 const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events");
-                if (!mount || !market) return null;
+                if (!mount || !market || !mount.ownerDocument.head.querySelector('[data-parent-design-system="ready"]')) return null;
                 return createPortal(
                   <section className="appendixStreaksCrossSell" aria-labelledby="appendix-streaks-cross-sell-title">
                     <h2 id="appendix-streaks-cross-sell-title">While you wait</h2>
