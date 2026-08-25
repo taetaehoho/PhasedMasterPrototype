@@ -12432,6 +12432,11 @@ function marketPredictionActivityFor(market: DetailMarket): MarketPredictionActi
   return buildMarketPredictionActivity(market, fixtures, "history");
 }
 
+function visibleMarketPredictionActivityFor(market: DetailMarket): MarketPredictionActivityItem[] {
+  const activity = marketPredictionActivityFor(market);
+  return market.lifecycle === "resolved" ? activity.filter(marketPredictionWon) : activity;
+}
+
 function marketPredictionUpdatesFor(market: DetailMarket): MarketPredictionActivityItem[] {
   const fixtures: MarketPredictionActivityFixture[] = [
     { handle: "fourthandlong", ageSeconds: 0, picks: [{ contractIndex: 0, side: "yes" }] },
@@ -12450,11 +12455,7 @@ function formatActivityAge(ageSeconds: number) {
 
 function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }: { market: DetailMarket; hideHeading?: boolean; onOpenProfile?: (profile: Person) => void }) {
   const isResolved = market.lifecycle === "resolved";
-  const activityForMarket = () => {
-    const activity = marketPredictionActivityFor(market);
-    return isResolved ? activity.filter(marketPredictionWon) : activity;
-  };
-  const [items, setItems] = useState<MarketPredictionActivityItem[]>(activityForMarket);
+  const [items, setItems] = useState<MarketPredictionActivityItem[]>(() => visibleMarketPredictionActivityFor(market));
   const [announcement, setAnnouncement] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const updateIndexRef = useRef(0);
@@ -12462,7 +12463,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
   const headingId = `market-activity-${market.id}`;
 
   useEffect(() => {
-    setItems(activityForMarket());
+    setItems(visibleMarketPredictionActivityFor(market));
     setAnnouncement("");
     updateIndexRef.current = 0;
   }, [market, isResolved]);
@@ -12534,10 +12535,18 @@ type MarketSocialTab = "activity" | "chat";
 function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages, idSuffix }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile?: (profile: Person) => void; messages: EventChatMessage[]; idSuffix: string }) {
   const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
+  const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;
   const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
     { key: "activity", label: "Activity", panelId: `${panelId}-activity-panel` },
     { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
   ];
+  if (!hasActivity) {
+    return (
+      <section className="marketSocialPanel marketSocialPanel--chatOnly" aria-label="Market chat">
+        <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} headingId={`${panelId}-chat-title`} />
+      </section>
+    );
+  }
   return (
     <section className="marketSocialPanel" aria-label="Market activity and chat">
       <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
@@ -19527,8 +19536,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
-    {actualCard("Culture Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="More" />, "The exact in-context social panel used on Culture markets, including the shared Activity and Chat tabs, canonical public-prediction fixture, and responsive rail width.")}
-    {actualCard("Mention Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same in-context social panel applied to a multi-outcome Mention market without flattening a combo into unrelated single picks.")}
+    {actualCard("Culture Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="More" />, "The exact in-context social panel used on Culture markets. Activity appears once the market has at least one public entry; with zero activity, the Activity tab stays hidden and Chat is shown by itself.")}
+    {actualCard("Mention Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. Activity remains hidden until the first public entry exists.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}

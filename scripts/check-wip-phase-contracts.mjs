@@ -60,6 +60,13 @@ if (!activitySpecimen.includes("<MarketSocialPanel") || activitySpecimen.include
 if (!page.includes("<span>{contract.label}</span>\n                  <span className={`marketPredictionActivityRow__side")) {
   errors.push("Phase 13 activity rows must place the question before the right-aligned selection chip.");
 }
+const phase13 = phases.find((item) => item.phase === 13);
+if (!phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity · Chat only")) {
+  errors.push("Phase 13 must document the zero-activity Chat-only behavior.");
+}
+if (!page.includes("const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;") || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {
+  errors.push("The canonical market social panel must hide Activity and render Chat only when there are no public entries.");
+}
 
 if (errors.length) {
   console.error(errors.join("\n"));
