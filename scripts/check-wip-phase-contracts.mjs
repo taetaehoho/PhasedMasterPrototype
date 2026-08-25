@@ -15,6 +15,16 @@ const phase13References = [
   "acceptance-and-handoff.md",
   "route-state-matrix.md",
 ].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
+const phase14Doc = fs.readFileSync(new URL("../docs/handoff/market-context.md", import.meta.url), "utf8");
+const phase14References = [
+  "component-index.md",
+  "scope-and-sequencing.md",
+  "phase-coverage-matrix.md",
+  "visual-regression-matrix.md",
+  "feature-requirements.md",
+  "acceptance-and-handoff.md",
+  "route-state-matrix.md",
+].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
 const errors = [];
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
@@ -150,6 +160,52 @@ if (!page.includes('aria-label={`${sideLabel} position on ${position.label}`}') 
 }
 if (!styles.includes(".eventChatPosition b { flex: none;") || !styles.includes("animation: eventChatPositionTicker var(--event-chat-ticker-duration) linear infinite alternate;") || !styles.includes("@media (prefers-reduced-motion: reduce)")) {
   errors.push("Phase 13 position chips must keep the side fixed, animate only overflowing text, and provide a reduced-motion fallback.");
+}
+
+const phase14 = phases.find((item) => item.phase === 14);
+const requiredPhase14States = [
+  "Open · both sides · text only",
+  "Open · both sides · with media",
+  "Open · one-source fallback",
+  "Zero valid sources · suppressed",
+  "Loading",
+  "Source or media failure",
+  "Long content or missing avatar",
+  "Resolved · single question",
+  "Resolved · multi-question",
+  "Signed out",
+  "Reduced motion",
+];
+const requiredPhase14Destinations = ["Info tab", "Picks tab", "View on X", "Video poster", "Inline video controls", "Outcome mapping chip"];
+if (!sameSet(requiredPhase14States, phase14?.states) || !sameSet(requiredPhase14States, phase14?.stateDetails?.map((item) => item.state))) {
+  errors.push("Phase 14 must define a trigger, behavior, and acceptance line for every required state.");
+}
+if (phase14?.stateDetails?.some((item) => !item.trigger || !item.behavior || !item.acceptance)) {
+  errors.push("Every Phase 14 state must include trigger, behavior, and done-means acceptance text.");
+}
+if (!sameSet(requiredPhase14Destinations, phase14?.destinations?.map((item) => item.control)) || phase14?.destinations?.some((item) => !item.destination || !item.availability || !item.acceptance)) {
+  errors.push("Phase 14 must name the destination, availability, and done-means acceptance for every control.");
+}
+if (!phase14?.changeMap?.new?.length || !phase14?.changeMap?.existing?.length || !phase14?.changeMap?.unchanged?.length || !phase14?.outOfScope?.length) {
+  errors.push("Phase 14 must distinguish new, reused, unchanged, and out-of-scope work.");
+}
+if (!phase14?.sourceOfTruth?.includes("In context") || !phase14?.sourceOfTruth?.includes("canonical") || (phase14?.acceptanceCriteria?.length ?? 0) < 8) {
+  errors.push("Phase 14 must name In context as canonical and provide a complete acceptance smoke test.");
+}
+for (const heading of ["## Change boundary", "## State and acceptance contract", "## Action and destination contract", "### Acceptance smoke test", "### Source precedence and reconciliation"]) {
+  if (!phase14Doc.includes(heading)) errors.push(`Phase 14 normative documentation is missing ${heading}.`);
+}
+for (const [file, content] of phase14References) {
+  if (!content.includes("market-context.md")) errors.push(`${file} must reference the normative Phase 14 Market context contract.`);
+}
+if (!page.includes('function PhaseMarketContextSpecimen') || !page.includes('<MarketContextTakes market={market} takes={takes} fixture />')) {
+  errors.push("Phase 14 Components must mount the canonical MarketContextTakes renderer.");
+}
+if (!page.includes('marketContextPlacement--mobile') || !page.includes('<MarketContextTakes market={market} takes={reviewContextTakes} />')) {
+  errors.push("Phase 14 In context must use the shared MarketContextTakes renderer in mobile Info and the desktop flow.");
+}
+if (!phase14?.specificChecks.includes("Context is in Info rather than Picks on mobile") || !phase14?.specificChecks.includes("Open and resolved data fail closed when validation fails")) {
+  errors.push("Phase 14 must keep mobile context in Info and document fail-closed validation.");
 }
 
 const phase17 = phases.find((item) => item.phase === 17);

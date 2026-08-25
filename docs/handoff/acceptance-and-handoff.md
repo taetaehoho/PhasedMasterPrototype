@@ -313,7 +313,8 @@ broadcasts move to Phase 4.
 - A resolved Phase 14 specimen and URL-backed in-context state show **What happened**, a neutral title-case resolved result from an explicit settled side, one validated authoritative evidence post with optional media, and collapsed pre-resolution takes. Duplicate or contradictory evidence fails closed, and assistive technology identifies the post as resolution evidence. The resolved state uses no turquoise/orange headers, all-caps labels, card outlines, or colored side rails.
 - Multi-outcome markets map each take to the exact outcome rows it informs. The Ox Alpha component fixture is the required review case.
 - A single post is allowed only as the explicitly labelled **Current evidence** fallback. No posts suppresses the complete section.
-- Desktop, 768px, and 390px preserve source attribution, Yes-then-No order, readable wrapping, 44px source-link targets, and visible keyboard focus. See [Market context scenarios](./market-context.md).
+- Open both-sides text-only, open both-sides with media, one-source fallback, zero-source suppression, loading, source/media failure, long content or missing avatar, resolved single-question, resolved multi-question, signed out, and reduced motion are each directly reviewable.
+- Desktop 1512px, responsive 768px, and mobile 390px preserve source attribution, authored order, readable wrapping, 44px targets, visible keyboard focus, fail-closed validation, and every destination named in [Market context scenarios](./market-context.md).
 
 ### Search foundation — Phase 15
 

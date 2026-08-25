@@ -1,8 +1,62 @@
 # Market context scenario contract
 
-Phase 14 adds market-specific context as a follow-up to the Phase 13 activity feed. On desktop and tablet it appears immediately after the outcome list on eligible market-detail pages; on phone it belongs in the **Info** tab and never extends the **Picks** tab. The default is two opposing X posts in a deterministic authored order. Longshot renders the post anatomy itself so the cards use the product’s dark surfaces, typography, spacing, radii, focus treatment, and responsive rules without card outlines; live X embeds and their white iframe chrome are not used.
+Phase 14 adds market-specific context as a follow-up to the Phase 13 activity feed. This file and the Phase 14 **In context** market-detail pages are normative. If a component specimen, screenshot, or another handoff document disagrees, this file and In context win. Components must mount the same shipping `MarketContextTakes`, `MarketResolutionContext`, `MarketContextTweet`, and `MarketContextMedia` renderers; they are not a parallel implementation.
+
+On desktop and tablet, context appears immediately after the outcome list on eligible market-detail pages. On phone it belongs in the **Info** tab and never extends the **Picks** tab. The default is two opposing X posts in a deterministic authored order. Longshot renders the post anatomy itself so the cards use the product’s dark surfaces, typography, spacing, radii, focus treatment, and responsive rules without card outlines; live X embeds and their white iframe chrome are not used.
 
 Component-review fixtures use the same customer-facing rules and context language as product routes. Internal labels such as `Synthetic component-review content` or `Component-review fixture only` must never render in a review surface.
+
+## Change boundary
+
+### New
+
+- **What people are saying** for eligible open Culture markets.
+- **Current evidence** as the explicit one-source exception and complete suppression when no source is valid.
+- **What happened** authoritative evidence for resolved single- and multi-question markets.
+- Validation that maps every source and evidence post to exact outcome IDs.
+
+### Reuse existing
+
+- The market-detail outcome list and mobile **Info** placement.
+- `UnifiedTabs` keyboard behavior, underline, and 44px mobile targets.
+- **Final result** as the sole settlement summary.
+- Shared dark surfaces, typography, spacing, radii, focus treatment, X mark, and external-link behavior.
+- `MarketContextTweet` and `MarketContextMedia` for both open and resolved cards.
+
+Do not copy these into a Phase 14-only version. A shared defect is fixed in its owning renderer so Components and In context update together.
+
+### Unchanged
+
+- **Picks** contains only outcome controls on mobile.
+- Phase 13 Activity and Chat behavior.
+- Market selection, slip, and entry submission.
+- Rules and the existing resolution-source path.
+- Source text remains faithful. V1 adds no editorial **Longshot summary**.
+
+### Out of scope
+
+- Live X embeds, third-party scripts, or white iframe chrome.
+- Editorial rewriting, balance scoring, or source-curation tooling.
+- Settlement logic or probability-derived results.
+- Context for markets without reviewed authored sources.
+
+## State and acceptance contract
+
+| State | Trigger | Required behavior | Done means |
+| --- | --- | --- | --- |
+| Open, both sides, text only | Two reviewed opposing sources pass validation | Show **What people are saying** with one Yes and one No source in authored order; use natural-height borderless dark cards and no media placeholder. | Both faithful posts, identities, dates, and source links remain readable without colored stance headers, outlines, same-side substitution, or private data. |
+| Open, both sides, with media | A take includes a reviewed image, captioned inline video, or video poster | Keep media inside the native card; images use 16:9, inline video has controls and captions, and posters open the canonical X post. | Media introduces no white embed, autoplay, uncaptained playback, overlap, or reserved blank frame beside text-only content. |
+| Open, one-source fallback | Exactly one credible source remains and an authored fallback reason exists | Show one card under **Current evidence** without inventing opposition or implying balance. | The exception has one valid source and reason; two same-side posts and missing-evidence-as-No are rejected. |
+| Zero valid sources | No source passes validation, or one source lacks a fallback reason | Remove the complete section and reclaim its space. | No heading, empty card, error shell, synthetic attribution, or reserved gap remains. |
+| Loading | Context is fetched separately and has not resolved | Keep Picks and the rest of Info usable; reserve only the expected context footprint and announce loading once. | Loading never blocks outcomes, Activity, Chat, or other Info content and never presents fixture content as live data. |
+| Source or media failure | A URL is malformed, duplicated, contradictory, unavailable, or media fails | Fail publishability closed. A failed image or avatar falls back; invalid open context suppresses. Resolved pages keep the existing resolution-source path without fabricated tweet evidence. | No broken frame, dead source card, contradictory result, or uncaptained video reaches the customer. |
+| Long content or missing avatar | Copy, identity, or outcome mapping wraps, or artwork is absent | Allow natural-height wrapping, preserve deterministic order, and use the author initial when an avatar is absent. | Content is readable at 1512px, 768px, and 390px with no clipping, overlap, artificial blank height, or horizontal overflow. |
+| Resolved, single question | One question has an explicit settled side and one valid authoritative source | Keep **Final result** as the only result summary, replace commentary with **What happened**, and remove pre-resolution takes. | The result is never probability-derived, evidence matches the settled side, and no **Before resolution** or opinion cards remain. |
+| Resolved, multi-question | Every settled question has an explicit side and complete evidence | Map each post only to what it proves; support mixed Yes/No and mixed text/image/captioned-video evidence. | Every settled question is covered exactly, duplicates and contradictions fail closed, and the evidence grid stacks without loss. |
+| Signed out | The market and context are public | Render the same validated sources, links, and media without account data. | Signed-out viewers receive the same public evidence and no fabricated account or private-entry state. |
+| Reduced motion | `prefers-reduced-motion` is enabled | Remove nonessential card and preview motion while preserving native controls and source access. | No information, focus treatment, or destination depends on animation. |
+
+Every state above must be directly reviewable or reproducible at 1512px, 768px, and 390px before handoff.
 
 ## Content contract
 
@@ -34,6 +88,17 @@ Component-review fixtures use the same customer-facing rules and context languag
 - The complete source link has no persistent underline. It uses the design system's subdued-to-primary color change on hover, plus a visible keyboard focus ring and an accessible name that identifies the author and X destination.
 - Cards use design-system tokens and never introduce a white embed surface, third-party script, or page-width iframe.
 
+## Action and destination contract
+
+| Control | Destination | Availability | Done means |
+| --- | --- | --- | --- |
+| Info tab | In-place mobile Info tabpanel for the current market | Mobile market detail | **What people are saying** or **What happened** is the first eligible Info section and never appears in Picks. |
+| Picks tab | In-place mobile Picks tabpanel | Mobile market detail | Picks contains outcome controls only and Phase 14 adds no context content there. |
+| View on X | The authored canonical direct-post `sourceUrl` in a new tab | Every rendered source or evidence card | The accessible name identifies the author and X destination, focus is visible, and no profile or search URL is substituted. |
+| Video poster | The same authored canonical X post in a new tab | Video without an approved inline playback source | The poster and View on X resolve to the same post; the poster’s accessible name identifies its media and author. |
+| Inline video controls | No navigation; control approved media in place | Only with a playback source and caption track | Video does not autoplay, uses native controls, preloads metadata only, and exposes captions by default. |
+| Outcome mapping chip | No destination; display-only disambiguation | Multi-outcome sources only | Binary cards omit chips and multi-outcome chips name only mapped outcomes without becoming buttons. |
+
 ## Resolved presentation
 
 - Resolved markets replace **What people are saying** with **What happened**.
@@ -50,3 +115,22 @@ The authored pilot stores reviewed prototype snapshots of the public profile art
 Phase 14 Components contains five presentation specimens: a binary two-sided market with an image/text-only pair, the Ox Alpha multi-outcome example with explicit outcome mapping and a video preview, the one-source fallback, a resolved 2026 Claude Sonnet 5 example, and a mixed-outcome multi-question resolution example. The multi-question fixture pairs the official [Claude Sonnet 5 launch post](https://x.com/claudeai/status/2072017450611142835) with Anthropic’s official [Claude Fable 5 restoration-timing post](https://x.com/AnthropicAI/status/2072106151890809341); each tweet-shaped card labels only the question it proves, and the image/text-only pair becomes a two-column evidence grid that stacks at 720px and below. In Context exposes **Open / Resolved / Multi-question resolved**; `marketState=resolved` keeps the single-question scenario and `marketState=resolved-multi` switches the complete detail page to the mixed-result scenario. Review desktop, 768px, and 390px widths; text-only/image/video combinations, long post copy, long outcome labels, missing avatars, keyboard focus, malformed or duplicate URLs, unavailable sources, deleted-source recovery, complete resolved evidence coverage, and collapsed historical takes remain required production QA.
 
 The Phase 14 In Context demo controls expose **Context media · Text only / With media** and **Context sources · Both sides / One source** for the open market. **With media** adds one representative image inside the native dark Longshot source card; it does not load a white third-party X embed. **One source** demonstrates the explicit less-ideal fallback without inventing false balance. The media toggle is independent of **Selection artwork**, which controls outcome-row thumbnails.
+
+### Acceptance smoke test
+
+1. Done means Components and In context render the same `MarketContextTakes` family and cannot drift independently.
+2. Done means all eleven required states are reviewable at 1512px, 768px, and 390px.
+3. Done means every rendered control follows the destination table and every source URL is an authored direct X post.
+4. Done means open context uses one credible Yes and one credible No source, uses one-source fallback only with a reason, and suppresses when no valid source remains.
+5. Done means resolved context derives from explicit settled sides, covers every settled question, and contains no pre-resolution opinion history.
+6. Done means source deletion, media failure, missing avatars, long copy, duplicate URLs, contradictions, and uncaptioned video resolve through the documented fail-closed behavior.
+7. Done means mobile places context first in Info and keeps Picks limited to outcome controls.
+8. Done means Phase 14 remains WIP until viewport evidence passes and every open question is resolved or ticketed. Complete additionally requires engineering-build visual QA and accessibility evidence.
+
+### Source precedence and reconciliation
+
+1. This contract and the Phase 14 In context renderers are authoritative.
+2. Components uses those renderers and documents their states, media, validation, destinations, and responsive behavior.
+3. Design-system tokens win unless this contract names an approved exception.
+4. Screenshots are evidence, not a replacement for state and interaction rules.
+5. A QA-discovered rule is added here or ticketed before the phase advances. Prototype, readable contract, executable checks, and QA evidence update together.

@@ -112,10 +112,11 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Market context — Phase 14
 
-- Capture the binary two-sided, Ox Alpha multi-outcome, one-source fallback, single-question resolved, and multi-question resolved **What happened** specimens at 1440px, 768px, and 390px. Also capture the complete `?phase=14&marketState=resolved` and `?phase=14&marketState=resolved-multi` in-context pages.
+- Capture the binary two-sided, Ox Alpha multi-outcome, one-source fallback, single-question resolved, and multi-question resolved **What happened** specimens at 1512px, 768px, and 390px. Also capture the complete `?phase=14&marketState=resolved` and `?phase=14&marketState=resolved-multi` canonical In context pages.
 - Cover text-only, image, native-video, and video-poster combinations. At 390px the cards stack Yes then No with a 16px gap, no overlap, and no horizontal overflow; missing media leaves no reserved blank area.
 - Confirm the Longshot dark-card treatment, direct **View on X ↗** links, visible keyboard focus, exact outcome mapping, and complete suppression when no sourced take exists. No open-state card may show a turquoise/orange or all-caps stance header, outline, or colored side rail.
 - For resolved states, confirm every explicit result has a mapped official evidence post, mixed image/text evidence remains balanced, the evidence grid stacks on mobile, every post has a `Resolution evidence from … on X` accessible name, no **Before resolution** disclosure or prior opinion cards remain, and missing settlement truth, evidence coverage, duplicate evidence, contradiction, unavailable sources, or uncaptioned inline video fail closed.
+- Capture loading, zero valid sources, deleted/unavailable source, failed image, missing avatar, long post and outcome copy, signed out, and reduced motion. Verify every Info/Picks tab, View on X link, video poster, inline video control, and outcome mapping chip against the destination table in [Market context scenarios](./market-context.md).
 
 ### Search
 
