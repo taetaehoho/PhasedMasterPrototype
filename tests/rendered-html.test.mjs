@@ -702,7 +702,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(activity, /role="feed" aria-label=\{isResolved \? "Winning public entries" : "Latest public predictions"\}/);
   assert.match(activity, /window\.setInterval\(\(\) => \{/);
   assert.match(activity, /setItems\(\(current\) => \[next, \.\.\.current\.map/, "the prototype must prepend incoming public entries");
-  assert.match(activity, /item\.id\.includes\("-update-"\) \? "marketPredictionActivityRow marketPredictionActivityRow--entering"/, "only incoming public entries receive entry motion");
+  assert.match(activity, /isCombo \? "marketPredictionActivityRow--combo" : "marketPredictionActivityRow--single"/, "activity rows must distinguish single and combo alignment");
   assert.match(activity, /\}, 12000\)/);
   assert.match(activity, /list\.scrollTop \+= list\.scrollHeight - previousHeight/, "incoming rows must preserve the reader's position away from the top");
   assert.match(activity, /role="status" aria-live="polite"/);
@@ -711,6 +711,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
   assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/);
   assert.match(css, /\.marketPredictionActivityRow__identity \{[^}]*min-height: 44px;[^}]*grid-template-columns: 32px minmax\(0, 1fr\);/, "activity identity links must preserve the row layout and a touch-safe target");
+  assert.match(css, /\.marketPredictionActivityRow--single \.marketPredictionActivityRow__header,[\s\S]*?\.marketPredictionActivityRow--single \.marketPredictionActivityRow__identity \{ align-items: center; \}/, "single-pick activity identity content must be vertically centered");
+  assert.match(css, /\.marketPredictionActivityRow__identity \{[^}]*align-items: start;/, "combo activity identity keeps the default top alignment");
   assert.match(css, /\.marketPredictionActivityRow__identity p strong \{[^}]*display: block;/, "activity display names must occupy their own line above the action summary");
   assert.match(css, /\.marketPredictionActivityRow__identity:hover p strong,[\s\S]*?\.marketPredictionActivityRow__identity:focus-visible p strong \{ color: var\(--color-text-secondary\);/, "Activity profile links must follow the Phase 0 neutral identity hover and focus contract");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__identity:hover p strong \{[^}]*color: var\(--color-text-accent\)/, "Activity profile hover must not use the positive accent color");

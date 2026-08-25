@@ -53,8 +53,8 @@ Done means the panel's measured outer height is identical before and after switc
 
 | State | Trigger | Required behavior | Done means |
 | --- | --- | --- | --- |
-| Loaded, single | At least one public single-pick entry exists | Activity is first and Chat is second. Omit the redundant “predicted” subheader. Put the exact question before a content-hugging Yes or No chip. A short question keeps the chip immediately adjacent; a long question wraps while the chip stays fixed. | The newest single is first with identity, relative time, exact question, and an adjacent side chip at 1512px, 768px, and 390px, with no private money data. |
-| Loaded, combo | A public multi-pick entry exists | Show pick count and multiplier, then every authored question and side inline. Every side chip follows the same content-hugging short-string and fixed long-string behavior. Never flatten one combo into unrelated singles. | Every authored leg remains mapped to its side and readable at 1512px, 768px, and 390px. |
+| Loaded, single | At least one public single-pick entry exists | Activity is first and Chat is second. Omit the redundant “predicted” subheader. Vertically center the avatar, display name, and timestamp within the identity header because there is no combo summary beneath the name. Put the exact question before a content-hugging Yes or No chip. | The newest single is first with a vertically centered identity header, relative time, exact question, and an adjacent side chip at 1512px, 768px, and 390px, with no private money data. |
+| Loaded, combo | A public multi-pick entry exists | Keep the identity header top-aligned so the display name and multi-line pick-count/multiplier summary form a stable reading stack. Show every authored question and side inline. Never flatten one combo into unrelated singles. | The combo identity begins at the top, and every authored leg remains mapped to its side and readable at 1512px, 768px, and 390px. |
 | Loading | The public Activity request has not returned | Keep the tab row and Chat available. Reserve the Activity feed footprint, announce loading once, and never use seeded demo rows as product data. | Loading does not block Chat, move the support panel, or present fake activity. |
 | No activity → Chat only | The current market has zero public Activity entries. This includes a new account with no qualifying entries. | Remove the Activity tab and tabpanel. Render Chat as the only support view, with no Activity placeholder or gap. | Activity is absent at all widths until the first public entry arrives; Chat remains usable. |
 | Activity error | Activity fails while the market and Chat remain available | Keep both tabs. Contain the error and Retry inside Activity. Preserve the working Chat panel and composer. | Retry repeats only the Activity request and never reloads or disables Chat. |
@@ -111,6 +111,10 @@ Every product-behavior bullet in the Phase 13 readiness report includes a separa
 The report’s **Handoff gates** are process checks, not UI behavior. They are shown separately and do not substitute for a visual product example.
 
 ## Activity selection row
+
+- Single-pick identity headers vertically center the 32px avatar, one-line display name, and timestamp. They must not inherit the combo's top alignment.
+- Combo identity headers remain top-aligned because the display name is followed by a pick-count and multiplier summary. The timestamp aligns with the top of that multi-line identity stack.
+- This single-versus-combo distinction applies identically in Components and In context at 1512px, 768px, and 390px.
 
 - Above 900px, Activity question copy uses 14px type with a 20px line height.
 - At exactly 900px and every narrower viewport, it changes to 12px type with a 16px line height. This includes the 768px responsive and 390px mobile review widths. The rule does not interpolate between sizes.
