@@ -19443,7 +19443,51 @@ function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {
   });
 }
 
-function PhaseAnalyticsCard({ recommendation }: { recommendation: PhaseAnalyticsRecommendation }) {
+type Phase13ContractKind = "comment" | "culture" | "mention" | "analytics";
+const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; sections: { heading: string; items: string[] }[] }> = {
+  comment: { title: "Comment pick chip contract", sections: [
+    { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Yes or No is a fixed prefix; only the statement may move."] },
+    { heading: "States", items: ["Show fit-at-rest, measured overflow, pointer hover, keyboard focus, interaction reset, and reduced motion.", "Short means rendered overflow is 1px or less; long means rendered overflow is greater than 1px."] },
+    { heading: "Responsive values", items: ["Chip height 24px, horizontal padding 10px, type 12px / 16px.", "Desktop cap is min(220px, 60% of the row header). Reduced motion may expand statically to min(420px, 72vw)."] },
+    { heading: "Motion and interaction", items: ["Remeasure after layout, resize, hover, and focus. Move at 24px per second with a 3.5-second minimum leg and a 12% pause at each end.", "Reveal the final glyph, keep the row fixed, and reset to the beginning when hover or focus ends."] },
+    { heading: "Accessibility", items: ["The accessible name contains the complete side and statement. Only overflowing chips enter the tab order.", "Do not use a browser title tooltip. Reduced motion disables animation."] },
+    { heading: "Done means", items: ["Short text is fully visible at rest; long text reveals every glyph on hover and focus without clipping or moving identity and time."] },
+  ] },
+  culture: { title: "Culture Activity + Chat contract", sections: [
+    { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
+    { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself. An Activity error keeps Activity visible with Retry."] },
+    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
+    { heading: "Layout and interaction", items: ["Activity appears before Chat when entries exist. Short questions keep the selection chip immediately after the statement; long questions wrap before the fixed chip.", "A single-pick entry omits the redundant predicted subheader."] },
+    { heading: "Destinations and privacy", items: ["Activity and Chat switch views in place. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
+    { heading: "Done means", items: ["Tab order, empty behavior, type breakpoint, destinations, privacy, and every required state match the In context Culture fixture."] },
+  ] },
+  mention: { title: "Mention Activity + Chat contract", sections: [
+    { heading: "Build and ownership", items: ["Reuse the same canonical MarketSocialPanel as the Mention In context page.", "Do not fork Culture and Mention panel geometry or interaction behavior."] },
+    { heading: "Required states", items: ["Loaded combo, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself."] },
+    { heading: "Combo anatomy", items: ["Keep one authored combo as one activity entry with its pick count, multiplier, and every leg.", "Never flatten a combo into unrelated single-pick activity rows."] },
+    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
+    { heading: "Destinations and privacy", items: ["Activity and Chat switch views in place. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses shared Chat.", "Public identity and authored selections are allowed; stake, payout, and private entry data are not."] },
+    { heading: "Done means", items: ["Combo grouping, all legs, destinations, empty/error behavior, responsive type, and privacy match the canonical Mention fixture."] },
+  ] },
+  analytics: { title: "Analytics and metrics contract", sections: [
+    { heading: "Purpose", items: ["Use the recommended events below to measure discovery and use of Activity without changing the product UI.", "Instrumentation follows the same Culture and Mention state rules documented on the adjacent tabs."] },
+    { heading: "Event quality", items: ["Fire once for the named trigger; do not double-count rerenders, responsive changes, or tab restoration.", "Include market category and public entry shape only when the event definition needs them."] },
+    { heading: "Privacy", items: ["Do not send stake, payout, private slip contents, chat text, or other private account data.", "Use the approved analytics identifier for public profiles; do not scrape visible copy."] },
+    { heading: "States to verify", items: ["Verify loaded single, loaded combo, Chat-only, error/retry, signed-out, and reduced-motion sessions.", "Hidden Activity must not generate an Activity impression."] },
+    { heading: "QA evidence", items: ["Record event name, trigger, required properties, excluded private fields, and duplicate-prevention result.", "Check desktop, responsive, and mobile without treating viewport changes as new engagement."] },
+    { heading: "Done means", items: ["Every recommended event fires exactly when described, no private data is present, and every success metric can be calculated."] },
+  ] },
+};
+
+function Phase13TabContract({ kind }: { kind: Phase13ContractKind }) {
+  const contract = PHASE_13_TAB_CONTRACTS[kind];
+  return <section className="phase13TabContract" aria-labelledby={`phase-13-${kind}-contract`}>
+    <header><small>Implementation and QA contract</small><h2 id={`phase-13-${kind}-contract`}>{contract.title}</h2></header>
+    <div className="phase13TabContract__grid">{contract.sections.map((section) => <section key={section.heading}><h3>{section.heading}</h3><ul>{section.items.map((item) => <li key={item}>{item}</li>)}</ul></section>)}</div>
+  </section>;
+}
+
+function PhaseAnalyticsCard({ recommendation, phase }: { recommendation: PhaseAnalyticsRecommendation; phase?: number }) {
   return (
     <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide phaseAnalyticsCard">
       <strong>Analytics &amp; metrics</strong>
@@ -19465,6 +19509,7 @@ function PhaseAnalyticsCard({ recommendation }: { recommendation: PhaseAnalytics
           <ul className="phaseAnalyticsList">{recommendation.successMetrics.map((metric) => <li key={metric}>{metric}</li>)}</ul>
         </section>
       </div>
+      {phase === 13 ? <Phase13TabContract kind="analytics" /> : null}
     </article>
   );
 }
@@ -19717,9 +19762,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
-    {actualCard("Comment pick chip", <PhaseCommentPickChipSpecimen />, "The dedicated responsive and motion contract for the Yes/No selection chip shown beside a comment author.")}
-    {actualCard("Culture Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="More" />, "The exact in-context social panel used on Culture markets. Activity appears once the market has at least one public entry; with zero activity, the Activity tab stays hidden and Chat is shown by itself.")}
-    {actualCard("Mention Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. Activity remains hidden until the first public entry exists.")}
+    {actualCard("Comment pick chip", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beside a comment author.")}
+    {actualCard("Culture Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="More" /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. Activity appears once the market has at least one public entry; with zero activity, the Activity tab stays hidden and Chat is shown by itself.")}
+    {actualCard("Mention Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="Mention" /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. Activity remains hidden until the first public entry exists.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -19792,7 +19837,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       ? [actualCard("Handoff readiness", <WipPhaseContractReport phase={phase} />, "Pre-handoff design checks stay visible while the phase is in progress. Engineering-build QA is recorded later and gates Complete, not Ready for handoff.")]
       : []),
     ...flattenPhaseComponentNodes(content),
-    ...(analyticsRecommendation ? [<PhaseAnalyticsCard key={`phase-${phase}-analytics`} recommendation={analyticsRecommendation} />] : []),
+    ...(analyticsRecommendation ? [<PhaseAnalyticsCard key={`phase-${phase}-analytics`} recommendation={analyticsRecommendation} phase={phase} />] : []),
   ];
   const selectedComponentIndex = Math.min(activeComponentIndex, Math.max(componentCards.length - 1, 0));
   const streaksReviewAuth = phase === 1 && selectedComponentIndex === 0 ? (streaksReviewLoggedOut ? "logged-out" : "logged-in") : undefined;

@@ -83,6 +83,12 @@ for (const [index, exception] of exceptions.entries()) {
 if (!page.includes("<WipPhaseContractReport phase={phase}")) {
   errors.push("WIP component pages must render the shared contract report.");
 }
+for (const kind of ["comment", "culture", "mention", "analytics"]) {
+  if (!page.includes(`<Phase13TabContract kind="${kind}" />`)) errors.push(`Phase 13 ${kind} tab must carry its scoped implementation and QA contract.`);
+}
+for (const requiredText of ["Build and ownership", "Required states", "Responsive values", "Destinations and privacy", "Done means", "Do not send stake, payout, private slip contents, chat text"]) {
+  if (!page.includes(requiredText)) errors.push(`Phase 13 tab-level documentation is missing: ${requiredText}`);
+}
 
 const activitySpecimen = /function PhaseMarketPredictionActivitySpecimen[\s\S]*?\n}\n\nfunction PhaseReleaseReadinessSpecimen/.exec(page)?.[0] ?? "";
 if (!activitySpecimen.includes("<MarketSocialPanel") || activitySpecimen.includes("<MarketPredictionActivity")) {
@@ -140,7 +146,7 @@ for (const [file, content] of phase13References) {
     errors.push(`${file} contains an obsolete unconditional Activity-first rule.`);
   }
 }
-if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('actualCard("Comment pick chip", <PhaseCommentPickChipSpecimen />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("First and last 12% of each leg")) {
+if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('<PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("First and last 12% of each leg")) {
   errors.push("Phase 13 must include a dedicated comment pick chip component specification with desktop, mobile, and ticker timing values.");
 }
 const phase13ProductBehaviors = [...(phase13?.specificChecks ?? []), ...(phase13?.behaviorDetails ?? [])];
