@@ -9261,6 +9261,8 @@ h1, h2, h3, p { margin: 0; }
   }
   .marketListHead { display: flex; }
   .marketListControls { margin-top: 16px; }
+  .sportsMarketList > .marketListHead { align-items: flex-end; }
+  .sportsMarketList > .marketListHead .marketListControls { margin-top: 0; }
   .sportsMarketList .gameCard,
   .sportsMarketList .propSpotlight { border-radius: var(--radius-16); }
 
@@ -9341,6 +9343,7 @@ h1, h2, h3, p { margin: 0; }
    crushes the primary switcher and they have to stack; a 712px window holds
    both on one row with room to spare. */
 @media (max-width: 600px) {
+  .sportsMarketList > .marketListHead { flex-direction: column; align-items: stretch; gap: 16px; }
   /* Market type and prop treatment are separate decisions. At phone width each
      gets a full row, so Player props never competes with Milestones / O/U for
      label width or makes the two segmented controls read as one four-part set. */
