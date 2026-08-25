@@ -4,11 +4,11 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 
 ## Published boundary
 
-- **Latest private Sites version:** 202
-- **Published source commit:** `3b8ff3255c979c2d76512559545134b8f9c9d0a1`
-- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=202)
-- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=202)
-- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=202)
+- **Latest private Sites version:** 203
+- **Published source commit:** `850ba79c239eaa81196434d412755d12262e310e`
+- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=203)
+- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=203)
+- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=203)
 - Publication is cumulative. The routes above select the review phase; they do not represent separate builds.
 
 ## What changed
@@ -49,6 +49,7 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 - Mobile Culture and Mention Chat reuse the universal `EventChat` and `ChatComposer`. Automated checks lock the 16px edge gutter and canonical filled `PaperPlaneRightFill` glyph.
 - From Phase 6, the mobile drawer replaces its always-expanded market list with a collapsed-by-default Markets accordion. The resting drawer no longer scrolls; expanding exposes compact, keyboard-reachable market destinations and closing resets the group.
 - Home and the following Markets group share one 1px divider; the group suppresses its leading border at that boundary so the seam never doubles to 2px.
+- Mobile navigation and Account are mutually exclusive overlays. Avatar and notification entry dismiss navigation before opening Account; opening the menu dismisses Account first.
 - Activity identity hover/focus inherits the neutral Phase 0 link treatment. Yes/No chips preserve their semantic direction tokens.
 - Public Activity contains identity, relative time, authored selection, side, and derived combo anatomy only. Stake, payout, balance, and other private entry data remain excluded.
 - Phase 13 remains WIP until the named desktop, responsive, mobile, keyboard, reduced-motion, and assistive-technology evidence is attached. Publication does not promote it to Ready for handoff.
@@ -104,7 +105,7 @@ The readable documents and executable contracts are intentionally redundant at t
 
 ## GitHub handoff status
 
-- The implementation through `3b8ff325` is committed locally and published privately as Sites version 202.
+- The implementation through `850ba79c` is committed locally and published privately as Sites version 203.
 - This dated handoff and README update form the final local documentation-preparation commit after that published source.
 - No GitHub push or pull request is claimed by this record.
 - The branch contains a cumulative day of reviewed commits. Reviewers should use this record and the normative links above rather than treating only the final commit message as the scope.
