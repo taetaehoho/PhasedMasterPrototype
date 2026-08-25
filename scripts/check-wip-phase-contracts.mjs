@@ -40,7 +40,7 @@ const errors = [];
 for (const component of ["Tabs", "Chips", "Avatars", "Icon variants", "Links", "Footer"]) {
   if (!page.includes(`>${component}<`) || !universalComponentsDoc.includes(`## ${component}`)) errors.push(`Phase 0 must visibly document the universal ${component} component and its handoff contract.`);
 }
-for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Contract rule", "Done means", "Changing selection must not resize the tab row or its owning panel", "No link variant gains an underline on hover", "Markets precedes Contests", "copyright is always last"]) {
+for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Contract rule", "Done means", "Changing selection must not resize the tab row or its owning panel", "Neutral metadata · text only", "Neutral metadata · leading icon", "No link variant gains an underline on hover", "Markets precedes Contests", "copyright is always last"]) {
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 universal component contract is missing: ${requirement}`);
 }
 if (!handoffReadme.includes("universal-components.md")) errors.push("The handoff index must link to the Phase 0 universal component contract.");

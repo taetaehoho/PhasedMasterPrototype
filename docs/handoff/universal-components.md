@@ -28,7 +28,8 @@ Components consume semantic token names rather than copying hex values. Interact
 
 ## Chips
 
-- **Neutral metadata:** status, count, category, or non-directional metadata.
+- **Neutral metadata, text only:** status, count, category, or non-directional metadata when its label is self-explanatory.
+- **Neutral metadata, leading icon:** the same chip may add one approved 14px decorative icon before the label, separated by 4px, when it materially improves scanning. It retains the exact text-only height, padding, radius, colors, and semantics; an icon does not create a new status meaning.
 - **Yes / positive:** authored Yes selection using shared positive tokens.
 - **No / negative:** authored No selection using shared negative tokens.
 - **Interactive filter:** button with selected state, visible focus, and 44px touch target.
