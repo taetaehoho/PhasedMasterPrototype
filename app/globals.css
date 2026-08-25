@@ -4469,7 +4469,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChatRow__head { min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .eventChatRow__head strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .eventChatRow__head time { flex: none; margin-left: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.eventChatPosition { min-width: 0; max-width: min(180px, 52%); height: 24px; padding: 0 9px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; overflow: hidden; contain: paint; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; }
+.eventChatPosition { min-width: 0; max-width: min(220px, 60%); height: 24px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; overflow: hidden; contain: paint; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; }
 .eventChatPosition b { flex: none; font-weight: 700; }
 .eventChatPosition__viewport { min-width: 0; max-width: 100%; display: block; flex: 1 1 auto; overflow: hidden; white-space: nowrap; }
 .eventChatPosition__ticker { width: max-content; display: block; overflow: visible; text-overflow: clip; white-space: nowrap; }

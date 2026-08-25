@@ -80,6 +80,9 @@ if (!phase13?.specificChecks.includes("Activity question copy is 14px on desktop
 if (!phase13?.specificChecks.includes("Ticker content stays clipped within its chip without shifting the chat row") || !styles.includes("overflow: hidden; contain: paint; border-radius: var(--radius-pill)")) {
   errors.push("Phase 13 ticker content must remain contained inside its position chip.");
 }
+if (!phase13?.specificChecks.includes("Common short position statements fit without clipping; only genuinely long statements use the ticker") || !styles.includes("max-width: min(220px, 60%)")) {
+  errors.push("Phase 13 position chips must fit common short statements before using the ticker treatment.");
+}
 
 if (errors.length) {
   console.error(errors.join("\n"));
