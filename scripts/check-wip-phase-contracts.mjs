@@ -92,7 +92,7 @@ const requiredPhase13States = [
   "Signed out",
   "Reduced motion",
 ];
-const requiredPhase13Destinations = ["Activity tab", "Chat tab", "Activity avatar or display name", "Comment position chip", "Retry", "Send"];
+const requiredPhase13Destinations = ["Activity tab", "Chat tab", "Activity avatar or display name", "Comment position chip", "Comment pick chip documentation link", "Retry", "Send"];
 if (!sameSet(requiredPhase13States, phase13?.states) || !sameSet(requiredPhase13States, phase13?.stateDetails?.map((item) => item.state))) {
   errors.push("Phase 13 must define a trigger, behavior, and acceptance line for every required state.");
 }
@@ -121,6 +121,9 @@ for (const [file, content] of phase13References) {
 }
 if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('actualCard("Comment pick chip", <PhaseCommentPickChipSpecimen />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("First and last 12% of each leg")) {
   errors.push("Phase 13 must include a dedicated comment pick chip component specification with desktop, mobile, and ticker timing values.");
+}
+if (!page.includes('requirementLinks={phase === 13 ? { "Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility": "/?phase=13&section=components&component=1&viewport=desktop" } : undefined}')) {
+  errors.push("The Phase 13 handoff checklist must link its comment-chip requirement directly to the dedicated component specimen.");
 }
 const requiredPositionChipBehavior = [
   "At rest, Yes or No is a fixed prefix and common short statements remain fully visible within a 220px or 60% desktop cap",

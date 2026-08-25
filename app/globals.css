@@ -7455,6 +7455,8 @@ h1, h2, h3, p { margin: 0; }
 .componentContractPilot__summary h4 { margin: 0 0 8px; font-size: 14px; line-height: 20px; }
 .componentContractPilot__summary ul { margin: 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .componentContractPilot__summary li + li { margin-top: 4px; }
+.componentContractPilot__summary a { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
+.componentContractPilot__summary a:hover { color: var(--color-text-primary); text-decoration-color: currentColor; }
 .componentContractPilot__tableWrap { min-width: 0; overflow-x: auto; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); }
 .componentContractPilot table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; line-height: 16px; }
 .componentContractPilot th,

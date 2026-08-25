@@ -54,6 +54,7 @@ Do not copy these components into a Phase 13 variant. Fix a shared defect in the
 | Chat tab | In-place `EventChat` tabpanel for the current market | Always; it is the only view when Activity is absent | The existing message feed and composer appear without a second support card. |
 | Activity avatar or display name | That person’s public Portfolio profile | When the public identity is navigable | Avatar and name resolve to the same person and never to a fallback profile. |
 | Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy. |
+| Comment pick chip documentation link | Phase 13 Components, **Comment pick chip** | Phase 13 handoff checklist | The behavior requirement opens the dedicated desktop/mobile geometry, ticker timing, reduced-motion, and accessibility specimen. |
 | Retry | Repeat this market’s public Activity request | Activity error only | Chat stays usable and the whole page does not reload. |
 | Send | Existing `EventChat` send flow | Signed in with valid content; otherwise existing authentication behavior | Phase 13 does not fork composer validation, send states, or authentication. |
 
