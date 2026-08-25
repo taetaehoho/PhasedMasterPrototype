@@ -712,6 +712,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/);
   assert.match(css, /\.marketPredictionActivityRow__identity \{[^}]*min-height: 44px;[^}]*grid-template-columns: 32px minmax\(0, 1fr\);/, "activity identity links must preserve the row layout and a touch-safe target");
   assert.match(css, /\.marketPredictionActivityRow__identity p strong \{[^}]*display: block;/, "activity display names must occupy their own line above the action summary");
+  assert.match(css, /\.marketPredictionActivityRow__identity:hover p strong,[\s\S]*?\.marketPredictionActivityRow__identity:focus-visible p strong \{ color: var\(--color-text-secondary\);/, "Activity profile links must follow the Phase 0 neutral identity hover and focus contract");
+  assert.doesNotMatch(css, /\.marketPredictionActivityRow__identity:hover p strong \{[^}]*color: var\(--color-text-accent\)/, "Activity profile hover must not use the positive accent color");
   assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*display: flex;/);
   assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: grid;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");

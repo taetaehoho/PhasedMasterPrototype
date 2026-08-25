@@ -67,7 +67,7 @@ for (const requirement of ["390px interaction target contract", "Every interacti
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 accessibility/token foundation is missing: ${requirement}`);
 }
 if (!styles.includes(".propMilestoneButton") || !styles.includes("height: 44px") || !styles.includes("min-height: 44px")) errors.push("The canonical prop milestone touch target must remain at least 44px.");
-if (!styles.includes(".marketPredictionActivityRow__identity:hover p strong { color: var(--color-text-accent); text-decoration: none; }") || !styles.includes(".phaseUniversalLink:hover { color: var(--color-text-primary); text-decoration: none; }")) errors.push("Universal and Activity identity link hover states must change color without adding an underline.");
+if (!styles.includes(".marketPredictionActivityRow__identity:hover p strong,\n.marketPredictionActivityRow__identity:focus-visible p strong { color: var(--color-text-secondary); text-decoration: none; }") || !styles.includes(".phaseUniversalLink:hover { color: var(--color-text-primary); text-decoration: none; }")) errors.push("Universal and Activity identity link hover states must use their documented neutral colors without adding an underline.");
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
 const viewportKeys = ["desktop1512", "responsive768", "mobile390"];
