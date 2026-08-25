@@ -7,6 +7,7 @@ const page = fs.readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8"
 const styles = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const phase13Doc = fs.readFileSync(new URL("../docs/handoff/phase-13-activity-contract.md", import.meta.url), "utf8");
 const handoffReadme = fs.readFileSync(new URL("../docs/handoff/README.md", import.meta.url), "utf8");
+const universalComponentsDoc = fs.readFileSync(new URL("../docs/handoff/universal-components.md", import.meta.url), "utf8");
 const phase13References = [
   "component-index.md",
   "scope-and-sequencing.md",
@@ -36,6 +37,13 @@ const phase14References = [
   "route-state-matrix.md",
 ].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
 const errors = [];
+for (const component of ["Tabs", "Chips", "Avatars", "Icon variants", "Footer"]) {
+  if (!page.includes(`>${component}<`) || !universalComponentsDoc.includes(`## ${component}`)) errors.push(`Phase 0 must visibly document the universal ${component} component and its handoff contract.`);
+}
+for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Contract rule", "Done means", "Changing selection must not resize the tab row or its owning panel", "Markets precedes Contests", "copyright is always last"]) {
+  if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 universal component contract is missing: ${requirement}`);
+}
+if (!handoffReadme.includes("universal-components.md")) errors.push("The handoff index must link to the Phase 0 universal component contract.");
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
 const viewportKeys = ["desktop1512", "responsive768", "mobile390"];

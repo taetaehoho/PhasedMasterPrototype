@@ -6814,6 +6814,38 @@ h1, h2, h3, p { margin: 0; }
 .phaseTabFoundation__spec div { min-width: 0; }
 .phaseTabFoundation__spec dt { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .phaseTabFoundation__spec dd { margin: 2px 0 0; color: var(--color-text-primary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.phaseUniversalFoundation { margin-top: 32px; padding: 24px; border: 1px solid var(--divider); border-radius: var(--radius-16); background: var(--color-surface-base); }
+.phaseUniversalFoundation > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.phaseUniversalFoundation > header strong { color: var(--color-text-primary); font-family: var(--font-brand); font-size: 20px; line-height: 28px; }
+.phaseUniversalFoundation > header p { max-width: 760px; margin: 4px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.phaseUniversalFoundation > header > span { padding: 4px 8px; flex: none; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; font-weight: 700; }
+.phaseUniversalExamples { margin-top: 20px; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; border: 1px solid var(--divider); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
+.phaseUniversalChip,
+.phaseUniversalFilter { min-height: 28px; padding: 4px 10px; display: inline-flex; align-items: center; border: 0; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font: 600 12px/16px var(--font-ui); }
+.phaseUniversalFilter { min-height: 44px; cursor: pointer; }
+.phaseUniversalFilter[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
+.phaseUniversalExamples--avatars > * { flex: none; }
+.phaseUniversalAvatarLink,
+.phaseUniversalAvatarFallback,
+.phaseUniversalEntityMark { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; color: var(--color-text-primary); font-weight: 700; text-decoration: none; }
+.phaseUniversalAvatarLink img { width: 100%; height: 100%; object-fit: cover; }
+.phaseUniversalAvatarFallback { background: var(--color-surface-strong); }
+.phaseUniversalEntityMark { border-radius: var(--radius-12); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
+.phaseUniversalExamples--icons > button,
+.phaseUniversalExamples--icons > span { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-8); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 13px; }
+.phaseUniversalExamples--icons > button { width: 44px; padding: 0; justify-content: center; cursor: pointer; }
+.phaseUniversalExamples--icons .libraryIcon { width: 18px; height: 18px; }
+.phaseUniversalTableWrap { margin-top: 20px; overflow-x: auto; border: 1px solid var(--divider); border-radius: var(--radius-12); }
+.phaseUniversalTable { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+.phaseUniversalTable th,
+.phaseUniversalTable td { padding: 14px 16px; border-bottom: 1px solid var(--divider); color: var(--color-text-secondary); font-size: 13px; line-height: 19px; vertical-align: top; }
+.phaseUniversalTable thead th { color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.phaseUniversalTable tbody th { color: var(--color-text-primary); font-weight: 600; }
+.phaseUniversalTable tr:last-child > * { border-bottom: 0; }
+.phaseUniversalDone { margin: 16px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.phaseUniversalDone strong { color: var(--color-text-primary); }
+.phaseFooterFoundation__preview { margin-top: 20px; overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius-12); }
+.phaseFooterFoundation__preview .lobbyFooter { margin: 0; }
 .phaseTabFoundation__underline { display: flex; gap: var(--tab-section-gap); border-bottom: 1px solid var(--divider); }
 .phaseTabFoundation__underlineTab { position: relative; min-height: var(--tab-section-height); padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: color var(--motion-tab) var(--ease-standard); }
 .phaseTabFoundation__underlineTab--active { color: var(--color-text-primary); }
@@ -6998,6 +7030,9 @@ h1, h2, h3, p { margin: 0; }
    the same top-only corners, so reviewers can inspect the whole mobile sheet
    immediately. Shipping screens continue to portal the fixed overlay. */
 @media (max-width: 720px) {
+  .phaseUniversalFoundation { padding: 20px 16px; }
+  .phaseUniversalFoundation > header { flex-direction: column; gap: 12px; }
+  .phaseUniversalTable { min-width: 680px; }
   .appShell--componentReviewEmbed .phaseActualComponent--statsReview { width: 100%; }
   .appShell--componentReviewEmbed .matchupFormStats--reviewPreview { width: 100%; padding: 0; display: block; background: transparent; }
   .appShell--componentReviewEmbed .matchupFormStats--reviewPreview > .matchupFormStats__view { display: none; }

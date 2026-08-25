@@ -14145,6 +14145,10 @@ function DemoPhaseSpecimen() {
       </div>
       <PhaseLobbyHeaderFoundation />
       <PhaseTabFoundation />
+      <PhaseChipFoundation />
+      <PhaseAvatarFoundation />
+      <PhaseIconFoundation />
+      <PhaseFooterFoundation />
       <PhaseOverlayFoundation />
       <section className="phaseChatComposerFoundation" aria-labelledby="foundation-chat-composer-title">
         <header className="phaseChatComposerFoundation__head">
@@ -14160,6 +14164,53 @@ function DemoPhaseSpecimen() {
       </div>
     </section>
   );
+}
+
+type UniversalVariantRow = { variant: string; use: string; surfaces: string; rule: string };
+function UniversalVariantTable({ label, rows }: { label: string; rows: UniversalVariantRow[] }) {
+  return <div className="phaseUniversalTableWrap"><table className="phaseUniversalTable" aria-label={label}><thead><tr><th>Variant</th><th>Use case</th><th>Used on</th><th>Contract rule</th></tr></thead><tbody>{rows.map((row) => <tr key={row.variant}><th>{row.variant}</th><td>{row.use}</td><td>{row.surfaces}</td><td>{row.rule}</td></tr>)}</tbody></table></div>;
+}
+
+function PhaseChipFoundation() {
+  const rows: UniversalVariantRow[] = [
+    { variant: "Neutral metadata", use: "Compact status, count, category, or non-directional metadata", surfaces: "Activity, Portfolio, transaction filters, contest and market metadata", rule: "Display-only unless explicitly rendered as a button; never imply positive or negative direction." },
+    { variant: "Yes / positive", use: "An authored Yes selection or positive market side", surfaces: "Activity rows, Chat position context, entry details", rule: "Use the shared positive background/content tokens. Yes stays fixed when adjacent text overflows." },
+    { variant: "No / negative", use: "An authored No selection or negative market side", surfaces: "Activity rows, Chat position context, entry details", rule: "Use the shared negative background/content tokens. No stays fixed when adjacent text overflows." },
+    { variant: "Interactive filter", use: "Select one filter or state from a compact set", surfaces: "Demo controls, transaction history, category filters", rule: "Use a button with pressed or selected semantics, 44px touch target, visible focus, and no display-only markup." },
+    { variant: "Overflowing position", use: "Yes or No plus a statement that exceeds the measured chip viewport", surfaces: "Market Chat only", rule: "Measure rendered overflow; animate only the statement on hover/focus. Do not use character count or a browser tooltip." },
+  ];
+  return <section className="phaseUniversalFoundation" aria-labelledby="foundation-chips-title"><header><div><strong id="foundation-chips-title">Chips</strong><p>One shared family for compact metadata, selection direction, filters, and measured-overflow position context.</p></div><span>Universal component</span></header><div className="phaseUniversalExamples" aria-label="Chip variants"><span className="phaseUniversalChip">Neutral</span><span className="marketPredictionActivityRow__side">Yes</span><span className="eventChatPosition eventChatPosition--no"><b>No</b><span>Market statement</span></span><button type="button" className="phaseUniversalFilter" aria-pressed="true">Selected filter</button></div><UniversalVariantTable label="Universal chip variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> every chip maps to one named variant, uses its shared tokens and semantics, and no feature creates a lookalike with page-local geometry.</p></section>;
+}
+
+function PhaseAvatarFoundation() {
+  const rows: UniversalVariantRow[] = [
+    { variant: "Account avatar", use: "Current account entry point and presence indicator", surfaces: "Desktop and mobile navigation, account panel", rule: "Button semantics, accessible Account name, optional status dot, and 44px minimum target." },
+    { variant: "Public profile avatar", use: "Identify another person and link to their public Portfolio", surfaces: "Activity, Chat, Following, Recent winners, community picks", rule: "Image is decorative when the adjacent name supplies identity; avatar and name share the same profile destination." },
+    { variant: "Initial fallback", use: "Replace missing or failed profile artwork", surfaces: "Every account and public-profile surface", rule: "Derive one stable visible initial from the approved display name; preserve the same size and destination." },
+    { variant: "Entity mark", use: "Represent a team, league, market, contest, or organization rather than a person", surfaces: "Market cards, events, search, slips, Portfolio", rule: "Do not apply profile or presence semantics. Use the entity's canonical artwork and accessible surrounding label." },
+  ];
+  return <section className="phaseUniversalFoundation" aria-labelledby="foundation-avatars-title"><header><div><strong id="foundation-avatars-title">Avatars</strong><p>Identity primitives distinguish current account, navigable public profiles, fallbacks, and non-person entity marks.</p></div><span>Universal component</span></header><div className="phaseUniversalExamples phaseUniversalExamples--avatars"><button type="button" className="avatar" aria-label="Account"><img src="/assets/avatars/portrait-stylized.png" alt="" /><span className="avatar__status" /></button><a href="#foundation-avatars-title" className="phaseUniversalAvatarLink" aria-label="Open Combo Papi public Portfolio"><img src="/assets/avatars/crypto-astronaut.png" alt="" /></a><span className="phaseUniversalAvatarFallback" aria-label="North Star">N</span><span className="phaseUniversalEntityMark" aria-label="Market entity">M</span></div><UniversalVariantTable label="Universal avatar variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> person versus entity meaning is unambiguous, fallbacks preserve geometry, and every interactive avatar has the same destination and accessible name as its adjacent label.</p></section>;
+}
+
+function PhaseIconFoundation() {
+  const rows: UniversalVariantRow[] = [
+    { variant: "Standalone action", use: "A familiar action without adjacent visible text", surfaces: "Close, share, search, add, composer tools", rule: "Button owns the accessible name; icon stays aria-hidden and uses at least a 44px touch target." },
+    { variant: "Leading", use: "Clarify the meaning of a text label", surfaces: "Add funds, deposit offer, filters, statuses", rule: "Text remains the accessible name; use the standard icon-to-label gap and never repeat the label for assistive technology." },
+    { variant: "Trailing directional", use: "Signal navigation or disclosure after a label", surfaces: "View all, Details, rows, accordions", rule: "ArrowRight means navigation; CaretDown means disclosure. Do not interchange them for decoration." },
+    { variant: "Status", use: "Reinforce success, warning, locked, pending, or time-sensitive state", surfaces: "Slip notices, QA contracts, transactions, contest states", rule: "Never communicate status by icon or color alone; pair it with explicit text." },
+    { variant: "Brand / service mark", use: "Identify an external service or branded destination", surfaces: "Footer social links, X sources, connected accounts", rule: "Use the approved asset, preserve its aspect ratio, and name the destination on the enclosing link." },
+  ];
+  return <section className="phaseUniversalFoundation" aria-labelledby="foundation-icons-title"><header><div><strong id="foundation-icons-title">Icon variants</strong><p>Icons inherit a semantic role from their container; size and placement vary by role, not by feature.</p></div><span>Universal component</span></header><div className="phaseUniversalExamples phaseUniversalExamples--icons"><button type="button" aria-label="Close"><LibraryIcon name="X" /></button><span><LibraryIcon name="Plus" />Add funds</span><span>View all <LibraryIcon name="ArrowRight" /></span><span><LibraryIcon name="WarningFill" />Action required</span><span><LibraryIcon name="CheckCircle" />Complete</span></div><UniversalVariantTable label="Universal icon variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> each icon has one documented semantic role, the enclosing control supplies its accessible name, and status remains understandable without the icon.</p></section>;
+}
+
+function PhaseFooterFoundation() {
+  const rows: UniversalVariantRow[] = [
+    { variant: "Full navigation", use: "Primary site footer when all launched destinations are available", surfaces: "Home, Markets, Contests, Portfolio, and eligible detail pages", rule: "Markets precedes Contests. Link visibility comes from the shared phase/availability registry, not page-local conditions." },
+    { variant: "Gated navigation", use: "Hide destinations that are not launched or have no eligible inventory", surfaces: "Earlier phases and category-empty market states", rule: "Remove the link without reserving space; header and footer read the same availability data." },
+    { variant: "Mobile stacked", use: "Reflow the same content for narrow viewports", surfaces: "All customer pages at 900px and below", rule: "Preserve navigation order, 44px link targets, consistent column rhythm, and legal content last." },
+    { variant: "Legal row", use: "Terms, Privacy, and copyright closure", surfaces: "Every footer variant", rule: "Terms and Privacy precede copyright; copyright is always the final footer item." },
+  ];
+  return <section className="phaseUniversalFoundation phaseFooterFoundation" aria-labelledby="foundation-footer-title"><header><div><strong id="foundation-footer-title">Footer</strong><p>The shared footer owns navigation order, destination gates, social links, responsive layout, and the legal close.</p></div><span>Universal component</span></header><div className="phaseFooterFoundation__preview"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div><UniversalVariantTable label="Universal footer variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> every page renders this shared footer, header and footer use one destination registry, mobile targets are at least 44px, Markets precedes Contests, and copyright is last.</p></section>;
 }
 
 function PhaseOverlayFoundation() {
@@ -14300,6 +14351,11 @@ function PhaseTabFoundation() {
   const [section, setSection] = useState<"markets" | "chat" | "info">("markets");
 
   const segmentedClassName = marketView === "props" ? "viewTabs viewTabs--second" : "viewTabs";
+  const variants: UniversalVariantRow[] = [
+    { variant: "Segmented selector", use: "Swap sibling views within one bounded module", surfaces: "Games / Player props, transaction filters, state and category selectors", rule: "Selection changes content in place. Use the sliding selected surface, roving keyboard behavior, and equal-height options." },
+    { variant: "Underline section tabs", use: "Navigate peer sections within one page or support panel", surfaces: "Market detail, Activity / Chat, Picks / Info / Chat, Portfolio sections", rule: "All tabs in one set share the same height. Switching tabs must not change the tab row or owning panel height." },
+    { variant: "Responsive full-width", use: "Adapt either pattern to narrow screens without changing information architecture", surfaces: "Every tab set at its documented mobile breakpoint", rule: "Distribute width evenly when labels fit; retain 44px targets, horizontal overflow when needed, and the same order as desktop." },
+  ];
 
   return (
     <section className="phaseTabFoundation" aria-labelledby="foundation-tabs-title">
@@ -14356,6 +14412,8 @@ function PhaseTabFoundation() {
           </dl>
         </article>
       </div>
+      <UniversalVariantTable label="Universal tab variants and uses" rows={variants} />
+      <p className="phaseUniversalDone"><strong>Done means</strong> every tab set maps to one variant, uses equal-height options, preserves its owning panel height across selection changes, and supports keyboard, focus, and 44px touch targets.</p>
     </section>
   );
 }
