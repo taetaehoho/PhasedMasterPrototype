@@ -695,6 +695,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(page, /picks: Array<\{ contractIndex: number; side: TradeSide \}>/);
   assert.match(activity, /made a \{item\.selections\.length\}-pick \{formatMultiplier\(multiplier\)\} entry/);
   assert.match(activity, /item\.selections\.map\(\(\{ contract, side \}\) => <div className="marketPredictionActivityRow__selection"/);
+  assert.match(activity, /<ActivityQuestionTicker label=\{contract\.label\} \/>/, "activity selection copy must use the measured one-line ticker");
   assert.match(activity, /aria-label=\{isCombo \? `\$\{item\.selections\.length\} picks` : "1 pick"\}/);
   assert.match(activity, /\{!isResolved && <time>\{formatActivityAge\(item\.ageSeconds\)\}<\/time>\}/);
   assert.match(activity, /<a className="marketPredictionActivityRow__identity" href=\{publicPortfolioHref\(person\.handle\)\} aria-label=\{`View \$\{person\.name\}'s portfolio`\}/, "activity identities must expose a real Portfolio destination");
@@ -717,6 +718,8 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.marketPredictionActivityRow__identity:hover p strong,[\s\S]*?\.marketPredictionActivityRow__identity:focus-visible p strong \{ color: var\(--color-text-secondary\);/, "Activity profile links must follow the Phase 0 neutral identity hover and focus contract");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__identity:hover p strong \{[^}]*color: var\(--color-text-accent\)/, "Activity profile hover must not use the positive accent color");
   assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*display: flex;/);
+  assert.match(css, /\.marketPredictionActivityRow__question \{[^}]*overflow: hidden;[^}]*white-space: nowrap;/, "activity questions must remain on one line");
+  assert.match(css, /@keyframes marketPredictionQuestionTicker[\s\S]*?var\(--activity-question-ticker-distance\)/, "overflowing activity questions must travel their measured distance");
   assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: grid;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");
   assert.match(css, /\.marketPredictionActivityRow--entering \{[^}]*animation: marketPredictionActivityRowIn/);

@@ -12536,7 +12536,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
               </div>
               <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
                 {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>
-                  <span className="marketPredictionActivityRow__question">{contract.label}</span>
+                  <ActivityQuestionTicker label={contract.label} />
                   <span className={`marketPredictionActivityRow__side marketPredictionActivityRow__side--${side}`}>{side === "yes" ? "Yes" : "No"}</span>
                 </div>)}
               </div>
@@ -12546,6 +12546,30 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
       </div>
     </section>
   );
+}
+
+function ActivityQuestionTicker({ label }: { label: string }) {
+  const viewportRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [ticker, setTicker] = useState({ overflow: false, distance: 0, duration: 0 });
+  const measure = () => {
+    const viewport = viewportRef.current;
+    const text = textRef.current;
+    if (!viewport || !text) return;
+    const rawDistance = text.scrollWidth - viewport.clientWidth;
+    const distance = rawDistance > 1 ? rawDistance + 2 : 0;
+    setTicker({ overflow: distance > 1, distance, duration: Math.max(4, distance / 24) });
+  };
+  useLayoutEffect(() => {
+    measure();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    if (viewportRef.current) observer?.observe(viewportRef.current);
+    if (textRef.current) observer?.observe(textRef.current);
+    return () => observer?.disconnect();
+  }, [label]);
+  return <span className={`marketPredictionActivityRow__question${ticker.overflow ? " marketPredictionActivityRow__question--overflowing" : ""}`} aria-label={label} tabIndex={ticker.overflow ? 0 : undefined} ref={viewportRef} onPointerEnter={measure} onFocus={measure}>
+    <span className="marketPredictionActivityRow__questionTicker" aria-hidden="true" ref={textRef} style={{ "--activity-question-ticker-distance": `${ticker.distance}px`, "--activity-question-ticker-duration": `${ticker.duration}s` } as CSSProperties}>{label}</span>
+  </span>;
 }
 
 type MarketSocialTab = "activity" | "chat";
@@ -19577,7 +19601,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
     { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
     { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself. An Activity error keeps Activity visible with Retry."] },
     { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. Content scrolls inside the active tab; switching tabs never resizes the shell.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
-    { heading: "Layout and interaction", items: ["Activity appears before Chat when entries exist. Short questions keep the selection chip immediately after the statement; long questions wrap before the fixed chip.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
+    { heading: "Layout and interaction", items: ["Activity appears before Chat when entries exist. Questions stay on one line; measured overflow becomes a ticker while the selection chip remains fixed.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
     { heading: "Destinations and privacy", items: ["Activity and Chat switch views in place. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
     { heading: "Done means", items: ["Tab order, equal-height Activity and Chat panels, empty behavior, type breakpoint, destinations, privacy, and every required state match the In context Culture fixture."] },
   ] },

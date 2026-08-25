@@ -58,7 +58,7 @@ Done means the panel's measured outer height is identical before and after switc
 | Loading | The public Activity request has not returned | Keep the tab row and Chat available. Reserve the Activity feed footprint, announce loading once, and never use seeded demo rows as product data. | Loading does not block Chat, move the support panel, or present fake activity. |
 | No activity → Chat only | The current market has zero public Activity entries. This includes a new account with no qualifying entries. | Remove the Activity tab and tabpanel. Render Chat as the only support view, with no Activity placeholder or gap. | Activity is absent at all widths until the first public entry arrives; Chat remains usable. |
 | Activity error | Activity fails while the market and Chat remain available | Keep both tabs. Contain the error and Retry inside Activity. Preserve the working Chat panel and composer. | Retry repeats only the Activity request and never reloads or disables Chat. |
-| Long content | An Activity question or comment position exceeds available width | Activity questions wrap. Comment chips keep Yes or No fixed and animate only a measured-overflow statement on hover or focus. | The final glyph is reachable without clipping, browser tooltips, row movement, or loss of the complete accessible name. |
+| Long content | An Activity question or comment position exceeds available width | Keep each Activity question on one line and the Yes/No chip fixed. Only a question with measured overflow becomes a ticker on hover or keyboard focus. Comment chips retain the same measured-overflow rule. | The final glyph is reachable without changing row height, moving the side chip, adding a browser tooltip, or losing the complete accessible name. |
 | Signed out | The market is public and the viewer is unauthenticated | Public Activity remains readable. Chat uses its existing sign-in gate only for account-required actions. | No private or fabricated personal data appears, and public Activity is unchanged. |
 | Reduced motion | `prefers-reduced-motion` is enabled | Remove entrance and ticker motion. Expand overflowing chip text statically within the viewport. | All content remains readable and focusable without motion-dependent disclosure. |
 
@@ -119,7 +119,10 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 - Above 900px, Activity question copy uses 14px type with a 20px line height.
 - At exactly 900px and every narrower viewport, it changes to 12px type with a 16px line height. This includes the 768px responsive and 390px mobile review widths. The rule does not interpolate between sizes.
 - The row is content-hugging at every viewport. If the question and 12px gap plus the Yes or No chip fit, the chip sits immediately after the final glyph rather than at the far edge of the card.
-- The question may shrink and wrap; the Yes or No chip never shrinks. Long questions use the remaining row width and wrap before the fixed chip without clipping or horizontal scrolling.
+- The question uses one line and the Yes or No chip never shrinks. Long questions use the remaining width and become a measured-overflow ticker; the side chip stays anchored.
+- Measure after layout and resize. Overflow greater than 1px adds keyboard focus and hover behavior; fitting copy stays static and outside the tab order.
+- Ticker speed is 24px per second with a four-second minimum leg and a 12% pause at each end. Travel the full measured overflow plus 2px so the final glyph is visible, then reset when interaction ends.
+- The question wrapper exposes the complete label as its accessible name. Do not add a browser `title` tooltip. Reduced motion disables the animation.
 - The same rule applies to single-pick rows and every combo leg in Components and In context.
 
 ## Responsive and accessibility acceptance

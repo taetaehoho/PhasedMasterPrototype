@@ -4427,10 +4427,21 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow__header time { padding-top: 1px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .marketPredictionActivityRow__selections { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .marketPredictionActivityRow__selection { min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
-.marketPredictionActivityRow__question { min-width: 0; flex: 0 1 auto; }
+.marketPredictionActivityRow__question { min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; }
+.marketPredictionActivityRow__questionTicker { width: max-content; display: block; white-space: nowrap; }
+.marketPredictionActivityRow__question--overflowing { cursor: ew-resize; }
+.marketPredictionActivityRow__question--overflowing:hover .marketPredictionActivityRow__questionTicker,
+.marketPredictionActivityRow__question--overflowing:focus-visible .marketPredictionActivityRow__questionTicker { animation: marketPredictionQuestionTicker var(--activity-question-ticker-duration) linear infinite alternate; }
+.marketPredictionActivityRow__question--overflowing:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+@keyframes marketPredictionQuestionTicker {
+  0%, 12% { transform: translateX(0); }
+  88%, 100% { transform: translateX(calc(-1 * var(--activity-question-ticker-distance))); }
+}
 .marketPredictionActivityRow__side { min-width: 36px; min-height: 22px; padding: 3px 7px; display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .marketPredictionActivityRow--entering { animation: none; }
+  .marketPredictionActivityRow__question--overflowing:hover .marketPredictionActivityRow__questionTicker,
+  .marketPredictionActivityRow__question--overflowing:focus-visible .marketPredictionActivityRow__questionTicker { animation: none; }
 }
 @media (max-width: 900px) {
   .marketPredictionActivityRow__selection { font-size: 12px; line-height: 16px; }
