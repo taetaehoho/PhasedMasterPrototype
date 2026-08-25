@@ -4,11 +4,11 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 
 ## Published boundary
 
-- **Latest private Sites version:** 200
-- **Published source commit:** `72536ae40cfc0db185be2f708dc9c80ba01c15dc`
-- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=200)
-- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=200)
-- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=200)
+- **Latest private Sites version:** 201
+- **Published source commit:** `51ac9fdec56f374335c07f47d64606dc139afd70`
+- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=201)
+- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=201)
+- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=201)
 - Publication is cumulative. The routes above select the review phase; they do not represent separate builds.
 
 ## What changed
@@ -47,6 +47,7 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 - In-context open Culture market questions use 14px / 20px at 720px and below so long labels remain scannable beside fixed Yes/No controls. Desktop retains the shared 16px size, and Mention rows are unchanged.
 - Mobile no longer nests an Activity/Chat tablist inside the selected Chat section. Activity and Chat are peer destinations in the market-level section row; Activity disappears when there are no qualifying public entries, while Chat remains available.
 - Mobile Culture and Mention Chat reuse the universal `EventChat` and `ChatComposer`. Automated checks lock the 16px edge gutter and canonical filled `PaperPlaneRightFill` glyph.
+- From Phase 6, the mobile drawer replaces its always-expanded market list with a collapsed-by-default Markets accordion. The resting drawer no longer scrolls; expanding exposes compact, keyboard-reachable market destinations and closing resets the group.
 - Activity identity hover/focus inherits the neutral Phase 0 link treatment. Yes/No chips preserve their semantic direction tokens.
 - Public Activity contains identity, relative time, authored selection, side, and derived combo anatomy only. Stake, payout, balance, and other private entry data remain excluded.
 - Phase 13 remains WIP until the named desktop, responsive, mobile, keyboard, reduced-motion, and assistive-technology evidence is attached. Publication does not promote it to Ready for handoff.
@@ -102,7 +103,7 @@ The readable documents and executable contracts are intentionally redundant at t
 
 ## GitHub handoff status
 
-- The implementation through `72536ae4` is committed locally and published privately as Sites version 200.
+- The implementation through `51ac9fde` is committed locally and published privately as Sites version 201.
 - This dated handoff and README update form the final local documentation-preparation commit after that published source.
 - No GitHub push or pull request is claimed by this record.
 - The branch contains a cumulative day of reviewed commits. Reviewers should use this record and the normative links above rather than treating only the final commit message as the scope.
