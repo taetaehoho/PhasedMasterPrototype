@@ -44,6 +44,10 @@ for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Cont
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 universal component contract is missing: ${requirement}`);
 }
 if (!handoffReadme.includes("universal-components.md")) errors.push("The handoff index must link to the Phase 0 universal component contract.");
+for (const requirement of ["390px interaction target contract", "Every interactive element rendered at the canonical 390px viewport", "width or height is below 44px", "Color token sheet", "PHASE_ZERO_COLOR_GROUPS", "default, hover, pressed, disabled, focus, positive, negative, warning, and error ramps"]) {
+  if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 accessibility/token foundation is missing: ${requirement}`);
+}
+if (!styles.includes(".propMilestoneButton") || !styles.includes("height: 44px") || !styles.includes("min-height: 44px")) errors.push("The canonical prop milestone touch target must remain at least 44px.");
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
 const viewportKeys = ["desktop1512", "responsive768", "mobile390"];

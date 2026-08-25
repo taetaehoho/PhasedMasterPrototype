@@ -6846,6 +6846,28 @@ h1, h2, h3, p { margin: 0; }
 .phaseUniversalDone strong { color: var(--color-text-primary); }
 .phaseFooterFoundation__preview { margin-top: 20px; overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius-12); }
 .phaseFooterFoundation__preview .lobbyFooter { margin: 0; }
+.phaseTouchTargetFoundation__examples { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.phaseTouchTargetFoundation__examples article { padding: 16px; display: grid; align-content: start; gap: 12px; border: 1px solid var(--divider); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
+.phaseTouchTargetFoundation__examples article > span:first-child { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; }
+.phaseTouchTargetFoundation__examples button { width: 44px; min-width: 44px; height: 44px; min-height: 44px; display: grid; place-items: center; border-radius: var(--radius-8); background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); cursor: pointer; }
+.phaseTouchTargetFoundation__examples button .libraryIcon { width: 18px; height: 18px; }
+.phaseTouchTargetFoundation__examples small { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.phaseTouchTargetFoundation__fail { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--color-error-content); color: var(--color-error-content); font-size: 8px; }
+.phaseTouchTargetFoundation__rules { margin: 20px 0 0; padding-left: 20px; color: var(--color-text-secondary); }
+.phaseTouchTargetFoundation__rules li { margin-bottom: 8px; font-size: 13px; line-height: 20px; }
+.phaseColorTokenGroup { margin-top: 24px; }
+.phaseColorTokenGroup h3 { margin-bottom: 12px; color: var(--color-text-primary); font-size: 16px; line-height: 24px; }
+.phaseColorTokenGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.phaseColorTokenGrid article { min-width: 0; overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius-8); background: var(--color-surface-canvas); }
+.phaseColorTokenGrid article > i { height: 56px; display: block; background: var(--phase-token-swatch); }
+.phaseColorTokenGrid article > strong,
+.phaseColorTokenGrid article > code,
+.phaseColorTokenGrid article > span,
+.phaseColorTokenGrid article > small { margin: 0 10px; display: block; overflow-wrap: anywhere; }
+.phaseColorTokenGrid article > strong { margin-top: 10px; color: var(--color-text-primary); font-size: 12px; line-height: 16px; }
+.phaseColorTokenGrid article > code { margin-top: 4px; color: var(--color-text-secondary); font-size: 10px; line-height: 14px; }
+.phaseColorTokenGrid article > span { margin-top: 2px; color: var(--color-text-tertiary); font-size: 10px; line-height: 14px; text-transform: uppercase; }
+.phaseColorTokenGrid article > small { margin-top: 6px; margin-bottom: 12px; color: var(--color-text-secondary); font-size: 10px; line-height: 14px; }
 .phaseTabFoundation__underline { display: flex; gap: var(--tab-section-gap); border-bottom: 1px solid var(--divider); }
 .phaseTabFoundation__underlineTab { position: relative; min-height: var(--tab-section-height); padding: 0; background: transparent; color: var(--color-text-tertiary); font-size: var(--tab-label-font-size); font-weight: var(--tab-label-font-weight); line-height: var(--tab-label-line-height); cursor: pointer; transition: color var(--motion-tab) var(--ease-standard); }
 .phaseTabFoundation__underlineTab--active { color: var(--color-text-primary); }
@@ -7033,6 +7055,8 @@ h1, h2, h3, p { margin: 0; }
   .phaseUniversalFoundation { padding: 20px 16px; }
   .phaseUniversalFoundation > header { flex-direction: column; gap: 12px; }
   .phaseUniversalTable { min-width: 680px; }
+  .phaseTouchTargetFoundation__examples { grid-template-columns: 1fr; }
+  .phaseColorTokenGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .appShell--componentReviewEmbed .phaseActualComponent--statsReview { width: 100%; }
   .appShell--componentReviewEmbed .matchupFormStats--reviewPreview { width: 100%; padding: 0; display: block; background: transparent; }
   .appShell--componentReviewEmbed .matchupFormStats--reviewPreview > .matchupFormStats__view { display: none; }

@@ -14144,6 +14144,8 @@ function DemoPhaseSpecimen() {
         <article className="phaseTokenCard"><strong>Motion and focus</strong><button type="button" className="phaseFocusButton">Focus or hover me</button><small>Shared easing with visible keyboard focus.</small></article>
       </div>
       <PhaseLobbyHeaderFoundation />
+      <PhaseTouchTargetFoundation />
+      <PhaseColorTokenFoundation />
       <PhaseTabFoundation />
       <PhaseChipFoundation />
       <PhaseAvatarFoundation />
@@ -14169,6 +14171,29 @@ function DemoPhaseSpecimen() {
 type UniversalVariantRow = { variant: string; use: string; surfaces: string; rule: string };
 function UniversalVariantTable({ label, rows }: { label: string; rows: UniversalVariantRow[] }) {
   return <div className="phaseUniversalTableWrap"><table className="phaseUniversalTable" aria-label={label}><thead><tr><th>Variant</th><th>Use case</th><th>Used on</th><th>Contract rule</th></tr></thead><tbody>{rows.map((row) => <tr key={row.variant}><th>{row.variant}</th><td>{row.use}</td><td>{row.surfaces}</td><td>{row.rule}</td></tr>)}</tbody></table></div>;
+}
+
+const PHASE_ZERO_COLOR_GROUPS = [
+  { title: "Foundation", tokens: [
+    ["surface/canvas", "--color-surface-canvas", "#0c0c0e", "App canvas"], ["surface/base", "--color-surface-base", "#111215", "Primary card"], ["surface/raised", "--color-surface-raised", "#16181c", "Raised card"], ["surface/subtle", "--color-surface-subtle", "#202228", "Secondary control"], ["surface/inset", "--color-surface-inset", "#2a2d32", "Inset control"], ["surface/overlay", "--color-surface-overlay", "#1a1b20", "Overlay surface"], ["surface/strong", "--color-surface-strong", "#3a3d41", "Selected neutral"], ["divider/default", "--color-divider-default", "#2a2d32", "Divider"], ["border/default", "--color-border-default", "#3a3d41", "Boundary"], ["border/focus", "--color-border-focus", "#f5f7fa", "Keyboard focus"]
+  ] },
+  { title: "Text and icons", tokens: [
+    ["text/primary", "--color-text-primary", "#f5f7fa", "Primary content"], ["text/secondary", "--color-text-secondary", "#a8b0bc", "Supporting copy"], ["text/tertiary", "--color-text-tertiary", "#8f98a4", "Metadata"], ["text/disabled", "--color-text-disabled", "#71767d", "Disabled text"], ["text/inverse", "--color-text-inverse", "#0c0c0e", "Text on light fill"], ["text/accent", "--color-text-accent", "#79f373", "Positive highlight"], ["icon/primary", "--color-icon-primary", "#f5f7fa", "Primary icon"], ["icon/secondary", "--color-icon-secondary", "#8f98a4", "Secondary icon"], ["icon/disabled", "--color-icon-disabled", "#5a5f68", "Disabled icon"], ["icon/brand", "--color-icon-brand", "#009e7f", "Brand icon"]
+  ] },
+  { title: "Brand and actions", tokens: [
+    ["brand/base", "--color-brand-base", "#0c5c48", "Brand base"], ["brand/accent", "--color-brand-accent", "#79f373", "Brand accent"], ["brand/active", "--color-brand-active", "#006d59", "Active brand"], ["brand/pressed", "--color-brand-pressed", "#094a3a", "Pressed brand"], ["action/primary", "--color-action-primary-bg", "#006d59", "Primary default"], ["action/primary-hover", "--color-action-primary-bg-hover", "#00846b", "Primary hover"], ["action/primary-pressed", "--color-action-primary-bg-pressed", "#0c5c48", "Primary pressed"], ["action/secondary", "--color-action-secondary-bg", "#f5f7fa", "Secondary default"], ["action/tertiary", "--color-action-tertiary-bg", "#202228", "Tertiary default"], ["action/disabled", "--color-action-disabled-bg", "#2f3135", "Disabled fill"]
+  ] },
+  { title: "Status and market direction", tokens: [
+    ["error/action", "--color-error-action", "#e5484d", "Destructive action"], ["error/content", "--color-error-content", "#ff6b70", "Error content"], ["live/content", "--color-live-content", "#ff4d4d", "Live indicator"], ["warning/content", "--color-warning-content", "#ffb516", "Warning content"], ["warning/bg", "--color-warning-bg", "#332509", "Warning surface"], ["market/up-content", "--color-market-up-content", "#46ffdd", "Yes/up content"], ["market/up-bg", "--color-market-up-bg", "#192a29", "Yes/up surface"], ["market/down-content", "--color-market-down-content", "#ff9641", "No/down content"], ["market/down-bg", "--color-market-down-bg", "#3a1d19", "No/down surface"], ["market/down-hover", "--color-market-down-bg-hover", "#4a241d", "No/down hover"]
+  ] },
+] as const;
+
+function PhaseTouchTargetFoundation() {
+  return <section className="phaseUniversalFoundation phaseTouchTargetFoundation" aria-labelledby="foundation-touch-title"><header><div><strong id="foundation-touch-title">390px interaction target contract</strong><p>Every interactive element rendered at the canonical 390px viewport has a clickable and focusable box at least 44px wide and 44px tall, even when the visible icon, chip, or label is smaller.</p></div><span>Release invariant</span></header><div className="phaseTouchTargetFoundation__examples"><article><span>Pass · visible control fills target</span><button type="button">44 × 44</button><small>Buttons such as propMilestoneButton may visually fill the complete box.</small></article><article><span>Pass · small glyph inside target</span><button type="button" aria-label="Add"><LibraryIcon name="Plus" /></button><small>The 18px glyph sits inside a 44 × 44 interactive box.</small></article><article><span>Fail</span><span className="phaseTouchTargetFoundation__fail">24 × 24</span><small>A visible 24px control with no surrounding 44px hit box fails the contract.</small></article></div><ul className="phaseTouchTargetFoundation__rules"><li>Applies to buttons, links, tabs, switches, icon actions, disclosure summaries, selectable outcomes, prop milestones, and any custom element with an interactive role.</li><li>Measure the rendered hit box at exactly 390px using its bounding rectangle; visual artwork may be smaller but the interactive box may not.</li><li>Adjacent targets must not overlap. Focus outline must describe the complete target, not only the glyph.</li><li>Desktop density does not waive the rule when that component is rendered at 390px.</li></ul><p className="phaseUniversalDone"><strong>Done means</strong> an automated 390px audit finds zero interactive elements whose rendered width or height is below 44px, with only documented non-interactive or browser-native exceptions.</p></section>;
+}
+
+function PhaseColorTokenFoundation() {
+  return <section className="phaseUniversalFoundation phaseColorTokenFoundation" aria-labelledby="foundation-color-title"><header><div><strong id="foundation-color-title">Color token sheet</strong><p>Canonical semantic colors organized by role and state. Product components consume token names; hex values are shown only for reference and parity checks.</p></div><span>Token reference</span></header>{PHASE_ZERO_COLOR_GROUPS.map((group) => <section className="phaseColorTokenGroup" key={group.title}><h3>{group.title}</h3><div className="phaseColorTokenGrid">{group.tokens.map(([name, variable, value, use]) => <article key={name} style={{ "--phase-token-swatch": `var(${variable})` } as CSSProperties}><i aria-hidden="true" /><strong>{name}</strong><code>{variable}</code><span>{value}</span><small>{use}</small></article>)}</div></section>)}<p className="phaseUniversalDone"><strong>Done means</strong> a component references the semantic token for its role and state, never copies the displayed hex value, and preserves the complete default, hover, pressed, disabled, focus, positive, negative, warning, and error ramps.</p></section>;
 }
 
 function PhaseChipFoundation() {
