@@ -160,8 +160,8 @@ if (!phase13?.specificChecks.includes("Overflowing chat position chips remeasure
 if (!phase13?.specificChecks.includes("Single-pick entries omit the redundant predicted subheader") || page.includes(': "predicted"}</p>')) {
   errors.push("Phase 13 single-pick activity entries must not render the redundant predicted subheader.");
 }
-if (!phase13?.specificChecks.includes("Activity question copy is 14px on desktop") || !styles.includes(".marketPredictionActivityRow__selection { min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px;")) {
-  errors.push("Phase 13 activity question copy must remain 14px on desktop.");
+if (!phase13?.specificChecks.includes("Activity question copy is 14px / 20px when the viewport is wider than 900px") || !phase13?.specificChecks.includes("Activity question copy changes to 12px / 16px at 900px and below, including 768px responsive and 390px mobile") || !styles.includes(".marketPredictionActivityRow__selection { min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px;") || !styles.includes("@media (max-width: 900px) {\n  .marketPredictionActivityRow__selection { font-size: 12px; line-height: 16px; }")) {
+  errors.push("Phase 13 must document and render the exact desktop-to-responsive Activity question type breakpoint.");
 }
 if (!phase13?.specificChecks.includes("Short activity questions keep the selection chip immediately after the statement; long questions wrap before the fixed chip") || !styles.includes(".marketPredictionActivityRow__question { min-width: 0; flex: 0 1 auto; }") || !styles.includes("display: inline-flex; flex: none;")) {
   errors.push("Phase 13 Activity rows must content-hug short questions and keep the selection chip fixed after wrapping long questions.");

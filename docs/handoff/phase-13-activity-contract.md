@@ -81,7 +81,9 @@ Every product-behavior bullet in the Phase 13 readiness report includes a separa
 
 | Behavior family | Visual reference | What to verify |
 | --- | --- | --- |
-| Activity before Chat, single-pick anatomy, 14px desktop question copy, adjacent short-question chip, and public identity | Components 02, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
+| Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 02, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
+| Activity question typography above 900px | Components 02, **Culture Activity + Chat panel**, Desktop | Question copy is 14px / 20px. |
+| Activity question typography at 900px and below | Components 02, **Culture Activity + Chat panel**, Responsive or Mobile | Question copy switches once to 12px / 16px at 900px; it remains that size at 768px and 390px. |
 | Zero activity | Components 02, **Culture Activity + Chat panel**, Mobile | With zero qualifying public entries, Activity and its tabpanel are absent and Chat is the only support view. |
 | Combo anatomy | Components 03, **Mention Activity + Chat panel**, Desktop | One public combo stays one activity entry and retains every authored question-to-side mapping. |
 | Short versus long classification, fixed Yes/No prefix, clipping boundary, ticker timing, hover/focus remeasurement, reset, and no browser tooltip | Components 01, **Comment pick chip**, Desktop | Compare the “Fits at rest” and “Overflow state” examples, then hover and keyboard-focus the overflowing chip. |
@@ -91,7 +93,8 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 
 ## Activity selection row
 
-- Desktop uses 14px / 20px question copy; mobile and responsive use 12px / 16px.
+- Above 900px, Activity question copy uses 14px type with a 20px line height.
+- At exactly 900px and every narrower viewport, it changes to 12px type with a 16px line height. This includes the 768px responsive and 390px mobile review widths. The rule does not interpolate between sizes.
 - The row is content-hugging at every viewport. If the question and 12px gap plus the Yes or No chip fit, the chip sits immediately after the final glyph rather than at the far edge of the card.
 - The question may shrink and wrap; the Yes or No chip never shrinks. Long questions use the remaining row width and wrap before the fixed chip without clipping or horizontal scrolling.
 - The same rule applies to single-pick rows and every combo leg in Components and In context.
