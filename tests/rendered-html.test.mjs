@@ -228,6 +228,8 @@ test("Mention outcomes reuse selectors while scheduled and become factual lifecy
   assert.match(css, /\.contractRow\.contractRow--mentionScheduled,\s*\.contractRow\.contractRow--cultureOpen \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 152px;[\s\S]*?\}/);
   assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractChance \{ display: none; \}/);
   assert.match(css, /:is\(\.contractRow--mentionScheduled, \.contractRow--cultureOpen\) \.contractActions \{[\s\S]*?width: 152px;[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1;[\s\S]*?\}/);
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.contractRow--cultureOpen \.contractCopy strong \{\s*font-size: 14px;\s*line-height: 20px;/, "open Culture questions should use the compact 14px mobile size");
+  assert.match(css, /\.contractCopy strong \{[^}]*font-size: var\(--type-desktop-default-md-font-size\);/, "desktop contract questions should retain the shared 16px token");
   assert.match(css, /\.propMilestoneButton,\s*\.contractAction \{ height: 44px; min-height: 44px;/);
 });
 
