@@ -272,7 +272,7 @@ broadcasts move to Phase 4.
 - Community Picks stable-ranks eligible entries from followed profiles ahead of other entries, reranks immediately after Follow/Following changes, and preserves one visible Sports, Crypto, Mentions, and Culture entry before duplicate-domain inventory.
 - Any selection, including Copy to slip or tail, opens the slip immediately. QA must verify the copied picks are visible without a second reveal action on desktop, responsive, and mobile layouts.
 - V1 Share opens the selected entry in the Portfolio entry sidepanel. No bespoke Community Picks share-card output is required.
-- Profile bios and statuses remain deferred to V2.
+- Crypto Community Pick entries are excluded from V1 and deferred to V2.
 - Community cards do not show a separate non-interactive Following badge. Above 720px they retain the shared interactive Follow/Following toggle; at 390px identity links to the public profile where Follow remains available. Cards use Share instead of location and progressively disclose entries with more than three picks.
 - The Community feed visibly includes supported Sports, Crypto, Mentions, and Culture entries. Each pick uses compact one-line customer copy plus a recognizable team/domain mark and does not duplicate the market label and selected outcome across two columns.
 - Popular players remains a two-column grid at 390px. Each card stacks its qualitative avatar proof beneath the player identity so names and selectable prop controls do not collide within the narrow measure.

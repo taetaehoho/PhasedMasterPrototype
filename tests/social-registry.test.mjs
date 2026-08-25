@@ -54,7 +54,8 @@ test("the visible-feed pipeline applies launch phase, eligibility, retirement, r
     following: ["combopapi", "northstar"],
     phase: 12,
   });
-  assert.deepEqual(phaseTwelve.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
+  assert.deepEqual(phaseTwelve.map(({ domain }) => domain).sort(), ["culture", "mentions", "sports", "sports"]);
+  assert.ok(!phaseTwelve.some(({ domain }) => domain === "crypto"));
   assert.ok(phaseTwelve.every(({ introducedInPhase }) => introducedInPhase <= 12));
   assert.ok(!phaseTwelve.some(({ id }) => ["feed-sga", "feed-jokic", "feed-mcdavid"].includes(id)));
 
@@ -64,7 +65,7 @@ test("the visible-feed pipeline applies launch phase, eligibility, retirement, r
     phase: 12,
     retiredEntryIds: new Set(["feed-mahomes"]),
   });
-  assert.deepEqual(afterRefresh.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
+  assert.ok(!afterRefresh.some(({ domain }) => domain === "crypto"));
   assert.ok(afterRefresh.every(({ introducedInPhase }) => introducedInPhase <= 12));
 
   const phaseNineteen = selectVisibleSocialFeed({

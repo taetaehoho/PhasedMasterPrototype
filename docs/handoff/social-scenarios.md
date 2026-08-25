@@ -31,19 +31,19 @@ Decision provenance: [Community Picks product thread](https://longshotlabsworksp
 
 ### Deferred to V2
 
-- Profile bios and statuses are deferred until the social experience demonstrates traction.
+- Crypto Community Pick entries are excluded from V1 and deferred to V2.
 
 ## Canonical Community feed
 
-The customer feed shows four eligible registry entries. It stable-ranks followed profiles first, preserves source order within followed and unfollowed groups, and selects one Sports, Crypto, Mentions, and Culture entry before using any duplicate-domain inventory. Following or unfollowing updates the card control immediately without removing or reranking cards already visible in the session; the new relationship state is applied on the next feed refresh. The feed never hides all unfollowed discovery. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
+The customer feed shows four eligible registry entries. It stable-ranks followed profiles first, preserves source order within followed and unfollowed groups, and covers Sports, Mentions, and Culture before using duplicate-domain inventory. Crypto scenarios remain visible in documentation as deferred V2 fixtures, but are disabled in the component review and cannot enter the V1 feed. Following or unfollowing updates the card control immediately without removing or reranking cards already visible in the session; the new relationship state is applied on the next feed refresh. The feed never hides all unfollowed discovery. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.
 
 | Order | Scenario ID | Domain | Launch phase | Purpose |
 | --- | --- | --- | --- | --- |
 | 01 | `feed-mahomes` | sports | 12 | Visible Sports combo and deterministic unavailable-entry refresh trigger |
-| 02 | `feed-crypto` | crypto | 12 | Visible complete BTC + ETH + SOL window |
+| 02 | `feed-crypto` | crypto | 12 | Deferred V2 fixture; excluded from V1 |
 | 03 | `feed-mentions` | mentions | 12 | Visible two-phrase authored entry |
 | 04 | `feed-culture` | culture | 12 | Visible binary Culture entry |
-| 05 | `feed-crypto-single` | crypto | 12 | Eligible single-asset replacement inventory |
+| 05 | `feed-crypto-single` | crypto | 12 | Deferred V2 fixture; excluded from V1 |
 | 06 | `feed-hurts` | sports | 12 | Four-pick progressive-disclosure and full-entry dialog |
 | 07 | `feed-sga` | sports | 19 | Basketball fixture after NBA launch |
 | 08 | `feed-jokic` | sports | 19 | Additional basketball replacement inventory |

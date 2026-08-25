@@ -43,7 +43,7 @@ export function selectVisibleSocialFeed({
   isEligible?: (entry: SocialFeedScenario) => boolean;
 }) {
   return rankSocialFeedForFollowing(
-    scenarios.filter((entry) => entry.introducedInPhase <= phase && !retiredEntryIds.has(entry.id) && isEligible(entry)),
+    scenarios.filter((entry) => entry.domain !== "crypto" && entry.introducedInPhase <= phase && !retiredEntryIds.has(entry.id) && isEligible(entry)),
     following,
   );
 }

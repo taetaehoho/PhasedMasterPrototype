@@ -480,7 +480,7 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
   assert.match(docs.features, /discovery-first slip burial as a later-stage optimization/i);
   assert.match(docs.acceptance, /copied picks are visible without a second reveal action/i);
   assert.match(docs.scope, /Bespoke Community Picks share cards remain open rather than committed/i);
-  assert.match(docs.social, /Profile bios and statuses are deferred/i);
+  assert.match(docs.social, /Crypto Community Pick entries are excluded from V1 and deferred to V2/i);
   assert.match(docs.social, /C0AJ3J716TB\/p1787349781536489/);
 });
 

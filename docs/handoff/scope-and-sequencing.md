@@ -182,7 +182,7 @@ from the lobby.
 - Treat the card multiplier as the copy control for the whole authored entry: add every missing pick atomically and preserve distinct Mentions phrases such as Line Watcher's “Cash” and “Gigawatt” Yes selections.
 - Auto-open the slip after every selection, including Copy to slip and tail actions. Measure conversion against this V1 default; discovery-first slip burial is deferred.
 - V1 external sharing links to the selected Portfolio entry sidepanel. Bespoke Community Picks share cards remain open rather than committed.
-- Defer profile bios and statuses to V2 pending traction.
+- Defer Crypto Community Pick entries to V2 and mark the disabled topic accordingly in documentation.
 - Do not show a separate non-interactive Following badge on Community Picks cards. Keep the shared interactive Follow/Following toggle in the card header above 720px; at 390px the linked public profile owns the Follow action.
 - Use a mixed supplied avatar set rather than repeating one synthetic style.
 - Keep profile search out until Advanced Search.

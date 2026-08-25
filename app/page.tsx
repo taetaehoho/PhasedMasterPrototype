@@ -4075,10 +4075,12 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [slipDemoState]);
 
-  // Adding a pick never opens the slip. On desktop it stays collapsed to its
-  // launcher and on mobile to its bar: the lobby is a browsing surface, and
-  // covering the slate you are picking from interrupts the pick.
-  const openEntry = () => {};
+  // Selection is an explicit trading action. Keep the resulting picks visible
+  // by opening the appropriate slip surface immediately at every breakpoint.
+  const openEntry = () => {
+    setDesktopSlipOpen(!isMobileViewport);
+    setMobileSlipOpen(isMobileViewport);
+  };
 
   const clearEntry = () => {
     setSlip([]);
@@ -4132,6 +4134,7 @@ export default function Home() {
   const copySelectionsToSlip = (selections: Selection[]) => {
     const availableSelections = selections.filter((selection) => !selection.suspended);
     if (!availableSelections.length) return;
+    const removingCopiedSelections = availableSelections.every((selection) => slip.some((item) => item.id === selection.id));
     // Community card actions are toggles. Once its whole combo is in the slip,
     // tapping Copied removes those legs; otherwise it adds any missing legs in
     // one functional update so React batching cannot drop part of a combo.
@@ -4141,7 +4144,14 @@ export default function Home() {
         next.some((item) => item.id === selection.id) ? next : nextSportsSelection(next, selection)
       ), items));
     setSubmitted(false);
-    openEntry();
+    if (removingCopiedSelections) {
+      if (slip.length === availableSelections.length) {
+        setDesktopSlipOpen(false);
+        setMobileSlipOpen(false);
+      }
+    } else {
+      openEntry();
+    }
   };
 
   const addPrebuilt = (prebuilt: Prebuilt) => {
@@ -16342,9 +16352,9 @@ const PORTFOLIO_DEMO_STATE_OPTIONS: Array<{ key: PortfolioDemoState; label: stri
   { key: "empty-resolved", label: "Empty Resolved" },
   { key: "empty-record", label: "Empty Record" },
 ];
-const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string }[] = [
+const COMMUNITY_TOPIC_OPTIONS: { key: CommunityTopicReview; label: string; deferred?: boolean }[] = [
   { key: "sports", label: "Sports" },
-  { key: "crypto", label: "Crypto" },
+  { key: "crypto", label: "Crypto · Deferred V2", deferred: true },
   { key: "mentions", label: "Mentions" },
   { key: "culture", label: "Culture" },
 ];
@@ -19262,7 +19272,7 @@ function PhaseCommunityPicksAug25DecisionSpecimen() {
     <div>
       <article><h4>Bet slip behavior</h4><ul><li>The slip auto-opens after every selection, including Copy to slip and tail actions.</li><li>It must not remain buried behind a collapsed state after the person acts.</li><li>Discovery-first slip burial is deferred as a later-stage optimization.</li><li>Measure copied-entry conversion against auto-open as the default because people currently lack clarity that they can trade here.</li></ul></article>
       <article><h4>Community Picks scope</h4><ul><li>People can follow profiles from Portfolio and see who each profile follows.</li><li>Community Picks shows active entries that can be added to the slip or shared externally.</li><li>V1 share links open the Portfolio entry sidepanel. Bespoke Community Picks share cards remain open and uncommitted.</li><li>Eligible entries from followed profiles rank above entries from profiles the person does not follow.</li></ul></article>
-      <article><h4>Deferred to V2</h4><ul><li>Profile bios and statuses wait for demonstrated traction.</li></ul></article>
+      <article><h4>Deferred to V2</h4><ul><li>Crypto Community Pick entries are excluded from V1 and deferred to V2.</li></ul></article>
     </div>
   </section>;
 }
@@ -20261,8 +20271,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             {isCommunityPickReview && <>
               <span className="phaseComponentReviewStateLabel">Topic</span>
               {COMMUNITY_TOPIC_OPTIONS.map((item) => (
-                <button key={item.key} type="button" aria-pressed={communityTopicReview.key === item.key} onClick={() => setCommunityTopicReview(item)}>{item.label}</button>
+                <button key={item.key} type="button" aria-pressed={communityTopicReview.key === item.key} disabled={item.deferred} aria-describedby={item.deferred ? "community-crypto-deferred" : undefined} onClick={() => setCommunityTopicReview(item)}>{item.label}</button>
               ))}
+              <span id="community-crypto-deferred" className="srOnly">Crypto Community Pick entries are deferred and are not included in V1.</span>
               {communityTopicReview.key === "crypto" && <>
                 <span className="phaseComponentReviewStateLabel">Market structure</span>
                 {CRYPTO_ENTRY_OPTIONS.map((item) => (

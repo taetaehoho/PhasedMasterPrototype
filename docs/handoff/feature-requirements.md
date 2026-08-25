@@ -443,7 +443,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Treat the multiplier/copy control as an atomic copy of every missing pick on the card. Preserve selections by market identity, not outcome label alone, so Line Watcher's separate “Cash” and “Gigawatt” Yes picks are both added.
 - Auto-open the slip after every selection, including the Community Picks copy/tail action. The slip must not stay collapsed after the person acts. Treat discovery-first slip burial as a later-stage optimization and measure copied-entry submit conversion against auto-open as the V1 default.
 - Share active Community Picks externally through a V1 link to the selected Portfolio entry sidepanel. Bespoke Community Picks share cards are not committed.
-- Defer profile bios and statuses to V2 pending demonstrated traction.
+- Exclude Crypto Community Pick entries from V1 and mark them as deferred to V2 in documentation.
 - Feature Crypto windows of 15 minutes or longer; five-minute Crypto windows are too close to expiry for Community Picks.
 - Revalidate visible entries as their markets change. When an entry can no longer be copied, fade it out, replace it with the next eligible entry, announce the refresh, and honor reduced-motion preferences.
 - Keep Community Picks separate from Your updates personalization.
