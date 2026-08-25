@@ -13,7 +13,7 @@ const errors = [];
 const page = await browser.newPage({ viewport: { width: 1512, height: 1100 } });
 
 const fail = (message) => errors.push(message);
-await page.goto(auditUrl, { waitUntil: "networkidle" });
+await page.goto(auditUrl, { waitUntil: "domcontentloaded" });
 await page.addStyleTag({ content: "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}" });
 const settle = () => page.evaluate(async () => {
   await document.fonts?.ready;
