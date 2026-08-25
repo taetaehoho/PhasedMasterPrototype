@@ -12,6 +12,27 @@ This document is the Phase 12 source of truth for public Portfolio profiles, fol
 - Public identities remain Portfolio destinations wherever they appear. In the market Activity feed, the avatar, display name, and prediction summary form one keyboard- and touch-operable link to that person's Portfolio; the timestamp and pick details remain outside the link.
 - Community Picks is a mixed-domain authored-entry feed, not a feed filtered only to people already followed and not a second Your updates surface. Eligible entries from followed profiles rank ahead of other entries so those picks remain easy to see.
 
+## New · Aug 25 decisions
+
+Decision provenance: [Community Picks product thread](https://longshotlabsworkspace.slack.com/archives/C0AJ3J716TB/p1787349781536489).
+
+### Bet slip behavior
+
+- The slip auto-opens after any selection, including Copy to slip and tail actions. It must not remain behind a collapsed state after the person acts.
+- Treat auto-open as the V1 default. Deferring or burying the slip to support uninterrupted market discovery is a later-stage optimization, not current scope.
+- Measure copied-entry submit conversion against the auto-open default. The current rationale is that people lack sufficient clarity that Community Picks can be traded here.
+
+### Community Picks scope
+
+- People can follow another person from that public Portfolio and inspect who the profile follows.
+- Community Picks presents active public entries that can be added to the slip or shared externally.
+- V1 sharing links to the selected entry in the Portfolio entry sidepanel. Bespoke Community Picks share cards remain an open idea and are not committed scope.
+- Eligible entries from followed profiles rank above eligible entries from profiles the person does not follow; mixed-domain discovery remains available after the followed-first group.
+
+### Deferred to V2
+
+- Profile bios and statuses are deferred until the social experience demonstrates traction.
+
 ## Canonical Community feed
 
 The customer feed shows four eligible registry entries. It stable-ranks followed profiles first, preserves source order within followed and unfollowed groups, and selects one Sports, Crypto, Mentions, and Culture entry before using any duplicate-domain inventory. Following or unfollowing updates the card control immediately without removing or reranking cards already visible in the session; the new relationship state is applied on the next feed refresh. The feed never hides all unfollowed discovery. Additional fixtures are replacement and component-review inventory; inserting or reordering a fixture is an atomic registry, contract, and test change.

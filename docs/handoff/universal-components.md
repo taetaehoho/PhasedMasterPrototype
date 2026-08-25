@@ -34,9 +34,9 @@ The color audit allows semantic tokens and documented derived colors such as tok
 
 - **Neutral metadata, text only:** status, count, category, or non-directional metadata when its label is self-explanatory.
 - **Neutral metadata, leading icon:** the same chip may add one approved 14px decorative icon before the label, separated by 4px, when it materially improves scanning. It retains the exact text-only height, padding, radius, colors, and semantics; an icon does not create a new status meaning.
-- **Yes / positive:** authored Yes selection using shared positive tokens.
-- **No / negative:** authored No selection using shared negative tokens.
-- **Overflowing position:** Market Chat only; Yes/No remains fixed while only a measured-overflow statement moves.
+- **Yes / positive:** authored Yes selection using shared positive tokens. Every text fragment inside the chip inherits the positive content token.
+- **No / negative:** authored No selection using shared negative tokens. Every text fragment inside the chip inherits the negative content token.
+- **Overflowing position:** Market Chat only; Yes/No remains fixed while only a measured-overflow statement moves. The prefix, statement, and optional `+N` count always share one direction color.
 - Chips are display-only. Interactive filters and other controls do not belong to this component family. Page-local lookalikes are not allowed.
 
 ## Avatars

@@ -441,6 +441,9 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Mix Sports, Crypto, Mentions, and Culture entries in the feed. Use compact one-line selection copy, one multiplier, and a recognizable team or domain mark rather than sports-only card anatomy.
 - Present a complete BTC + ETH + SOL window as one grouped Community card and count it as three picks when copied, using the Crypto product's canonical per-asset math. Display Crypto directions with the shared ▲/▼ language while retaining spoken up/down labels for assistive technology. A multi-asset window and a single-asset window for the same interval cannot coexist; block submission with **Choose one Crypto window type** and **A multi-asset window can’t be combined with a single-asset window. Remove one to continue.**
 - Treat the multiplier/copy control as an atomic copy of every missing pick on the card. Preserve selections by market identity, not outcome label alone, so Line Watcher's separate “Cash” and “Gigawatt” Yes picks are both added.
+- Auto-open the slip after every selection, including the Community Picks copy/tail action. The slip must not stay collapsed after the person acts. Treat discovery-first slip burial as a later-stage optimization and measure copied-entry submit conversion against auto-open as the V1 default.
+- Share active Community Picks externally through a V1 link to the selected Portfolio entry sidepanel. Bespoke Community Picks share cards are not committed.
+- Defer profile bios and statuses to V2 pending demonstrated traction.
 - Feature Crypto windows of 15 minutes or longer; five-minute Crypto windows are too close to expiry for Community Picks.
 - Revalidate visible entries as their markets change. When an entry can no longer be copied, fade it out, replace it with the next eligible entry, announce the refresh, and honor reduced-motion preferences.
 - Keep Community Picks separate from Your updates personalization.

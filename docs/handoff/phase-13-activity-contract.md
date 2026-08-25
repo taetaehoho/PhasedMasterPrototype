@@ -86,7 +86,7 @@ The dedicated Components specimen is the geometry and motion reference for deskt
 - Desktop and mobile maximum width: `min(220px, 60% of row header)`.
 - “Short” and “long” are measured after layout, never inferred from character count. A statement is short when `statement.scrollWidth - viewport.clientWidth ≤ 1px`; it is long when that difference is greater than 1px. Only the long case receives ticker behavior.
 - Yes or No is fixed at 700 weight. Only the statement may move.
-- The fixed Yes or No prefix uses its market-direction content color. The statement uses neutral `text/secondary`; Components and In context must not recolor the statement turquoise or orange.
+- The fixed Yes or No prefix, market statement, and optional `+N` combo count all use the same market-direction content token: turquoise throughout for Yes and orange throughout for No. Components and In context must not introduce a neutral or primary text override inside the chip.
 - Measure overflow after layout and again on resize, pointer hover, and keyboard focus.
 - Animate only when measured overflow is positive: 24px per second, minimum 3.5 seconds per leg, with the first and last 12% paused.
 - Travel the full overflow distance plus 2px so the final glyph is visible; reset when hover or focus ends.

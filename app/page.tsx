@@ -461,11 +461,12 @@ const PHASE_ANALYTICS: Record<number, PhaseAnalyticsRecommendation> = {
       { name: "profile_follow_toggled", trigger: "Follow or Following is selected." },
       { name: "community_pick_expanded", trigger: "A community pick reveals its full entry." },
       { name: "community_pick_copied", trigger: "A community pick is copied into the slip." },
+      { name: "community_slip_auto_opened", trigger: "The slip opens immediately after a Community Pick is copied or another selection is made." },
       { name: "community_reaction_added", trigger: "A reaction is added to a community pick." },
       { name: "community_empty_recovery_selected", trigger: "Find people to follow is selected from the empty state." },
     ],
-    properties: ["profile_id", "follow_state", "entry_id", "pick_count", "reaction_type", "auth_state", "viewport"],
-    successMetrics: ["Profile view → follow conversion", "Community-card expansion rate", "Copy-to-slip rate", "Copied-entry submit conversion", "7-day follower retention"],
+    properties: ["profile_id", "follow_state", "entry_id", "pick_count", "reaction_type", "selection_source", "slip_open_mode", "auth_state", "viewport"],
+    successMetrics: ["Profile view → follow conversion", "Community-card expansion rate", "Copy-to-slip rate", "Copied-entry submit conversion against the auto-open default", "7-day follower retention"],
     guardrails: ["Immediate unfollow rate", "Duplicate reaction rate", "Unavailable copied-pick rate", "Never send private profile or entry data"],
   },
   19: {
@@ -4954,7 +4955,7 @@ export default function Home() {
                 </button>
                 <div className="mobileWalletAccount">
                   {hasWalletFunds && <span className="mobileWalletAccount__balance" aria-label="Wallet balance">${walletBalance.toFixed(2)}</span>}
-                  <button type="button" className={hasWalletFunds ? "mobileAddFunds mobileAddFunds--funded" : "mobileAddFunds"}><LibraryIcon name="Plus" /><span>Add funds</span></button>
+                  <button type="button" className={hasWalletFunds ? "mobileAddFunds mobileAddFunds--funded" : "mobileAddFunds"} aria-label="Claim deposit match"><GiftIcon /><span>Claim deposit match</span></button>
                   <button className="avatar" aria-label="Account" aria-expanded={accountOpen && !accountClosing} onClick={() => { setAccountTab("account"); setAccountClosing(false); setAccountOpen(true); }}>{linkedXAccount ? <img src={linkedXAccount.avatar} alt="" /> : <span className="avatar__initial">G</span>}<span className="avatar__status" /></button>
                 </div>
               </>
@@ -19010,6 +19011,7 @@ const SOCIAL_COMPONENT_CONTRACT: ComponentContractDefinition = {
     "Zero Followers and zero Following are independent states and preserve the other tab.",
     "Community cards preserve each market domain’s selection anatomy and show at most three rows before disclosure.",
     "Copy to slip preserves compatible selections and exposes a reversible Copied state.",
+    "Any selection, including Copy to slip, opens the slip immediately; discovery-first collapsed behavior is deferred.",
     "The connections dialog traps focus and returns focus to the exact opener after every dismissal path.",
   ],
   measurements: [
@@ -19250,6 +19252,17 @@ function PhaseSocialContractReportSpecimen() {
       <div className="phaseSocialContractFixture__community">
         {entry && <CommunityPickCard entry={entry} following={following} onToggleFollow={() => setFollowing((value) => !value)} onOpenProfile={() => {}} onCopySelections={(selections) => setSelected(selections)} selected={selected} />}
       </div>
+    </div>
+  </section>;
+}
+
+function PhaseCommunityPicksAug25DecisionSpecimen() {
+  return <section className="phaseCommunityDecision" aria-labelledby="phase-community-decision-title">
+    <header><span>New · Aug 25</span><h3 id="phase-community-decision-title">Community Picks product decisions</h3><a href="https://longshotlabsworkspace.slack.com/archives/C0AJ3J716TB/p1787349781536489" target="_blank" rel="noreferrer">Decision thread <span aria-hidden="true">↗</span></a></header>
+    <div>
+      <article><h4>Bet slip behavior</h4><ul><li>The slip auto-opens after every selection, including Copy to slip and tail actions.</li><li>It must not remain buried behind a collapsed state after the person acts.</li><li>Discovery-first slip burial is deferred as a later-stage optimization.</li><li>Measure copied-entry conversion against auto-open as the default because people currently lack clarity that they can trade here.</li></ul></article>
+      <article><h4>Community Picks scope</h4><ul><li>People can follow profiles from Portfolio and see who each profile follows.</li><li>Community Picks shows active entries that can be added to the slip or shared externally.</li><li>V1 share links open the Portfolio entry sidepanel. Bespoke Community Picks share cards remain open and uncommitted.</li><li>Eligible entries from followed profiles rank above entries from profiles the person does not follow.</li></ul></article>
+      <article><h4>Deferred to V2</h4><ul><li>Profile bios and statuses wait for demonstrated traction.</li></ul></article>
     </div>
   </section>;
 }
@@ -19853,6 +19866,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Earnings Portfolio card", <EarningsPortfolioCardsSpecimen />, "The shipping Portfolio entry card across scheduled, live, closed, won, lost, and void states, launched with the earnings market rather than added later.")}
     {actualCard("Earnings Portfolio detail", <EarningsPortfolioDetailSpecimen reviewViewport={reviewViewport} />, "The shipping entry detail: a desktop sidepanel and mobile bottom sheet for the same scheduled, live, closed, won, lost, and void earnings entry.")}
   </> : phase === 12 ? <>
+    {actualCard("New · Aug 25 Community Picks decisions", <PhaseCommunityPicksAug25DecisionSpecimen />, "The latest decided scope for slip behavior, sharing, ranking, following, and V2 profile enhancements.")}
     {actualCard("Executable contract QA report", <PhaseSocialContractReportSpecimen />, "The handoff contract checks the shared follow state, connection targets, representative community anatomy, copy action, and rendered design-system geometry in one place.")}
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} portfolioState={portfolioStateReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, populated or empty entry tabs, and populated, zero-Followers, and zero-Following connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}

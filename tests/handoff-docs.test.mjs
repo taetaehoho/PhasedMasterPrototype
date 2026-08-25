@@ -50,6 +50,7 @@ const docs = {
   search: read("docs/handoff/search-coverage.md"),
   topicChips: read("docs/handoff/topic-chip-icons.md"),
   sharedComponents: read("docs/handoff/shared-components.md"),
+  social: read("docs/handoff/social-scenarios.md"),
   scope: read("docs/handoff/scope-and-sequencing.md"),
   slips: read("docs/handoff/slip-scenarios.md"),
   visualRegression: read("docs/handoff/visual-regression-matrix.md"),
@@ -474,6 +475,13 @@ test("Social handoff preserves the mixed-domain Community Picks contract", () =>
   assert.match(docs.features, /Crypto windows of 15 minutes or longer/);
   assert.match(docs.acceptance, /Five-minute windows never enter the featured feed/);
   assert.match(docs.acceptance, /next eligible entry replaces it/);
+  assert.match(docs.social, /New · Aug 25 decisions/);
+  assert.match(docs.social, /slip auto-opens after any selection, including Copy to slip and tail actions/i);
+  assert.match(docs.features, /discovery-first slip burial as a later-stage optimization/i);
+  assert.match(docs.acceptance, /copied picks are visible without a second reveal action/i);
+  assert.match(docs.scope, /Bespoke Community Picks share cards remain open rather than committed/i);
+  assert.match(docs.social, /Profile bios and statuses are deferred/i);
+  assert.match(docs.social, /C0AJ3J716TB\/p1787349781536489/);
 });
 
 test("Recent Winners handoff matches the reviewed cards and modal", () => {

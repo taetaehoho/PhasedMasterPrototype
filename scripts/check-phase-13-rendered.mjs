@@ -76,7 +76,7 @@ for (const scenario of manifest.scenarios) {
         if (Math.abs(geometry.height - 24) > .5 || geometry.left !== "10px" || geometry.right !== "10px") fail(scenario, width, `chip geometry is ${geometry.height.toFixed(1)}px with ${geometry.left}/${geometry.right} padding.`);
         if (!geometry.name || !/^(Yes|No) position on /.test(geometry.name)) fail(scenario, width, "chip does not expose the complete side and statement as its accessible name.");
         if (geometry.title) fail(scenario, width, "chip uses a browser title tooltip.");
-        if (geometry.statementColor !== geometry.neutralColor || geometry.prefixColor === geometry.statementColor) fail(scenario, width, `chip statement must be neutral while its prefix retains direction color; found ${geometry.prefixColor}/${geometry.statementColor}.`);
+        if (geometry.prefixColor !== geometry.statementColor) fail(scenario, width, `all chip text must use the same direction color token; found ${geometry.prefixColor}/${geometry.statementColor}.`);
       }
       const overflow = page.locator(".eventChatPosition--overflowing:visible").first();
       if (!await overflow.count()) fail(scenario, width, "long chip was not classified from measured overflow.");
