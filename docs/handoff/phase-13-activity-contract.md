@@ -37,6 +37,12 @@ Every item in the on-page **New**, **Reuse existing**, and **Unchanged** lists h
 
 ## State contract
 
+### Non-negotiable tab-height invariant
+
+Activity and Chat must have the same outer panel height within a viewport. The shell is 440px when the viewport is wider than 900px and 520px at 900px and below. Switching tabs must not change the shell height. Longer Activity history or Chat conversation scrolls inside the active tab; content length never determines the panel height.
+
+Done means the panel's measured outer height is identical before and after switching Activity → Chat → Activity at 1512px, 768px, and 390px.
+
 | State | Trigger | Required behavior | Done means |
 | --- | --- | --- | --- |
 | Loaded, single | At least one public single-pick entry exists | Activity is first and Chat is second. Omit the redundant “predicted” subheader. Put the exact question before a content-hugging Yes or No chip. A short question keeps the chip immediately adjacent; a long question wraps while the chip stays fixed. | The newest single is first with identity, relative time, exact question, and an adjacent side chip at 1512px, 768px, and 390px, with no private money data. |

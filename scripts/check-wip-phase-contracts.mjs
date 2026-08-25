@@ -173,6 +173,9 @@ if (!sameSet(requiredPositionChipBehavior, phase13?.behaviorDetails)) {
 if (!phase13?.specificChecks.includes("Activity tab appears before Chat when activity exists") || !phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity → Chat only")) {
   errors.push("Phase 13 must document the zero-activity Chat-only behavior.");
 }
+if (!phase13?.specificChecks.includes("Activity and Chat always share the same panel height within a viewport: 440px above 900px and 520px at 900px and below") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel {\n  width: 100%;\n  height: 440px;") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel { height: 520px; }") || !phase13Doc.includes("Non-negotiable tab-height invariant")) {
+  errors.push("Phase 13 must lock Activity and Chat to the same documented panel height at every review viewport.");
+}
 if (!page.includes("const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;") || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {
   errors.push("The canonical market social panel must hide Activity and render Chat only when there are no public entries.");
 }

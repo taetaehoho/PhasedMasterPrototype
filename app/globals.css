@@ -7416,7 +7416,28 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--winner-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
 .phaseActualComponent--market-activity { width: min(100%, 360px); }
-.phaseActualComponent--market-activity > .marketSocialPanel { width: 100%; }
+.phaseActualComponent--market-activity > .marketSocialPanel {
+  width: 100%;
+  height: 440px;
+  display: flex;
+  flex-direction: column;
+}
+.phaseActualComponent--market-activity > .marketSocialPanel > .unifiedTabs { flex: none; }
+.phaseActualComponent--market-activity > .marketSocialPanel > .marketSocialPanel__body {
+  min-height: 0;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.phaseActualComponent--market-activity .marketSocialPanel__body > [role="tabpanel"],
+.phaseActualComponent--market-activity .marketPredictionActivity,
+.phaseActualComponent--market-activity .eventChat,
+.phaseActualComponent--market-activity .eventChat__panel { min-height: 0; height: 100%; }
+.phaseActualComponent--market-activity .marketPredictionActivity { display: flex; flex-direction: column; }
+.phaseActualComponent--market-activity .marketPredictionActivity__list { min-height: 0; max-height: none; flex: 1 1 auto; }
+@media (max-width: 900px) {
+  .phaseActualComponent--market-activity > .marketSocialPanel { height: 520px; }
+}
 .commentPickChipSpec { width: 100%; display: grid; gap: 20px; }
 .commentPickChipSpec > header { display: grid; gap: 6px; }
 .commentPickChipSpec > header > span { width: fit-content; padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; font-weight: 700; }
