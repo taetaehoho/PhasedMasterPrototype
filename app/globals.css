@@ -7373,6 +7373,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .phaseActualComponent--winner-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
+.phaseActualComponent--market-activity { width: min(100%, 360px); }
+.phaseActualComponent--market-activity > .marketSocialPanel { width: 100%; }
 .phaseActualComponent--winner-section { width: 100%; display: grid; gap: 16px; }
 .phaseActualComponent--transaction-contract { width: 100%; display: grid; gap: var(--space-16); }
 .phaseActualComponent--contract-report { width: 100%; display: grid; gap: var(--space-16); }

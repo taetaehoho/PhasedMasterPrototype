@@ -18410,7 +18410,16 @@ function PhaseYourUpdatesScenarioMatrixSpecimen() {
 
 function PhaseMarketPredictionActivitySpecimen({ category }: { category: "Mention" | "More" }) {
   const market = DETAIL_MARKETS.find((item) => item.category === category);
-  return <div className="phaseActualComponent phaseActualComponent--market-activity">{market ? <MarketPredictionActivity market={market} /> : null}</div>;
+  if (!market) return null;
+  return <div className="phaseActualComponent phaseActualComponent--market-activity">
+    <MarketSocialPanel
+      market={market}
+      authState="logged-in"
+      onAuth={() => undefined}
+      messages={category === "Mention" ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)}
+      idSuffix={`component-${category.toLowerCase()}`}
+    />
+  </div>;
 }
 
 function PhaseReleaseReadinessSpecimen() {
@@ -19518,8 +19527,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
-    {actualCard("Culture prediction activity", <PhaseMarketPredictionActivitySpecimen category="More" />, "The shipping public-prediction feed for Culture markets, with named profiles, exact selections, entry shape, age, and multiplier context.")}
-    {actualCard("Mention prediction activity", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same activity renderer applied to a multi-outcome Mention market without flattening a combo into unrelated single picks.")}
+    {actualCard("Culture Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="More" />, "The exact in-context social panel used on Culture markets, including the shared Activity and Chat tabs, canonical public-prediction fixture, and responsive rail width.")}
+    {actualCard("Mention Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same in-context social panel applied to a multi-outcome Mention market without flattening a combo into unrelated single picks.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}

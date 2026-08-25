@@ -53,6 +53,11 @@ if (!page.includes("<WipPhaseContractReport phase={phase}")) {
   errors.push("WIP component pages must render the shared contract report.");
 }
 
+const activitySpecimen = /function PhaseMarketPredictionActivitySpecimen[\s\S]*?\n}\n\nfunction PhaseReleaseReadinessSpecimen/.exec(page)?.[0] ?? "";
+if (!activitySpecimen.includes("<MarketSocialPanel") || activitySpecimen.includes("<MarketPredictionActivity")) {
+  errors.push("Phase 13 component specimens must reuse the canonical in-context MarketSocialPanel renderer.");
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
