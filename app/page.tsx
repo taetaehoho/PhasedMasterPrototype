@@ -12520,7 +12520,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
               </div>
               <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
                 {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>
-                  <span>{contract.label}</span>
+                  <span className="marketPredictionActivityRow__question">{contract.label}</span>
                   <span className={`marketPredictionActivityRow__side marketPredictionActivityRow__side--${side}`}>{side === "yes" ? "Yes" : "No"}</span>
                 </div>)}
               </div>

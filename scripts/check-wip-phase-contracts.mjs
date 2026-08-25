@@ -78,8 +78,8 @@ const activitySpecimen = /function PhaseMarketPredictionActivitySpecimen[\s\S]*?
 if (!activitySpecimen.includes("<MarketSocialPanel") || activitySpecimen.includes("<MarketPredictionActivity")) {
   errors.push("Phase 13 component specimens must reuse the canonical in-context MarketSocialPanel renderer.");
 }
-if (!page.includes("<span>{contract.label}</span>\n                  <span className={`marketPredictionActivityRow__side")) {
-  errors.push("Phase 13 activity rows must place the question before the right-aligned selection chip.");
+if (!page.includes('<span className="marketPredictionActivityRow__question">{contract.label}</span>\n                  <span className={`marketPredictionActivityRow__side')) {
+  errors.push("Phase 13 activity rows must place the question before its content-hugging selection chip.");
 }
 const phase13 = phases.find((item) => item.phase === 13);
 const requiredPhase13States = [
@@ -146,8 +146,11 @@ if (!phase13?.specificChecks.includes("Overflowing chat position chips remeasure
 if (!phase13?.specificChecks.includes("Single-pick entries omit the redundant predicted subheader") || page.includes(': "predicted"}</p>')) {
   errors.push("Phase 13 single-pick activity entries must not render the redundant predicted subheader.");
 }
-if (!phase13?.specificChecks.includes("Activity question copy is 14px on desktop") || !styles.includes(".marketPredictionActivityRow__selection { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px;")) {
+if (!phase13?.specificChecks.includes("Activity question copy is 14px on desktop") || !styles.includes(".marketPredictionActivityRow__selection { min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px;")) {
   errors.push("Phase 13 activity question copy must remain 14px on desktop.");
+}
+if (!phase13?.specificChecks.includes("Short activity questions keep the selection chip immediately after the statement; long questions wrap before the fixed chip") || !styles.includes(".marketPredictionActivityRow__question { min-width: 0; flex: 0 1 auto; }") || !styles.includes("display: inline-flex; flex: none;")) {
+  errors.push("Phase 13 Activity rows must content-hug short questions and keep the selection chip fixed after wrapping long questions.");
 }
 if (!phase13?.specificChecks.includes("Ticker content stays clipped within its chip without shifting the chat row") || !styles.includes("overflow: hidden; contain: paint; border-radius: var(--radius-pill)")) {
   errors.push("Phase 13 ticker content must remain contained inside its position chip.");

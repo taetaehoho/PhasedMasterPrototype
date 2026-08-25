@@ -153,7 +153,7 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 - Capture one Culture and one Mention detail at 1512px, 768px, and 390px using the same `MarketSocialPanel` as Components. Capture Activity as the initial view when public entries exist and Chat after switching tabs.
 - Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.
-- Capture loading, Activity error with working Chat, zero activity/new account with Chat only, signed out, long Activity questions, short and overflowing comment chips, and reduced motion. Do not accept a blank Activity placeholder or a fabricated seeded row.
+- Capture loading, Activity error with working Chat, zero activity/new account with Chat only, signed out, a short Activity question with its chip immediately adjacent, a long Activity question wrapping before a fixed chip, short and overflowing comment chips, and reduced motion. Do not accept a blank Activity placeholder, a short-question chip pushed to the far edge, clipping, or a fabricated seeded row.
 - Verify every action against the destination table in [Phase 13 activity contract](./phase-13-activity-contract.md), including public-profile navigation, display-only position chips, Activity-only Retry, and the reused Chat send flow.
 - Confirm phases before 13 do not render Activity. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, 44px touch targets, full accessible chip names, and no duplicated Activity or Chat heading.
 

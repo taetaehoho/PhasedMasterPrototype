@@ -37,8 +37,8 @@ Do not copy these components into a Phase 13 variant. Fix a shared defect in the
 
 | State | Trigger | Required behavior | Done means |
 | --- | --- | --- | --- |
-| Loaded, single | At least one public single-pick entry exists | Activity is first and Chat is second. Omit the redundant “predicted” subheader. Put the exact question before the right-aligned Yes or No chip. | The newest single is first with identity, relative time, exact question, and side, and no private money data. |
-| Loaded, combo | A public multi-pick entry exists | Show pick count and multiplier, then every authored question and side inline. Never flatten one combo into unrelated singles. | Every authored leg remains mapped to its side and readable at 1512px, 768px, and 390px. |
+| Loaded, single | At least one public single-pick entry exists | Activity is first and Chat is second. Omit the redundant “predicted” subheader. Put the exact question before a content-hugging Yes or No chip. A short question keeps the chip immediately adjacent; a long question wraps while the chip stays fixed. | The newest single is first with identity, relative time, exact question, and an adjacent side chip at 1512px, 768px, and 390px, with no private money data. |
+| Loaded, combo | A public multi-pick entry exists | Show pick count and multiplier, then every authored question and side inline. Every side chip follows the same content-hugging short-string and fixed long-string behavior. Never flatten one combo into unrelated singles. | Every authored leg remains mapped to its side and readable at 1512px, 768px, and 390px. |
 | Loading | The public Activity request has not returned | Keep the tab row and Chat available. Reserve the Activity feed footprint, announce loading once, and never use seeded demo rows as product data. | Loading does not block Chat, move the support panel, or present fake activity. |
 | No activity / new account | The current market has zero public Activity entries | Remove the Activity tab and tabpanel. Render Chat as the only support view, with no Activity placeholder or gap. | Activity is absent at all widths until the first public entry arrives; Chat remains usable. |
 | Activity error | Activity fails while the market and Chat remain available | Keep both tabs. Contain the error and Retry inside Activity. Preserve the working Chat panel and composer. | Retry repeats only the Activity request and never reloads or disables Chat. |
@@ -70,6 +70,13 @@ The dedicated Components specimen is the geometry and motion reference for deskt
 - Keep all moving content clipped inside the chip. The author, timestamp, and chat row do not move.
 - The complete side and statement are the chip’s accessible name. Overflowing chips enter the tab order. Do not add a browser `title` tooltip.
 - Under reduced motion, do not animate; expand statically up to `min(420px, 72vw)`.
+
+## Activity selection row
+
+- Desktop uses 14px / 20px question copy; mobile and responsive use 12px / 16px.
+- The row is content-hugging at every viewport. If the question and 12px gap plus the Yes or No chip fit, the chip sits immediately after the final glyph rather than at the far edge of the card.
+- The question may shrink and wrap; the Yes or No chip never shrinks. Long questions use the remaining row width and wrap before the fixed chip without clipping or horizontal scrolling.
+- The same rule applies to single-pick rows and every combo leg in Components and In context.
 
 ## Responsive and accessibility acceptance
 
