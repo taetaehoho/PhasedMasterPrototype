@@ -4761,6 +4761,8 @@ export default function Home() {
       window.setTimeout(() => searchInputRef.current?.focus(), 0);
     } else if (nextPhase === 16) {
       setActivePage("Home");
+    } else if (nextPhase === 17) {
+      setActivePage("Home");
     } else if (nextPhase === 20) {
       setActivePage("Home");
       setSearchOpen(true);

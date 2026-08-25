@@ -105,6 +105,11 @@ if (!styles.includes(".eventChatPosition b { flex: none;") || !styles.includes("
   errors.push("Phase 13 position chips must keep the side fixed, animate only overflowing text, and provide a reduced-motion fallback.");
 }
 
+const phase17 = phases.find((item) => item.phase === 17);
+if (!phase17?.specificChecks.includes("In-context default lands on Home") || !page.includes('} else if (nextPhase === 17) {\n      setActivePage("Home");')) {
+  errors.push("Phase 17 In context must open the canonical signed-in Home surface, not fall through to Contests.");
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
