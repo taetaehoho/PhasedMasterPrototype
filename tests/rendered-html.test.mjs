@@ -2709,6 +2709,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
   assert.match(css, /\.drawerGroup--accordion \.drawerSubLink \{[\s\S]*?min-height: 48px;[\s\S]*?font-size: 20px;[\s\S]*?line-height: 28px;/, "expanded market destinations should use the compact accordion-child role");
   assert.match(css, /\.mobileDrawer \{[\s\S]*?overflow: hidden;/, "the mobile navigation drawer must fit without its own scroll container");
+  assert.match(css, /\.drawerLink--divided \+ \.drawerGroup \{ border-top: 0; \}/, "Home and Markets must share one 1px boundary instead of stacking two dividers");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");

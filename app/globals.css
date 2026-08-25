@@ -2267,6 +2267,9 @@ h1, h2, h3, p { margin: 0; }
      set in a second, smaller type treatment — the rules carry the grouping and
      the children read as peers of the links above and below them. */
   .drawerGroup { display: flex; flex-direction: column; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+  /* Home already closes with the same 1px rule. Where Markets follows it,
+     suppress the group's leading border instead of stacking a 2px seam. */
+  .drawerLink--divided + .drawerGroup { border-top: 0; }
   .drawerGroupTrigger {
     width: 100%;
     min-height: 70px;
