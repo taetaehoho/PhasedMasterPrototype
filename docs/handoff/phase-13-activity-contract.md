@@ -64,6 +64,7 @@ The dedicated Components specimen is the geometry and motion reference for deskt
 
 - Height: 24px. Horizontal padding: 10px. Type: 12px / 16px.
 - Desktop and mobile maximum width: `min(220px, 60% of row header)`.
+- “Short” and “long” are measured after layout, never inferred from character count. A statement is short when `statement.scrollWidth - viewport.clientWidth ≤ 1px`; it is long when that difference is greater than 1px. Only the long case receives ticker behavior.
 - Yes or No is fixed at 700 weight. Only the statement may move.
 - Measure overflow after layout and again on resize, pointer hover, and keyboard focus.
 - Animate only when measured overflow is positive: 24px per second, minimum 3.5 seconds per leg, with the first and last 12% paused.

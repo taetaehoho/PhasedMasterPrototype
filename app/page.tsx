@@ -18556,6 +18556,8 @@ function PhaseCommentPickChipSpecimen() {
     </div>
     <div className="commentPickChipSpec__tableWrap"><table><thead><tr><th>Property</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{COMMENT_PICK_CHIP_SPEC.map(([property, desktop, mobile]) => <tr key={property}><th>{property}</th><td>{desktop}</td><td>{mobile}</td></tr>)}</tbody></table></div>
     <section className="commentPickChipSpec__motion"><h3>Ticker behavior</h3><dl>
+      <div><dt>Short</dt><dd>The rendered statement fits inside its measured viewport: scrollWidth − clientWidth is 1px or less</dd></div>
+      <div><dt>Long</dt><dd>The rendered statement exceeds its measured viewport by more than 1px; character count is never used</dd></div>
       <div><dt>Speed</dt><dd>24px per second, with a 3.5-second minimum leg</dd></div>
       <div><dt>Pause</dt><dd>First and last 12% of each leg</dd></div>
       <div><dt>Trigger</dt><dd>Pointer hover or keyboard focus, after overflow is measured</dd></div>

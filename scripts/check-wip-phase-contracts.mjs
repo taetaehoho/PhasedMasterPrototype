@@ -126,7 +126,8 @@ if (!page.includes('requirementLinks={phase === 13 ? { "Dedicated comment pick c
   errors.push("The Phase 13 handoff checklist must link its comment-chip requirement directly to the dedicated component specimen.");
 }
 const requiredPositionChipBehavior = [
-  "At rest, Yes or No is a fixed prefix and common short statements remain fully visible within a 220px or 60% desktop cap",
+  "Classification uses rendered width after layout, never character count: short when statement scrollWidth minus viewport clientWidth is 1px or less; long when it is greater than 1px",
+  "At rest, Yes or No is a fixed prefix and short statements remain fully visible within a 220px or 60% row-header cap",
   "Only the statement scrolls; the Yes or No prefix, profile identity, timestamp, and chat row remain fixed",
   "Overflow is measured after layout and remeasured on resize, pointer hover, and keyboard focus",
   "Overflowing statements scroll far enough to expose the final glyph, pause at both ends, and reset when interaction ends",
@@ -158,8 +159,8 @@ if (!phase13?.specificChecks.includes("Short activity questions keep the selecti
 if (!phase13?.specificChecks.includes("Ticker content stays clipped within its chip without shifting the chat row") || !styles.includes("overflow: hidden; contain: paint; border-radius: var(--radius-pill)")) {
   errors.push("Phase 13 ticker content must remain contained inside its position chip.");
 }
-if (!phase13?.specificChecks.includes("Common short position statements fit without clipping; only genuinely long statements use the ticker") || !styles.includes("max-width: min(220px, 60%)")) {
-  errors.push("Phase 13 position chips must fit common short statements before using the ticker treatment.");
+if (!phase13?.specificChecks.includes("Short means the rendered statement fits within the measured chip viewport; long means it overflows that viewport by more than 1px and uses the ticker") || !styles.includes("max-width: min(220px, 60%)") || !page.includes("const rawDistance = text.scrollWidth - viewport.clientWidth;") || !page.includes("const distance = rawDistance > 1 ? rawDistance + 2 : 0;")) {
+  errors.push("Phase 13 must define and enforce short versus long position statements by measured overflow, not character count.");
 }
 if (!page.includes('aria-label={`${sideLabel} position on ${position.label}`}') || !page.includes("tabIndex={ticker.overflow ? 0 : undefined}")) {
   errors.push("Phase 13 position chips must expose complete accessible text and be keyboard-focusable only when overflow behavior is needed.");
