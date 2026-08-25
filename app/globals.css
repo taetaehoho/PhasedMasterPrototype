@@ -6827,12 +6827,9 @@ h1, h2, h3, p { margin: 0; }
 .phaseUniversalFilter { min-height: 44px; cursor: pointer; }
 .phaseUniversalFilter[aria-pressed="true"] { background: var(--color-surface-strong); color: var(--color-text-primary); }
 .phaseUniversalExamples--avatars > * { flex: none; }
-.phaseUniversalAvatarLink,
-.phaseUniversalAvatarFallback,
-.phaseUniversalEntityMark { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; color: var(--color-text-primary); font-weight: 700; text-decoration: none; }
+.phaseUniversalAvatarExample { display: grid; justify-items: center; gap: 8px; color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
+.phaseUniversalAvatarLink { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; color: var(--color-text-primary); font-weight: 700; text-decoration: none; }
 .phaseUniversalAvatarLink img { width: 100%; height: 100%; object-fit: cover; }
-.phaseUniversalAvatarFallback { background: var(--color-surface-strong); }
-.phaseUniversalEntityMark { border-radius: var(--radius-12); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .phaseUniversalExamples--icons > button,
 .phaseUniversalExamples--icons > span { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-8); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 13px; }
 .phaseUniversalExamples--icons > button { width: 44px; padding: 0; justify-content: center; cursor: pointer; }
@@ -6848,7 +6845,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseUniversalLink--identity:focus-visible,
 .phaseUniversalLink--identity:visited:hover { color: var(--color-text-accent); }
 .phaseUniversalLink--identity:visited { color: var(--color-text-primary); }
-.phaseUniversalLink .phaseUniversalAvatarFallback { width: 32px; height: 32px; font-size: 12px; }
+.phaseUniversalLink > img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 .phaseUniversalLink .libraryIcon { width: 16px; height: 16px; }
 .phaseLinkFoundation__states { margin: 16px 0 0; padding-left: 20px; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
 .phaseLinkFoundation__states li + li { margin-top: 6px; }

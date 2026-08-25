@@ -38,10 +38,11 @@ Components consume semantic token names rather than copying hex values. Interact
 
 ## Avatars
 
-- **Account avatar:** current-account control, optional presence indicator, 44px minimum target.
+- **Account avatar, no notification:** current-account control with no unread notification; no dot or reserved dot space, with a 44px minimum target.
+- **Account avatar, notification:** the same account control with the shared dot on the top-right edge when at least one unread notification exists. The accessible name also communicates the unread state.
 - **Public profile avatar:** person identity linking to the same public Portfolio destination as the adjacent name.
-- **Initial fallback:** stable initial when artwork is absent; preserves size and destination.
-- **Entity mark:** non-person team, league, market, contest, or organization identity; never receives profile semantics.
+- Avatars represent people only. Team, league, market, contest, and organization artwork belongs to its corresponding entity component, not this family.
+- Notification presence never changes the avatar's size, target, alignment, or destination.
 
 ## Icon variants
 
