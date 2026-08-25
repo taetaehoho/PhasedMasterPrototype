@@ -68,9 +68,10 @@ Done means every link maps to a named variant, names or clearly cues its destina
 
 - **Full navigation:** shared customer footer with all eligible launched destinations.
 - **Gated navigation:** unavailable destinations are removed without reserving space; header and footer read one availability registry.
-- **Mobile stacked:** same information architecture and order at 900px and below, with 44px link targets.
+- **Mobile stacked:** the Phase 0 page includes a dedicated 390px visual specimen. At 390px, navigation is one column, every link target is at least 44px, and legal content remains last.
 - **Legal row:** Terms and Privacy precede copyright; copyright is always last.
 - Markets precedes Contests. The footer is a shared component, not page-specific markup.
+- Vault is not a footer destination at any viewport. Do not render it or reserve space for it on desktop, responsive, or mobile footers.
 
 ## Handoff acceptance
 

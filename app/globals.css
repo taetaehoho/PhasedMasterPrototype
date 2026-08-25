@@ -6860,8 +6860,20 @@ h1, h2, h3, p { margin: 0; }
 .phaseUniversalTable tr:last-child > * { border-bottom: 0; }
 .phaseUniversalDone { margin: 16px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
 .phaseUniversalDone strong { color: var(--color-text-primary); }
-.phaseFooterFoundation__preview { margin-top: 20px; overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius-12); }
+.phaseFooterFoundation__previews { margin-top: 20px; display: grid; gap: 20px; }
+.phaseFooterFoundation__previews > article > strong { display: block; margin-bottom: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
+.phaseFooterFoundation__preview { overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius-12); }
 .phaseFooterFoundation__preview .lobbyFooter { margin: 0; }
+.phaseFooterFoundation__mobileSpecimen { width: min(100%, 390px); }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__top,
+.phaseFooterFoundation__preview--mobile .lobbyFooter__bottom { padding: 40px 16px 64px; flex-direction: column; align-items: flex-start; gap: 40px; }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__columns { width: 100%; grid-template-columns: 1fr; gap: 32px; }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__column,
+.phaseFooterFoundation__preview--mobile .lobbyFooter__bottom { gap: 8px; }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__column button,
+.phaseFooterFoundation__preview--mobile .lobbyFooter__bottom button { min-height: 44px; display: inline-flex; align-items: center; }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__social { min-height: 44px; }
+.phaseFooterFoundation__preview--mobile .lobbyFooter__bottom span { margin-left: 0; }
 .phaseTouchTargetFoundation__examples { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .phaseTouchTargetFoundation__examples article { padding: 16px; display: grid; align-content: start; gap: 12px; border: 1px solid var(--divider); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
 .phaseTouchTargetFoundation__examples article > span:first-child { color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; }

@@ -14243,10 +14243,10 @@ function PhaseFooterFoundation() {
   const rows: UniversalVariantRow[] = [
     { variant: "Full navigation", use: "Primary site footer when all launched destinations are available", surfaces: "Home, Markets, Contests, Portfolio, and eligible detail pages", rule: "Markets precedes Contests. Link visibility comes from the shared phase/availability registry, not page-local conditions." },
     { variant: "Gated navigation", use: "Hide destinations that are not launched or have no eligible inventory", surfaces: "Earlier phases and category-empty market states", rule: "Remove the link without reserving space; header and footer read the same availability data." },
-    { variant: "Mobile stacked", use: "Reflow the same content for narrow viewports", surfaces: "All customer pages at 900px and below", rule: "Preserve navigation order, 44px link targets, consistent column rhythm, and legal content last." },
+    { variant: "Mobile stacked", use: "Reflow the same content for narrow viewports", surfaces: "All customer pages at 900px and below", rule: "At 390px use one navigation column, 44px link targets, consistent vertical rhythm, and legal content last." },
     { variant: "Legal row", use: "Terms, Privacy, and copyright closure", surfaces: "Every footer variant", rule: "Terms and Privacy precede copyright; copyright is always the final footer item." },
   ];
-  return <section className="phaseUniversalFoundation phaseFooterFoundation" aria-labelledby="foundation-footer-title"><header><div><strong id="foundation-footer-title">Footer</strong><p>The shared footer owns navigation order, destination gates, social links, responsive layout, and the legal close.</p></div><span>Universal component</span></header><div className="phaseFooterFoundation__preview"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div><UniversalVariantTable label="Universal footer variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> every page renders this shared footer, header and footer use one destination registry, mobile targets are at least 44px, Markets precedes Contests, and copyright is last.</p></section>;
+  return <section className="phaseUniversalFoundation phaseFooterFoundation" aria-labelledby="foundation-footer-title"><header><div><strong id="foundation-footer-title">Footer</strong><p>The shared footer owns navigation order, destination gates, social links, responsive layout, and the legal close.</p></div><span>Universal component</span></header><div className="phaseFooterFoundation__previews"><article><strong>Desktop</strong><div className="phaseFooterFoundation__preview"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div></article><article className="phaseFooterFoundation__mobileSpecimen"><strong>Mobile · 390px</strong><div className="phaseFooterFoundation__preview phaseFooterFoundation__preview--mobile"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div></article></div><UniversalVariantTable label="Universal footer variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> every page renders this shared footer, header and footer use one destination registry, Vault is excluded, mobile targets are at least 44px, Markets precedes Contests, and copyright is last.</p></section>;
 }
 
 function PhaseOverlayFoundation() {
@@ -20983,7 +20983,6 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailab
     { title: "Platform", links: [
       { label: "Portfolio", minPhase: 0, action: () => onNavigate("Portfolio") },
       { label: "Leaderboard", minPhase: 0 },
-      { label: "Vault", minPhase: 0 },
       { label: "Refer & Earn", minPhase: 0 },
     ] },
     { title: "Resources", links: [{ label: "Docs", minPhase: 0 }] },
@@ -21003,7 +21002,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailab
             {columns.map((column) => (
               <div className="lobbyFooter__column" key={column.title}>
                 <strong>{column.title}</strong>
-                {column.links.filter((link) => demoPhase >= link.minPhase && (!isLoggedOut || !["Portfolio", "Vault", "Refer & Earn"].includes(link.label))).map((link) => <button key={link.label} onClick={link.action}>{link.label}</button>)}
+                {column.links.filter((link) => demoPhase >= link.minPhase && (!isLoggedOut || !["Portfolio", "Refer & Earn"].includes(link.label))).map((link) => <button key={link.label} onClick={link.action}>{link.label}</button>)}
               </div>
             ))}
           </div>
