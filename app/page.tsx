@@ -18869,6 +18869,7 @@ type WipPhaseContract = {
   surfaces: string[];
   states: string[];
   specificChecks: string[];
+  behaviorDetails?: string[];
 };
 
 type WipPhaseEvidence = {
@@ -18904,7 +18905,7 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
     surfaces: source.surfaces,
     anatomy: ["Shipping renderer", "Component breakdown", "Responsive fixtures", "Executable checks", "QA evidence"],
     states: source.states,
-    requirements: [...source.specificChecks, ...WIP_HANDOFF_GATES.map(([, requirement]) => requirement)],
+    requirements: [...source.specificChecks, ...(source.behaviorDetails ?? []), ...WIP_HANDOFF_GATES.map(([, requirement]) => requirement)],
     measurements: [],
   };
   const sameSet = (expected: string[], actual: string[]) => expected.length === actual.length && expected.every((item) => actual.includes(item));

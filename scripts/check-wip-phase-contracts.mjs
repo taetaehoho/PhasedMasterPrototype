@@ -62,6 +62,18 @@ if (!page.includes("<span>{contract.label}</span>\n                  <span class
   errors.push("Phase 13 activity rows must place the question before the right-aligned selection chip.");
 }
 const phase13 = phases.find((item) => item.phase === 13);
+const requiredPositionChipBehavior = [
+  "At rest, Yes or No is a fixed prefix and common short statements remain fully visible within a 220px or 60% desktop cap",
+  "Only the statement scrolls; the Yes or No prefix, profile identity, timestamp, and chat row remain fixed",
+  "Overflow is measured after layout and remeasured on resize, pointer hover, and keyboard focus",
+  "Overflowing statements scroll far enough to expose the final glyph, pause at both ends, and reset when interaction ends",
+  "The complete side and statement remain available to assistive technology through the chip accessible name",
+  "Do not add a browser title tooltip; pointer and keyboard users receive the same full-text behavior",
+  "With reduced motion enabled, animation is disabled and the chip expands statically within the available viewport",
+];
+if (!sameSet(requiredPositionChipBehavior, phase13?.behaviorDetails)) {
+  errors.push("Phase 13 must document the complete position-chip interaction and accessibility contract.");
+}
 if (!phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity · Chat only")) {
   errors.push("Phase 13 must document the zero-activity Chat-only behavior.");
 }
@@ -82,6 +94,12 @@ if (!phase13?.specificChecks.includes("Ticker content stays clipped within its c
 }
 if (!phase13?.specificChecks.includes("Common short position statements fit without clipping; only genuinely long statements use the ticker") || !styles.includes("max-width: min(220px, 60%)")) {
   errors.push("Phase 13 position chips must fit common short statements before using the ticker treatment.");
+}
+if (!page.includes('aria-label={`${sideLabel} position on ${position.label}`}') || !page.includes("tabIndex={ticker.overflow ? 0 : undefined}")) {
+  errors.push("Phase 13 position chips must expose complete accessible text and be keyboard-focusable only when overflow behavior is needed.");
+}
+if (!styles.includes(".eventChatPosition b { flex: none;") || !styles.includes("animation: eventChatPositionTicker var(--event-chat-ticker-duration) linear infinite alternate;") || !styles.includes("@media (prefers-reduced-motion: reduce)")) {
+  errors.push("Phase 13 position chips must keep the side fixed, animate only overflowing text, and provide a reduced-motion fallback.");
 }
 
 if (errors.length) {
