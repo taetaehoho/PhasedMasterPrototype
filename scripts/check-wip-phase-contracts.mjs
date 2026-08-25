@@ -37,10 +37,10 @@ const phase14References = [
   "route-state-matrix.md",
 ].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
 const errors = [];
-for (const component of ["Tabs", "Chips", "Avatars", "Icon variants", "Footer"]) {
+for (const component of ["Tabs", "Chips", "Avatars", "Icon variants", "Links", "Footer"]) {
   if (!page.includes(`>${component}<`) || !universalComponentsDoc.includes(`## ${component}`)) errors.push(`Phase 0 must visibly document the universal ${component} component and its handoff contract.`);
 }
-for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Contract rule", "Done means", "Changing selection must not resize the tab row or its owning panel", "Markets precedes Contests", "copyright is always last"]) {
+for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Contract rule", "Done means", "Changing selection must not resize the tab row or its owning panel", "No link variant gains an underline on hover", "Markets precedes Contests", "copyright is always last"]) {
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 universal component contract is missing: ${requirement}`);
 }
 if (!handoffReadme.includes("universal-components.md")) errors.push("The handoff index must link to the Phase 0 universal component contract.");
@@ -48,6 +48,7 @@ for (const requirement of ["390px interaction target contract", "Every interacti
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 accessibility/token foundation is missing: ${requirement}`);
 }
 if (!styles.includes(".propMilestoneButton") || !styles.includes("height: 44px") || !styles.includes("min-height: 44px")) errors.push("The canonical prop milestone touch target must remain at least 44px.");
+if (!styles.includes(".marketPredictionActivityRow__identity:hover p strong { color: var(--color-text-accent); text-decoration: none; }") || !styles.includes(".phaseUniversalLink:hover { color: var(--color-text-primary); text-decoration: none; }")) errors.push("Universal and Activity identity link hover states must change color without adding an underline.");
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
 const viewportKeys = ["desktop1512", "responsive768", "mobile390"];

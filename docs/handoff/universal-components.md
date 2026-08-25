@@ -1,6 +1,6 @@
 # Phase 0 universal components
 
-Phase 0 owns the shared contract for Tabs, Chips, Avatars, Icon variants, and Footer. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally.
+Phase 0 owns the shared contract for Tabs, Chips, Avatars, Icon variants, Links, and Footer. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally.
 
 The live Phase 0 System foundations page is the visual and behavioral source of truth. This document is the searchable handoff index. If the two disagree, reconcile them before handoff; do not ask engineering to choose.
 
@@ -49,6 +49,18 @@ Components consume semantic token names rather than copying hex values. Interact
 - **Trailing directional:** ArrowRight for navigation; CaretDown for disclosure.
 - **Status:** reinforces success, warning, locked, pending, or timing state and is always paired with text.
 - **Brand / service mark:** approved external-service artwork inside a destination-named link.
+
+## Links
+
+- **Identity / profile:** person name or avatar that opens the same public Portfolio destination. It uses `text/primary` at rest and `text/accent` on hover or keyboard focus.
+- **Neutral navigation:** named peer, parent, footer, or account destination. It uses `text/secondary` at rest and `text/primary` on hover or keyboard focus.
+- **Directional:** a related collection or detail destination paired with ArrowRight. The label and icon change from `text/secondary` to `text/primary` together.
+- **External:** explicitly names the outside service and includes its approved brand or external cue. It uses the neutral color behavior and does not recolor after it has been visited.
+- No link variant gains an underline on hover, active, or keyboard focus. Keyboard focus uses the shared 2px focus ring; it is never represented by hover color alone.
+- Product copy must not contain an ambiguous prose link distinguished only by a hover color. Use an explicit destination label or a persistent directional/external cue.
+- At 390px, the complete clickable and focusable box is at least 44px by 44px even when the visible label or icon is smaller.
+
+Done means every link maps to a named variant, names or clearly cues its destination, uses the documented semantic color transition, remains underline-free on hover, preserves its visited color, and has a visible focus ring plus a 44px target at 390px.
 
 ## Footer
 

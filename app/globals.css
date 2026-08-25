@@ -4415,7 +4415,7 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow__identity p { min-width: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .marketPredictionActivityRow__identity p strong { display: block; color: var(--color-text-primary); font-weight: 600; }
 .marketPredictionActivityRow__won { color: var(--color-text-accent); font-weight: 600; }
-.marketPredictionActivityRow__identity:hover p strong { text-decoration: underline; text-underline-offset: 2px; }
+.marketPredictionActivityRow__identity:hover p strong { color: var(--color-text-accent); text-decoration: none; }
 .marketPredictionActivityRow__header time { padding-top: 1px; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
 .marketPredictionActivityRow__selections { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .marketPredictionActivityRow__selection { min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
@@ -6835,6 +6835,23 @@ h1, h2, h3, p { margin: 0; }
 .phaseUniversalExamples--icons > span { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-8); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 13px; }
 .phaseUniversalExamples--icons > button { width: 44px; padding: 0; justify-content: center; cursor: pointer; }
 .phaseUniversalExamples--icons .libraryIcon { width: 18px; height: 18px; }
+.phaseUniversalExamples--links { align-items: stretch; }
+.phaseUniversalLink { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: var(--radius-8); color: var(--color-text-secondary); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: none; transition: color var(--motion-micro) var(--ease-standard), background var(--motion-micro) var(--ease-standard); }
+.phaseUniversalLink:hover { color: var(--color-text-primary); text-decoration: none; }
+.phaseUniversalLink:visited { color: var(--color-text-secondary); }
+.phaseUniversalLink:hover:visited { color: var(--color-text-primary); }
+.phaseUniversalLink:focus-visible { color: var(--color-text-primary); outline: 2px solid var(--color-border-focus); outline-offset: 2px; text-decoration: none; }
+.phaseUniversalLink--identity { color: var(--color-text-primary); }
+.phaseUniversalLink--identity:hover,
+.phaseUniversalLink--identity:focus-visible,
+.phaseUniversalLink--identity:visited:hover { color: var(--color-text-accent); }
+.phaseUniversalLink--identity:visited { color: var(--color-text-primary); }
+.phaseUniversalLink .phaseUniversalAvatarFallback { width: 32px; height: 32px; font-size: 12px; }
+.phaseUniversalLink .libraryIcon { width: 16px; height: 16px; }
+.phaseLinkFoundation__states { margin: 16px 0 0; padding-left: 20px; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.phaseLinkFoundation__states li + li { margin-top: 6px; }
+.phaseLinkFoundation__states strong,
+.phaseLinkFoundation__states code { color: var(--color-text-primary); }
 .phaseUniversalTableWrap { margin-top: 20px; overflow-x: auto; border: 1px solid var(--divider); border-radius: var(--radius-12); }
 .phaseUniversalTable { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
 .phaseUniversalTable th,
@@ -7556,9 +7573,9 @@ h1, h2, h3, p { margin: 0; }
 .componentContractPilot__summary h4 { margin: 0 0 8px; font-size: 14px; line-height: 20px; }
 .componentContractPilot__summary ul { margin: 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .componentContractPilot__summary li + li { margin-top: 4px; }
-.componentContractPilot__exampleLink { width: fit-content; margin-top: 3px; display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-primary); font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-border-strong); text-underline-offset: 3px; }
+.componentContractPilot__exampleLink { width: fit-content; margin-top: 3px; display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-secondary); font-weight: 600; text-decoration: none; transition: color var(--motion-micro) var(--ease-standard); }
 .componentContractPilot__summary .componentContractPilot__exampleLink { margin-left: 8px; }
-.componentContractPilot__exampleLink:hover { text-decoration-color: currentColor; }
+.componentContractPilot__exampleLink:hover { color: var(--color-text-primary); text-decoration: none; }
 .componentContractPilot__exampleLink .libraryIcon { width: 12px; height: 12px; }
 .componentContractPilot__gates { padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-subtle); }
 .componentContractPilot__gates h4 { margin: 0 0 8px; font-size: 14px; line-height: 20px; }
