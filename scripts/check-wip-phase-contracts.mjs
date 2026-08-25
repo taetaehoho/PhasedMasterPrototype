@@ -68,7 +68,7 @@ if (!phase13?.specificChecks.includes("Hide Activity until at least one public e
 if (!page.includes("const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;") || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {
   errors.push("The canonical market social panel must hide Activity and render Chat only when there are no public entries.");
 }
-if (!phase13?.specificChecks.includes("Overflowing chat position chips reveal the full statement on hover or focus") || !page.includes("function EventChatPositionChip")) {
+if (!phase13?.specificChecks.includes("Overflowing chat position chips remeasure and reveal the full statement on hover or focus without a browser tooltip") || !page.includes("onPointerEnter={measureTicker}") || !page.includes("onFocus={measureTicker}") || page.includes('title={ticker.overflow')) {
   errors.push("Phase 13 must preserve the accessible overflow behavior for chat position chips.");
 }
 if (!phase13?.specificChecks.includes("Single-pick entries omit the redundant predicted subheader") || page.includes(': "predicted"}</p>')) {

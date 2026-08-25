@@ -12538,16 +12538,18 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
   const [ticker, setTicker] = useState({ overflow: false, distance: 0, duration: 0 });
   const sideLabel = position.side === "yes" ? "Yes" : "No";
 
+  const measureTicker = () => {
+    const viewport = viewportRef.current;
+    const text = textRef.current;
+    if (!viewport || !text) return;
+    const rawDistance = text.scrollWidth - viewport.clientWidth;
+    const distance = rawDistance > 1 ? rawDistance + 2 : 0;
+    setTicker({ overflow: distance > 1, distance, duration: Math.max(3.5, distance / 24) });
+  };
+
   useLayoutEffect(() => {
-    const measure = () => {
-      const viewport = viewportRef.current;
-      const text = textRef.current;
-      if (!viewport || !text) return;
-      const distance = Math.max(0, text.scrollWidth - viewport.clientWidth);
-      setTicker({ overflow: distance > 1, distance, duration: Math.max(3.5, distance / 24) });
-    };
-    measure();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    measureTicker();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measureTicker);
     if (viewportRef.current) observer?.observe(viewportRef.current);
     if (textRef.current) observer?.observe(textRef.current);
     return () => observer?.disconnect();
@@ -12558,7 +12560,8 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
       className={`eventChatPosition eventChatPosition--${position.side}${ticker.overflow ? " eventChatPosition--overflowing" : ""}`}
       aria-label={`${sideLabel} position on ${position.label}`}
       tabIndex={ticker.overflow ? 0 : undefined}
-      title={ticker.overflow ? `${sideLabel}: ${position.label}` : undefined}
+      onPointerEnter={measureTicker}
+      onFocus={measureTicker}
     >
       <b>{sideLabel}</b>
       <span className="eventChatPosition__viewport" ref={viewportRef}>
