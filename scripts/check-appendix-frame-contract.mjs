@@ -42,6 +42,9 @@ if (!page.includes('(streaksSubmitted || streaksDemoState.mode === "locked")')) 
 if (!page.includes('demoPhase === APPENDIX_DEMO_PHASE && demoSection !== "components"')) {
   errors.push("Phase 10 must route its Components section through the shared component catalogue.");
 }
+if (!page.includes('className={demoPhase === APPENDIX_DEMO_PHASE && demoSection !== "components" ? "page appendixPage"')) {
+  errors.push("Phase 10 Components must use the standard inset component-catalogue page shell, not the full-bleed appendix shell.");
+}
 if (!page.includes('phase === 10 ? <>') || !page.includes('actualCard("Completed contest nudge contract"')) {
   errors.push("The completed contest nudge contract must live in the Phase 10 Components section.");
 }

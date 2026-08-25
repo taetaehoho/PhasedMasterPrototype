@@ -4978,7 +4978,7 @@ export default function Home() {
         </nav>
       )}
 
-      <main className={demoPhase === APPENDIX_DEMO_PHASE ? "page appendixPage" : activePage === "Home" ? "page homePage" : activePage === "Contests" ? "page contestsPage" : activePage === "Portfolio" ? "portfolioPage" : activePage === "Leaderboard" ? "leaderboardPage" : activePage === "Settings" ? "page settingsPage" : activePage === "Transaction history" ? "page transactionHistoryPage" : "page lobbyPage"}>
+      <main className={demoPhase === APPENDIX_DEMO_PHASE && demoSection !== "components" ? "page appendixPage" : activePage === "Home" ? "page homePage" : activePage === "Contests" ? "page contestsPage" : activePage === "Portfolio" ? "portfolioPage" : activePage === "Leaderboard" ? "leaderboardPage" : activePage === "Settings" ? "page settingsPage" : activePage === "Transaction history" ? "page transactionHistoryPage" : "page lobbyPage"}>
         {demoPhase === APPENDIX_DEMO_PHASE && demoSection !== "components" ? (
           <AppendixSpecimen
             key="appendix"
