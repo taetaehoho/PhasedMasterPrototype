@@ -4,11 +4,11 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 
 ## Published boundary
 
-- **Latest private Sites version:** 199
-- **Published source commit:** `7fcea69c85d4e96a3c7c7d0f5a940df3199e251a`
-- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=199)
-- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=199)
-- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=199)
+- **Latest private Sites version:** 200
+- **Published source commit:** `72536ae40cfc0db185be2f708dc9c80ba01c15dc`
+- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=200)
+- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=200)
+- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=200)
 - Publication is cumulative. The routes above select the review phase; they do not represent separate builds.
 
 ## What changed
@@ -46,6 +46,7 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 - Tickers travel the measured overflow plus 2px at 24px per second, retain only a 3% start hold before moving, pause at the far end, expose the complete accessible label, omit browser tooltips, and disable animation for reduced motion.
 - In-context open Culture market questions use 14px / 20px at 720px and below so long labels remain scannable beside fixed Yes/No controls. Desktop retains the shared 16px size, and Mention rows are unchanged.
 - Mobile no longer nests an Activity/Chat tablist inside the selected Chat section. Activity and Chat are peer destinations in the market-level section row; Activity disappears when there are no qualifying public entries, while Chat remains available.
+- Mobile Culture and Mention Chat reuse the universal `EventChat` and `ChatComposer`. Automated checks lock the 16px edge gutter and canonical filled `PaperPlaneRightFill` glyph.
 - Activity identity hover/focus inherits the neutral Phase 0 link treatment. Yes/No chips preserve their semantic direction tokens.
 - Public Activity contains identity, relative time, authored selection, side, and derived combo anatomy only. Stake, payout, balance, and other private entry data remain excluded.
 - Phase 13 remains WIP until the named desktop, responsive, mobile, keyboard, reduced-motion, and assistive-technology evidence is attached. Publication does not promote it to Ready for handoff.
@@ -101,7 +102,7 @@ The readable documents and executable contracts are intentionally redundant at t
 
 ## GitHub handoff status
 
-- The implementation through `7fcea69c` is committed locally and published privately as Sites version 199.
+- The implementation through `72536ae4` is committed locally and published privately as Sites version 200.
 - This dated handoff and README update form the final local documentation-preparation commit after that published source.
 - No GitHub push or pull request is claimed by this record.
 - The branch contains a cumulative day of reviewed commits. Reviewers should use this record and the normative links above rather than treating only the final commit message as the scope.
