@@ -5,6 +5,16 @@ const evidence = JSON.parse(fs.readFileSync(new URL("../app/wip-phase-evidence.j
 const exceptions = JSON.parse(fs.readFileSync(new URL("../app/design-contract-exceptions.json", import.meta.url), "utf8"));
 const page = fs.readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 const styles = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const phase13Doc = fs.readFileSync(new URL("../docs/handoff/phase-13-activity-contract.md", import.meta.url), "utf8");
+const phase13References = [
+  "component-index.md",
+  "scope-and-sequencing.md",
+  "phase-coverage-matrix.md",
+  "visual-regression-matrix.md",
+  "feature-requirements.md",
+  "acceptance-and-handoff.md",
+  "route-state-matrix.md",
+].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
 const errors = [];
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
@@ -62,6 +72,43 @@ if (!page.includes("<span>{contract.label}</span>\n                  <span class
   errors.push("Phase 13 activity rows must place the question before the right-aligned selection chip.");
 }
 const phase13 = phases.find((item) => item.phase === 13);
+const requiredPhase13States = [
+  "Loaded · single",
+  "Loaded · combo",
+  "Loading",
+  "No activity · new account · Chat only",
+  "Error · Activity only",
+  "Long content",
+  "Signed out",
+  "Reduced motion",
+];
+const requiredPhase13Destinations = ["Activity tab", "Chat tab", "Activity avatar or display name", "Comment position chip", "Retry", "Send"];
+if (!sameSet(requiredPhase13States, phase13?.states) || !sameSet(requiredPhase13States, phase13?.stateDetails?.map((item) => item.state))) {
+  errors.push("Phase 13 must define a trigger, behavior, and acceptance line for every required state.");
+}
+if (phase13?.stateDetails?.some((item) => !item.trigger || !item.behavior || !item.acceptance)) {
+  errors.push("Every Phase 13 state must include trigger, behavior, and done-means acceptance text.");
+}
+if (!sameSet(requiredPhase13Destinations, phase13?.destinations?.map((item) => item.control)) || phase13?.destinations?.some((item) => !item.destination || !item.availability || !item.acceptance)) {
+  errors.push("Phase 13 must name the destination, availability, and done-means acceptance for every control.");
+}
+if (!phase13?.changeMap?.new?.length || !phase13?.changeMap?.existing?.length || !phase13?.changeMap?.unchanged?.length || !phase13?.outOfScope?.length) {
+  errors.push("Phase 13 must distinguish new, reused, unchanged, and out-of-scope work.");
+}
+if (!phase13?.sourceOfTruth?.includes("In context") || !phase13?.sourceOfTruth?.includes("canonical") || (phase13?.acceptanceCriteria?.length ?? 0) < 7) {
+  errors.push("Phase 13 must name In context as canonical and provide a complete acceptance smoke test.");
+}
+for (const heading of ["## Change boundary", "## State contract", "## Action and destination contract", "## Comment position chip", "## Acceptance smoke test", "## Source precedence and reconciliation"]) {
+  if (!phase13Doc.includes(heading)) errors.push(`Phase 13 normative documentation is missing ${heading}.`);
+}
+for (const [file, content] of phase13References) {
+  if (!content.includes("phase-13-activity-contract.md")) errors.push(`${file} must reference the normative Phase 13 activity contract.`);
+}
+for (const [file, content] of phase13References) {
+  if (/Activity remains the first tab in every state|defaulting to Activity\.|Activity is initially selected;/.test(content)) {
+    errors.push(`${file} contains an obsolete unconditional Activity-first rule.`);
+  }
+}
 if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('actualCard("Comment pick chip", <PhaseCommentPickChipSpecimen />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("First and last 12% of each leg")) {
   errors.push("Phase 13 must include a dedicated comment pick chip component specification with desktop, mobile, and ticker timing values.");
 }
@@ -77,7 +124,7 @@ const requiredPositionChipBehavior = [
 if (!sameSet(requiredPositionChipBehavior, phase13?.behaviorDetails)) {
   errors.push("Phase 13 must document the complete position-chip interaction and accessibility contract.");
 }
-if (!phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity · Chat only")) {
+if (!phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity · new account · Chat only")) {
   errors.push("Phase 13 must document the zero-activity Chat-only behavior.");
 }
 if (!page.includes("const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;") || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {

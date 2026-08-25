@@ -189,11 +189,12 @@ from the lobby.
 
 ### Phase 13 — Culture and mentions activity feed
 
-- Add one public Activity / Chat tab panel on Culture and Mention market pages, defaulting to Activity.
+- Add one public Activity / Chat support panel on Culture and Mention market pages. When at least one public entry exists, Activity is first and Chat second. With zero public entries, including a new account, omit Activity and show Chat only.
 - Each feed item identifies the person, relative time, and complete public entry. Singles show one exact outcome and side; combos retain every authored outcome and side inline.
 - Keep the feed market-specific, newest first, and readable to signed-in and signed-out viewers wherever the market is public.
-- `13.a Components`: Culture and Mention prediction-activity specimens using the shipping renderer.
-- `13.b In context`: Culture and Mention detail pages with the Activity-first support panel.
+- `13.a Components`: the authoritative handoff report, dedicated comment-chip specification, and Culture/Mention specimens using the exact shipping renderer.
+- `13.b In context`: canonical Culture and Mention detail pages with Activity first when public entries exist and Chat only when none exist.
+- [Phase 13 activity contract](./phase-13-activity-contract.md) is normative for new versus reused work, all non-happy states, actions and destinations, responsive behavior, and “done means” acceptance.
 
 ### Phase 14 — Market context
 

@@ -18961,6 +18961,12 @@ type WipPhaseContract = {
   states: string[];
   specificChecks: string[];
   behaviorDetails?: string[];
+  sourceOfTruth?: string;
+  changeMap?: { new: string[]; existing: string[]; unchanged: string[] };
+  stateDetails?: Array<{ state: string; trigger: string; behavior: string; acceptance: string }>;
+  destinations?: Array<{ control: string; destination: string; availability: string; acceptance: string }>;
+  acceptanceCriteria?: string[];
+  outOfScope?: string[];
 };
 
 type WipPhaseEvidence = {
@@ -18983,6 +18989,32 @@ const WIP_HANDOFF_GATES = [
   ["Source precedence", "Contract wins; approved token exceptions are named and documented"],
   ["Reconciliation", "Prototype, readable contract, and QA evidence updated together"],
 ] as const;
+
+function WipHandoffDetails({ source }: { source: WipPhaseContract }) {
+  if (!source.changeMap && !source.stateDetails && !source.destinations && !source.acceptanceCriteria) return null;
+  return <section className="wipHandoffDetails" aria-labelledby={`phase-${source.phase}-handoff-details-title`}>
+    <header className="wipHandoffDetails__head">
+      <span>Implementation contract</span>
+      <h3 id={`phase-${source.phase}-handoff-details-title`}>What engineering builds and how QA proves it</h3>
+      {source.sourceOfTruth ? <p><strong>Source of truth:</strong> {source.sourceOfTruth}</p> : null}
+    </header>
+    {source.changeMap ? <div className="wipHandoffDetails__changeMap">
+      <section><h4>New</h4><ul>{source.changeMap.new.map((item) => <li key={item}>{item}</li>)}</ul></section>
+      <section><h4>Reuse existing</h4><ul>{source.changeMap.existing.map((item) => <li key={item}>{item}</li>)}</ul></section>
+      <section><h4>Unchanged</h4><ul>{source.changeMap.unchanged.map((item) => <li key={item}>{item}</li>)}</ul></section>
+    </div> : null}
+    {source.stateDetails ? <div className="wipHandoffDetails__tableWrap">
+      <table><caption>State contract</caption><thead><tr><th>State</th><th>Trigger</th><th>Required behavior</th><th>Done means</th></tr></thead><tbody>{source.stateDetails.map((item) => <tr key={item.state}><th>{item.state}</th><td>{item.trigger}</td><td>{item.behavior}</td><td>{item.acceptance}</td></tr>)}</tbody></table>
+    </div> : null}
+    {source.destinations ? <div className="wipHandoffDetails__tableWrap">
+      <table><caption>Actions and destinations</caption><thead><tr><th>Control</th><th>Destination</th><th>When shown</th><th>Done means</th></tr></thead><tbody>{source.destinations.map((item) => <tr key={item.control}><th>{item.control}</th><td>{item.destination}</td><td>{item.availability}</td><td>{item.acceptance}</td></tr>)}</tbody></table>
+    </div> : null}
+    <div className="wipHandoffDetails__bottom">
+      {source.acceptanceCriteria ? <section><h4>Acceptance smoke test</h4><ol>{source.acceptanceCriteria.map((item) => <li key={item}>{item}</li>)}</ol></section> : null}
+      {source.outOfScope ? <section><h4>Out of scope</h4><ul>{source.outOfScope.map((item) => <li key={item}>{item}</li>)}</ul></section> : null}
+    </div>
+  </section>;
+}
 
 function WipPhaseContractReport({ phase }: { phase: number }) {
   const source = (wipPhaseContracts as WipPhaseContract[]).find((item) => item.phase === phase);
@@ -19024,6 +19056,7 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
       description="This is the design handoff checklist. Finish the prototype at all three review widths and resolve or ticket open questions before changing the phase to Ready for handoff. Engineering-build QA happens later, before Complete."
       results={results}
     />
+    <WipHandoffDetails source={source} />
   </div>;
 }
 

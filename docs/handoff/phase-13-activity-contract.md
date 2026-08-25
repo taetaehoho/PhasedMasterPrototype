@@ -1,0 +1,98 @@
+# Phase 13 activity contract
+
+This is the normative handoff for **Culture and mentions activity feed**. If another handoff document, a component specimen, or a screenshot disagrees with this file, this file and the Phase 13 **In context** market pages win. Components must render the same shipping `MarketSocialPanel`; they are not a second implementation.
+
+## Outcome
+
+Public Culture and Mention market pages help people understand what others picked without leaving the market. Activity and Chat share the existing support panel. Activity appears only when the current market has at least one public entry.
+
+## Change boundary
+
+### New
+
+- Public, market-specific Activity history inside the existing support panel.
+- The Culture and Mention public-activity data adapter.
+- Measured overflow behavior for comment position chips.
+
+### Reuse existing
+
+- `MarketSocialPanel` shell and support-rail placement.
+- `UnifiedTabs` visuals, roving focus, underline, and 44px targets.
+- `MarketPredictionActivity` row renderer.
+- `EventChat` messages, composer, authentication gate, validation, and send states.
+- Public profile identity, avatar, and navigation.
+- Shared typography, spacing, radius, surface, and focus tokens.
+
+Do not copy these components into a Phase 13 variant. Fix a shared defect in the owning shared component so Components and In context change together.
+
+### Unchanged
+
+- Market outcomes, chart, Info content, slip, and entry submission.
+- Chat message data and composer behavior.
+- Private stake, payout, balance, and private-entry data remain private.
+- Phases before 13 do not render Activity.
+- Phase 14 owns source-linked X posts and resolved-market evidence.
+
+## State contract
+
+| State | Trigger | Required behavior | Done means |
+| --- | --- | --- | --- |
+| Loaded, single | At least one public single-pick entry exists | Activity is first and Chat is second. Omit the redundant “predicted” subheader. Put the exact question before the right-aligned Yes or No chip. | The newest single is first with identity, relative time, exact question, and side, and no private money data. |
+| Loaded, combo | A public multi-pick entry exists | Show pick count and multiplier, then every authored question and side inline. Never flatten one combo into unrelated singles. | Every authored leg remains mapped to its side and readable at 1512px, 768px, and 390px. |
+| Loading | The public Activity request has not returned | Keep the tab row and Chat available. Reserve the Activity feed footprint, announce loading once, and never use seeded demo rows as product data. | Loading does not block Chat, move the support panel, or present fake activity. |
+| No activity / new account | The current market has zero public Activity entries | Remove the Activity tab and tabpanel. Render Chat as the only support view, with no Activity placeholder or gap. | Activity is absent at all widths until the first public entry arrives; Chat remains usable. |
+| Activity error | Activity fails while the market and Chat remain available | Keep both tabs. Contain the error and Retry inside Activity. Preserve the working Chat panel and composer. | Retry repeats only the Activity request and never reloads or disables Chat. |
+| Long content | An Activity question or comment position exceeds available width | Activity questions wrap. Comment chips keep Yes or No fixed and animate only a measured-overflow statement on hover or focus. | The final glyph is reachable without clipping, browser tooltips, row movement, or loss of the complete accessible name. |
+| Signed out | The market is public and the viewer is unauthenticated | Public Activity remains readable. Chat uses its existing sign-in gate only for account-required actions. | No private or fabricated personal data appears, and public Activity is unchanged. |
+| Reduced motion | `prefers-reduced-motion` is enabled | Remove entrance and ticker motion. Expand overflowing chip text statically within the viewport. | All content remains readable and focusable without motion-dependent disclosure. |
+
+## Action and destination contract
+
+| Control | Destination | Availability | Done means |
+| --- | --- | --- | --- |
+| Activity tab | In-place Activity tabpanel for the current market | Only when at least one public Activity entry exists | Selection changes only the support panel and preserves the current market state. |
+| Chat tab | In-place `EventChat` tabpanel for the current market | Always; it is the only view when Activity is absent | The existing message feed and composer appear without a second support card. |
+| Activity avatar or display name | That person’s public Portfolio profile | When the public identity is navigable | Avatar and name resolve to the same person and never to a fallback profile. |
+| Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy. |
+| Retry | Repeat this market’s public Activity request | Activity error only | Chat stays usable and the whole page does not reload. |
+| Send | Existing `EventChat` send flow | Signed in with valid content; otherwise existing authentication behavior | Phase 13 does not fork composer validation, send states, or authentication. |
+
+## Comment position chip
+
+The dedicated Components specimen is the geometry and motion reference for desktop and mobile.
+
+- Height: 24px. Horizontal padding: 10px. Type: 12px / 16px.
+- Desktop and mobile maximum width: `min(220px, 60% of row header)`.
+- Yes or No is fixed at 700 weight. Only the statement may move.
+- Measure overflow after layout and again on resize, pointer hover, and keyboard focus.
+- Animate only when measured overflow is positive: 24px per second, minimum 3.5 seconds per leg, with the first and last 12% paused.
+- Travel the full overflow distance plus 2px so the final glyph is visible; reset when hover or focus ends.
+- Keep all moving content clipped inside the chip. The author, timestamp, and chat row do not move.
+- The complete side and statement are the chip’s accessible name. Overflowing chips enter the tab order. Do not add a browser `title` tooltip.
+- Under reduced motion, do not animate; expand statically up to `min(420px, 72vw)`.
+
+## Responsive and accessibility acceptance
+
+- At 1512px, the slip retains its natural height and the social panel fills the remaining sticky-rail viewport. Tabs and the Chat composer stay visible while only the selected feed scrolls.
+- At 768px, the same renderer and state are preserved without creating an intermediate-only component.
+- At 390px, tabs remain equal-width 44px targets with 14px / 20px labels, one hairline, and one 2px selected underline. No page-local inset or gap is allowed.
+- All interactive targets have visible focus. Tabs support Arrow Left/Right and Home/End. Status changes are announced without moving focus.
+- A state is handoff-ready only when its review link or demo control can reproduce it at all required widths.
+
+## Acceptance smoke test
+
+1. Done means Components and In context render the same `MarketSocialPanel` and cannot drift independently.
+2. Done means Culture and Mention differ only through market data and customer copy.
+3. Done means all eight states above are reviewable at 1512px, 768px, and 390px.
+4. Done means every link and button follows the destination table; no control has an undocumented destination.
+5. Done means shared tabs, profiles, and Chat behavior pass their existing regression checks without page-local overrides.
+6. Done means the phase stays WIP until design evidence passes at all widths and all open questions are resolved or ticketed.
+7. Done means the phase becomes Complete only after engineering-build visual QA and accessibility evidence are attached.
+
+## Source precedence and reconciliation
+
+1. This contract and the Phase 13 In context renderers are authoritative.
+2. The Components page must use those renderers and document their state, geometry, motion, and destinations.
+3. Design-system tokens win unless this contract names an approved exception.
+4. Screenshots are evidence, not a substitute for state or interaction rules.
+5. Any QA-discovered rule is added here or ticketed before the phase advances. Update prototype, readable contract, executable checks, and QA evidence together.

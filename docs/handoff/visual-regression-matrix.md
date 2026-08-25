@@ -150,9 +150,11 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 
 ### Culture and Mentions activity — Phase 13
 
-- Capture one Culture and one Mention detail at 1440px, 768px, and 390px with the shared Activity / Chat panel. Capture Activity as the default and Chat after switching tabs.
+- Capture one Culture and one Mention detail at 1512px, 768px, and 390px using the same `MarketSocialPanel` as Components. Capture Activity as the initial view when public entries exist and Chat after switching tabs.
 - Verify each feed contains a single and a combo. Singles show one exact outcome/side; combos show the derived pick count/multiplier and every outcome/side inline, with long labels wrapping inside the panel. Neither shape exposes stake, payout, or other private entry data.
-- Confirm phases before 13 do not render the tabs and that logged-out market pages retain the same public Activity view. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, and no duplicated Activity or Chat heading.
+- Capture loading, Activity error with working Chat, zero activity/new account with Chat only, signed out, long Activity questions, short and overflowing comment chips, and reduced motion. Do not accept a blank Activity placeholder or a fabricated seeded row.
+- Verify every action against the destination table in [Phase 13 activity contract](./phase-13-activity-contract.md), including public-profile navigation, display-only position chips, Activity-only Retry, and the reused Chat send flow.
+- Confirm phases before 13 do not render Activity. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, 44px touch targets, full accessible chip names, and no duplicated Activity or Chat heading.
 
 ### Your updates MVP and fast follow — Phases 11 and 17
 

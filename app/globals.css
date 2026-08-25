@@ -7466,14 +7466,40 @@ h1, h2, h3, p { margin: 0; }
 .contractCheck { display: inline-flex; padding: 3px 7px; border: 1px solid var(--color-warning-border); border-radius: var(--radius-control-pill); color: var(--color-warning-content); font-size: 10px; line-height: 14px; }
 .contractCheck.is-pass { border-color: color-mix(in srgb, var(--color-positive-content) 44%, var(--color-border-default)); color: var(--color-positive-content); }
 .contractCheck.is-pending { border-color: var(--color-border-default); color: var(--color-text-secondary); }
+.wipHandoffDetails { min-width: 0; margin-bottom: var(--space-16); padding: var(--space-20); display: grid; gap: var(--space-20); border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-base); }
+.wipHandoffDetails__head { display: grid; gap: 4px; }
+.wipHandoffDetails__head > span { color: var(--color-text-tertiary); font-size: 12px; font-weight: 600; line-height: 16px; }
+.wipHandoffDetails__head h3 { margin: 0; font-family: var(--font-brand); font-size: 20px; font-weight: 500; line-height: 26px; }
+.wipHandoffDetails__head p { max-width: 90ch; margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
+.wipHandoffDetails__head p strong { color: var(--color-text-primary); }
+.wipHandoffDetails__changeMap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16); }
+.wipHandoffDetails__changeMap > section,
+.wipHandoffDetails__bottom > section { min-width: 0; padding: var(--space-16); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); }
+.wipHandoffDetails h4 { margin: 0 0 8px; font-size: 14px; line-height: 20px; }
+.wipHandoffDetails ul,
+.wipHandoffDetails ol { margin: 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.wipHandoffDetails li + li { margin-top: 6px; }
+.wipHandoffDetails__tableWrap { min-width: 0; overflow-x: auto; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); }
+.wipHandoffDetails table { width: 100%; min-width: 920px; border-collapse: collapse; font-size: 12px; line-height: 18px; }
+.wipHandoffDetails caption { padding: 12px; border-bottom: 1px solid var(--color-border-subtle); color: var(--color-text-primary); font-size: 14px; font-weight: 600; text-align: left; }
+.wipHandoffDetails th,
+.wipHandoffDetails td { padding: 10px 12px; border-bottom: 1px solid var(--color-border-subtle); text-align: left; vertical-align: top; }
+.wipHandoffDetails tbody tr:last-child > * { border-bottom: 0; }
+.wipHandoffDetails thead th { color: var(--color-text-tertiary); font-size: 10px; letter-spacing: .04em; }
+.wipHandoffDetails tbody th { color: var(--color-text-primary); font-weight: 600; }
+.wipHandoffDetails td { color: var(--color-text-secondary); }
+.wipHandoffDetails__bottom { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-16); }
 @media (max-width: 900px) {
   .componentContractPilot__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .componentContractPilot__meta > div:nth-child(3) { border-left: 0; border-top: 1px solid var(--color-border-subtle); }
   .componentContractPilot__meta > div:nth-child(4) { border-top: 1px solid var(--color-border-subtle); }
   .componentContractPilot__summary { grid-template-columns: 1fr; }
+  .wipHandoffDetails__changeMap,
+  .wipHandoffDetails__bottom { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
   .componentContractPilot { padding: var(--space-16); }
+  .wipHandoffDetails { padding: var(--space-16); }
   .componentContractPilot__head { flex-direction: column; }
   .componentContractPilot__meta { grid-template-columns: 1fr; }
   .componentContractPilot__meta > div + div { border-left: 0; border-top: 1px solid var(--color-border-subtle); }

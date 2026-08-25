@@ -248,7 +248,7 @@ The complete eligibility, lifecycle, alias, ranking, recent-history, and drift r
 | 8 | Settings UI refresh (Can pick up whenever) — Settings | Linked/unlinked X, notification, account, and locked-field states |
 | 9 | Transaction history — Account | All/Deposits/Withdrawals/Credits/Markets/Contests filters; completed, pending, failed, expired, entered, and won rows; transfer, Credits, Market, and Contest details; loading, filtered-empty, and error/retry states |
 | 12 | Following profiles and community picks (social) — Home | Public profiles, follow state, community cards, reactions, and pick disclosure |
-| 13 | Culture and Mentions activity — market detail | Activity-first Activity / Chat panel in the desktop support rail and mobile Chat section |
+| 13 | Culture and Mentions activity — market detail | Canonical Activity / Chat support panel in the desktop rail and mobile support section; Activity first only when public entries exist, otherwise Chat only. See [Phase 13 activity contract](./phase-13-activity-contract.md) |
 | 14 | Market context — market detail | Open two-sided, multi-outcome mapping, one-source fallback, single- and multi-question resolved What happened states; URL-backed resolved in-context review; optional image/video media |
 | 15 | Search foundation — Home/Search | NFL and launched-domain results, recent/suggested results, keyboard flow, destinations, and no-result recovery |
 | 16 | Trending markets — Home, Markets, Search | Shared Sports, Crypto, Mentions, and Culture ranking on Home and Markets; focused Search uses the same order and destinations |
