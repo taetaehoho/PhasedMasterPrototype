@@ -86,7 +86,7 @@ const requiredPhase13States = [
   "Loaded · single",
   "Loaded · combo",
   "Loading",
-  "No activity · new account · Chat only",
+  "No activity → Chat only",
   "Error · Activity only",
   "Long content",
   "Signed out",
@@ -134,7 +134,7 @@ const requiredPositionChipBehavior = [
 if (!sameSet(requiredPositionChipBehavior, phase13?.behaviorDetails)) {
   errors.push("Phase 13 must document the complete position-chip interaction and accessibility contract.");
 }
-if (!phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity · new account · Chat only")) {
+if (!phase13?.specificChecks.includes("Activity tab appears before Chat when activity exists") || !phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity → Chat only")) {
   errors.push("Phase 13 must document the zero-activity Chat-only behavior.");
 }
 if (!page.includes("const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;") || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {
