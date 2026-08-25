@@ -13925,6 +13925,7 @@ h1, h2, h3, p { margin: 0; }
   .genericMarketDetail[data-event-section="markets"] .marketEventSection[data-section="markets"],
   .genericMarketDetail[data-event-section="entries"] .marketEventSection[data-section="entries"],
   .genericMarketDetail[data-event-section="info"] .marketEventSection[data-section="info"],
+  .genericMarketDetail[data-event-section="activity"] .marketEventSection[data-section="activity"],
   .genericMarketDetail[data-event-section="chat"] .marketEventSection[data-section="chat"] {
     min-height: calc(100dvh - var(--nav-height-mobile) - var(--event-tabs-height));
     display: flex;

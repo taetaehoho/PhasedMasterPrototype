@@ -683,7 +683,9 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 4 ? <>");
 
   assert.match(detail, /const showPredictionActivity = demoPhase >= 13 && \(isMentionMarket \|\| isCultureMarket\)/);
-  assert.match(detail, /showPredictionActivity[\s\S]{0,140}\? <MarketSocialPanel market=\{market\}[\s\S]{0,240}idSuffix="mobile"/, "mobile must use the shared Activity and Chat panel");
+  assert.match(detail, /hasPredictionActivity && <div className="marketEventSection marketEventSection--mobile" data-section="activity"><MarketPredictionActivity/, "mobile Activity must be a peer market-level section");
+  assert.match(detail, /data-section="chat"><EventChat/, "mobile Chat must render directly without a nested social tablist");
+  assert.doesNotMatch(detail, /idSuffix="mobile"/, "mobile must not render the nested Activity and Chat panel");
   assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,220}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
   assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
@@ -6672,7 +6674,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(detail, /const \[marketEventTabsStuck, setMarketEventTabsStuck\] = useState\(false\)/);
   assert.match(detail, /marketEventTabsProbeRef[\s\S]{0,900}new IntersectionObserver[\s\S]{0,360}setMarketEventTabsStuck\(!entry\.isIntersecting\)/, "the generic market rail should expose its pinned state using the Sports sentinel pattern");
   assert.match(detail, /section !== "chat"[\s\S]{0,220}marketEventTabsRef\.current\?\.scrollIntoView\(\{ block: "start" \}\)/, "opening Chat should pin its section rail before the feed is measured");
-  assert.match(detail, /key: "markets"[\s\S]{0,260}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,180}key: "chat"/);
+  assert.match(detail, /key: "markets"[\s\S]{0,260}key: "entries"[\s\S]{0,180}key: "info"[\s\S]{0,220}key: "activity"[\s\S]{0,180}key: "chat"/);
   assert.match(detail, /market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Picks" : "Markets"/, "open Culture event tabs should describe the selectable content as Picks");
   assert.match(detail, /data-tabs-stuck=\{marketEventTabsStuck \? "true" : undefined\}/);
   assert.match(detail, /ref=\{marketEventTabsRef\} className="eventSectionTabs marketEventSectionTabs" aria-label="Market event sections"[\s\S]{0,180}ref=\{marketEventTabsProbeRef\} className="eventTabsProbe"/);
@@ -6680,6 +6682,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(detail, /className="marketEventSection" data-section="markets"/);
   assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="entries"/);
   assert.match(detail, /className="marketEventSection" data-section="info"/);
+  assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="activity"/);
   assert.match(detail, /className="marketEventSection marketEventSection--mobile" data-section="chat"/);
   assert.match(detail, /isMentionMarket \? <MentionEntriesPanel[\s\S]*?: <MarketEntriesPanel/);
   assert.match(detail, /isMentionMarket \? mentionChatMessagesFor\(market\) : marketChatMessagesFor\(market\)/);
@@ -6689,6 +6692,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(css, /\.genericMarketDetail\[data-tabs-stuck="true"\] > \.marketEventSectionTabs \{[\s\S]*?background: transparent;[\s\S]*?backdrop-filter: none;[\s\S]*?border-bottom-color: transparent;/, "the pinned market rail must stop painting the second translucent band");
   assert.match(css, /\.appShell:has\(\.genericMarketDetail\[data-tabs-stuck="true"\]\) \.topNav \{[\s\S]*?background: transparent;[\s\S]*?backdrop-filter: none;/, "the nav must join the same pinned market slab instead of retaining its own band");
   assert.match(css, /\.genericMarketDetail\[data-event-section="markets"\] \.marketEventSection\[data-section="markets"\]/);
+  assert.match(css, /\.genericMarketDetail\[data-event-section="activity"\] \.marketEventSection\[data-section="activity"\]/);
   assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.marketEventSection\[data-section="chat"\]/);
   assert.match(css, /\.marketEventSection--mobile \.mentionEntriesPanel \{ gap: 12px; \}/);
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat > \.marketListHead \{[\s\S]*?position: absolute;[\s\S]*?clip: rect\(0, 0, 0, 0\);/, "the active Chat tab should be the only visible Chat label in every event family");

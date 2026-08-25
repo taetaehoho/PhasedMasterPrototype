@@ -11006,7 +11006,7 @@ const marketAvailable = (market: DetailMarket, phase: number) => {
 
 const mentionSectionLabel = () => "Mentions";
 
-type MarketEventSectionKey = "markets" | "entries" | "info" | "chat";
+type MarketEventSectionKey = "markets" | "entries" | "info" | "activity" | "chat";
 
 function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onOpenProfile, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number }) {
   const [marketContextMediaMode, setMarketContextMediaMode] = useState<MarketContextMediaMode>("text-only");
@@ -11055,6 +11055,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const visibleEntries = authState === "logged-out" ? [] : entries;
   const showMarketChat = market.category !== "Mention";
   const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
+  const hasPredictionActivity = showPredictionActivity && visibleMarketPredictionActivityFor(market).length > 0;
   const showMarketActivity = market.category !== "Mention" && visibleEntries.length > 0;
   const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity);
   const outcomeHelper = isClosedMention
@@ -11089,6 +11090,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
     { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : isMentionMarket ? "Mentions" : isCultureMarket ? "Picks" : "Markets" },
     ...(showEntriesTab ? [{ key: "entries" as const, label: "My entries", count: visibleEntries.length }] : []),
     { key: "info", label: "Info" },
+    ...(hasPredictionActivity ? [{ key: "activity" as const, label: "Activity" }] : []),
     { key: "chat", label: "Chat" },
   ];
   const activeMobileSection = marketEventSections.some((item) => item.key === mobileSection) ? mobileSection : marketEventSections[0].key;
@@ -11161,9 +11163,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
         </div>
 
-        <div className="marketEventSection marketEventSection--mobile" data-section="chat">{showPredictionActivity
-          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} idSuffix="mobile" />
-          : <EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} />}</div>
+        {hasPredictionActivity && <div className="marketEventSection marketEventSection--mobile" data-section="activity"><MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} /></div>}
+
+        <div className="marketEventSection marketEventSection--mobile" data-section="chat"><EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} /></div>
 
         {isScheduledMention && <div className="mentionEventChatPre">{showPredictionActivity
           ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix="scheduled" />
@@ -19600,17 +19602,17 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
   culture: { title: "Culture Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
     { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself. An Activity error keeps Activity visible with Retry."] },
-    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. Content scrolls inside the active tab; switching tabs never resizes the shell.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
-    { heading: "Layout and interaction", items: ["Activity appears before Chat when entries exist. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
-    { heading: "Destinations and privacy", items: ["Activity and Chat switch views in place. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
+    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. On mobile, Activity and Chat are peer market-level tabs and render directly without a nested tablist.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
+    { heading: "Layout and interaction", items: ["Activity appears before Chat when entries exist. On mobile it sits in the same section row as Picks, optional My entries, Info, and Chat; with no public entries, omit Activity but keep Chat. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
+    { heading: "Destinations and privacy", items: ["Desktop Activity and Chat switch views in place; mobile selects them from the market-level section row. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
     { heading: "Done means", items: ["Tab order, equal-height Activity and Chat panels, empty behavior, type breakpoint, destinations, privacy, and every required state match the In context Culture fixture."] },
   ] },
   mention: { title: "Mention Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Reuse the same canonical MarketSocialPanel as the Mention In context page.", "Do not fork Culture and Mention panel geometry or interaction behavior."] },
     { heading: "Required states", items: ["Loaded combo, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself."] },
     { heading: "Combo anatomy", items: ["Keep one authored combo as one activity entry with its pick count, multiplier, and every leg.", "Keep combo identity and timestamp top-aligned for the multi-line summary; only single-pick identity headers vertically center their contents. Never flatten a combo into unrelated single-pick activity rows."] },
-    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. Content scrolls inside the active tab; switching tabs never resizes the shell.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
-    { heading: "Destinations and privacy", items: ["Activity and Chat switch views in place. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses shared Chat.", "Public identity and authored selections are allowed; stake, payout, and private entry data are not."] },
+    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. Mobile promotes Activity and Chat into the market-level section row and renders each directly, with no nested tablist.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
+    { heading: "Destinations and privacy", items: ["Desktop Activity and Chat switch views in place; mobile selects them from the market-level section row. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses shared Chat.", "Public identity and authored selections are allowed; stake, payout, and private entry data are not."] },
     { heading: "Done means", items: ["Combo grouping, all legs, equal-height Activity and Chat panels, destinations, empty/error behavior, responsive type, and privacy match the canonical Mention fixture."] },
   ] },
   analytics: { title: "Analytics and metrics contract", sections: [
