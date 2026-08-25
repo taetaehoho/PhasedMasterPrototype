@@ -4,11 +4,11 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 
 ## Published boundary
 
-- **Latest private Sites version:** 196
-- **Published source commit:** `56a2a4c0a220a09070b9ad6cd07907f6882d44ff`
-- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=196)
-- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=196)
-- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=196)
+- **Latest private Sites version:** 197
+- **Published source commit:** `e79db4274027e7fbfae0b9ebdeb95aa9245e4f04`
+- **Phase 0 review route:** [Universal foundations](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=0&release=197)
+- **Phase 12 review route:** [Community Picks](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&release=197)
+- **Phase 13 review route:** [Culture and Mentions Activity](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=197)
 - Publication is cumulative. The routes above select the review phase; they do not represent separate builds.
 
 ## What changed
@@ -42,7 +42,7 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 - Activity appears before Chat only when public entries exist. Zero activity removes the Activity tab and panel completely and leaves Chat usable.
 - Activity and Chat share a stable outer height at each breakpoint. Only the active feed scrolls, so tab changes do not resize the rail.
 - Single-pick identity headers vertically center the avatar, one-line display name, and timestamp. Combo identity headers remain top-aligned because the pick-count/multiplier summary creates a multi-line reading stack.
-- Activity questions stay on one line. Questions that overflow by more than 1px become measured tickers on hover or keyboard focus while the Yes/No chip remains fixed. Fitting questions remain static and outside the tab order.
+- Activity questions stay on one line. A persistent trailing feather signals clipped copy. Questions that overflow by more than 1px become measured tickers when any part of the selection row is hovered or the question receives keyboard focus, while the Yes/No chip remains fixed. During travel, both edges feather. Fitting questions remain static and outside the tab order.
 - Tickers travel the measured overflow plus 2px at 24px per second, pause at each end, expose the complete accessible label, omit browser tooltips, and disable animation for reduced motion.
 - Activity identity hover/focus inherits the neutral Phase 0 link treatment. Yes/No chips preserve their semantic direction tokens.
 - Public Activity contains identity, relative time, authored selection, side, and derived combo anatomy only. Stake, payout, balance, and other private entry data remain excluded.
@@ -99,7 +99,7 @@ The readable documents and executable contracts are intentionally redundant at t
 
 ## GitHub handoff status
 
-- The implementation through `56a2a4c0` is committed locally and published privately as Sites version 196.
+- The implementation through `e79db427` is committed locally and published privately as Sites version 197.
 - This dated handoff and README update form the final local documentation-preparation commit after that published source.
 - No GitHub push or pull request is claimed by this record.
 - The branch contains a cumulative day of reviewed commits. Reviewers should use this record and the normative links above rather than treating only the final commit message as the scope.
