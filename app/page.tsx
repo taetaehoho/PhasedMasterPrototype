@@ -13831,10 +13831,11 @@ const COMPLETED_CONTEST_NUDGE_COMPONENT_CONTRACT = {
   phase: 10,
   status: "Ready for handoff",
   surfaces: ["Streaks", "Contest completion", "Crypto Dailies"],
-  states: ["Eligible completion", "Nudge visible", "Nudge suppressed", "Destination opened"],
+  states: ["Eligible completion", "Locked demo state", "Nudge visible", "Nudge suppressed", "Destination opened"],
   anatomy: ["Completion confirmation", "While you wait heading", "Recommendation grid", "Market card", "Contest card"],
   requirements: [
     "The nudge appears only after a successful submission or settled result; it never replaces the completion confirmation.",
+    "The Locked demo state represents a successful post-selection state and must show the nudge when cross-sell is enabled.",
     "When cross-sell is disabled or no eligible destinations exist, omit the complete nudge without reserving space.",
     "Show exactly two distinct destinations: one open market and one open contest.",
     "Reuse the shared Featured market and Featured contest cards instead of maintaining nudge-only variants.",
@@ -13916,10 +13917,29 @@ function CompletedContestNudgeContractSpecimen({ onOpenContest }: { onOpenContes
 async function installParentDesignSystem(frameDocument: Document): Promise<boolean> {
   if (frameDocument.head.querySelector('[data-parent-design-system="ready"]')) return true;
   frameDocument.head.querySelectorAll('[data-parent-design-system]').forEach((node) => node.remove());
+
+  const cssText = Array.from(document.styleSheets).flatMap((stylesheet) => {
+    try {
+      if (stylesheet.href && new URL(stylesheet.href, window.location.href).origin !== window.location.origin) return [];
+      return Array.from(stylesheet.cssRules, (rule) => rule.cssText);
+    } catch {
+      return [];
+    }
+  }).join("\n");
+
+  if (cssText.trim()) {
+    const style = frameDocument.createElement("style");
+    style.dataset.parentDesignSystem = "ready";
+    style.textContent = cssText;
+    frameDocument.head.append(style);
+    return true;
+  }
+
   const sources = document.head.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('link[rel="stylesheet"], style');
   const pending: Promise<boolean>[] = [];
   sources.forEach((source) => {
     if (source instanceof HTMLLinkElement) {
+      if (new URL(source.href, window.location.href).origin !== window.location.origin) return;
       const clone = source.cloneNode(true) as HTMLLinkElement;
       clone.href = source.href;
       clone.dataset.parentDesignSystem = "loading";
@@ -14091,7 +14111,7 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
             </>
           : <>
               <iframe ref={attachStreaksFrame} className="appendixCatalog__frame" src={`/reference/streaks/internal/index.html?revision=${encodeURIComponent(appendixRevision)}`} title="Internal Streaks page" onLoad={prepareStreaksFrame} />
-              {streaksFrameReady && streaksSubmitted && streaksDemoState.crossSellEnabled && (() => {
+              {streaksFrameReady && (streaksSubmitted || streaksDemoState.mode === "locked") && streaksDemoState.crossSellEnabled && (() => {
                 const mount = streaksFrameRef.current?.contentDocument?.getElementById("appendix-streaks-cross-sell-root");
                 const market = DETAIL_MARKETS.find((item) => item.id === "more-moderna-events");
                 if (!mount || !market || !mount.ownerDocument.head.querySelector('[data-parent-design-system="ready"]')) return null;

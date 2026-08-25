@@ -6,8 +6,14 @@ const errors = [];
 if (!page.includes("async function installParentDesignSystem(frameDocument: Document)")) {
   errors.push("Appendix frames must share one design-system installation path.");
 }
+if (!page.includes("Array.from(document.styleSheets)") || !page.includes("Array.from(stylesheet.cssRules")) {
+  errors.push("Appendix frames must synchronously snapshot the parent design system before mounting recommendations.");
+}
+if (!page.includes('style.dataset.parentDesignSystem = "ready"')) {
+  errors.push("A successful synchronous design-system snapshot must mark the frame ready.");
+}
 if (!page.includes("link[rel=\"stylesheet\"], style")) {
-  errors.push("Appendix frames must copy both linked and inline parent styles.");
+  errors.push("Appendix frames must retain a same-origin stylesheet fallback.");
 }
 if (!page.includes("const loaded = await Promise.all(pending);") || !page.includes("if (loaded.some((result) => !result)) return false;")) {
   errors.push("Appendix frame readiness must wait for linked stylesheets to finish loading.");
@@ -26,6 +32,9 @@ if (!page.includes("ref={attachStreaksFrame}") || !page.includes("ref={attachCry
 }
 if ((page.match(/mount\.ownerDocument\.head\.querySelector\('\[data-parent-design-system=\"ready\"\]'\)/g) ?? []).length !== 2) {
   errors.push("Appendix recommendation portals must remain unmounted unless their frame confirms the design system is ready.");
+}
+if (!page.includes('(streaksSubmitted || streaksDemoState.mode === "locked")')) {
+  errors.push("The Locked Streaks demo state must deterministically render the post-selection nudge.");
 }
 
 if (errors.length) {
