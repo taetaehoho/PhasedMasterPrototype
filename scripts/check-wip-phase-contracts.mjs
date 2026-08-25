@@ -62,6 +62,9 @@ if (!page.includes("<span>{contract.label}</span>\n                  <span class
   errors.push("Phase 13 activity rows must place the question before the right-aligned selection chip.");
 }
 const phase13 = phases.find((item) => item.phase === 13);
+if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('actualCard("Comment pick chip", <PhaseCommentPickChipSpecimen />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("First and last 12% of each leg")) {
+  errors.push("Phase 13 must include a dedicated comment pick chip component specification with desktop, mobile, and ticker timing values.");
+}
 const requiredPositionChipBehavior = [
   "At rest, Yes or No is a fixed prefix and common short statements remain fully visible within a 220px or 60% desktop cap",
   "Only the statement scrolls; the Yes or No prefix, profile identity, timestamp, and chat row remain fixed",

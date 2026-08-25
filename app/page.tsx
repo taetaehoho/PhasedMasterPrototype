@@ -18476,6 +18476,35 @@ function PhaseMarketPredictionActivitySpecimen({ category }: { category: "Mentio
   </div>;
 }
 
+const COMMENT_PICK_CHIP_SPEC = [
+  ["Height", "24px", "24px"],
+  ["Horizontal padding", "10px", "10px"],
+  ["Maximum width", "min(220px, 60% of row header)", "min(220px, 60% of row header)"],
+  ["Type", "12px / 16px", "12px / 16px"],
+  ["Side label", "700 weight; fixed", "700 weight; fixed"],
+  ["Statement", "Single line; scroll only on measured overflow", "Single line; scroll only on measured overflow"],
+] as const;
+
+function PhaseCommentPickChipSpecimen() {
+  return <div className="phaseActualComponent commentPickChipSpec" aria-label="Comment pick chip component specification">
+    <header><span>Comment pick chip</span><h2>Selection context inside Chat</h2><p>The Yes or No label stays anchored. Only a statement that genuinely overflows its measured viewport becomes a ticker.</p></header>
+    <div className="commentPickChipSpec__examples" aria-label="Comment pick chip examples">
+      <article><span>Fits at rest</span><EventChatPositionChip position={{ side: "yes", label: "Next child is a boy" }} /></article>
+      <article><span>Overflow state</span><EventChatPositionChip position={{ side: "no", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?" }} /></article>
+    </div>
+    <div className="commentPickChipSpec__tableWrap"><table><thead><tr><th>Property</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{COMMENT_PICK_CHIP_SPEC.map(([property, desktop, mobile]) => <tr key={property}><th>{property}</th><td>{desktop}</td><td>{mobile}</td></tr>)}</tbody></table></div>
+    <section className="commentPickChipSpec__motion"><h3>Ticker behavior</h3><dl>
+      <div><dt>Speed</dt><dd>24px per second, with a 3.5-second minimum leg</dd></div>
+      <div><dt>Pause</dt><dd>First and last 12% of each leg</dd></div>
+      <div><dt>Trigger</dt><dd>Pointer hover or keyboard focus, after overflow is measured</dd></div>
+      <div><dt>Travel</dt><dd>Full overflow distance plus 2px so the final glyph is visible</dd></div>
+      <div><dt>Reset</dt><dd>Returns to the beginning when hover or focus ends</dd></div>
+      <div><dt>Reduced motion</dt><dd>No animation; expands statically up to min(420px, 72vw)</dd></div>
+    </dl></section>
+    <p className="commentPickChipSpec__accessibility"><strong>Accessibility</strong> The complete side and statement are exposed in the accessible name. Overflowing chips enter the tab order. No browser title tooltip is used.</p>
+  </div>;
+}
+
 function PhaseReleaseReadinessSpecimen() {
   const checks = [
     ["Desktop", "1440px", "Global shell, component anatomy, lifecycle and overflow"],
@@ -19582,6 +19611,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
+    {actualCard("Comment pick chip", <PhaseCommentPickChipSpecimen />, "The dedicated responsive and motion contract for the Yes/No selection chip shown beside a comment author.")}
     {actualCard("Culture Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="More" />, "The exact in-context social panel used on Culture markets. Activity appears once the market has at least one public entry; with zero activity, the Activity tab stays hidden and Chat is shown by itself.")}
     {actualCard("Mention Activity + Chat panel", <PhaseMarketPredictionActivitySpecimen category="Mention" />, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. Activity remains hidden until the first public entry exists.")}
   </> : phase === 4 ? <>
