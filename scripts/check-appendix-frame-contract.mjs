@@ -2,6 +2,9 @@ import fs from "node:fs";
 
 const page = fs.readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 const errors = [];
+const appendixSpecimenStart = page.indexOf("function AppendixSpecimen(");
+const appendixSpecimenEnd = page.indexOf("function DemoPhaseSpecimen(", appendixSpecimenStart);
+const appendixSpecimen = page.slice(appendixSpecimenStart, appendixSpecimenEnd);
 
 if (!page.includes("async function installParentDesignSystem(frameDocument: Document)")) {
   errors.push("Appendix frames must share one design-system installation path.");
@@ -35,6 +38,15 @@ if ((page.match(/mount\.ownerDocument\.head\.querySelector\('\[data-parent-desig
 }
 if (!page.includes('(streaksSubmitted || streaksDemoState.mode === "locked")')) {
   errors.push("The Locked Streaks demo state must deterministically render the post-selection nudge.");
+}
+if (!page.includes('demoPhase === APPENDIX_DEMO_PHASE && demoSection !== "components"')) {
+  errors.push("Phase 10 must route its Components section through the shared component catalogue.");
+}
+if (!page.includes('phase === 10 ? <>') || !page.includes('actualCard("Completed contest nudge contract"')) {
+  errors.push("The completed contest nudge contract must live in the Phase 10 Components section.");
+}
+if (appendixSpecimen.includes("<CompletedContestNudgeContractSpecimen")) {
+  errors.push("The Phase 10 In context specimen must not render component contract documentation.");
 }
 
 if (errors.length) {

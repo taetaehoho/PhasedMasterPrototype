@@ -4979,7 +4979,7 @@ export default function Home() {
       )}
 
       <main className={demoPhase === APPENDIX_DEMO_PHASE ? "page appendixPage" : activePage === "Home" ? "page homePage" : activePage === "Contests" ? "page contestsPage" : activePage === "Portfolio" ? "portfolioPage" : activePage === "Leaderboard" ? "leaderboardPage" : activePage === "Settings" ? "page settingsPage" : activePage === "Transaction history" ? "page transactionHistoryPage" : "page lobbyPage"}>
-        {demoPhase === APPENDIX_DEMO_PHASE ? (
+        {demoPhase === APPENDIX_DEMO_PHASE && demoSection !== "components" ? (
           <AppendixSpecimen
             key="appendix"
             streaksDemoState={{
@@ -14071,7 +14071,6 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
   };
 
   return <div className="appendixCatalog">
-    <CompletedContestNudgeContractSpecimen onOpenContest={() => setView("contest")} />
     {view === "contest"
       ? <AppendixContestDetailSpecimen panel={panel} selections={selections} onPanelChange={setPanel} onSelectionChange={selectChoice} onOpenContestLobby={() => setView("lobby")} />
       : view === "lobby"
@@ -19653,6 +19652,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Empty state • guidance", <PhaseTransactionStateSpecimen state="empty" />, "Concise guidance without an icon, background, or reset action.")}
     {actualCard("Loading state", <PhaseTransactionStateSpecimen state="loading" />, "The row skeleton without explanatory text.")}
     {actualCard("Error recovery", <PhaseTransactionStateSpecimen state="error" />, "The error state and retry interaction.")}
+  </> : phase === 10 ? <>
+    {actualCard("Completed contest nudge contract", <CompletedContestNudgeContractSpecimen onOpenContest={() => undefined} />, "The executable contract and eligible-completion fixture define the post-selection nudge, its two shared destinations, and the geometry that must survive handoff.")}
   </> : phase === 3 ? <>
     {actualCard("Earnings market card", <PhaseMarketCardSpecimen section="mentions" variant="multi" />, "The exact multi-term company earnings-call card used at launch. Standalone phrase cards arrive with the wider taxonomy in Phase 4; count-threshold Mentions are unsupported.")}
     {actualCard("Single-market Earnings lobby card", <PhaseMarketCardSpecimen section="mentions" variant="multi" singleMarket />, "The content-hugging, full-width card treatment used when the Earnings mentions lobby has one event.")}
