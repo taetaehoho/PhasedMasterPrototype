@@ -65,6 +65,7 @@ test("the visible-feed pipeline applies launch phase, eligibility, retirement, r
     phase: 12,
     retiredEntryIds: new Set(["feed-mahomes"]),
   });
+  assert.equal(afterRefresh.length, SOCIAL_VISIBLE_FEED_LIMIT, "refresh must replace the retired card rather than shrink the V1 feed");
   assert.ok(!afterRefresh.some(({ domain }) => domain === "crypto"));
   assert.ok(afterRefresh.every(({ introducedInPhase }) => introducedInPhase <= 12));
 
