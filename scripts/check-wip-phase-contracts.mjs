@@ -36,8 +36,10 @@ for (const phase of requiredPhases) {
   if (phaseLine && phaseLine[1] !== "WIP") {
     if (!page.includes(`data-handoff-contract-phase={${phase}}`)) errors.push(`Phase ${phase} cannot leave WIP without a phase-specific executable handoff report.`);
     if (viewportKeys.some((viewport) => saved.viewportEvidence[viewport] !== "pass")) errors.push(`Phase ${phase} cannot leave WIP until all three viewport checks pass.`);
-    if (!saved.qaArtifact || !saved.visualBaseline || !saved.accessibilityReview) errors.push(`Phase ${phase} cannot leave WIP without QA, visual, and accessibility evidence.`);
     if (!saved.openQuestionsResolved) errors.push(`Phase ${phase} cannot leave WIP with unresolved open questions.`);
+    if (phaseLine[1] === "Complete" && (!saved.qaArtifact || !saved.visualBaseline || !saved.accessibilityReview)) {
+      errors.push(`Phase ${phase} cannot become Complete until the engineering build has QA, visual, and accessibility evidence.`);
+    }
   }
 }
 

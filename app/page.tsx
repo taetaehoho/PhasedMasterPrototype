@@ -18702,7 +18702,7 @@ const RECENT_WINNERS_COMPONENT_CONTRACT = {
   ] satisfies ComponentContractMeasurement[],
 };
 
-type ComponentContractResult = { label: string; source: string; expected: string; actual: string; pass: boolean };
+type ComponentContractResult = { label: string; source: string; expected: string; actual: string; pass: boolean; status?: "pass" | "pending" | "fail" };
 
 type ComponentContractDefinition = {
   id: string;
@@ -18773,10 +18773,12 @@ const SOCIAL_COMPONENT_CONTRACT: ComponentContractDefinition = {
 
 function ComponentContractPanel({ contract, title, titleId, description, results }: { contract: ComponentContractDefinition; title: string; titleId: string; description: string; results: ComponentContractResult[] }) {
   const passing = results.filter((result) => result.pass).length;
+  const pending = results.filter((result) => result.status === "pending").length;
+  const statusLabel = pending > 0 ? `${pending} pending before handoff` : results.length > 0 ? `${passing}/${results.length} checks pass` : "Checking…";
   return <section className="componentContractPilot" aria-labelledby={titleId}>
     <div className="componentContractPilot__head">
       <div><span>Executable component contract</span><h3 id={titleId}>{title}</h3><p>{description}</p></div>
-      <strong className={results.length > 0 && passing === results.length ? "componentContractPilot__status is-pass" : "componentContractPilot__status"}>{results.length > 0 ? `${passing}/${results.length} checks pass` : "Checking…"}</strong>
+      <strong className={results.length > 0 && passing === results.length ? "componentContractPilot__status is-pass" : "componentContractPilot__status"}>{statusLabel}</strong>
     </div>
     <dl className="componentContractPilot__meta">
       <div><dt>Version</dt><dd>{contract.version}</dd></div>
@@ -18790,7 +18792,10 @@ function ComponentContractPanel({ contract, title, titleId, description, results
       <div><h4>Behavior</h4><ul>{contract.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>
     </div>
     <div className="componentContractPilot__tableWrap">
-      <table><thead><tr><th>Check</th><th>Contract source</th><th>Expected</th><th>Rendered</th><th>Status</th></tr></thead><tbody>{results.map((result) => <tr key={result.label}><th>{result.label}</th><td><code>{result.source}</code></td><td>{result.expected}</td><td>{result.actual}</td><td><span className={result.pass ? "contractCheck is-pass" : "contractCheck is-fail"}>{result.pass ? "Pass" : "Drift"}</span></td></tr>)}</tbody></table>
+      <table><thead><tr><th>Check</th><th>Contract source</th><th>Expected</th><th>Current</th><th>Status</th></tr></thead><tbody>{results.map((result) => {
+        const status = result.status ?? (result.pass ? "pass" : "fail");
+        return <tr key={result.label}><th>{result.label}</th><td><code>{result.source}</code></td><td>{result.expected}</td><td>{result.actual}</td><td><span className={`contractCheck is-${status}`}>{status === "pass" ? "Pass" : status === "pending" ? "Pending" : "Drift"}</span></td></tr>;
+      })}</tbody></table>
     </div>
   </section>;
 }
@@ -18846,6 +18851,7 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
     expected,
     actual: evidence.viewportEvidence[key],
     pass: evidence.viewportEvidence[key] === "pass",
+    status: evidence.viewportEvidence[key] === "pending" ? "pending" : evidence.viewportEvidence[key],
   });
   const results: ComponentContractResult[] = [
     viewportResult("Desktop review", "desktop1512", "Pass at 1512px"),
@@ -18853,17 +18859,14 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
     viewportResult("Mobile review", "mobile390", "Pass at 390px, including 44px targets"),
     { label: "Surface coverage", source: "Structured coverage map", expected: `${source.surfaces.length}/${source.surfaces.length} surfaces`, actual: `${evidence.coveredSurfaces.filter((item) => source.surfaces.includes(item)).length}/${source.surfaces.length} surfaces`, pass: sameSet(source.surfaces, evidence.coveredSurfaces) },
     { label: "State coverage", source: "Structured coverage map", expected: `${source.states.length}/${source.states.length} states`, actual: `${evidence.coveredStates.filter((item) => source.states.includes(item)).length}/${source.states.length} states`, pass: sameSet(source.states, evidence.coveredStates) },
-    { label: "QA artifact", source: "Saved handoff evidence", expected: "Dated QA report", actual: evidence.qaArtifact ?? "Missing", pass: Boolean(evidence.qaArtifact) },
-    { label: "Visual baseline", source: "Saved handoff evidence", expected: "Approved baseline", actual: evidence.visualBaseline ?? "Missing", pass: Boolean(evidence.visualBaseline) },
-    { label: "Accessibility review", source: "Saved handoff evidence", expected: "Named review", actual: evidence.accessibilityReview ?? "Missing", pass: Boolean(evidence.accessibilityReview) },
-    { label: "Open questions", source: "Decision gate", expected: "Resolved or ticketed", actual: evidence.openQuestionsResolved ? "Resolved or ticketed" : "Open", pass: evidence.openQuestionsResolved },
+    { label: "Open questions", source: "Pre-handoff decision gate", expected: "Resolved or ticketed", actual: evidence.openQuestionsResolved ? "Resolved or ticketed" : "Pending", pass: evidence.openQuestionsResolved, status: evidence.openQuestionsResolved ? "pass" : "pending" },
   ];
   return <div data-wip-contract-phase={phase}>
     <ComponentContractPanel
       contract={contract}
       title={`${source.name} readiness`}
       titleId={`phase-${phase}-wip-contract-title`}
-      description="This phase cannot leave WIP until every shared, responsive, inspected-value, and reconciliation gate below has evidence. The build enforces the presence of this contract."
+      description="This is the design handoff checklist. Finish the prototype at all three review widths and resolve or ticket open questions before changing the phase to Ready for handoff. Engineering-build QA happens later, before Complete."
       results={results}
     />
   </div>;
@@ -19586,7 +19589,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const analyticsRecommendation = PHASE_ANALYTICS[phase];
   const componentCards = [
     ...(current.status === "WIP" && phase >= 13
-      ? [actualCard("WIP contract QA report", <WipPhaseContractReport phase={phase} />, "Required handoff gates stay visible while the phase is in progress. Status cannot advance without a phase-specific executable report and reviewed evidence at desktop, responsive, and mobile widths.")]
+      ? [actualCard("Handoff readiness", <WipPhaseContractReport phase={phase} />, "Pre-handoff design checks stay visible while the phase is in progress. Engineering-build QA is recorded later and gates Complete, not Ready for handoff.")]
       : []),
     ...flattenPhaseComponentNodes(content),
     ...(analyticsRecommendation ? [<PhaseAnalyticsCard key={`phase-${phase}-analytics`} recommendation={analyticsRecommendation} />] : []),

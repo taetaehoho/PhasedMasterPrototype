@@ -2,7 +2,7 @@
 
 Every WIP phase starts with the structured entry in `app/wip-phase-contracts.json`. The component breakdown renders that entry as its first card, and the build fails if phases 13–22 lose their contract or advance status without a phase-specific executable handoff report.
 
-Viewport and review evidence lives separately in `app/wip-phase-evidence.json`. This prevents the contract from being silently rewritten to match a failed implementation. The readiness report joins the two sources and displays the current result for 1512px, 768px, 390px, surface coverage, state coverage, QA, visual baseline, accessibility review, and open questions.
+Viewport and review evidence lives separately in `app/wip-phase-evidence.json`. This prevents the contract from being silently rewritten to match a failed implementation. The WIP readiness report joins the two sources and displays only pre-handoff design evidence: 1512px, 768px, 390px, surface coverage, state coverage, and open questions.
 
 ## Source precedence
 
@@ -24,14 +24,18 @@ A WIP phase cannot become Ready for handoff until all of the following are prese
 - Mobile review verifies 44px minimum interactive targets and responsive spacing.
 - Inspector review verifies font family, font size, font weight, tracking, spacing, radius, fill, and target geometry.
 - Every intentional token exception is named in the contract with its approved value.
-- The prototype, readable contract, executable checks, and QA evidence are reconciled in the same change.
+- The prototype, readable contract, and executable checks are reconciled in the same change.
 - Open questions become a contract decision or a blocking ticket before handoff.
 
 ## Change rule
 
 Do not mark a phase Ready for handoff by editing the phase status alone. Add its phase-specific executable report, identify it with `data-handoff-contract-phase`, attach the reviewed evidence, then update the status. The build check treats missing coverage as a failure.
 
-The build blocks promotion unless all three viewport results are `pass`, the declared surfaces and states exactly match the evidence coverage, dated QA and visual-baseline references exist, a named accessibility review exists, and open questions are resolved or ticketed.
+The product workflow is **WIP → Ready for handoff → engineering build → product QA → Complete**.
+
+The build blocks **Ready for handoff** unless all three prototype viewport results are `pass`, the declared surfaces and states exactly match the evidence coverage, and open questions are resolved or ticketed. It does not require staging QA before handoff.
+
+The build blocks **Complete** until the engineering implementation has a dated QA artifact, approved visual evidence, and a named accessibility review. Those post-build fields are intentionally excluded from the WIP report.
 
 ## Approved exceptions
 

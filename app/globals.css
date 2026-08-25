@@ -7417,6 +7417,7 @@ h1, h2, h3, p { margin: 0; }
 .componentContractPilot code { color: var(--color-text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
 .contractCheck { display: inline-flex; padding: 3px 7px; border: 1px solid var(--color-warning-border); border-radius: var(--radius-control-pill); color: var(--color-warning-content); font-size: 10px; line-height: 14px; }
 .contractCheck.is-pass { border-color: color-mix(in srgb, var(--color-positive-content) 44%, var(--color-border-default)); color: var(--color-positive-content); }
+.contractCheck.is-pending { border-color: var(--color-border-default); color: var(--color-text-secondary); }
 @media (max-width: 900px) {
   .componentContractPilot__meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .componentContractPilot__meta > div:nth-child(3) { border-left: 0; border-top: 1px solid var(--color-border-subtle); }
