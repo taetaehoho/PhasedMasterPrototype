@@ -2,6 +2,8 @@
 
 Every WIP phase starts with the structured entry in `app/wip-phase-contracts.json`. The component breakdown renders that entry as its first card, and the build fails if phases 13–22 lose their contract or advance status without a phase-specific executable handoff report.
 
+Viewport and review evidence lives separately in `app/wip-phase-evidence.json`. This prevents the contract from being silently rewritten to match a failed implementation. The readiness report joins the two sources and displays the current result for 1512px, 768px, 390px, surface coverage, state coverage, QA, visual baseline, accessibility review, and open questions.
+
 ## Source precedence
 
 When sources disagree, use this order:
@@ -28,3 +30,9 @@ A WIP phase cannot become Ready for handoff until all of the following are prese
 ## Change rule
 
 Do not mark a phase Ready for handoff by editing the phase status alone. Add its phase-specific executable report, identify it with `data-handoff-contract-phase`, attach the reviewed evidence, then update the status. The build check treats missing coverage as a failure.
+
+The build blocks promotion unless all three viewport results are `pass`, the declared surfaces and states exactly match the evidence coverage, dated QA and visual-baseline references exist, a named accessibility review exists, and open questions are resolved or ticketed.
+
+## Approved exceptions
+
+Design-system exceptions live in `app/design-contract-exceptions.json`. Each record must include an ID, component, property, approved value, reason, and approver. The readiness check rejects incomplete records. An exception is a deliberate contract value, not permission to leave an unexplained hardcoded value in a component.

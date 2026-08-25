@@ -12,6 +12,7 @@ import { buildEntrySnapshot as buildCryptoEntrySnapshot, computeSlip as computeC
 import { resolveEntry as resolveCryptoEntry } from "./crypto/full/data/settle.js";
 import { isFramedComponentReview, readComponentReviewViewport, type ComponentReviewViewport } from "./review-viewport";
 import wipPhaseContracts from "./wip-phase-contracts.json";
+import wipPhaseEvidence from "./wip-phase-evidence.json";
 import {
   PORTFOLIO_CONTEST_SCENARIOS as REGISTERED_PORTFOLIO_CONTESTS,
   PORTFOLIO_CRYPTO_SCENARIOS as REGISTERED_PORTFOLIO_CRYPTO,
@@ -18802,6 +18803,17 @@ type WipPhaseContract = {
   specificChecks: string[];
 };
 
+type WipPhaseEvidence = {
+  phase: number;
+  viewportEvidence: { desktop1512: "pending" | "pass" | "fail"; responsive768: "pending" | "pass" | "fail"; mobile390: "pending" | "pass" | "fail" };
+  qaArtifact: string | null;
+  visualBaseline: string | null;
+  accessibilityReview: string | null;
+  openQuestionsResolved: boolean;
+  coveredSurfaces: string[];
+  coveredStates: string[];
+};
+
 const WIP_HANDOFF_GATES = [
   ["Shared gates", "One data source drives navigation and footer availability"],
   ["Desktop review", "1512px fixture and component breakdown reviewed"],
@@ -18814,7 +18826,8 @@ const WIP_HANDOFF_GATES = [
 
 function WipPhaseContractReport({ phase }: { phase: number }) {
   const source = (wipPhaseContracts as WipPhaseContract[]).find((item) => item.phase === phase);
-  if (!source) return null;
+  const evidence = (wipPhaseEvidence as WipPhaseEvidence[]).find((item) => item.phase === phase);
+  if (!source || !evidence) return null;
   const contract: ComponentContractDefinition = {
     id: `phase-${phase}-wip-readiness`,
     version: "0.1",
@@ -18826,13 +18839,25 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
     requirements: [...source.specificChecks, ...WIP_HANDOFF_GATES.map(([, requirement]) => requirement)],
     measurements: [],
   };
-  const results: ComponentContractResult[] = WIP_HANDOFF_GATES.map(([label, expected]) => ({
+  const sameSet = (expected: string[], actual: string[]) => expected.length === actual.length && expected.every((item) => actual.includes(item));
+  const viewportResult = (label: string, key: keyof WipPhaseEvidence["viewportEvidence"], expected: string): ComponentContractResult => ({
     label,
-    source: "Required handoff gate",
+    source: "Saved viewport evidence",
     expected,
-    actual: "Required before status changes",
-    pass: false,
-  }));
+    actual: evidence.viewportEvidence[key],
+    pass: evidence.viewportEvidence[key] === "pass",
+  });
+  const results: ComponentContractResult[] = [
+    viewportResult("Desktop review", "desktop1512", "Pass at 1512px"),
+    viewportResult("Responsive review", "responsive768", "Pass at 768px"),
+    viewportResult("Mobile review", "mobile390", "Pass at 390px, including 44px targets"),
+    { label: "Surface coverage", source: "Structured coverage map", expected: `${source.surfaces.length}/${source.surfaces.length} surfaces`, actual: `${evidence.coveredSurfaces.filter((item) => source.surfaces.includes(item)).length}/${source.surfaces.length} surfaces`, pass: sameSet(source.surfaces, evidence.coveredSurfaces) },
+    { label: "State coverage", source: "Structured coverage map", expected: `${source.states.length}/${source.states.length} states`, actual: `${evidence.coveredStates.filter((item) => source.states.includes(item)).length}/${source.states.length} states`, pass: sameSet(source.states, evidence.coveredStates) },
+    { label: "QA artifact", source: "Saved handoff evidence", expected: "Dated QA report", actual: evidence.qaArtifact ?? "Missing", pass: Boolean(evidence.qaArtifact) },
+    { label: "Visual baseline", source: "Saved handoff evidence", expected: "Approved baseline", actual: evidence.visualBaseline ?? "Missing", pass: Boolean(evidence.visualBaseline) },
+    { label: "Accessibility review", source: "Saved handoff evidence", expected: "Named review", actual: evidence.accessibilityReview ?? "Missing", pass: Boolean(evidence.accessibilityReview) },
+    { label: "Open questions", source: "Decision gate", expected: "Resolved or ticketed", actual: evidence.openQuestionsResolved ? "Resolved or ticketed" : "Open", pass: evidence.openQuestionsResolved },
+  ];
   return <div data-wip-contract-phase={phase}>
     <ComponentContractPanel
       contract={contract}

@@ -1,10 +1,14 @@
 import fs from "node:fs";
 
 const phases = JSON.parse(fs.readFileSync(new URL("../app/wip-phase-contracts.json", import.meta.url), "utf8"));
+const evidence = JSON.parse(fs.readFileSync(new URL("../app/wip-phase-evidence.json", import.meta.url), "utf8"));
+const exceptions = JSON.parse(fs.readFileSync(new URL("../app/design-contract-exceptions.json", import.meta.url), "utf8"));
 const page = fs.readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 const errors = [];
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
+const viewportKeys = ["desktop1512", "responsive768", "mobile390"];
+const sameSet = (expected, actual) => Array.isArray(actual) && expected.length === actual.length && expected.every((item) => actual.includes(item));
 
 for (const phase of requiredPhases) {
   const contract = phases.find((item) => item.phase === phase);
@@ -19,8 +23,27 @@ for (const phase of requiredPhases) {
   }
   const phaseLine = new RegExp(`\\{ id: ${phase},[^\\n]+status: \"([^\"]+)\"`).exec(page);
   if (!phaseLine) errors.push(`Phase ${phase} is missing from DEMO_PHASES.`);
-  if (phaseLine && phaseLine[1] !== "WIP" && !page.includes(`data-handoff-contract-phase={${phase}}`)) {
-    errors.push(`Phase ${phase} cannot leave WIP without a phase-specific executable handoff report.`);
+  const saved = evidence.find((item) => item.phase === phase);
+  if (!saved) {
+    errors.push(`Phase ${phase} is missing its evidence record.`);
+    continue;
+  }
+  if (!sameSet(contract.surfaces, saved.coveredSurfaces)) errors.push(`Phase ${phase} surface coverage does not match its contract.`);
+  if (!sameSet(contract.states, saved.coveredStates)) errors.push(`Phase ${phase} state coverage does not match its contract.`);
+  for (const viewport of viewportKeys) {
+    if (!['pending', 'pass', 'fail'].includes(saved.viewportEvidence?.[viewport])) errors.push(`Phase ${phase} has an invalid ${viewport} evidence status.`);
+  }
+  if (phaseLine && phaseLine[1] !== "WIP") {
+    if (!page.includes(`data-handoff-contract-phase={${phase}}`)) errors.push(`Phase ${phase} cannot leave WIP without a phase-specific executable handoff report.`);
+    if (viewportKeys.some((viewport) => saved.viewportEvidence[viewport] !== "pass")) errors.push(`Phase ${phase} cannot leave WIP until all three viewport checks pass.`);
+    if (!saved.qaArtifact || !saved.visualBaseline || !saved.accessibilityReview) errors.push(`Phase ${phase} cannot leave WIP without QA, visual, and accessibility evidence.`);
+    if (!saved.openQuestionsResolved) errors.push(`Phase ${phase} cannot leave WIP with unresolved open questions.`);
+  }
+}
+
+for (const [index, exception] of exceptions.entries()) {
+  for (const field of ["id", "component", "property", "approvedValue", "reason", "approvedBy"]) {
+    if (!exception[field]) errors.push(`Design exception ${index + 1} is missing ${field}.`);
   }
 }
 

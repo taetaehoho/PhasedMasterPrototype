@@ -16,6 +16,7 @@
     "check:tokens": "node scripts/check-token-parity.mjs",
     "check:typography": "node scripts/check-typography.mjs",
     "check:wip-contracts": "node scripts/check-wip-phase-contracts.mjs",
+    "check:handoff-readiness": "node scripts/check-wip-phase-contracts.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
