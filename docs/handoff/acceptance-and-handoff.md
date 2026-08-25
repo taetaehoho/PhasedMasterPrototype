@@ -236,6 +236,8 @@ broadcasts move to Phase 4.
 - Activity / Chat, mobile event sections, and Rules / Market context render through the same `UnifiedTabs` component. The mobile event tabs are the visual source of truth: compact 44px transparent targets with 14px/20px labels, centered equal `flex: 1 1 0` columns spanning the full panel width, one bottom hairline, and one 2px selected underline. Page-local tab padding, content-width labels, gaps, backgrounds, heights, or indicators fail acceptance.
 - Phase 13 Components contains separate Culture and Mention specimens that use the shipping `MarketPredictionActivity` renderer inside `MarketSocialPanel`.
 - Loaded single, loaded combo, loading, no activity/new account, Activity error, long content, signed out, and reduced motion must each be reviewable at 1512px, 768px, and 390px. Every control’s destination and one-sentence acceptance check follows the normative [Phase 13 activity contract](./phase-13-activity-contract.md).
+- Activity question copy is 14px / 20px above 900px and changes once to 12px / 16px at 900px and below; verify both sides of the breakpoint, including the 768px and 390px fixtures. Comment chips classify overflow from rendered width, not character count. Only overflow greater than 1px activates the 24px-per-second ticker with a 3.5-second minimum leg and 12% pauses at both ends.
+- Every Behavior and New / Reuse existing / Unchanged line in the Phase 13 readiness report must retain a working **View example** destination. A text-only checklist item, missing viewport, or example rendered by parallel markup fails handoff.
 
 ### NHL market launch — Phase 18
 

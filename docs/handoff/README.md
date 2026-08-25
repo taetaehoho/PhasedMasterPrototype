@@ -126,6 +126,14 @@ Use [Acceptance and handoff checklist](./acceptance-and-handoff.md) as the relea
 
 Phase 13 has a single normative implementation and QA source in [Phase 13 activity contract](./phase-13-activity-contract.md). It names the source renderer, change boundary, non-happy states, every action destination, responsive rules, and one-sentence acceptance checks so Components and In context cannot be interpreted as separate implementations.
 
+### Phase 13 handoff packet
+
+- Start with the private [Phase 13 Components readiness report](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&section=components&component=0&viewport=desktop). Every product behavior and every New / Reuse existing / Unchanged item has a **View example** link.
+- Treat [Phase 13 activity contract](./phase-13-activity-contract.md) as normative for triggers, behavior, values, breakpoints, destinations, accessibility, reduced motion, and “done means” acceptance. Secondary pages index or test that contract; they do not override it.
+- Use Components 01 for comment-chip geometry and ticker behavior, Components 02 for the Culture single-entry panel, and Components 03 for the Mention combo panel. Use **In context** as the canonical composed page.
+- Review every required state at 1512px, 768px, and 390px. Above 900px Activity question copy is 14px / 20px; at 900px and below it is 12px / 16px. Comment-chip ticker speed is 24px per second with a 3.5-second minimum leg and 12% pauses at both ends.
+- A Phase 13 handoff change is incomplete unless its contract line, visual example, component index, route/state coverage, regression capture, and executable check are updated together. Contradictions block Ready for handoff; engineering-build visual and accessibility evidence block Complete.
+
 Phase 14 uses [Market context scenarios](./market-context.md) as the same kind of normative implementation contract. It names the canonical In context renderers, new/reused/unchanged boundaries, eleven required states, all action destinations, media and validation fallbacks, responsive placement, and “done means” smoke tests.
 
 Do not use future content to fill an earlier cumulative phase. A phase may only show routes, search entities, portfolio rows, and modules that are available by that phase. Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4 and whenever zero Culture markets are open. Both open-inventory gates cover desktop, mobile, footer, and category navigation and return an invalid active category to the next available market destination. Home is absent through Phase 4; with open Mention and Culture inventory, Phase 5 prepends Home to form `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 introduces the Markets parent and inline hierarchy with NFL. Phase 0 keeps the product header hidden, and logged-out navigation keeps the existing Portfolio omission.

@@ -156,6 +156,9 @@ The canonical state inventory and responsive rules are in [My entries sidepanel 
 - Capture loading, Activity error with working Chat, zero activity/new account with Chat only, signed out, a short Activity question with its chip immediately adjacent, a long Activity question wrapping before a fixed chip, short and overflowing comment chips, and reduced motion. Do not accept a blank Activity placeholder, a short-question chip pushed to the far edge, clipping, or a fabricated seeded row.
 - Verify every action against the destination table in [Phase 13 activity contract](./phase-13-activity-contract.md), including public-profile navigation, display-only position chips, Activity-only Retry, and the reused Chat send flow.
 - Confirm phases before 13 do not render Activity. Verify Left/Right/Home/End keyboard movement, one selected tab, one visible tabpanel, 44px touch targets, full accessible chip names, and no duplicated Activity or Chat heading.
+- At widths above 900px, inspect Activity question copy at 14px / 20px. At exactly 900px and below, inspect it at 12px / 16px; include the 768px and 390px captures and reject interpolation or a page-local override.
+- For the overflowing comment chip, record rest, hover, keyboard focus, reset, and reduced-motion evidence. Confirm rendered overflow is >1px, travel exposes the final glyph, speed is 24px per second with a 3.5-second minimum leg and 12% pauses at both ends, and Yes/No, identity, timestamp, and row never move. Confirm short chips remain still and no browser tooltip appears.
+- Open every Phase 13 **View example** link from both the Behavior list and New / Reuse existing / Unchanged lists. The linked viewport must visibly prove the named rule using the canonical renderer; broken, generic, or parallel-markup examples fail the regression pass.
 
 ### Your updates MVP and fast follow — Phases 11 and 17
 

@@ -6,6 +6,7 @@ const exceptions = JSON.parse(fs.readFileSync(new URL("../app/design-contract-ex
 const page = fs.readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
 const styles = fs.readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 const phase13Doc = fs.readFileSync(new URL("../docs/handoff/phase-13-activity-contract.md", import.meta.url), "utf8");
+const handoffReadme = fs.readFileSync(new URL("../docs/handoff/README.md", import.meta.url), "utf8");
 const phase13References = [
   "component-index.md",
   "scope-and-sequencing.md",
@@ -15,6 +16,15 @@ const phase13References = [
   "acceptance-and-handoff.md",
   "route-state-matrix.md",
 ].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
+const phase13ReferenceRequirements = {
+  "component-index.md": ["Comment pick chip", "Handoff readiness", "24px per second", "1512px, 768px, and 390px"],
+  "acceptance-and-handoff.md": ["14px / 20px above 900px", "12px / 16px at 900px and below", "Every Behavior and New / Reuse existing / Unchanged line"],
+  "feature-requirements.md": ["The change occurs at one breakpoint", "24px per second", "link to its exact desktop, responsive, or mobile specimen"],
+  "phase-coverage-matrix.md": ["Required evidence covers 1512px, 768px, and 390px", "Missing visual coverage is contract drift"],
+  "route-state-matrix.md": ["Components 01 proves comment-chip fit", "Review loaded single/combo, loading, Activity error, long content, signed out, and reduced motion"],
+  "scope-and-sequencing.md": ["Required review widths are 1512px, 768px, and 390px", "Every behavior and New / Reuse existing / Unchanged item"],
+  "visual-regression-matrix.md": ["At exactly 900px and below", "record rest, hover, keyboard focus, reset, and reduced-motion evidence", "Open every Phase 13 **View example** link"],
+};
 const phase14Doc = fs.readFileSync(new URL("../docs/handoff/market-context.md", import.meta.url), "utf8");
 const phase14References = [
   "component-index.md",
@@ -118,6 +128,12 @@ for (const heading of ["## Change boundary", "## State contract", "## Action and
 }
 for (const [file, content] of phase13References) {
   if (!content.includes("phase-13-activity-contract.md")) errors.push(`${file} must reference the normative Phase 13 activity contract.`);
+  for (const requiredText of phase13ReferenceRequirements[file] ?? []) {
+    if (!content.includes(requiredText)) errors.push(`${file} is missing required Phase 13 handoff detail: ${requiredText}`);
+  }
+}
+for (const requiredText of ["### Phase 13 handoff packet", "Every product behavior and every New / Reuse existing / Unchanged item", "A Phase 13 handoff change is incomplete"]) {
+  if (!handoffReadme.includes(requiredText)) errors.push(`Handoff README is missing required Phase 13 packet guidance: ${requiredText}`);
 }
 for (const [file, content] of phase13References) {
   if (/Activity remains the first tab in every state|defaulting to Activity\.|Activity is initially selected;/.test(content)) {

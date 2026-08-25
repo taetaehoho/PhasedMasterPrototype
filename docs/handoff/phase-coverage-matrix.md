@@ -149,6 +149,8 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Owns the public Activity / Chat support panel on Culture and Mention market pages. Activity is selected first only when public entries exist; zero public entries remove Activity and leave Chat as the only view.
 - Items identify the person and time. Singles expose one exact outcome/side; combos preserve every authored outcome/side inline without exposing private entry data.
 - Covers loaded single, loaded combo, loading, no activity/new account, Activity error, long content, signed out, and reduced motion. The normative acceptance and destination matrix is [Phase 13 activity contract](./phase-13-activity-contract.md).
+- Required evidence covers 1512px, 768px, and 390px. Question copy is 14px / 20px above 900px and 12px / 16px at 900px and below. Comment-chip overflow is measured after layout; >1px activates the documented ticker, while reduced motion uses static expansion.
+- Every product behavior and New / Reuse existing / Unchanged boundary has a direct visual-example link in the Phase 13 readiness report. Missing visual coverage is contract drift, not optional documentation cleanup.
 
 ### Phase 14 — Market context
 

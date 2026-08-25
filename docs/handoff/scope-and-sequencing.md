@@ -195,6 +195,8 @@ from the lobby.
 - `13.a Components`: the authoritative handoff report, dedicated comment-chip specification, and Culture/Mention specimens using the exact shipping renderer.
 - `13.b In context`: canonical Culture and Mention detail pages with Activity first when public entries exist and Chat only when none exist.
 - [Phase 13 activity contract](./phase-13-activity-contract.md) is normative for new versus reused work, all non-happy states, actions and destinations, responsive behavior, and “done means” acceptance.
+- Required review widths are 1512px, 768px, and 390px. Activity question copy uses 14px / 20px above 900px and 12px / 16px at 900px and below. Comment-chip overflow is based on rendered width; only >1px overflow scrolls, at the documented 24px-per-second speed and endpoint pauses.
+- Every behavior and New / Reuse existing / Unchanged item must preserve its Phase 13 **View example** link. This visual map and the normative contract advance together; neither Components nor sequencing prose may introduce a second interpretation.
 
 ### Phase 14 — Market context
 
