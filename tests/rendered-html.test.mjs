@@ -722,6 +722,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.marketPredictionActivityRow__question \{[^}]*mask-image: linear-gradient\(90deg, #000 0, #000 calc\(100% - 28px\), transparent 100%\)/, "activity questions must show a persistent trailing overflow feather");
   assert.match(css, /\.marketPredictionActivityRow__selection:hover \.marketPredictionActivityRow__question--overflowing \.marketPredictionActivityRow__questionTicker/, "hovering the complete selection row must start an overflowing question ticker");
   assert.match(css, /@keyframes marketPredictionQuestionTicker[\s\S]*?var\(--activity-question-ticker-distance\)/, "overflowing activity questions must travel their measured distance");
+  assert.match(css, /@keyframes marketPredictionQuestionTicker\s*\{\s*0%,\s*3%/, "activity question tickers must use only the approved 3% starting hold");
   assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: grid;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");
   assert.match(css, /\.marketPredictionActivityRow--entering \{[^}]*animation: marketPredictionActivityRowIn/);

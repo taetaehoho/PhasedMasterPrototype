@@ -122,7 +122,7 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 - The question uses one line and the Yes or No chip never shrinks. Long questions use the remaining width and become a measured-overflow ticker; the side chip stays anchored. A persistent 28px trailing feather at rest signals that more text is available.
 - Measure after layout and resize. Overflow greater than 1px adds keyboard focus and hover behavior; fitting copy stays static and outside the tab order.
 - Hovering anywhere on the selection row or keyboard-focusing its overflowing question starts the ticker. During travel, 18px feathers at both edges show text entering and leaving the viewport.
-- Ticker speed is 24px per second with a four-second minimum leg and a 12% pause at each end. Travel the full measured overflow plus 2px so the final glyph is visible, then reset when interaction ends.
+- Ticker motion holds at rest for only the first 3% after hover or focus, then travels at 24px per second with a four-second minimum leg and pauses for the final 12% at the far edge. Travel the full measured overflow plus 2px so the final glyph is visible, then reset when interaction ends.
 - The question wrapper exposes the complete label as its accessible name. Do not add a browser `title` tooltip. Reduced motion disables the animation.
 - The same rule applies to single-pick rows and every combo leg in Components and In context.
 

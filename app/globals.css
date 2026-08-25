@@ -4436,7 +4436,7 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow__selection:focus-within .marketPredictionActivityRow__question--overflowing { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); }
 .marketPredictionActivityRow__question--overflowing:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 @keyframes marketPredictionQuestionTicker {
-  0%, 12% { transform: translateX(0); }
+  0%, 3% { transform: translateX(0); }
   88%, 100% { transform: translateX(calc(-1 * var(--activity-question-ticker-distance))); }
 }
 .marketPredictionActivityRow__side { min-width: 36px; min-height: 22px; padding: 3px 7px; display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 16px; font-weight: 600; }
