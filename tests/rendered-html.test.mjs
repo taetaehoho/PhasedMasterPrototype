@@ -4299,6 +4299,8 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   assert.match(css, /\.featuredMarketRail \{[\s\S]{0,180}container: featured-market-rail \/ inline-size;/, "the overflow treatment must follow the rail width rather than browser width alone");
   assert.match(css, /@container featured-market-rail \(max-width: 900px\) \{[\s\S]{0,1400}\.featuredMarketRail__viewport::before,[\s\S]{0,100}\.featuredMarketRail__viewport::after \{[\s\S]{0,320}z-index: 4;[\s\S]{0,220}width: 48px;/, "the 768px review frame and narrow product rails must receive two-sided overlay feathers");
   assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*linear-gradient\(90deg, var\(--color-surface-canvas\)/s, "Featured markets must soften content clipped at its leading boundary");
+  assert.match(page, /featuredMarketRail__cards[^>]*onScroll=\{\(event\) => event\.currentTarget\.parentElement\?\.classList\.toggle\("carouselViewport--pastStart", event\.currentTarget\.scrollLeft > 2\)\}/, "the leading feather must activate only after the carousel leaves its first card");
+  assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.featuredMarketRail__viewport\.carouselViewport--pastStart::before \{ opacity: 1; \}/, "the first Featured card must remain unfaded at the start boundary");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{[\s\S]{0,100}height: 100%;/, "mobile cards must stretch to one shared carousel height");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
@@ -4309,7 +4311,7 @@ test("Featured market cards cap sentence-length selection previews at two rows",
   assert.match(page, /const usesLongSelectionPreview = market\.contracts\.length > 1 && market\.contracts\.some\(\(item\) => item\.label\.length > 42\)/);
   assert.match(page, /const previewLimit = usesLongSelectionPreview \? 1 : contractLimit/);
   assert.match(page, /className=\{usesLongSelectionPreview \? "selectionOverflowCount" : undefined\}>\+\{hiddenSelectionCount\} more/);
-  assert.match(page, /className="featuredMarketCard__selectionLabel">\{item\.label\}<\/span>[\s\S]*?market\.category !== "Mention" && <strong>\{formatMultiplier\(item\.yes\)\}<\/strong>/, "Mention selection chips must remain label-only while Culture previews retain their representative price");
+  assert.match(page, /className="featuredMarketCard__selectionLabel">\{item\.label\}<\/span>[\s\S]*?market\.category === "More" && <strong>\{formatMultiplier\(item\.yes\)\}<\/strong>/, "Only Culture previews may render a representative price; Mention selection chips must remain label-only");
   assert.match(page, /const metadata = market\.closes\?\.replace\(\/ • \(\?=\[\^•\]\+\$\)\/, ", "\) \|\| market\.description;/, "only the final date-to-time separator becomes a comma so Q2 2026 keeps its bullet boundary");
   assert.match(page, /className="mentionCollectionCard__more selectionOverflowCount"/);
   assert.match(css, /\.featuredMarketCard__chips--long \{[^}]*grid-template-rows: repeat\(2, minmax\(34px, auto\)\)/s);
@@ -4320,6 +4322,13 @@ test("Featured market cards cap sentence-length selection previews at two rows",
 test("mobile drawer starts its navigation list on the compact top inset", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.mobileDrawer__inner \{\s*padding: var\(--space-24\) var\(--space-32\) var\(--space-48\);/, "the mobile list should use the reviewed 24px header-to-list inset");
+});
+
+test("mobile Recent winners does not feather its first card on the leading edge", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(page, /className="winnersGrid"[^>]*onScroll=\{\(event\) => event\.currentTarget\.parentElement\?\.classList\.toggle\("carouselViewport--pastStart", event\.currentTarget\.scrollLeft > 2\)\}/);
+  assert.match(css, /\.recentWins__viewport--overflow::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.recentWins__viewport--overflow\.carouselViewport--pastStart::before \{ opacity: 1; \}/);
 });
 
 test("Home Crypto uses five desktop windows without changing the shared default", async () => {

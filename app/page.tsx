@@ -7302,7 +7302,7 @@ function FeaturedMarketCard({ market, onOpenMarket, contractLimit = 5 }: { marke
           {market.contracts.slice(0, previewLimit).map((item) => (
             <span key={item.id}>
               <span className="featuredMarketCard__selectionLabel">{item.label}</span>
-              {market.category !== "Mention" && <strong>{formatMultiplier(item.yes)}</strong>}
+              {market.category === "More" && <strong>{formatMultiplier(item.yes)}</strong>}
             </span>
           ))}
           {hiddenSelectionCount > 0 && <small className={usesLongSelectionPreview ? "selectionOverflowCount" : undefined}>+{hiddenSelectionCount} more</small>}
@@ -7333,7 +7333,7 @@ function FeaturedMarketRail({ onOpenMarket, onViewMore, demoPhase = FINAL_DEMO_P
     <aside className="featuredMarketRail" aria-labelledby="featured-market-rail-title">
       <SectionHeader title="Featured markets" description="What people are talking about right now." headingId="featured-market-rail-title" actionLabel={onViewMore ? "More markets" : undefined} onAction={onViewMore} />
       <div className="featuredMarketRail__viewport">
-        <div className="featuredMarketRail__cards" aria-label={`${markets.length} featured markets`}>
+        <div className="featuredMarketRail__cards" aria-label={`${markets.length} featured markets`} onScroll={(event) => event.currentTarget.parentElement?.classList.toggle("carouselViewport--pastStart", event.currentTarget.scrollLeft > 2)}>
           {markets.map((market) => <FeaturedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} />)}
         </div>
       </div>
@@ -20907,7 +20907,7 @@ function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOp
     {[0, 1, 2].map((item) => <div className="winnerCardSkeleton" aria-hidden="true" key={item}><span /><div><i /><i /><i /></div></div>)}
   </div>;
   if (state === "error") return <div className="recentWinnersError" role="status"><span><strong>Recent winners are unavailable</strong><small>Try again in a moment.</small></span><button type="button" className="secondaryButton" onClick={onRetry}>Try again</button></div>;
-  return <div className="winnersGrid" data-contract-part="winner-grid">
+  return <div className="winnersGrid" data-contract-part="winner-grid" onScroll={(event) => event.currentTarget.parentElement?.classList.toggle("carouselViewport--pastStart", event.currentTarget.scrollLeft > 2)}>
     {winners.map((winner) => winner.kind === "contest"
       ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} onOpenProfile={onOpenProfile} />
       : <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={onOpen ? () => onOpen(winner) : undefined} onOpenProfile={onOpenProfile} />)}

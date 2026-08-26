@@ -2892,8 +2892,11 @@ h1, h2, h3, p { margin: 0; }
 
   .featuredMarketRail__viewport::before {
     left: 0;
+    opacity: 0;
     background: linear-gradient(90deg, var(--color-surface-canvas) 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 55%, transparent 100%);
   }
+
+  .featuredMarketRail__viewport.carouselViewport--pastStart::before { opacity: 1; }
 
   .featuredMarketRail__viewport::after {
     right: 0;
@@ -11864,8 +11867,10 @@ h1, h2, h3, p { margin: 0; }
   }
   .featuredMarketRail__viewport::before {
     left: 0;
+    opacity: 0;
     background: linear-gradient(90deg, var(--color-surface-canvas) 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 55%, transparent 100%);
   }
+  .featuredMarketRail__viewport.carouselViewport--pastStart::before { opacity: 1; }
   .featuredMarketRail__viewport::after {
     right: 0;
     background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 45%, var(--color-surface-canvas) 100%);
@@ -13161,8 +13166,10 @@ h1, h2, h3, p { margin: 0; }
   }
   .recentWins__viewport--overflow::before {
     left: 0;
+    opacity: 0;
     background: linear-gradient(90deg, var(--color-surface-canvas), transparent);
   }
+  .recentWins__viewport--overflow.carouselViewport--pastStart::before { opacity: 1; }
   .recentWins__viewport--overflow::after {
     right: 0;
     background: linear-gradient(90deg, transparent, var(--color-surface-canvas));
