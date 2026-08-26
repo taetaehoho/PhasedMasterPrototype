@@ -194,7 +194,7 @@ type SlipDemoState = "normal" | "cannot-combine" | "price-unavailable" | "price-
 type PhaseFiveMentionState = "none" | "one" | "two" | "overflow";
 type CultureMarketCount = 0 | 1 | 2 | 3 | 4 | 5;
 type MentionDemoCallState = "scheduled" | "live" | "closed" | "resolved";
-type MoreDemoMarketState = "scheduled" | "resolved" | "resolved-multi";
+type MoreDemoMarketState = "scheduled" | "live" | "resolved" | "resolved-multi";
 type XLinkState = "unlinked" | "linked";
 type SlipSpecimenState = "empty" | SlipDemoState | "logged-out" | "zero-stake" | "submitting" | "success";
 type DemoSection = "components" | "context" | "slips" | "portfolio" | "entries";
@@ -3621,7 +3621,7 @@ export default function Home() {
   const [moreDemoMarketState, setMoreDemoMarketState] = useState<MoreDemoMarketState>(() => {
     if (typeof window === "undefined") return "scheduled";
     const state = new URLSearchParams(window.location.search).get("marketState");
-    return state === "resolved" || state === "resolved-multi" ? state : "scheduled";
+    return state === "live" || state === "resolved" || state === "resolved-multi" ? state : "scheduled";
   });
   const [cultureEntryDemoState, setCultureEntryDemoState] = useState<CultureDemoEntryState>("none");
   const [cultureSelectionArtwork, setCultureSelectionArtwork] = useState<CultureSelectionArtwork>("with-images");
@@ -3761,14 +3761,14 @@ export default function Home() {
     }), [selectedLeagues]);
   const detailMarket = DETAIL_MARKETS.find((market) => market.id === detailMarketId);
   const mentionLifecycle: MarketLifecycle = mentionDemoCallState;
-  const moreLifecycle: MarketLifecycle = moreDemoMarketState === "scheduled" ? "scheduled" : "resolved";
+  const moreLifecycle: MarketLifecycle = moreDemoMarketState === "scheduled" ? "scheduled" : moreDemoMarketState === "live" ? "live" : "resolved";
   // Trending is an actionable inventory surface. Its culture destinations use
   // the same lifecycle control as their details, so resolved markets cannot
   // remain ranked with open-market odds or social proof.
   const unavailableTrendingMarketIds = moreLifecycle === "resolved"
     ? DETAIL_MARKETS.filter((market) => market.category === "More").map((market) => market.id)
     : [];
-  const displayedDetailMarket = detailMarket?.category === "Mention" && demoPhase === 3
+  const displayedDetailMarket = detailMarket?.category === "Mention" && demoPhase >= 3
     ? { ...detailMarket, lifecycle: mentionLifecycle }
     : detailMarket?.category === "More" && demoPhase >= 4
       ? demoPhase >= 14 && moreLifecycle === "resolved" && detailMarket.id === "more-ai-model-release"
@@ -3796,7 +3796,7 @@ export default function Home() {
   // broken for the rest of the review.
   const submittedMarketEntries = detailMarket ? marketEntries.filter((entry) => entry.marketId === detailMarket.id && entry.category === detailMarket.category) : [];
   const detailMarketEntries = displayedDetailMarket?.category === "Mention"
-    && (submittedMarketEntries.length === 0 || (demoPhase === 3 && mentionDemoCallState !== "scheduled"))
+    && (submittedMarketEntries.length === 0 || ((demoPhase === 3 || demoPhase === 13) && mentionDemoCallState !== "scheduled"))
     ? demoMentionEntries(displayedDetailMarket, mentionEntryDemoState)
     : displayedDetailMarket?.category === "More" && cultureEntryDemoState === "placed"
       ? submittedMarketEntries.length > 0 ? submittedMarketEntries : demoCultureEntries(displayedDetailMarket, cultureEntryDemoState)
@@ -8995,9 +8995,14 @@ function HomeLeaderboard({ onOpenLeaderboard }: { onOpenLeaderboard: () => void 
   return <HomeLeaderboardModule onOpenLeaderboard={onOpenLeaderboard} />;
 }
 
-function HomeMarketsFeature({ onOpenCrypto, onOpenMarket, onViewMore, demoPhase, mentionMarketsAvailable, cultureMarketsAvailable }: { onOpenCrypto: () => void; onOpenMarket: (id: string) => void; onViewMore: () => void; demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean }) {
-  const hasFeaturedMarketRail = demoPhase >= 3 && (mentionMarketsAvailable || cultureMarketsAvailable);
-  return <section className="homeSection homeMarketsFeature" aria-label="Featured markets"><div className={hasFeaturedMarketRail ? "marketFeatureSplit" : "marketFeatureSplit marketFeatureSplit--cryptoOnly"}>{hasFeaturedMarketRail && <FeaturedMarketRail onOpenMarket={onOpenMarket} onViewMore={onViewMore} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}<div className="homeCrypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} /></div></div></section>;
+function HomeFeaturedMarkets({ onOpenMarket, onViewMore, demoPhase, mentionMarketsAvailable, cultureMarketsAvailable }: { onOpenMarket: (id: string) => void; onViewMore: () => void; demoPhase: number; mentionMarketsAvailable: boolean; cultureMarketsAvailable: boolean }) {
+  const hasFeaturedMarkets = demoPhase >= 3 && (mentionMarketsAvailable || cultureMarketsAvailable);
+  if (!hasFeaturedMarkets) return null;
+  return <section className="homeSection homeFeaturedMarkets" aria-label="Featured markets"><FeaturedMarketRail onOpenMarket={onOpenMarket} onViewMore={onViewMore} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} /></section>;
+}
+
+function HomeCryptoMarkets({ onOpenCrypto }: { onOpenCrypto: () => void }) {
+  return <section className="homeSection homeCrypto" aria-label="Crypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} /></section>;
 }
 
 function HomeOverview({
@@ -9052,15 +9057,17 @@ function HomeOverview({
     <div className="homeOverview">
       {demoPhase >= 11 && <YourUpdatesSection feedId={demoPhase < 17 && !yourUpdatesFeed.startsWith("mvp-") ? "mvp-live-markets" : yourUpdatesFeed} isLoggedOut={isLoggedOut} onSignIn={onSignIn} onOpenActivity={onOpenActivity} onOpenContests={onOpenContests} onOpenCrypto={onOpenCrypto} onOpenLeaderboard={onOpenLeaderboard} onOpenSportsGame={onOpenSportsGame} onOpenMarket={onOpenMarket} />}
 
-      {demoPhase >= 5 && <HomeMarketsFeature onOpenCrypto={onOpenCrypto} onOpenMarket={onOpenMarket} onViewMore={onOpenMarkets} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
+      {demoPhase >= 5 && <HomeFeaturedMarkets onOpenMarket={onOpenMarket} onViewMore={onOpenMarkets} demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} />}
 
       {demoPhase >= 16 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
-
-      {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 21 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
+
+      {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
+
+      {demoPhase >= 5 && <HomeCryptoMarkets onOpenCrypto={onOpenCrypto} />}
 
       {demoPhase >= 7 && <RecentSportsWins
         games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 18 : demoPhase >= 19)}
@@ -13684,15 +13691,16 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
           </div>
           <p>{currentCultureMarketCount.summary}</p>
         </div>}
-        {section === "context" && phase === 3 && showMentionCallState && <div className="sportsDemoControls__row"><span>Earnings call</span><div>{(["scheduled", "live", "closed", "resolved"] as MentionDemoCallState[]).map((state) => <button key={state} aria-pressed={mentionCallState === state} onClick={() => onMentionCallState(state)}>{state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
-        {/* The entry rail only appears once the call is live, by which point the
-            market has locked — so seeding entries needs its own control. */}
-        {section === "context" && phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled" && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed", "multiple"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={mentionEntryState === state} onClick={() => onMentionEntryState(state)}>{state === "none" ? "No entry" : state === "placed" ? "Placed" : "Multiple"}</button>)}</div></div>}
-        {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Market state</span><div>{(["scheduled", "resolved", "resolved-multi"] as MoreDemoMarketState[]).map((state) => <button key={state} aria-pressed={moreMarketState === state} onClick={() => onMoreMarketState(state)}>{state === "scheduled" ? "Open" : state === "resolved" ? "Resolved" : "Multi-question resolved"}</button>)}</div></div>}
+        {section === "context" && (phase === 3 || phase === 13) && showMentionCallState && <div className="sportsDemoControls__row"><span>Market state</span><div>{((phase === 13 ? ["scheduled", "live", "resolved"] : ["scheduled", "live", "closed", "resolved"]) as MentionDemoCallState[]).map((state) => <button key={state} aria-pressed={mentionCallState === state} onClick={() => onMentionCallState(state)}>{state === "scheduled" ? "Open" : state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
+        {/* Phase 13 reviews entry presence independently from lifecycle. Seeded
+            fixtures make Open, Live, and Resolved combinations reproducible
+            without requiring a reviewer to place a real entry first. */}
+        {section === "context" && (phase === 3 || phase === 13) && authState === "logged-in" && showMentionCallState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as SportsDemoEntryState[]).map((state) => <button key={state} aria-pressed={mentionEntryState === state} onClick={() => onMentionEntryState(state)}>{state === "none" ? "No entry" : mentionCallState === "resolved" ? "Settled entry" : "Active entry"}</button>)}</div></div>}
+        {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Market state</span><div>{((phase === 13 ? ["scheduled", "live", "resolved"] : phase === 14 ? ["scheduled", "resolved", "resolved-multi"] : ["scheduled", "resolved"]) as MoreDemoMarketState[]).map((state) => <button key={state} aria-pressed={moreMarketState === state} onClick={() => onMoreMarketState(state)}>{state === "scheduled" ? "Open" : state === "live" ? "Live" : state === "resolved" ? "Resolved" : "Multi-question resolved"}</button>)}</div></div>}
         {section === "context" && phase >= 4 && showMoreMarketState && <div className="sportsDemoControls__row"><span>Selection artwork</span><div><button aria-pressed={cultureSelectionArtwork === "with-images"} onClick={() => onCultureSelectionArtwork("with-images")}>With images</button><button aria-pressed={cultureSelectionArtwork === "without-images"} onClick={() => onCultureSelectionArtwork("without-images")}>Without images</button></div></div>}
         {section === "context" && phase === 14 && showMoreMarketState && moreMarketState === "scheduled" && <div className="sportsDemoControls__row"><span>Context media</span><div><button aria-pressed={marketContextMediaMode === "text-only"} onClick={() => selectMarketContextMediaMode("text-only")}>Text only</button><button aria-pressed={marketContextMediaMode === "with-media"} onClick={() => selectMarketContextMediaMode("with-media")}>With media</button></div></div>}
         {section === "context" && phase === 14 && showMoreMarketState && moreMarketState === "scheduled" && <div className="sportsDemoControls__row"><span>Context sources</span><div><button aria-pressed={marketContextSourceMode === "both-sides"} onClick={() => selectMarketContextSourceMode("both-sides")}>Both sides</button><button aria-pressed={marketContextSourceMode === "one-source"} onClick={() => selectMarketContextSourceMode("one-source")}>One source</button></div></div>}
-        {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : "Placed"}</button>)}</div></div>}
+        {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : moreMarketState === "resolved" || moreMarketState === "resolved-multi" ? "Settled entry" : "Active entry"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
         {section === "context" && phase === 6 && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
         {section === "context" && phase === 9 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Transaction state</span><div>{(["loaded", "empty", "loading", "error"] as TransactionDemoState[]).map((state) => <button key={state} aria-pressed={transactionState === state} onClick={() => onTransactionState(state)}>{state === "loading" ? "Skeleton loader" : state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
@@ -18702,7 +18710,7 @@ function PhaseYourUpdatesMvpTickerSpecimen({ count = 1 }: { count?: 1 | 2 }) {
 
 function PhaseYourUpdatesMvpContractSpecimen() {
   return <div className="phaseActualComponent phaseActualComponent--updates-doc yourUpdatesContract" aria-label="Your updates MVP contract">
-    <header><span>MVP contract</span><h2>Owned live or starting-soon markets</h2><p><strong>Latest updates</strong> sits on signed-in Home directly below the top navigation. The existing Crypto markets / Featured markets split follows it immediately.</p></header>
+    <header><span>MVP contract</span><h2>Owned live or starting-soon markets</h2><p><strong>Latest updates</strong> sits on signed-in Home directly below the top navigation. <strong>Featured markets</strong> follows it as its own section; Crypto retains its later position in the canonical Home sequence.</p></header>
     <div className="yourUpdatesContract__grid">
       <section><strong>Eligibility</strong><ul><li>Owned market is live or starting soon</li><li>Sports, Mentions, or Culture only</li><li>Signed-in experience only</li><li>No contests, Crypto, or discovery content</li></ul></section>
       <section><strong>Presentation</strong><ul><li>One full-width ticker by default</li><li>Hard maximum of two different markets</li><li>Two-card order: Live left, Starting soon right</li><li>Rounded artwork uses the shared radius token</li></ul></section>
@@ -19965,7 +19973,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
-    {actualCard("Featured market rail · Updated Aug 26", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home featured-market rail with its open-inventory states: a Mention or Culture card is present only while that category has open markets, and the rail is absent when neither does. Both available cards stack vertically on mobile.", { date: "Aug 26", summary: "Replaced the one-card-per-view mobile carousel with a vertical stack so both available featured markets remain visible without horizontal discovery." })}
+    {actualCard("Featured markets and Home hierarchy · Updated Aug 26", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home featured-market rail with its open-inventory states: a Mention or Culture card is present only while that category has open markets, and the rail is absent when neither does. Both available cards stack vertically on mobile.", { date: "Aug 26", summary: "Replaced the one-card-per-view mobile carousel with a vertical stack; separated Featured markets from Crypto; and established one desktop/mobile sequence: Latest updates, Featured markets, NFL, Featured contests, Crypto, Recent winners, Community picks, then Leaderboard. Supporting promotions retain their documented anchors and conditional modules collapse without blank space." })}
     {actualCard("Deposit Match offer", <div className="phaseActualComponent phaseActualComponent--page"><HomeDepositOffer /></div>, "The exact standalone Home deposit offer, including its artwork and primary action.")}
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}
@@ -20006,8 +20014,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
     {actualCard("Comment pick chip · Updated Aug 26", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 26", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}
-    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon." })}
-    {actualCard("Mention Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, and incoming entries pause while a ticker is hovered or focused." })}
+    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
+    {actualCard("Mention Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls now expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}

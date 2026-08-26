@@ -65,6 +65,17 @@ Done means the panel's measured outer height is identical before and after switc
 | Reduced motion | `prefers-reduced-motion` is enabled | Remove entrance and ticker motion. Expand overflowing chip text statically within the viewport. | All content remains readable and focusable without motion-dependent disclosure. |
 | Resolved winners | A Culture or Mention market is resolved and has qualifying public winners | Keep the shared Activity/Chat shell. Activity filters to winning public entries and may show an attributed settled winnings amount; never show submitted stake, projected payout, balance, or account data. | The resolved route is audited separately and the public-result exception cannot leak into open Activity. |
 
+### Aug 26 lifecycle and entry matrix
+
+Phase 13 **In context** exposes the same two review axes for Culture and Mentions. **Market state** provides Open, Live, and Resolved. **Entry** provides No entry plus a lifecycle-aware entry-present state: Active entry for Open and Live, Settled entry for Resolved. This produces six reviewable combinations per domain without describing a resolved record as active.
+
+| Domain | Open | Live | Resolved |
+| --- | --- | --- | --- |
+| Culture | No entry · Active entry | No entry · Active entry | No entry · Settled entry |
+| Mentions | No entry · Active entry | No entry · Active entry | No entry · Settled entry |
+
+The controls drive the shipping market lifecycle, Slip availability, My entries destination, entry rail, and Activity/Chat panel together. They do not swap in documentation-only cards. Entry absence removes My entries rather than leaving an empty destination. Entry presence places My entries ahead of public Activity on desktop and adds the existing My entries market-level tab on mobile. Resolved entry fixtures use settled/result presentation; open and live fixtures use active/in-progress presentation.
+
 ## Action and destination contract
 
 | Control | Destination | Availability | Done means |

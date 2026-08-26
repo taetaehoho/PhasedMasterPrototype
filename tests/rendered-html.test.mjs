@@ -589,10 +589,10 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   const reviewReset = sliceBetween(page, "const clearMoreMarketReviewState", "const openDetailMarket");
   const marketNavigation = sliceBetween(page, "const openDetailMarket", "const openSportsDetail");
 
-  assert.match(page, /useState<MoreDemoMarketState>\(\(\) => \{[\s\S]*?get\("marketState"\)[\s\S]*?state === "resolved" \|\| state === "resolved-multi"/);
+  assert.match(page, /useState<MoreDemoMarketState>\(\(\) => \{[\s\S]*?get\("marketState"\)[\s\S]*?state === "live" \|\| state === "resolved" \|\| state === "resolved-multi"/);
   assert.match(page, /detailMarket\?\.category === "More" && demoPhase >= 4[\s\S]*?lifecycle: moreLifecycle/);
   assert.match(controls, /phase >= 4 && showMoreMarketState/);
-  assert.match(controls, /state === "scheduled" \? "Open" : state === "resolved" \? "Resolved" : "Multi-question resolved"/);
+  assert.match(controls, /state === "scheduled" \? "Open" : state === "live" \? "Live" : state === "resolved" \? "Resolved" : "Multi-question resolved"/);
   assert.match(header, /const showMarketLifecycleTag = market\.category !== "Mention" && lifecycle !== "scheduled" && !isResolvedMarket/);
   assert.doesNotMatch(header, /lifecycle === "scheduled" \? "Open"/, "the default Open state should not be repeated as a header tag");
   assert.match(lifecycleHandler, /if \(state === "scheduled"\) return/);
@@ -619,6 +619,24 @@ test("Phase 4 Novel and Culture markets expose a complete resolved event state",
   assert.match(rows, /"Resolved Yes" : "Resolved No"/);
   assert.match(page, /displayedMarketAcceptsTrades/);
   assert.match(requirements, /open event does not carry a redundant lifecycle chip/i);
+});
+
+test("Phase 13 exposes Culture and Mention lifecycle by entry-presence matrix", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
+  const detailState = sliceBetween(page, "const detailMarket = DETAIL_MARKETS", "const tradeMultiplier");
+  const contract = await readFile(new URL("../docs/handoff/phase-13-activity-contract.md", import.meta.url), "utf8");
+
+  assert.match(page, /type MoreDemoMarketState = "scheduled" \| "live" \| "resolved" \| "resolved-multi"/);
+  assert.match(detailState, /moreDemoMarketState === "scheduled" \? "scheduled" : moreDemoMarketState === "live" \? "live" : "resolved"/);
+  assert.match(detailState, /detailMarket\?\.category === "Mention" && demoPhase >= 3/);
+  assert.match(controls, /phase === 3 \|\| phase === 13[\s\S]*?\["scheduled", "live", "resolved"\]/, "Phase 13 Mention controls should expose Open, Live, and Resolved");
+  assert.match(controls, /phase === 13 \? \["scheduled", "live", "resolved"\][\s\S]*?as MoreDemoMarketState\[\]/, "Phase 13 Culture controls should expose Open, Live, and Resolved");
+  assert.match(controls, /mentionCallState === "resolved" \? "Settled entry" : "Active entry"/);
+  assert.match(controls, /moreMarketState === "resolved" \|\| moreMarketState === "resolved-multi" \? "Settled entry" : "Active entry"/);
+  assert.match(contract, /Aug 26 lifecycle and entry matrix/);
+  assert.match(contract, /Culture \| No entry · Active entry \| No entry · Active entry \| No entry · Settled entry/);
+  assert.match(contract, /Mentions \| No entry · Active entry \| No entry · Active entry \| No entry · Settled entry/);
 });
 
 test("mobile Mentions and Culture tabs do not repeat their section header block", async () => {
@@ -1812,7 +1830,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
     assert.doesNotMatch(specimen, new RegExp(className), `Component pages must not retain the parallel .${className} renderer`);
   }
 
-  for (const pageAssembler of ["ContestsLobby", "SportsLeaguePreview", "HomeFeaturedContests", "HomeMarketsFeature", "HomeLeaderboard", "SettingsPage", "MarketCollectionLobby"]) {
+  for (const pageAssembler of ["ContestsLobby", "SportsLeaguePreview", "HomeFeaturedContests", "HomeFeaturedMarkets", "HomeCryptoMarkets", "HomeLeaderboard", "SettingsPage", "MarketCollectionLobby"]) {
     assert.doesNotMatch(specimen, new RegExp(`<${pageAssembler}\\b`), `Component tabs must not render the assembled ${pageAssembler} surface`);
   }
 });
@@ -2900,13 +2918,24 @@ test("desktop Markets navigation prioritizes Culture ahead of Crypto", async () 
   assert.ok(footerCultureIndex < footerCryptoIndex, "Culture must appear ahead of Crypto in the footer Markets column");
 });
 
-test("Home prioritizes Featured markets before the crypto chart at every width", async () => {
+test("Home uses one canonical primary-section order at every width", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  const feature = sliceBetween(page, "function HomeMarketsFeature", "function HomeOverview");
-
-  assert.ok(feature.indexOf("<FeaturedMarketRail") < feature.indexOf('<div className="homeCrypto">'), "Featured markets must precede the chart in DOM and mobile stack order");
-  assert.match(css, /\.marketFeatureSplit \{ grid-template-columns: minmax\(320px, \.82fr\) minmax\(0, 2fr\); \}/, "desktop Home must keep Featured markets narrow on the left and the chart wide on the right");
+  const home = sliceBetween(page, "function HomeOverview", "function AssetChip");
+  const primarySections = [
+    "<YourUpdatesSection",
+    "<HomeFeaturedMarkets",
+    '<SportsLeaguePreview league="NFL"',
+    "<HomeFeaturedContests",
+    "<HomeCryptoMarkets",
+    "<RecentSportsWins",
+    "<TailFadeFeed",
+    "<HomeLeaderboard",
+  ];
+  const positions = primarySections.map((marker) => home.indexOf(marker));
+  assert.ok(positions.every((position) => position >= 0), "Home must retain every primary section in its cumulative DOM sequence");
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, "desktop and mobile must share Latest updates → Featured markets → NFL → Featured contests → Crypto → Recent winners → Community picks → Leaderboard DOM order");
+  assert.doesNotMatch(css, /\.(?:homeFeaturedMarkets|homeCrypto|homeFeaturedContests|recentWins|homeLeaderboard)\s*\{[^}]*\border\s*:/, "responsive CSS must not reorder the canonical Home sequence");
 });
 
 test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
@@ -3066,7 +3095,8 @@ test("Phase 5 defaults to Home before Phase 6 unlocks the NFL vertical slice", a
   assert.match(phaseSelection, /else if \(nextPhase === 5\) \{\s*setActivePage\("Home"\);/);
   assert.match(home, /\{demoPhase >= 5 && <HomeFeaturedContests\b/);
   assert.match(home, /\{demoPhase >= 5 && <HomeDepositOffer\b/);
-  assert.match(home, /\{demoPhase >= 5 && <HomeMarketsFeature\b/);
+  assert.match(home, /\{demoPhase >= 5 && <HomeFeaturedMarkets\b/);
+  assert.match(home, /\{demoPhase >= 5 && <HomeCryptoMarkets\b/);
   assert.match(home, /\{!isLoggedOut && demoPhase >= 5 && <HomeReferralBanner\b/);
   assert.match(home, /\{demoPhase >= 5 && <HomeLeaderboard\b/);
   assert.match(home, /\{demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home"/, "NFL must not leak onto Home before its own phase");
@@ -4239,7 +4269,7 @@ test("Featured markets exposes its destination link in one-column layouts", asyn
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const rail = sliceBetween(page, "function FeaturedMarketRail", "// ─── Social layer");
   assert.match(rail, /More markets[\s\S]{0,80}ArrowRight/, "the Featured markets rail must name and mark its destination action");
-  assert.match(page, /<HomeMarketsFeature[^>]*onViewMore=\{onOpenMarkets\}/, "the Home action must route through the Markets destination");
+  assert.match(page, /<HomeFeaturedMarkets[^>]*onViewMore=\{onOpenMarkets\}/, "the Home action must route through the Markets destination");
   assert.match(css, /\.featuredMarketRail__more \{ display: none; \}[\s\S]*?@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__more \{ display: inline-flex; \}/, "the action should appear only when Featured markets collapses to one column");
 });
 

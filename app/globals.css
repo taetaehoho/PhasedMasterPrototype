@@ -2804,19 +2804,13 @@ h1, h2, h3, p { margin: 0; }
   line-height: var(--lobby-intro-support-line-height);
 }
 
-.marketFeatureSplit,
 .breadthHero {
   display: grid;
   gap: 24px;
   align-items: stretch;
 }
 
-.marketFeatureSplit { grid-template-columns: minmax(320px, .82fr) minmax(0, 2fr); }
 .breadthHero { grid-template-columns: minmax(0, 2fr) minmax(320px, .82fr); }
-
-.marketFeatureSplit--cryptoOnly {
-  grid-template-columns: minmax(0, 1fr);
-}
 
 .breadthHero--cryptoOnly { grid-template-columns: minmax(0, 1fr); }
 
@@ -2833,11 +2827,6 @@ h1, h2, h3, p { margin: 0; }
 
 .homeCrypto,
 .breadthHero__crypto { min-width: 0; }
-
-.marketFeatureSplit__all {
-  margin-top: 16px;
-  margin-left: auto;
-}
 
 .featuredMarketRail {
   min-width: 0;
@@ -11757,7 +11746,6 @@ h1, h2, h3, p { margin: 0; }
     width: 32px;
     height: 32px;
   }
-  .marketFeatureSplit,
   .breadthHero {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
@@ -11779,7 +11767,6 @@ h1, h2, h3, p { margin: 0; }
     min-height: 0;
     height: max-content;
   }
-  .marketFeatureSplit__all { margin-top: 12px; }
   .homeOverview { gap: var(--space-layout-section-gap-compact); }
   .contestLobbySection__head--featured {
     align-items: stretch;

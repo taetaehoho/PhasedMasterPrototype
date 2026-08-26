@@ -102,6 +102,7 @@ from the lobby.
 
 - Enable the already-visible first-position Home label and switch the default landing route from Contests to Home. Its route and content remain unavailable before this phase.
 - Assemble core Contest, market, Crypto, Mentions, Culture, Deposit Match, referral, and the shared tabbed leaderboard contest with PnL and winning-combo conditions. Recent Winners is intentionally absent until Phase 7.
+- **Updated Aug 26 — cumulative Home order:** use one DOM sequence at every width: **Latest updates → Featured markets → NFL → Featured contests → Crypto → Recent winners → Community picks → Leaderboard** as those modules unlock. Preserve the supporting anchors: Trending after Featured markets; Popular players after NFL; Deposit Match after Recent winners; NBA after Deposit Match; Hot streaks then referral after Community picks; NHL immediately before Leaderboard. Hidden or not-yet-launched modules leave no reserved space.
 - Do not expose NFL fixtures, matchup cards, sports combo modules, sports slip selections, or sports Portfolio entries. Those join the cumulative Home only when NFL launches in Phase 6.
 - Keep NFL, Social, Search, NHL, NBA, and Your updates hidden until their phases.
 - Support logged-in and logged-out Home without fabricating personal activity.

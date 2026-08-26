@@ -47,6 +47,12 @@
 - Mobile featured cards remove secondary **View contest** buttons. Keep substantive entry, prediction, and sign-up CTAs when they are the only action required.
 - The shared product shell expands through a 1760px maximum on wide desktop while keeping its 100px internal gutter, so dense rails, directories, and card grids use modern monitors without stretching indefinitely. At 1962px this produces 1560px of usable content and 201px from each viewport edge to content. Navigation, page content, and the embedded Portfolio and Leaderboard surfaces share the same cap and gutter; individual readable text blocks retain narrower measures. The established 1440px desktop baseline and all smaller breakpoints remain unchanged.
 
+## Home hierarchy
+
+**Updated Aug 26 — cumulative ordering contract.** Home uses a single semantic DOM sequence on desktop and mobile: **Latest updates → Featured markets → NFL → Featured contests → Crypto → Recent winners → Community picks → Leaderboard**. The modules retain their existing launch, authentication, eligibility, and inventory gates; when one is unavailable, the next module moves up without an empty slot.
+
+Supporting sections retain their contextual anchors rather than competing with the primary ranking: Trending follows Featured markets; Popular players follows NFL; Deposit Match follows Recent winners; NBA follows Deposit Match; Hot streaks and then referral follow Community picks; NHL sits immediately before Leaderboard. Breakpoint CSS must not change this order. Featured markets and Crypto are independent full-width sections rather than a desktop split.
+
 ## Leaderboard destination
 
 **Change type:** integrate the supplied Leaderboard prototype as a working product destination.
