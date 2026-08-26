@@ -12978,9 +12978,9 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
                 <div className="eventChatRow__body">
                   <p className="eventChatRow__head">
                     <strong>{person.handle}</strong>
+                    {message.position && <EventChatPositionChip position={message.position} />}
                     <time>{message.when}</time>
                   </p>
-                  {message.position && <div className="eventChatRow__position"><EventChatPositionChip position={message.position} /></div>}
                   {message.replyTo && <p className="eventChatRow__replying">Replying to @{message.replyTo}</p>}
                   {message.body && <p className="eventChatRow__text">{message.body}</p>}
                   {message.gif && <div className="eventChatRow__gif" role="img" aria-label={`${message.gif} GIF`}><span>{message.gif}</span></div>}

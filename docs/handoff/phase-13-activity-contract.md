@@ -83,7 +83,7 @@ The controls drive the shipping market lifecycle, Slip availability, My entries 
 | Activity tab | In-place Activity tabpanel for the current market | Only when at least one public Activity entry exists | Selection changes only the support panel and preserves the current market state. |
 | Chat tab | In-place `EventChat` tabpanel for the current market | Always; it is the only view when Activity is absent | The existing message feed and composer appear without a second support card. |
 | Activity avatar or display name | That person’s public Portfolio profile | When the public identity is navigable | Avatar and name resolve to the same person and never to a fallback profile. |
-| Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy, and it stacks beneath identity rather than truncating the display name. |
+| Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy. In the wide desktop panel it shares the vertically centered identity row without displacing the display name or timestamp; narrow mobile layouts may wrap it beneath identity. |
 | Comment pick chip documentation link | Phase 13 Components, **Comment pick chip** | Phase 13 handoff checklist | The behavior requirement opens the dedicated desktop/mobile geometry, ticker timing, reduced-motion, and accessibility specimen. |
 | Retry | Repeat this market’s public Activity request | Activity error only | Chat stays usable and the whole page does not reload. |
 | Send | Existing `EventChat` send flow | Signed in with valid content; otherwise existing authentication behavior | Phase 13 does not fork composer validation, send states, or authentication. |
@@ -93,7 +93,7 @@ The controls drive the shipping market lifecycle, Slip availability, My entries 
 - A single-pick entry shows its side and market statement only.
 - A combo shows the lead side and statement followed by `+N`, where `N` is the number of additional picks in that user's placed entry. The count comes from entry data, not message copy.
 - The accessible name expands the shorthand (for example, “plus 2 more picks”).
-- In Chat, place the position chip on its own line beneath the display-name and timestamp row. Do not place identity, selection, and time in one shrinking horizontal row. The message follows beneath the position.
+- In the wide desktop Chat panel, place the position chip on the same line as the avatar, display name, and timestamp, with all four vertically centered. The display name and timestamp remain fixed while only the chip label may shrink into its measured-overflow treatment. At 720px and below, allow the chip to wrap beneath identity so narrow screens do not force name or time truncation. The message follows beneath the identity row.
 
 The dedicated Components specimen is the geometry and motion reference for desktop and mobile.
 
