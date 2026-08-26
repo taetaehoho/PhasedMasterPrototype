@@ -8177,6 +8177,7 @@ function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved
   const normalizedHandle = handleDraft.trim().replace(/^@/, "");
   const handleIsValid = normalizedHandle.length >= 3;
   const handleHasChange = normalizedHandle !== handle;
+  const displayNameInvalid = !displayName.trim();
   const saveHandle = () => {
     if (!handleIsValid || !handleHasChange) return;
     onHandleChange(normalizedHandle);
@@ -8194,7 +8195,8 @@ function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved
       <div className="settingsProfileFields">
         <label className="settingsField">
           <span>Display name <small>{displayName.length}/50</small></span>
-          <input value={displayName} maxLength={50} onChange={(event) => onDisplayNameChange(event.target.value)} />
+          <input value={displayName} maxLength={50} aria-invalid={displayNameInvalid} aria-describedby={displayNameInvalid ? "settings-display-name-error" : undefined} onChange={(event) => onDisplayNameChange(event.target.value)} />
+          {displayNameInvalid && <small className="settingsFieldError" id="settings-display-name-error" role="alert">Enter a display name.</small>}
         </label>
         <div className="settingsField">
           <span>Unique handle</span>
@@ -16345,6 +16347,7 @@ function PhaseFeaturedMarketRailSpecimen() {
 function PhaseSettingsProfileSpecimen() {
   const initialState = initialComponentState(["default", "edited", "invalid", "saved"] as const, "default");
   const [state, setState] = useState<"default" | "edited" | "invalid" | "saved">(initialState);
+  const [xState, setXState] = useState<"not-linked" | "linked">("linked");
   const [displayName, setDisplayName] = useState(initialState === "edited" ? "Gambloor Picks" : initialState === "invalid" ? "" : "gambloor");
   const [savedName, setSavedName] = useState("gambloor");
   const [saved, setSaved] = useState(initialState === "saved");
@@ -16354,11 +16357,12 @@ function PhaseSettingsProfileSpecimen() {
   return (
     <div className="phaseActualComponent phaseActualComponent--settings">
       <div className="phaseStateTabs" role="tablist" aria-label="Profile editor state">{(["default", "edited", "invalid", "saved"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div>
+      <div className="phaseStateTabs" role="tablist" aria-label="X account state">{(["not-linked", "linked"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={xState === item} onClick={() => setXState(item)}>{item === "not-linked" ? "Not linked" : "Linked"}</button>)}</div>
       <SettingsProfileCard
         displayName={displayName}
         handle={handle}
         avatar="/assets/avatars/portrait-stylized.png"
-        linkedXHandle="gambloor"
+        linkedXHandle={xState === "linked" ? "gambloor" : undefined}
         saved={saved}
         saveDisabled={!dirty || !displayName.trim()}
         onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }}
@@ -16367,6 +16371,16 @@ function PhaseSettingsProfileSpecimen() {
       />
     </div>
   );
+}
+
+function PhaseSettingsProfileContract() {
+  const states = [
+    { name: "Default", behavior: "Saved values render with no validation message and no save action." },
+    { name: "Edited", behavior: "A valid changed display name reveals Save changes." },
+    { name: "Invalid", behavior: "An empty or whitespace-only display name shows Enter a display name., marks the field aria-invalid, associates the message with the input, and prevents saving." },
+    { name: "Saved", behavior: "A successful save returns the field to rest and announces Changes saved through the polite status region." },
+  ];
+  return <section className="settingsProfileContract" aria-labelledby="settings-profile-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-profile-contract-title">Profile editor state contract</h3><p>Profile editing and X connection are independent state axes. Validation must explain the problem at the field; a selected Invalid tab or disabled save action is not sufficient feedback.</p></div></header><div className="settingsProfileContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><p>{state.behavior}</p></article>)}</div><div className="settingsProfileContract__connections"><article><h4>Not linked</h4><p>Show the avatar without an adjacent X action. The separate connection row provides the Connect X action below the profile card.</p></article><article><h4>Linked</h4><p>Place one accessible X button beside the avatar. Remove the connection row and any static linked-account label or @handle; no unlink control is currently available.</p></article></div></section>;
 }
 
 function PhaseSettingsConnectedAccountSpecimen() {
@@ -16378,7 +16392,7 @@ function PhaseSettingsXConnectionContract() {
   const states = [
     { name: "Disconnected", anatomy: "Standalone connection row with X mark, explanatory copy, and Connect X action.", behavior: "Connect X starts authorization. The profile card has no reserved X-button space.", accessibility: "The action is a labelled 44px button; the decorative X mark is hidden from assistive technology." },
     { name: "Connecting", anatomy: "The same connection row stays in place; its action reads Connecting… and is disabled.", behavior: "Prevent duplicate authorization requests without replacing or shifting the row.", accessibility: "Disabled state is programmatic and the visible progress label remains readable." },
-    { name: "Connected", anatomy: "One 44px X icon button sits directly beside the avatar inside the profile card.", behavior: "The button opens the linked X profile in a new tab. Remove the separate linked-account row and static @handle text; do not expose unlink here.", accessibility: "Name the destination as Open @handle on X, preserve the shared focus ring, and keep the X glyph decorative." },
+    { name: "Connected", anatomy: "One 44px X icon button sits directly beside the avatar inside the profile card and uses the footer social buttons’ shared 8px corner radius.", behavior: "The button opens the linked X profile in a new tab. Remove the separate linked-account row and static @handle text; do not expose unlink here.", accessibility: "Name the destination as Open @handle on X, preserve the shared focus ring, and keep the X glyph decorative." },
   ];
   return <section className="settingsXConnectionContract" aria-labelledby="settings-x-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-x-contract-title">X connection state contract</h3><p>The connection row exists only before authorization. A successful link becomes a compact profile action rather than a second read-only field.</p></div></header><div className="settingsXConnectionContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><dl><div><dt>Anatomy</dt><dd>{state.anatomy}</dd></div><div><dt>Behavior</dt><dd>{state.behavior}</dd></div><div><dt>Accessibility</dt><dd>{state.accessibility}</dd></div></dl></article>)}</div><p className="settingsXConnectionContract__rule"><strong>Prohibited:</strong> a connected-state “Linked X account” label, standalone static @handle, duplicate X action below the profile card, or an implied unlink control.</p></section>;
 }
@@ -19922,7 +19936,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}
   </> : phase === 8 ? <>
-    {actualCard("Profile editor", <PhaseSettingsProfileSpecimen />, "The profile image, display-name field, handle action, validation, and save state used on Settings.")}
+    {actualCard("Profile editor · Updated Aug 26", <><PhaseSettingsProfileSpecimen /><PhaseSettingsProfileContract /></>, "The profile image, display-name field, handle action, validation, and save state used on Settings. The dated contract requires visible, programmatically associated error feedback for invalid values.")}
     {actualCard("X connection states · Updated Aug 26", <><PhaseSettingsConnectedAccountSpecimen /><PhaseSettingsXConnectionContract /></>, "Disconnected and connecting use the account row; once linked, the row disappears and the accessible X button sits beside the profile avatar. The dated contract documents anatomy, behavior, accessibility, and prohibited treatments for every state.")}
     {actualCard("Notification preference row", <PhaseSettingsNotificationSpecimen />, "The shared notification preference row and switch interaction.")}
     {actualCard("Read-only account field", <PhaseSettingsAccountFieldSpecimen variant="email" />, "The locked account-field variant used for immutable account details.")}
