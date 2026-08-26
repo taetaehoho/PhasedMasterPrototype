@@ -2552,6 +2552,7 @@ type AltView = "milestones" | "twoSided";
 // Jersey numbers default off: they read as college-sports detail, and the
 // POSITION • STAT subtitle is tighter without them.
 const JerseyNumbersContext = createContext(false);
+const ProbabilityChartsDemoContext = createContext<{ visible: boolean; setVisible: (visible: boolean) => void }>({ visible: false, setVisible: () => undefined });
 type MarketShapeVerdict = { shape: MarketShape; basis: "data" | "structural"; lowerShare?: number; gray: boolean };
 
 const ALT_LOWER_CUTOFF_LOW = 0.20;
@@ -3622,6 +3623,10 @@ export default function Home() {
   // Blanket surface mode for the Player-props view: one control for every row.
   const [altView, setAltView] = useState<"milestones" | "twoSided">("milestones");
   const [showJerseyNumbers, setShowJerseyNumbers] = useState(false);
+  // Probability data is not available yet. Keep the finished visualizations in
+  // the prototype behind one demo control so their future scaling can still be
+  // reviewed without presenting them as part of the current product surface.
+  const [showProbabilityCharts, setShowProbabilityCharts] = useState(false);
   const [inviteDemoState, setInviteDemoState] = useState<InviteDemoState>("has-invites");
   const [slipDemoState, setSlipDemoState] = useState<SlipDemoState>("normal");
   const [phaseFiveMentionState, setPhaseFiveMentionState] = useState<PhaseFiveMentionState>("overflow");
@@ -4854,6 +4859,7 @@ export default function Home() {
 
   return (
     <JerseyNumbersContext.Provider value={showJerseyNumbers}>
+    <ProbabilityChartsDemoContext.Provider value={{ visible: showProbabilityCharts, setVisible: setShowProbabilityCharts }}>
     <div className={isComponentReviewEmbed ? "appShell appShell--componentReviewEmbed" : isComponentCatalogView ? "appShell appShell--componentCatalog" : "appShell"} data-event-detail={sportsDetailGame || displayedDetailMarket ? "true" : undefined}>
       {!isComponentReviewEmbed && !isComponentCatalogView && <header className={searchOpen ? "topNav topNav--searchOpen" : drawerOpen ? "topNav topNav--drawerOpen" : activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch ? "topNav topNav--markets" : "topNav"}>
         <div className="topNav__inner">
@@ -5183,7 +5189,7 @@ export default function Home() {
         ) : displayedDetailMarket
           && (displayedDetailMarket.category !== "Mention" || mentionMarketsAvailable)
           && (displayedDetailMarket.category !== "More" || cultureMarketsAvailable) ? (
-          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onOpenProfile={openProfile} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { if (displayedDetailMarket.category === "More") clearMoreMarketReviewState(); setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} />
+          <GenericMarketDetail market={displayedDetailMarket} selections={detailTradeSelections} entries={detailMarketEntries} stake={tradeStake} setStake={setTradeStake} ticketState={tradeTicketState} detailTab={detailTab} setDetailTab={setDetailTab} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onOpenProfile={openProfile} onTrade={chooseTrade} onSubmitTrade={submitTradeTicket} onClearTrade={clearTradeTicket} onRemoveTrade={(contractId) => removeTradeSelection(displayedDetailMarket.id, contractId)} onBack={() => { if (displayedDetailMarket.category === "More") clearMoreMarketReviewState(); setDetailMarketId(null); clearTradeTicket(); setMobileTradeOpen(false); }} onOpenRelated={openDetailMarket} cultureSelectionArtwork={cultureSelectionArtwork} demoPhase={demoPhase} showProbabilityCharts={showProbabilityCharts} />
         ) : sportsDetailGame ? (
           <div className="matchupDetailPage">
           <div className="matchupBreadcrumb">
@@ -5191,7 +5197,7 @@ export default function Home() {
             <SharePageMenu className="matchupShare" title={`${sportsDetailGame.home.city} ${sportsDetailGame.home.name} @ ${sportsDetailGame.away.city} ${sportsDetailGame.away.name}`} />
           </div>
           <div className="sportsDetailLayout">
-            <SportsMatchupDetail altTreatment={altTreatment} chatInAside={sportsDetailChatInAside} entryState={sportsDemoEntryState} game={sportsDetailGame} category={propCategory} setCategory={setPropCategory} slip={slip} onSelect={addSelection} lockedReason={isLocked} onAddPrebuilt={addPrebuilt} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} gameState={sportsDemoGameState} showEntry={sportsDemoEntryState !== "none"} placedEntry={placedEntry} />
+            <SportsMatchupDetail altTreatment={altTreatment} chatInAside={sportsDetailChatInAside} entryState={sportsDemoEntryState} game={sportsDetailGame} category={propCategory} setCategory={setPropCategory} slip={slip} onSelect={addSelection} lockedReason={isLocked} onAddPrebuilt={addPrebuilt} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} gameState={sportsDemoGameState} showEntry={sportsDemoEntryState !== "none"} placedEntry={placedEntry} showProbabilityCharts={showProbabilityCharts} />
             {/* Pregame markets close at kickoff, so a live or final event has no
                 ticket to build. The column carries whatever is still useful: any
                 standing entries, with the chat stacked underneath them. */}
@@ -5388,6 +5394,7 @@ export default function Home() {
         </div>
       )}
     </div>
+    </ProbabilityChartsDemoContext.Provider>
     </JerseyNumbersContext.Provider>
   );
 }
@@ -11047,7 +11054,7 @@ const mentionSectionLabel = () => "Mentions";
 
 type MarketEventSectionKey = "markets" | "entries" | "info" | "activity" | "chat";
 
-function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onOpenProfile, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number }) {
+function GenericMarketDetail({ market, selections, entries, stake, setStake, ticketState, detailTab, setDetailTab, authState, onAuth, onOpenProfile, onTrade, onSubmitTrade, onClearTrade, onRemoveTrade, onBack, onOpenRelated, cultureSelectionArtwork = "without-images", demoPhase = FINAL_DEMO_PHASE, showProbabilityCharts = false }: { market: DetailMarket; selections: TradeSelection[]; entries: MarketEntry[]; stake: number; setStake: (stake: number) => void; ticketState: TradeTicketState; detailTab: "rules" | "context"; setDetailTab: (tab: "rules" | "context") => void; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onSubmitTrade: () => void; onClearTrade: () => void; onRemoveTrade: (contractId: string) => void; onBack: () => void; onOpenRelated: (id: string) => void; cultureSelectionArtwork?: CultureSelectionArtwork; demoPhase?: number; showProbabilityCharts?: boolean }) {
   const [marketContextMediaMode, setMarketContextMediaMode] = useState<MarketContextMediaMode>("text-only");
   const [marketContextSourceMode, setMarketContextSourceMode] = useState<MarketContextSourceMode>("both-sides");
   useEffect(() => {
@@ -11174,7 +11181,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 
         {isLiveMention
           ? <MentionLiveAudio />
-          : showMarketChart
+          : showMarketChart && showProbabilityCharts
             ? market.contracts.length > 2 ? <MultiOddsLineChart marketId={market.id} contracts={market.contracts} highlightId={hoveredContractId} pulseEndpoints={pulseChartEndpoints} /> : <OddsLineChart marketId={`${market.id}-${chartContract.id}`} chance={chartContract.chance} label={chartContract.label} pulseEndpoints={pulseChartEndpoints} compact={market.category !== "Mention"} />
             : null}
 
@@ -12127,9 +12134,9 @@ function sportsLiveInventoryFor(game: Game, gameState: SportsDemoGameState) {
   };
 }
 
-function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, authState, onAuth, gameState, showEntry, placedEntry, altTreatment = false, chatInAside = false, entryState = "none" }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; authState: SportsDemoAuthState; onAuth: () => void; gameState: SportsDemoGameState; showEntry: boolean; placedEntry: PlacedSportsEntry | null; altTreatment?: boolean; chatInAside?: boolean; entryState?: SportsDemoEntryState }) {
+function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, authState, onAuth, gameState, showEntry, placedEntry, altTreatment = false, chatInAside = false, entryState = "none", showProbabilityCharts = false }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; authState: SportsDemoAuthState; onAuth: () => void; gameState: SportsDemoGameState; showEntry: boolean; placedEntry: PlacedSportsEntry | null; altTreatment?: boolean; chatInAside?: boolean; entryState?: SportsDemoEntryState; showProbabilityCharts?: boolean }) {
   const isFinal = sportsStateHasFinalScore(gameState);
-  const hideProbability = sportsStateHidesProbability(gameState);
+  const hideProbability = !showProbabilityCharts || sportsStateHidesProbability(gameState);
   const demoScores = useDemoGameScores(game, gameState);
   const scenario = sportsScenarioFor(game, gameState);
   const marketMode = scenario.marketMode;
@@ -13584,6 +13591,7 @@ function SportsSettledEntry({ game, selections, stake, multiplier, payout, outco
 }
 
 function SportsDemoControls({ portfolioState, onPortfolioState, transactionState, onTransactionState, phase, phases, section, activePage, authState, inviteState, gameState, entryState, slipState, phaseFiveMentionState, cultureMarketCount, mentionCallState, mentionEntryState, cultureEntryState, moreMarketState, cultureSelectionArtwork, xLinkState, pushState, featuredContestSet, yourUpdatesFeed, showContestVariants, showMentionCallState, showMoreMarketState, showInviteState, showSlipState, showSportsStates, showCatchUpSummary, jerseyNumbers, onJerseyNumbers, appendixStreaksViewMode, onAppendixStreaksViewMode, appendixStreaksMode, onAppendixStreaksMode, appendixStreaksCrossSellEnabled, onAppendixStreaksCrossSellEnabled, appendixStreak, onAppendixStreak, visible, minimized, onPhase, onSection, onSurface, onAuthState, onInviteState, onGameState, onEntryState, onSlipState, onPhaseFiveMentionState, onCultureMarketCount, onMentionCallState, onMentionEntryState, onCultureEntryState, onMoreMarketState, onCultureSelectionArtwork, onXLinkState, onPushState, onFeaturedContestSet, onYourUpdatesFeed, onCatchUpSummary, onExampleSearch, onMinimize, onClose, onOpen }: { portfolioState: PortfolioDemoState; onPortfolioState: (state: PortfolioDemoState) => void; transactionState: TransactionDemoState; onTransactionState: (state: TransactionDemoState) => void; phase: number; phases: DemoPhase[]; section: DemoSection; activePage: AppPage; authState: SportsDemoAuthState; inviteState: InviteDemoState; gameState: SportsDemoGameState; entryState: SportsDemoEntryState; slipState: SlipDemoState; phaseFiveMentionState: PhaseFiveMentionState; cultureMarketCount: CultureMarketCount; mentionCallState: MentionDemoCallState; mentionEntryState: SportsDemoEntryState; cultureEntryState: CultureDemoEntryState; moreMarketState: MoreDemoMarketState; cultureSelectionArtwork: CultureSelectionArtwork; xLinkState: XLinkState; pushState: NotificationDemoState; featuredContestSet: FeaturedContestSet; yourUpdatesFeed: YourUpdatesFeedId; showContestVariants: boolean; showMentionCallState: boolean; showMoreMarketState: boolean; showInviteState: boolean; showSlipState: boolean; showSportsStates: boolean; showCatchUpSummary: boolean; jerseyNumbers: boolean; onJerseyNumbers: (value: boolean) => void; appendixStreaksViewMode: AppendixStreaksViewMode; onAppendixStreaksViewMode: (value: AppendixStreaksViewMode) => void; appendixStreaksMode: AppendixStreaksMode; onAppendixStreaksMode: (value: AppendixStreaksMode) => void; appendixStreaksCrossSellEnabled: boolean; onAppendixStreaksCrossSellEnabled: (value: boolean) => void; appendixStreak: number; onAppendixStreak: (value: number) => void; visible: boolean; minimized: boolean; onPhase: (phase: number) => void; onSection: (section: DemoSection) => void; onSurface: (surface: "markets" | "portfolio") => void; onAuthState: (state: SportsDemoAuthState) => void; onInviteState: (state: InviteDemoState) => void; onGameState: (state: SportsDemoGameState) => void; onEntryState: (state: SportsDemoEntryState) => void; onSlipState: (state: SlipDemoState) => void; onPhaseFiveMentionState: (state: PhaseFiveMentionState) => void; onCultureMarketCount: (count: CultureMarketCount) => void; onMentionCallState: (state: MentionDemoCallState) => void; onMentionEntryState: (state: SportsDemoEntryState) => void; onCultureEntryState: (state: CultureDemoEntryState) => void; onMoreMarketState: (state: MoreDemoMarketState) => void; onCultureSelectionArtwork: (state: CultureSelectionArtwork) => void; onXLinkState: (state: XLinkState) => void; onPushState: (state: NotificationDemoState) => void; onFeaturedContestSet: (set: FeaturedContestSet) => void; onYourUpdatesFeed: (feed: YourUpdatesFeedId) => void; onCatchUpSummary: (visible: boolean) => void; onExampleSearch: (query: string) => void; onMinimize: () => void; onClose: () => void; onOpen: () => void }) {
+  const probabilityCharts = useContext(ProbabilityChartsDemoContext);
   const [appendixCryptoDailiesState, setAppendixCryptoDailiesState] = useState<AppendixCryptoDailiesState>("pre");
   const [marketContextMediaMode, setMarketContextMediaMode] = useState<MarketContextMediaMode>("text-only");
   const [marketContextSourceMode, setMarketContextSourceMode] = useState<MarketContextSourceMode>("both-sides");
@@ -13725,6 +13733,7 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
         {section === "context" && phase >= 4 && authState === "logged-in" && showMoreMarketState && <div className="sportsDemoControls__row"><span>Entry</span><div>{(["none", "placed"] as CultureDemoEntryState[]).map((state) => <button key={state} aria-pressed={cultureEntryState === state} onClick={() => onCultureEntryState(state)}>{state === "none" ? "No entry" : moreMarketState === "resolved" || moreMarketState === "resolved-multi" ? "Settled entry" : "Active entry"}</button>)}</div></div>}
         {section === "context" && phase === 1 && showContestVariants && <div className="sportsDemoControls__row"><span>Featured cards</span><div>{FEATURED_CONTEST_SETS.map(([value, label]) => <button key={value} aria-pressed={featuredContestSet === value} onClick={() => onFeaturedContestSet(value)}>{label}</button>)}</div></div>}
         {section === "context" && phase === 6 && <div className="sportsDemoControls__row"><span>Jersey numbers</span><div><button aria-pressed={jerseyNumbers} onClick={() => onJerseyNumbers(true)}>Show</button><button aria-pressed={!jerseyNumbers} onClick={() => onJerseyNumbers(false)}>Hide</button></div></div>}
+        {section === "context" && <div className="sportsDemoControls__row"><span>Probability charts</span><div><button aria-pressed={probabilityCharts.visible} onClick={() => probabilityCharts.setVisible(true)}>Show</button><button aria-pressed={!probabilityCharts.visible} onClick={() => probabilityCharts.setVisible(false)}>Hide</button></div></div>}
         {section === "context" && phase === 9 && authState === "logged-in" && <div className="sportsDemoControls__row"><span>Transaction state</span><div>{(["loaded", "empty", "loading", "error"] as TransactionDemoState[]).map((state) => <button key={state} aria-pressed={transactionState === state} onClick={() => onTransactionState(state)}>{state === "loading" ? "Skeleton loader" : state[0].toUpperCase() + state.slice(1)}</button>)}</div></div>}
         {section === "context" && activePage === "Portfolio" && <div className="sportsDemoControls__row"><span>Portfolio state</span><div>{PORTFOLIO_DEMO_STATE_OPTIONS.map((state) => <button key={state.key} aria-pressed={portfolioState === state.key} onClick={() => onPortfolioState(state.key)}>{state.label}</button>)}</div></div>}
         {section === "context" && authState === "logged-in" && [3, 4, 6, 8, 11].includes(phase) && <div className="sportsDemoControls__row"><span>Surface</span><div><button aria-pressed={activePage === "Markets"} onClick={() => onSurface("markets")}>Markets</button><button aria-pressed={activePage === "Portfolio"} onClick={() => onSurface("portfolio")}>Portfolio</button></div></div>}
