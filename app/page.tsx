@@ -11100,11 +11100,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   // Submitted entries are private account data. Keep the auth boundary here at
   // the shared detail renderer so every desktop and mobile rail inherits it.
   const visibleEntries = authState === "logged-out" ? [] : entries;
-  const showMarketChat = market.category !== "Mention";
   const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
   const hasPredictionActivity = showPredictionActivity && visibleMarketPredictionActivityFor(market).length > 0;
-  const showMarketActivity = market.category !== "Mention" && visibleEntries.length > 0;
-  const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity || isScheduledMention);
+  const showDesktopTradeRail = (!showMentionActivity && !isResolvedMarket) || visibleEntries.length > 0;
   const outcomeHelper = isClosedMention
     ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
@@ -11209,6 +11207,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         <div className="marketEventSection" data-section="info">
           {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--mobile"><MarketContextTakes market={market} takes={reviewContextTakes} /></div>}
           <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
+          <div className="marketSocialPlacement marketSocialPlacement--desktop">
+            <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} idSuffix="detail-main" />
+          </div>
           {related.length > 0 && <section className="relatedMarkets" aria-labelledby="related-title"><div className="marketListHead"><div><h2 id="related-title">{market.category === "Mention" ? "More mention markets" : "Related markets"}</h2></div></div><div>{related.map((item) => <RelatedMarketRow key={item.id} market={item} onOpen={() => onOpenRelated(item.id)} />)}</div></section>}
         </div>
 
@@ -11217,30 +11218,18 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         <div className="marketEventSection marketEventSection--mobile" data-section="chat"><EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} /></div>
 
       </div>
-      <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showEntryActivity ? "Entries and chat" : isResolvedMarket || showMentionActivity ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
+      {showDesktopTradeRail && <aside className="detailTradeRail" aria-label={visibleEntries.length > 0 ? isResolvedMarket || showMentionActivity ? "Entries" : "Slip and entries" : "Slip"}>
         {showMentionActivity
-          ? <MentionEventRail market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} presentation="rail" predictionActivity={showPredictionActivity} />
+          ? authState === "logged-in" && visibleEntries.length > 0 && <MentionEntriesPanel market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} />
           : isResolvedMarket
-            ? <MarketEventRail market={market} entries={visibleEntries} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} predictionActivity={showPredictionActivity} />
+            ? authState === "logged-in" && visibleEntries.length > 0 && <MarketEntriesPanel market={market} entries={visibleEntries} />
             : <>
               <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
               {visibleEntries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={visibleEntries} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />)}
-              {isScheduledMention && (showPredictionActivity
-                ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix="scheduled-rail" />
-                : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} /></div>)}
-              {showMarketChat && (showPredictionActivity
-                ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={marketChatMessagesFor(market)} idSuffix="trade-rail" />
-                : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>)}
             </>}
-      </aside>
+      </aside>}
     </div>
   );
-}
-
-function MarketEventRail({ market, entries, authState, onAuth, onOpenProfile, predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; predictionActivity?: boolean }) {
-  return <>{authState === "logged-in" && entries.length > 0 && <MarketEntriesPanel market={market} entries={entries} />}{predictionActivity
-    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={marketChatMessagesFor(market)} idSuffix="resolved-rail" />
-    : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>}</>;
 }
 
 function MarketEntriesPanel({ market, entries }: { market: DetailMarket; entries: MarketEntry[] }) {
@@ -11284,15 +11273,6 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
       })}</div>
     </article>
   );
-}
-
-type MentionEventRailPresentation = "rail" | "mobile-flow";
-
-function MentionEventRail({ market, entries, confirmedMentionIds = new Set<string>(), authState, onAuth, onOpenProfile, presentation = "rail", predictionActivity = false }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string>; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile: (profile: Person) => void; presentation?: MentionEventRailPresentation; predictionActivity?: boolean }) {
-  const mobileFlow = presentation === "mobile-flow";
-  return <>{authState === "logged-in" && entries.length > 0 && <MentionEntriesPanel market={market} entries={entries} confirmedMentionIds={confirmedMentionIds} />}{predictionActivity
-    ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix={mobileFlow ? "mention-mobile" : "mention-rail"} />
-    : <EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} hideHeading={!mobileFlow} headingId={`mention-chat-${market.id}-${mobileFlow ? "mobile" : "rail"}`} />}</>;
 }
 
 function MentionEntriesPanel({ market, entries, confirmedMentionIds = new Set<string>() }: { market: DetailMarket; entries: MarketEntry[]; confirmedMentionIds?: ReadonlySet<string> }) {

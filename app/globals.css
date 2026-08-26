@@ -4219,6 +4219,7 @@ h1, h2, h3, p { margin: 0; }
 .marketEventSection--mobile { display: none; }
 .marketContextPlacement--desktop { display: contents; }
 .marketContextPlacement--mobile { display: none; }
+.marketSocialPlacement--desktop { display: contents; }
 /* Mobile-only: the desktop table has room for the winner column in place. */
 .matchupWinnerPair { display: none; }
 .matchupDetail .lobbySectionHeader,
@@ -9491,6 +9492,7 @@ h1, h2, h3, p { margin: 0; }
 
   .detailLayout { display: block; }
   .detailTradeRail { max-height: none; display: none; overflow: visible; }
+  .marketSocialPlacement--desktop { display: none; }
   .detailTradeRail--market-chat { position: static; margin-top: 32px; display: flex; }
   .detailTradeRail--market-chat > .tradeTicket { display: none; }
   /* Scheduled Mentions owns the same chat in the mobile activity flow. Keep
