@@ -2363,7 +2363,7 @@ test("Settings components are catalogued individually and assembled by the page"
     assert.match(settingsPage, new RegExp(`<${component}\\b`), `SettingsPage must assemble ${component}`);
   }
   assert.doesNotMatch(phaseEight, /<SettingsPage\b/, "The Settings component page must not recreate the full destination");
-  for (const label of ["Profile editor", "Connected account row", "Notification preference row", "Read-only account field", "Copyable account field", "Change-handle dialog"]) {
+  for (const label of ["Profile editor", "X connection states · Updated Aug 26", "Notification preference row", "Read-only account field", "Copyable account field", "Change-handle dialog"]) {
     assert.match(phaseEight, new RegExp(label));
   }
 
@@ -2372,17 +2372,27 @@ test("Settings components are catalogued individually and assembled by the page"
   const dialogSpecimen = sliceBetween(page, "function PhaseSettingsHandleDialogSpecimen", "function PhaseCommunityPickCardSpecimen");
   for (const state of ["default", "edited", "invalid", "saved"]) assert.match(profileSpecimen, new RegExp(`"${state}"`));
   for (const state of ["disconnected", "connecting", "connected"]) assert.match(connectedSpecimen, new RegExp(`"${state}"`));
+  const connectionContract = sliceBetween(page, "function PhaseSettingsXConnectionContract", "const NOTIFICATION_STATE_TAB_LABELS");
+  assert.match(connectionContract, /Updated · Aug 26/);
+  for (const heading of ["Disconnected", "Connecting", "Connected", "Anatomy", "Behavior", "Accessibility", "Prohibited:"]) assert.match(connectionContract, new RegExp(heading));
+  assert.match(connectionContract, /Remove the separate linked-account row and static @handle text/);
+  assert.match(connectionContract, /do not expose unlink here/);
   for (const state of ["default", "invalid", "valid"]) assert.match(dialogSpecimen, new RegExp(`"${state}"`));
 });
 
-test("Settings places the X connection state beneath profile details", async () => {
+test("Settings moves the linked X state beside the avatar", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const settingsPage = sliceBetween(page, "function SettingsPage", "// Account side panel");
   const profileSection = sliceBetween(settingsPage, 'aria-labelledby="settings-profile-title"', 'aria-labelledby="settings-notifications-title"');
   const accountSection = sliceBetween(settingsPage, 'aria-labelledby="settings-account-details-title"', "</section>\n\n    </div>");
 
-  assert.match(profileSection, /<SettingsProfileCard[\s\S]*?<SettingsConnectedAccountRow\b/, "The X connection banner belongs directly below the profile card");
+  assert.match(profileSection, /<SettingsProfileCard[^>]*linkedXHandle=\{xAccount\?\.handle\}[\s\S]*?<SettingsConnectedAccountRow\b/, "the profile card must receive linked-X identity while the row remains available for disconnected users");
   assert.doesNotMatch(accountSection, /<SettingsConnectedAccountRow\b/, "Account details should only contain account readouts");
+  const profileCard = sliceBetween(page, "function SettingsProfileCard", "function SettingsConnectedAccountRow");
+  const connectedRow = sliceBetween(page, "function SettingsConnectedAccountRow", "// Push permission is one-way");
+  assert.match(profileCard, /className="settingsProfileIdentity"[\s\S]*?className="settingsAvatar"[\s\S]*?className="settingsLinkedXButton"[\s\S]*?aria-label=\{`Open @\$\{linkedXHandle\.replace/, "linked X must render as an accessible button beside the avatar");
+  assert.match(connectedRow, /if \(connected\) return null;/, "the connected state must remove the separate account row");
+  assert.doesNotMatch(connectedRow, /Linked X account|settingsStaticText/, "the connected state must not retain static linked-account text");
 });
 
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {

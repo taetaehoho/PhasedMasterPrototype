@@ -8167,7 +8167,11 @@ function TailFadeFeed({ following, demoPhase, onToggleFollow, onOpenProfile, onC
   );
 }
 
-function SettingsProfileCard({ displayName, handle, avatar, saved, saveDisabled, onDisplayNameChange, onHandleChange, onSave }: { displayName: string; handle: string; avatar?: string; saved: boolean; saveDisabled: boolean; onDisplayNameChange: (value: string) => void; onHandleChange: (value: string) => void; onSave: () => void }) {
+function SettingsXMark() {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.9 10.47L21.35 2H19.59L13.12 9.35L7.96 2H2L9.81 13.12L2 22H3.76L10.59 14.25L16.04 22H22L13.9 10.47ZM11.48 13.22L10.69 12.11L4.39 3.3H7.11L12.19 10.41L12.98 11.52L19.59 20.76H16.87L11.48 13.22Z" fill="currentColor" /></svg>;
+}
+
+function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved, saveDisabled, onDisplayNameChange, onHandleChange, onSave }: { displayName: string; handle: string; avatar?: string; linkedXHandle?: string; saved: boolean; saveDisabled: boolean; onDisplayNameChange: (value: string) => void; onHandleChange: (value: string) => void; onSave: () => void }) {
   const [handleDraft, setHandleDraft] = useState(handle);
   const [isEditingHandle, setIsEditingHandle] = useState(false);
   const normalizedHandle = handleDraft.trim().replace(/^@/, "");
@@ -8181,8 +8185,11 @@ function SettingsProfileCard({ displayName, handle, avatar, saved, saveDisabled,
   };
   return (
     <div className="settingsProfileCard">
-      <div className="settingsAvatar" aria-hidden="true">
-        {avatar ? <img src={avatar} alt="" /> : <span className="settingsAvatar__fallback">G</span>}
+      <div className="settingsProfileIdentity">
+        <div className="settingsAvatar" aria-hidden="true">
+          {avatar ? <img src={avatar} alt="" /> : <span className="settingsAvatar__fallback">G</span>}
+        </div>
+        {linkedXHandle && <a className="settingsLinkedXButton" href={`https://x.com/${linkedXHandle.replace(/^@/, "")}`} target="_blank" rel="noreferrer" aria-label={`Open @${linkedXHandle.replace(/^@/, "")} on X`}><SettingsXMark /></a>}
       </div>
       <div className="settingsProfileFields">
         <label className="settingsField">
@@ -8207,16 +8214,9 @@ function SettingsProfileCard({ displayName, handle, avatar, saved, saveDisabled,
   );
 }
 
-function SettingsConnectedAccountRow({ handle, connected, busy, onToggle }: { handle: string; connected: boolean; busy: boolean; onToggle: () => void }) {
-  const icon = <span className="settingsRowIcon settingsRowIcon--x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.9 10.47L21.35 2H19.59L13.12 9.35L7.96 2H2L9.81 13.12L2 22H3.76L10.59 14.25L16.04 22H22L13.9 10.47ZM11.48 13.22L10.69 12.11L4.39 3.3H7.11L12.19 10.41L12.98 11.52L19.59 20.76H16.87L11.48 13.22Z" fill="currentColor" /></svg></span>;
-  if (connected) {
-    return (
-      <div className="settingsField">
-        <span>Linked X account</span>
-        <strong className="settingsStaticText">@{handle}</strong>
-      </div>
-    );
-  }
+function SettingsConnectedAccountRow({ connected, busy, onToggle }: { connected: boolean; busy: boolean; onToggle: () => void }) {
+  const icon = <span className="settingsRowIcon settingsRowIcon--x" aria-hidden="true"><SettingsXMark /></span>;
+  if (connected) return null;
   return (
     <div className="settingsPreferenceRow">
       {icon}
@@ -8326,8 +8326,8 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
 
       <section className="settingsSection" aria-labelledby="settings-profile-title">
         <div className="settingsSection__heading"><h2 id="settings-profile-title">Profile</h2></div>
-        <SettingsProfileCard displayName={displayName} handle={handle} avatar={xAccount?.avatar} saved={saved} saveDisabled={!dirty || !displayName.trim()} onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }} onHandleChange={setHandle} onSave={saveProfile} />
-        <SettingsConnectedAccountRow handle={xAccount?.handle ?? handle} connected={Boolean(xAccount)} busy={false} onToggle={onConnectX ?? (() => {})} />
+        <SettingsProfileCard displayName={displayName} handle={handle} avatar={xAccount?.avatar} linkedXHandle={xAccount?.handle} saved={saved} saveDisabled={!dirty || !displayName.trim()} onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }} onHandleChange={setHandle} onSave={saveProfile} />
+        <SettingsConnectedAccountRow connected={Boolean(xAccount)} busy={false} onToggle={onConnectX ?? (() => {})} />
       </section>
 
       <section className="settingsSection" aria-labelledby="settings-notifications-title">
@@ -16357,6 +16357,8 @@ function PhaseSettingsProfileSpecimen() {
       <SettingsProfileCard
         displayName={displayName}
         handle={handle}
+        avatar="/assets/avatars/portrait-stylized.png"
+        linkedXHandle="gambloor"
         saved={saved}
         saveDisabled={!dirty || !displayName.trim()}
         onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }}
@@ -16369,7 +16371,16 @@ function PhaseSettingsProfileSpecimen() {
 
 function PhaseSettingsConnectedAccountSpecimen() {
   const [state, setState] = useState<"disconnected" | "connecting" | "connected">(() => initialComponentState(["disconnected", "connecting", "connected"], "disconnected"));
-  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Connected account state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div><SettingsConnectedAccountRow handle="gambloor" connected={state === "connected"} busy={state === "connecting"} onToggle={() => setState((current) => current === "connected" ? "disconnected" : "connected")} /></div>;
+  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Connected account state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>{state === "connected" ? <SettingsProfileCard displayName="gambloor" handle="gambloor" avatar="/assets/avatars/portrait-stylized.png" linkedXHandle="gambloor" saved={false} saveDisabled onDisplayNameChange={() => {}} onHandleChange={() => {}} onSave={() => {}} /> : <SettingsConnectedAccountRow connected={false} busy={state === "connecting"} onToggle={() => setState("connected")} />}</div>;
+}
+
+function PhaseSettingsXConnectionContract() {
+  const states = [
+    { name: "Disconnected", anatomy: "Standalone connection row with X mark, explanatory copy, and Connect X action.", behavior: "Connect X starts authorization. The profile card has no reserved X-button space.", accessibility: "The action is a labelled 44px button; the decorative X mark is hidden from assistive technology." },
+    { name: "Connecting", anatomy: "The same connection row stays in place; its action reads Connecting… and is disabled.", behavior: "Prevent duplicate authorization requests without replacing or shifting the row.", accessibility: "Disabled state is programmatic and the visible progress label remains readable." },
+    { name: "Connected", anatomy: "One 44px X icon button sits directly beside the avatar inside the profile card.", behavior: "The button opens the linked X profile in a new tab. Remove the separate linked-account row and static @handle text; do not expose unlink here.", accessibility: "Name the destination as Open @handle on X, preserve the shared focus ring, and keep the X glyph decorative." },
+  ];
+  return <section className="settingsXConnectionContract" aria-labelledby="settings-x-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-x-contract-title">X connection state contract</h3><p>The connection row exists only before authorization. A successful link becomes a compact profile action rather than a second read-only field.</p></div></header><div className="settingsXConnectionContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><dl><div><dt>Anatomy</dt><dd>{state.anatomy}</dd></div><div><dt>Behavior</dt><dd>{state.behavior}</dd></div><div><dt>Accessibility</dt><dd>{state.accessibility}</dd></div></dl></article>)}</div><p className="settingsXConnectionContract__rule"><strong>Prohibited:</strong> a connected-state “Linked X account” label, standalone static @handle, duplicate X action below the profile card, or an implied unlink control.</p></section>;
 }
 
 const NOTIFICATION_STATE_TAB_LABELS: Record<NotificationDemoState, string> = { default: "Off", granted: "On", "denied-browser": "Blocked (tab)", "denied-app": "Blocked (app)", install: "Not installed" };
@@ -19912,7 +19923,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}
   </> : phase === 8 ? <>
     {actualCard("Profile editor", <PhaseSettingsProfileSpecimen />, "The profile image, display-name field, handle action, validation, and save state used on Settings.")}
-    {actualCard("Connected account row", <PhaseSettingsConnectedAccountSpecimen />, "The shared connected-account row in its disconnected and connected states.")}
+    {actualCard("X connection states · Updated Aug 26", <><PhaseSettingsConnectedAccountSpecimen /><PhaseSettingsXConnectionContract /></>, "Disconnected and connecting use the account row; once linked, the row disappears and the accessible X button sits beside the profile avatar. The dated contract documents anatomy, behavior, accessibility, and prohibited treatments for every state.")}
     {actualCard("Notification preference row", <PhaseSettingsNotificationSpecimen />, "The shared notification preference row and switch interaction.")}
     {actualCard("Read-only account field", <PhaseSettingsAccountFieldSpecimen variant="email" />, "The locked account-field variant used for immutable account details.")}
     {actualCard("Copyable account field", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant and copied feedback state.")}
