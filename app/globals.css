@@ -189,6 +189,11 @@ h1, h2, h3, p { margin: 0; }
 .topNav__left + .topNav__right { margin-left: auto; }
 .desktopNav { --desktop-nav-gap: var(--space-32); gap: var(--desktop-nav-gap); }
 .topNav--searchOpen { background: var(--color-surface-canvas); backdrop-filter: none; }
+.topNav--drawerOpen {
+  background: var(--color-surface-canvas);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .topNav--markets {
   /* Keep the shared frosted header treatment on Markets. This avoids the
      transparent state while preserving the visual depth of the global nav. */
@@ -2250,6 +2255,11 @@ h1, h2, h3, p { margin: 0; }
   /* Home already closes with the same 1px rule. Where Markets follows it,
      suppress the group's leading border instead of stacking a 2px seam. */
   .drawerLink--divided + .drawerGroup { border-top: 0; }
+  /* Phase gate: before Markets becomes a disclosure, hairlines carry its
+     grouping. Once the accordion exists, its trigger/caret supplies that
+     structure and the legacy separators become redundant. */
+  .mobileDrawer__inner--accordion .drawerLink--divided,
+  .mobileDrawer__inner--accordion .drawerGroup { border-top: 0; border-bottom: 0; }
   .drawerGroupTrigger {
     width: 100%;
     min-height: 70px;
@@ -2273,7 +2283,7 @@ h1, h2, h3, p { margin: 0; }
   .drawerGroup__itemsInner { min-height: 0; display: flex; overflow: hidden; flex-direction: column; }
   .drawerGroup--accordion .drawerSubLink {
     min-height: 48px;
-    padding: 8px 0 8px 16px;
+    padding: 8px 0;
     font-size: 20px;
     line-height: 28px;
   }
@@ -7239,6 +7249,15 @@ h1, h2, h3, p { margin: 0; }
   font-size: 12px;
   line-height: 18px;
 }
+.phaseComponentUpdateNote { width: 100%; margin-bottom: 20px; padding: 12px 16px; display: grid; gap: 4px; border-left: 2px solid var(--color-border-focus); border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.phaseComponentUpdateNote > strong { color: var(--color-text-primary); font-size: 13px; line-height: 20px; font-weight: 700; }
+.phaseComponentUpdateNote > p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.phaseDocumentationUpdate { margin-top: 20px; padding: 12px 16px; display: grid; gap: 4px; border-left: 2px solid var(--color-border-focus); border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.phaseDocumentationUpdate > strong { color: var(--color-text-primary); font-size: 13px; line-height: 20px; font-weight: 700; }
+.phaseDocumentationUpdate > p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.slipFundingUpdateNote { margin-bottom: 20px; padding: 12px 16px; display: grid; gap: 4px; border-left: 2px solid var(--color-border-focus); border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.slipFundingUpdateNote > strong { color: var(--color-text-primary); font-size: 13px; line-height: 20px; font-weight: 700; }
+.slipFundingUpdateNote > p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
 .phaseComponentDeltaNote > span {
   display: block;
   margin-bottom: 2px;
@@ -13437,9 +13456,9 @@ h1, h2, h3, p { margin: 0; }
 .settingsLinkedXButton { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-icon-primary); transition: background-color var(--motion-micro) var(--ease-standard); }
 .settingsLinkedXButton:hover, .settingsLinkedXButton:focus-visible { background: var(--color-surface-inset); }
 .settingsLinkedXButton:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
-.settingsLinkedXButton img { width: 28px; height: 28px; display: block; opacity: .72; transition: opacity var(--motion-micro) var(--ease-standard); }
-.settingsLinkedXButton:hover img, .settingsLinkedXButton:focus-visible img { opacity: 1; }
-.settingsLinkedXButton:active img { opacity: .84; }
+.settingsLinkedXButton svg { width: 20px; height: 20px; display: block; opacity: .72; transition: opacity var(--motion-micro) var(--ease-standard); }
+.settingsLinkedXButton:hover svg, .settingsLinkedXButton:focus-visible svg { opacity: 1; }
+.settingsLinkedXButton:active svg { opacity: .84; }
 .settingsXConnectionContract { margin-top: 20px; display: grid; gap: 16px; }
 .settingsXConnectionContract > header { padding: 16px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-subtle); }
 .settingsXConnectionContract > header > span { padding: 4px 8px; flex: none; border-radius: var(--radius-pill); background: var(--color-surface-inset); color: var(--color-text-primary); font-size: 12px; line-height: 16px; font-weight: 700; }

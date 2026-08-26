@@ -540,6 +540,7 @@ test("event chat uses the universal Phase 0 composer for signed-in and signed-ou
   const composer = sliceBetween(page, "function ChatComposer", "function EventChat");
   const chat = sliceBetween(page, "function EventChat", "type LiveLegProgress");
   const phaseZero = sliceBetween(page, "function DemoPhaseSpecimen", "function PhaseOverlayFoundation");
+  const toastFoundation = sliceBetween(page, "function PhaseToastFoundation", "function LobbyIntro");
 
   assert.match(chat, /<ChatComposer[\s\S]*?onSend=\{send\}/, "event chat should delegate its complete composer to the shared renderer");
   assert.doesNotMatch(chat, /eventChat__composerWrap/, "event chat must not retain a local composer fork");
@@ -692,7 +693,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
   assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
   assert.match(socialPanel, /key: "activity", label: "Activity"[\s\S]*key: "chat", label: "Chat"/);
-  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?activeTab === "activity"[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} \/>/);
+  assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?activeTab === "activity"[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} reviewState=\{activityReviewState\} \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?activeTab === "chat"[\s\S]*?<EventChat[\s\S]*?hideHeading/);
   assert.match(unifiedTabs, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the shared tabs must support keyboard navigation");
   assert.match(unifiedTabs, /className=\{activeKey === item\.key \? "unifiedTab unifiedTab--active" : "unifiedTab"\}/);
@@ -2370,6 +2371,10 @@ test("Settings components are catalogued individually and assembled by the page"
     assert.match(phaseEight, new RegExp(label));
   }
   assert.doesNotMatch(phaseEight, /actualCard\("X connection states/, "X states must not be fragmented into a separate component tab");
+  assert.match(phaseEight, /Profile editor · Updated Aug 26[\s\S]*?date: "Aug 26"[\s\S]*?Consolidated profile, inline handle editing, and X connection states into one section/);
+  assert.match(phaseEight, /Copyable account field · Updated Aug 26[\s\S]*?date: "Aug 26"[\s\S]*?Replaced persistent copied feedback with the shared check-icon state/);
+  assert.match(page, /update && <aside className="phaseComponentUpdateNote" aria-label=\{`\$\{update\.date\} component update`\}/, "dated component changes must render as an in-section change log");
+  assert.match(css, /\.phaseComponentUpdateNote \{[^}]*margin-bottom: 20px;[^}]*background: var\(--color-surface-subtle\);/);
 
   const profileSpecimen = sliceBetween(page, "function PhaseSettingsProfileSpecimen", "function PhaseSettingsProfileContract");
   for (const state of ["default", "edited", "invalid", "saved"]) assert.match(profileSpecimen, new RegExp(`"${state}"`));
@@ -2477,12 +2482,12 @@ test("Settings moves the linked X state beside the avatar", async () => {
   assert.doesNotMatch(accountSection, /<SettingsConnectedAccountRow\b/, "Account details should only contain account readouts");
   const profileCard = sliceBetween(page, "function SettingsProfileCard", "function SettingsConnectedAccountRow");
   const connectedRow = sliceBetween(page, "function SettingsConnectedAccountRow", "// Push permission is one-way");
-  assert.match(profileCard, /className="settingsProfileIdentity"[\s\S]*?className="settingsAvatar"[\s\S]*?className="settingsLinkedXButton"[\s\S]*?aria-label=\{`Open @\$\{linkedXHandle\.replace[\s\S]*?src="\/assets\/icons\/x-longshot\.svg"/, "linked X must reuse the Portfolio asset inside an accessible target beside the avatar");
+  assert.match(profileCard, /className="settingsProfileIdentity"[\s\S]*?className="settingsAvatar"[\s\S]*?className="settingsLinkedXButton"[\s\S]*?aria-label=\{`Open @\$\{linkedXHandle\.replace[\s\S]*?<SettingsXMark \/>/, "linked X must use the shared unframed X mark inside an accessible target beside the avatar");
   assert.match(connectedRow, /if \(connected\) return null;/, "the connected state must remove the separate account row");
   assert.doesNotMatch(connectedRow, /Linked X account|settingsStaticText/, "the connected state must not retain static linked-account text");
   assert.match(css, /\.settingsLinkedXButton \{[^}]*width: 44px;[^}]*height: 44px;[^}]*border-radius: var\(--radius-12\);[^}]*background: var\(--color-surface-subtle\);/, "the Settings linked-X target must keep Portfolio geometry on a lighter local surface");
   assert.match(css, /\.settingsLinkedXButton:hover, \.settingsLinkedXButton:focus-visible \{ background: var\(--color-surface-inset\); \}/);
-  assert.match(css, /\.settingsLinkedXButton img \{[^}]*width: 28px;[^}]*height: 28px;[^}]*opacity: \.72;/, "the linked-X asset must match Portfolio's visible dimensions");
+  assert.match(css, /\.settingsLinkedXButton svg \{[^}]*width: 20px;[^}]*height: 20px;[^}]*opacity: \.72;/, "the linked-X mark must remain compact without nesting the framed Portfolio asset inside the button surface");
 });
 
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {
@@ -2775,7 +2780,7 @@ test("the Culture lobby demo control exposes every supported visible-card count"
   assert.match(page, /if \(section === "more" && !cultureMarketsAvailable\) return;/, "direct Culture navigation must share the inventory gate");
   assert.match(openDetailMarket, /if \(!marketAvailable\(market, demoPhase\)\) return;/, "Culture detail routes must retain the phase-launch gate");
   assert.doesNotMatch(openDetailMarket, /cultureMarketsAvailable/, "Searchable historical detail must not disappear just because the open Culture lobby inventory is zero");
-  assert.match(page, /\.\.\.\(cultureMarketsAvailable\s*\? \[\{\s*label: "Culture markets"/, "the mobile drawer must omit Culture when its inventory is empty");
+  assert.match(page, /\.\.\.\(cultureMarketsAvailable\s*\? \[\{\s*label: demoPhase >= 6 \? "Culture" : "Culture markets"/, "the mobile drawer must omit Culture when its inventory is empty and shorten its label only after the accordion gate");
   assert.match(controls, /section === "context" && phase >= 4 && phase <= 5/, "Culture inventory controls should remain available on its launch phase and the Home phase that consumes the gate");
   assert.match(controls, /Available Culture markets/);
   assert.match(controls, /id="demo-culture-market-count"/);
@@ -2805,11 +2810,15 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.doesNotMatch(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/, "unavailable early destinations must be omitted instead of rendered disabled");
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /const mobileDrawerItems: MobileDrawerRow\[\] = \[[\s\S]{0,180}\.\.\.\(demoPhase >= 5[\s\S]{0,180}label: "Home"[\s\S]{0,80}divider: true[\s\S]{0,120}navigatePrimary\("Home"\)/, "the mobile drawer must add a working, divided Home destination at Phase 5 and keep it absent before launch");
-  assert.match(page, /\{ label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: \(\) => navigatePrimary\("Markets"\) \}/, "the mobile drawer must retain a direct route to the all-markets lobby");
+  assert.match(page, /\{ label: demoPhase >= 6 \? "All" : "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: \(\) => navigatePrimary\("Markets"\) \}/, "the mobile drawer must retain a direct route to the all-markets lobby and shorten it only after the accordion gate");
   assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
-  assert.match(css, /\.drawerGroup--accordion \.drawerSubLink \{[\s\S]*?min-height: 48px;[\s\S]*?font-size: 20px;[\s\S]*?line-height: 28px;/, "expanded market destinations should use the compact accordion-child role");
+  assert.match(css, /\.drawerGroup--accordion \.drawerSubLink \{[\s\S]*?min-height: 48px;[\s\S]*?padding: 8px 0;[\s\S]*?font-size: 20px;[\s\S]*?line-height: 28px;/, "expanded market destinations should use the compact, flush accordion-child role");
   assert.match(css, /\.mobileDrawer \{[\s\S]*?overflow: hidden;/, "the mobile navigation drawer must fit without its own scroll container");
-  assert.match(css, /\.drawerLink--divided \+ \.drawerGroup \{ border-top: 0; \}/, "Home and Markets must share one 1px boundary instead of stacking two dividers");
+  assert.match(css, /\.drawerLink--divided \+ \.drawerGroup \{ border-top: 0; \}/, "the pre-accordion treatment must avoid stacking two dividers");
+  assert.match(page, /className=\{demoPhase >= 6 \? "mobileDrawer__inner mobileDrawer__inner--accordion" : "mobileDrawer__inner"\}/, "the accordion-era separator treatment must be phase-gated");
+  assert.match(css, /\.mobileDrawer__inner--accordion \.drawerLink--divided,[\s\S]*?\.mobileDrawer__inner--accordion \.drawerGroup \{ border-top: 0; border-bottom: 0; \}/, "once the Markets accordion exists, its disclosure must replace the legacy grouping hairlines");
+  assert.match(page, /searchOpen \? "topNav topNav--searchOpen" : drawerOpen \? "topNav topNav--drawerOpen"/, "the open mobile drawer must give its header an explicit shared-surface state");
+  assert.match(css, /\.topNav--drawerOpen \{[^}]*background: var\(--color-surface-canvas\);[^}]*backdrop-filter: none;/, "the open drawer header and destination list must use one continuous canvas treatment");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
@@ -2834,9 +2843,14 @@ test("mobile All markets is grouped with the market destinations", async () => {
   const drawerItems = sliceBetween(page, "const mobileDrawerItems", "\n\n  useEffect(() => {");
   const marketsGroup = sliceBetween(drawerItems, 'group: "Markets"', "],\n    },");
 
-  assert.match(marketsGroup, /items: \[\s*\{ label: "All markets"/, "All markets must appear first inside the bordered market group");
-  assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: "All markets"/, "All markets must not sit above the market-group separator");
+  assert.match(marketsGroup, /items: \[\s*\{ label: demoPhase >= 6 \? "All" : "All markets"/, "the All destination must appear first and shorten only inside the accordion era");
+  assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: demoPhase >= 6 \? "All" : "All markets"/, "the All destination must not sit above the market group");
+  assert.match(marketsGroup, /label: demoPhase >= 6 \? \(demoPhase >= 18 \? "Sports" : "NFL"\) : \(demoPhase >= 18 \? "Sports markets" : "NFL markets"\)/);
+  assert.match(marketsGroup, /label: demoPhase >= 6 \? "Crypto" : "Crypto markets"/);
+  assert.match(marketsGroup, /label: demoPhase >= 6 \? mentionSectionLabel\(\) : `\$\{mentionSectionLabel\(\)\} markets`/);
+  assert.match(marketsGroup, /label: demoPhase >= 6 \? "Culture" : "Culture markets"/);
   assert.match(page, /drawerGroup--accordion[\s\S]{0,500}className=\{`drawerGroupTrigger[\s\S]{0,300}aria-expanded=\{marketsDrawerExpanded\}[\s\S]{0,120}aria-controls="mobile-market-destinations"/, "Phase 6+ must expose Markets as one accessible accordion trigger");
+  assert.match(page, /className=\{demoPhase >= 6 \? "mobileDrawer__inner mobileDrawer__inner--accordion" : "mobileDrawer__inner"\}/, "the hairline removal must begin at the same phase gate as the accordion");
   assert.match(page, /className="drawerGroup__items" data-expanded=\{demoPhase < 6 \|\| marketsDrawerExpanded\} aria-hidden=\{demoPhase >= 6 && !marketsDrawerExpanded\}/, "collapsed market children must leave the accessibility tree while remaining mounted for animation");
   assert.match(page, /tabIndex=\{demoPhase >= 6 && !marketsDrawerExpanded \? -1 : undefined\}/, "collapsed market children must leave keyboard order");
   assert.match(css, /\.drawerGroup__items \{[^}]*grid-template-rows: 0fr;[^}]*opacity: 0;[^}]*transition:/, "Markets accordion must animate its collapsed state");
@@ -2934,6 +2948,36 @@ test("Phase 0 marks the Aug 26 footer update", async () => {
   assert.match(footerFoundation, /New · Aug 26/, "Phase 0 must visibly date the latest footer decision");
   assert.match(footerFoundation, /Terms of Service and Privacy Policy stay on one line above copyright/, "the dated note must state the mobile legal-row decision");
   assert.match(footerFoundation, /Vault remains excluded at every viewport/, "the dated note must retain the Vault exclusion");
+});
+
+test("every Aug 26 prototype documentation change has an in-section change log", async () => {
+  const [page, css, index] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../docs/handoff/component-index.md", import.meta.url), "utf8"),
+  ]);
+  const phaseZero = sliceBetween(page, "function DemoPhaseSpecimen", "function PhaseOverlayFoundation");
+  const toastFoundation = sliceBetween(page, "function PhaseToastFoundation", "function LobbyIntro");
+  const funding = sliceBetween(page, "function SlipWorkspaceSupportSpecimen", "const SLIP_JOURNEY_GROUPS");
+  const phaseEight = sliceBetween(page, ": phase === 8 ? <>", ": phase === 9 ? <>");
+  const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 4 ? <>");
+
+  assert.match(phaseZero, /className="phaseDocumentationUpdate" aria-label="Aug 26 universal foundations update"/);
+  assert.match(phaseZero, /Mobile Markets became a non-scrolling animated accordion/);
+  assert.match(page, /phaseFooterFoundation__update[\s\S]*?New · Aug 26[\s\S]*?Terms of Service and Privacy Policy stay on one line/);
+  assert.match(toastFoundation, /New · Aug 26/);
+  assert.match(toastFoundation, /promoted from the in-app share and share-image prototypes on Aug 26/);
+  assert.match(funding, /className="slipFundingUpdateNote" aria-label="Aug 26 funding documentation update"/);
+  assert.match(funding, /Added the Aug 21 first-deposit match scenario to Funding as well as Eligibility/);
+  for (const title of ["Profile editor", "Copyable account field"]) {
+    assert.match(phaseEight, new RegExp(`${title} · Updated Aug 26[\\s\\S]*?date: "Aug 26"`));
+  }
+  for (const title of ["Comment pick chip", "Culture Activity \\+ Chat panel", "Mention Activity \\+ Chat panel"]) {
+    assert.match(phaseThirteen, new RegExp(`${title} · Updated Aug 26[\\s\\S]*?date: "Aug 26"`));
+  }
+  assert.match(css, /\.phaseDocumentationUpdate \{[^}]*background: var\(--color-surface-subtle\);/);
+  assert.match(css, /\.slipFundingUpdateNote \{[^}]*margin-bottom: 20px;/);
+  assert.match(index, /Every dated component card must render a visible update note inside that section/);
 });
 
 test("logged-out sports events retain the shared NFL slip instead of a league-specific gate", async () => {

@@ -3932,17 +3932,17 @@ export default function Home() {
     ...(demoPhase < 11
       ? [{ label: "Contests", active: activePage === "Contests", onSelect: () => navigatePrimary("Contests") }]
       : []),
-    // Markets categories are children of one destination. The drawer used to say
-    // so with an eyebrow; it fences them with hairlines now, so each row names
-    // the destination itself rather than relying on a heading that is gone.
+    // Markets categories are children of one destination. Before the accordion
+    // gate, hairlines provide that grouping; once Phase 6 adds the disclosure
+    // control, the accordion itself becomes the grouping signal.
     // Mirrors the desktop Markets link and its NFL/Crypto/Mentions sub-links.
     {
       group: "Markets",
       items: [
-        { label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
+        { label: demoPhase >= 6 ? "All" : "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
         ...(destinationAvailable(demoPhase, "sports")
           ? [{
-              label: demoPhase >= 18 ? "Sports markets" : "NFL markets",
+              label: demoPhase >= 6 ? (demoPhase >= 18 ? "Sports" : "NFL") : (demoPhase >= 18 ? "Sports markets" : "NFL markets"),
               active: activePage === "Markets" && marketSection === "sports",
               onSelect: () => {
                 selectMarketSection("sports");
@@ -3953,7 +3953,7 @@ export default function Home() {
             }]
           : []),
         {
-          label: "Crypto markets",
+          label: demoPhase >= 6 ? "Crypto" : "Crypto markets",
           active: activePage === "Markets" && marketSection === "crypto",
           onSelect: () => {
             setActivePage("Markets");
@@ -3967,7 +3967,7 @@ export default function Home() {
         },
         ...(destinationAvailable(demoPhase, "mentions") && mentionMarketsAvailable
           ? [{
-              label: `${mentionSectionLabel()} markets`,
+              label: demoPhase >= 6 ? mentionSectionLabel() : `${mentionSectionLabel()} markets`,
               active: activePage === "Markets" && marketSection === "mentions",
               onSelect: () => {
                 selectMarketSection("mentions");
@@ -3978,7 +3978,7 @@ export default function Home() {
           : []),
         ...(cultureMarketsAvailable
           ? [{
-              label: "Culture markets",
+              label: demoPhase >= 6 ? "Culture" : "Culture markets",
               active: activePage === "Markets" && marketSection === "more",
               onSelect: () => {
                 selectMarketSection("more");
@@ -4845,7 +4845,7 @@ export default function Home() {
   return (
     <JerseyNumbersContext.Provider value={showJerseyNumbers}>
     <div className={isComponentReviewEmbed ? "appShell appShell--componentReviewEmbed" : isComponentCatalogView ? "appShell appShell--componentCatalog" : "appShell"} data-event-detail={sportsDetailGame || displayedDetailMarket ? "true" : undefined}>
-      {!isComponentReviewEmbed && !isComponentCatalogView && <header className={searchOpen ? "topNav topNav--searchOpen" : activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch ? "topNav topNav--markets" : "topNav"}>
+      {!isComponentReviewEmbed && !isComponentCatalogView && <header className={searchOpen ? "topNav topNav--searchOpen" : drawerOpen ? "topNav topNav--drawerOpen" : activePage === "Markets" && !detailMarket && !sportsDetailGame && !playerSearchTarget && !activeAggregateSearch ? "topNav topNav--markets" : "topNav"}>
         <div className="topNav__inner">
           <div className="mobileNavLeft" data-ds-node="3455:1832">
             <button className="menuButton" aria-label={drawerOpen ? "Close menu" : "Open menu"} aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => { const nextOpen = !open; if (nextOpen) { setAccountOpen(false); setAccountClosing(false); } return nextOpen; })}>
@@ -4989,7 +4989,7 @@ export default function Home() {
 
       {drawerOpen && !isComponentReviewEmbed && (
         <nav className="mobileDrawer mobileDrawer--open" aria-label="Mobile navigation">
-          <div className="mobileDrawer__inner">
+          <div className={demoPhase >= 6 ? "mobileDrawer__inner mobileDrawer__inner--accordion" : "mobileDrawer__inner"}>
             {mobileDrawerItems.map((item) => ("group" in item ? (
               <div className={`drawerGroup${demoPhase >= 6 ? " drawerGroup--accordion" : ""}`} key={item.group} aria-label={item.group}>
                 {demoPhase >= 6 && <button type="button" className={`drawerGroupTrigger${item.items.some((child) => child.active) ? " drawerGroupTrigger--active" : ""}`} aria-expanded={marketsDrawerExpanded} aria-controls="mobile-market-destinations" onClick={() => setMarketsDrawerExpanded((expanded) => !expanded)}><span>{item.group}</span><LibraryIcon name="CaretDown" rotate={marketsDrawerExpanded ? 180 : 0} /></button>}
@@ -8192,7 +8192,7 @@ function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved
         <div className="settingsAvatar" aria-hidden="true">
           {avatar ? <img src={avatar} alt="" /> : <span className="settingsAvatar__fallback">G</span>}
         </div>
-        {linkedXHandle && <a className="settingsLinkedXButton" href={`https://x.com/${linkedXHandle.replace(/^@/, "")}`} target="_blank" rel="noreferrer" aria-label={`Open @${linkedXHandle.replace(/^@/, "")} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
+        {linkedXHandle && <a className="settingsLinkedXButton" href={`https://x.com/${linkedXHandle.replace(/^@/, "")}`} target="_blank" rel="noreferrer" aria-label={`Open @${linkedXHandle.replace(/^@/, "")} on X`}><SettingsXMark /></a>}
       </div>
       <div className="settingsProfileFields">
         <label className="settingsField">
@@ -14209,6 +14209,7 @@ function DemoPhaseSpecimen() {
   return (
     <section className="phaseSpecimen" aria-labelledby="phase-specimen-title">
       <header><span>Phase 0 • Universal foundations</span><h1 id="phase-specimen-title">Shared system behavior and contracts</h1><p>This phase centralizes tokens, typography, responsive shell rules, focus, motion, universal controls, and the cross-vertical Slip, My entries, and Portfolio scenario contracts. Phase-specific product components still appear where they are introduced.</p></header>
+      <aside className="phaseDocumentationUpdate" aria-label="Aug 26 universal foundations update"><strong>Aug 26 update</strong><p>Mobile Markets became a non-scrolling animated accordion with synchronized caret motion; at the Phase 6 accordion gate, the former navigation-group hairlines and child indentation are removed, and child labels drop the redundant “markets” suffix because the disclosure supplies their context; the open drawer and mobile header now share one continuous canvas surface; mobile navigation and Account became mutually exclusive; event-detail scrollbars are visually hidden without disabling scrolling; Footer received its legal-row/Vault decision; and Toasts became a universal confirmation foundation. The Slip Funding workspace separately records the restored first-deposit match scenario.</p></aside>
       <nav className="phaseZeroQuickLinks" aria-label="Phase 0 sections">{quickLinks.map(([label, href]) => <a className="phaseUniversalLink" href={href} key={href}>{label}</a>)}</nav>
       <div className="phaseSpecimen__grid" id="phase-zero-overview">
         <article className="phaseTokenCard"><strong>Surface hierarchy</strong><div className="phaseSwatches"><i /><i /><i /><i /></div><small>Canvas • base • raised • strong</small></article>
@@ -18076,7 +18077,7 @@ function SlipWorkspaceSupportSpecimen({ workspaceKey, game }: { workspaceKey: Ex
     case "composition": return <CrossVerticalSlipSpecimen />;
     case "recovery": return <SlipRecoverySpecimen game={game} />;
     case "eligibility": return <SlipEligibilitySpecimen game={game} />;
-    case "funding": return <WalletFundingScenarioSpecimen game={game} />;
+    case "funding": return <><aside className="slipFundingUpdateNote" aria-label="Aug 26 funding documentation update"><strong>Aug 26 update</strong><p>Added the Aug 21 first-deposit match scenario to Funding as well as Eligibility. Eligible first-deposit customers keep their configured entry and see the gift-icon Get a 100% deposit match action plus Make a deposit to place this entry; ordinary No funds remains the returning-customer Add funds state.</p></aside><WalletFundingScenarioSpecimen game={game} /></>;
   }
 }
 
@@ -19902,11 +19903,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     </>
   );
 
-  const actualCard = (title: string, body: ReactNode, note: string) => {
+  const actualCard = (title: string, body: ReactNode, note: string, update?: { date: string; summary: string }) => {
     void note;
     return (
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>{title}</strong>
+        {update && <aside className="phaseComponentUpdateNote" aria-label={`${update.date} component update`}><strong>{update.date} update</strong><p>{update.summary}</p></aside>}
         {body}
       </article>
     );
@@ -19931,10 +19933,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}
   </> : phase === 8 ? <>
-    {actualCard("Profile editor · Updated Aug 26", <><PhaseSettingsProfileSpecimen /><PhaseSettingsProfileContract /><PhaseSettingsXConnectionContract /></>, "The complete profile panel with display-name, inline handle, save, validation, and X connection states. Disconnected, Connecting, and Connected remain in this single section and always retain the main profile panel.")}
+    {actualCard("Profile editor · Updated Aug 26", <><PhaseSettingsProfileSpecimen /><PhaseSettingsProfileContract /><PhaseSettingsXConnectionContract /></>, "The complete profile panel with display-name, inline handle, save, validation, and X connection states. Disconnected, Connecting, and Connected remain in this single section and always retain the main profile panel.", { date: "Aug 26", summary: "Consolidated profile, inline handle editing, and X connection states into one section; retained the full profile panel in every state; added field-level validation, transient save confirmation, explicit X-state labels, a 16px pre-link section gap, and the Settings-specific lighter X surface." })}
     {actualCard("Notification preference row", <PhaseSettingsNotificationSpecimen />, "The shared notification preference row and switch interaction.")}
     {actualCard("Read-only account field", <PhaseSettingsAccountFieldSpecimen variant="email" />, "The locked account-field variant used for immutable account details.")}
-    {actualCard("Copyable account field · Updated Aug 26", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant: copied swaps the icon to a check and shows a polite Wallet address copied toast for 2.6 seconds.")}
+    {actualCard("Copyable account field · Updated Aug 26", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant: copied swaps the icon to a check and shows a polite Wallet address copied toast for 2.6 seconds.", { date: "Aug 26", summary: "Replaced persistent copied feedback with the shared check-icon state and a polite Wallet address copied toast that dismisses after 2.6 seconds." })}
   </> : phase === 9 ? <>
     {actualCard("Transaction history contract", <PhaseTransactionContractSpecimen />, "The versioned source of truth for ledger taxonomy, row identity, group geometry, detail references, and focus return.")}
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
@@ -19966,9 +19968,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
-    {actualCard("Comment pick chip", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beside a comment author.")}
-    {actualCard("Culture Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.")}
-    {actualCard("Mention Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.")}
+    {actualCard("Comment pick chip · Updated Aug 26", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beside a comment author.", { date: "Aug 26", summary: "Unified the complete chip text under the Yes/No direction color, kept the direction prefix fixed, and documented measured one-line overflow motion with a trailing feather, immediate hover/focus response, a 3% start hold, reset behavior, and reduced-motion fallback." })}
+    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon." })}
+    {actualCard("Mention Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row, combo identity remains top-aligned, every authored leg stays grouped, and long one-line questions use the shared feathered ticker behavior." })}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
