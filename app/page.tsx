@@ -7985,6 +7985,7 @@ function WinnerCryptoChips({ windows }: { windows: CryptoWinnerWindow[] }) {
 
 type FeedEntry = SocialFeedScenario;
 const FOLLOW_FEED: FeedEntry[] = SOCIAL_FEED_SCENARIOS;
+const HOME_COMMUNITY_PICK_LIMIT = 2;
 
 function rankedCommunityFeed(following: string[], phase: number, retiredEntryIds: Set<string> = new Set()) {
   return selectVisibleSocialFeed({
@@ -7993,7 +7994,7 @@ function rankedCommunityFeed(following: string[], phase: number, retiredEntryIds
     phase,
     retiredEntryIds,
     isEligible: communityEntryIsEligible,
-  });
+  }).slice(0, HOME_COMMUNITY_PICK_LIMIT);
 }
 
 function communityEntrySelections(entry: FeedEntry) {
@@ -9002,7 +9003,7 @@ function HomeFeaturedMarkets({ onOpenMarket, onViewMore, demoPhase, mentionMarke
 }
 
 function HomeCryptoMarkets({ onOpenCrypto }: { onOpenCrypto: () => void }) {
-  return <section className="homeSection homeCrypto" aria-label="Crypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} /></section>;
+  return <section className="homeSection homeCrypto" aria-label="Crypto"><CryptoModule onExplore={onOpenCrypto} onPick={onOpenCrypto} desktopWindowCount={5} /></section>;
 }
 
 function HomeOverview({
@@ -9061,6 +9062,8 @@ function HomeOverview({
 
       {demoPhase >= 16 && <TrendingMarkets surface="home" onOpenMarket={onOpenMarket} onOpenSportsGame={onOpenSportsGame} excludedMarketIds={unavailableTrendingMarketIds} />}
 
+      {demoPhase >= 5 && <HomeDepositOffer />}
+
       {demoPhase >= 6 && <SportsLeaguePreview league="NFL" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
       {demoPhase >= 21 && <PopularPlayers games={launchedSportsGames} slip={selected} reasonFor={() => ""} onSelect={onSelect} onViewAll={() => onOpenSports()} surface="home" />}
@@ -9076,8 +9079,6 @@ function HomeOverview({
         onViewLeaderboard={onOpenLeaderboard}
         onOpenProfile={onOpenProfile}
       />}
-
-      {demoPhase >= 5 && <HomeDepositOffer />}
 
       {demoPhase >= 19 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
@@ -19398,10 +19399,10 @@ function PhaseSocialContractReportSpecimen() {
 
 function PhaseCommunityPicksAug25DecisionSpecimen() {
   return <section className="phaseCommunityDecision" aria-labelledby="phase-community-decision-title">
-    <header><span>New · Aug 25</span><h3 id="phase-community-decision-title">Community Picks product decisions</h3><a href="https://longshotlabsworkspace.slack.com/archives/C0AJ3J716TB/p1787349781536489" target="_blank" rel="noreferrer">Decision thread <span aria-hidden="true">↗</span></a></header>
+    <header><span>New · Aug 25 · Updated Aug 26</span><h3 id="phase-community-decision-title">Community Picks product decisions</h3><a href="https://longshotlabsworkspace.slack.com/archives/C0AJ3J716TB/p1787349781536489" target="_blank" rel="noreferrer">Decision thread <span aria-hidden="true">↗</span></a></header>
     <div>
       <article><h4>Bet slip behavior</h4><ul><li>The slip auto-opens after every selection, including Copy to slip and tail actions.</li><li>It must not remain buried behind a collapsed state after the person acts.</li><li>Discovery-first slip burial is deferred as a later-stage optimization.</li><li>Measure copied-entry conversion against auto-open as the default because people currently lack clarity that they can trade here.</li></ul></article>
-      <article><h4>Community Picks scope</h4><ul><li>People can follow profiles from Portfolio and see who each profile follows.</li><li>Community Picks shows active entries that can be added to the slip or shared externally.</li><li>V1 share links open the Portfolio entry sidepanel. Bespoke Community Picks share cards remain open and uncommitted.</li><li>Eligible entries from followed profiles rank above entries from profiles the person does not follow.</li></ul></article>
+      <article><h4>Community Picks scope</h4><ul><li><strong>Day 1:</strong> Home shows a maximum of two ranked Community Picks at every breakpoint.</li><li>People can follow profiles from Portfolio and see who each profile follows.</li><li>Community Picks shows active entries that can be added to the slip or shared externally.</li><li>V1 share links open the Portfolio entry sidepanel. Bespoke Community Picks share cards remain open and uncommitted.</li><li>Eligible entries from followed profiles rank above entries from profiles the person does not follow.</li></ul></article>
       <article><h4>Deferred to V2</h4><ul><li>Crypto Community Pick entries are excluded from V1 and deferred to V2.</li></ul></article>
     </div>
   </section>;
@@ -19973,7 +19974,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
-    {actualCard("Featured markets and Home hierarchy · Updated Aug 26", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home carousel contains three ranked markets when Mention and Culture inventory are available. The same horizontal carousel is used on desktop and mobile; inventory gates remove unavailable-category cards, and the section is absent when neither category is open.", { date: "Aug 26", summary: "Expanded Featured markets to three ranked cards in one shared desktop/mobile carousel; separated the section from Crypto; and established one desktop/mobile sequence: Latest updates, Featured markets, NFL, Featured contests, Crypto, Recent winners, Community picks, then Leaderboard. Supporting promotions retain their documented anchors and conditional modules collapse without blank space." })}
+    {actualCard("Featured markets and Home hierarchy · Updated Aug 26", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home carousel contains three ranked markets when Mention and Culture inventory are available. The same horizontal carousel is used on desktop and mobile; inventory gates remove unavailable-category cards, and the section is absent when neither category is open.", { date: "Aug 26", summary: "Expanded Featured markets to three ranked cards in one shared desktop/mobile carousel; separated the section from Crypto; and established one desktop/mobile sequence: Latest updates, Featured markets, Deposit Match, NFL, Featured contests, Crypto, Recent winners, Community picks, then Leaderboard. Supporting promotions retain their documented anchors and conditional modules collapse without blank space." })}
+    {actualCard("Home Crypto markets · Updated Aug 26", <div className="phaseActualComponent phaseActualComponent--page"><CryptoModule desktopWindowCount={5} /></div>, "Home uses the shared Crypto module with an expanded desktop rail: two past windows, the live window, and two upcoming windows. Mobile retains the compact shared Crypto treatment.", { date: "Aug 26", summary: "Expanded the standalone Home Crypto row from four to five visible desktop time windows while preserving the existing mobile and shared-route contracts." })}
     {actualCard("Deposit Match offer", <div className="phaseActualComponent phaseActualComponent--page"><HomeDepositOffer /></div>, "The exact standalone Home deposit offer, including its artwork and primary action.")}
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}

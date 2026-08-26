@@ -2925,6 +2925,7 @@ test("Home uses one canonical primary-section order at every width", async () =>
   const primarySections = [
     "<YourUpdatesSection",
     "<HomeFeaturedMarkets",
+    "<HomeDepositOffer",
     '<SportsLeaguePreview league="NFL"',
     "<HomeFeaturedContests",
     "<HomeCryptoMarkets",
@@ -2934,7 +2935,7 @@ test("Home uses one canonical primary-section order at every width", async () =>
   ];
   const positions = primarySections.map((marker) => home.indexOf(marker));
   assert.ok(positions.every((position) => position >= 0), "Home must retain every primary section in its cumulative DOM sequence");
-  assert.deepEqual([...positions].sort((a, b) => a - b), positions, "desktop and mobile must share Latest updates → Featured markets → NFL → Featured contests → Crypto → Recent winners → Community picks → Leaderboard DOM order");
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, "desktop and mobile must share Latest updates → Featured markets → Deposit Match → NFL → Featured contests → Crypto → Recent winners → Community picks → Leaderboard DOM order");
   assert.doesNotMatch(css, /\.(?:homeFeaturedMarkets|homeCrypto|homeFeaturedContests|recentWins|homeLeaderboard)\s*\{[^}]*\border\s*:/, "responsive CSS must not reorder the canonical Home sequence");
 });
 
@@ -3264,6 +3265,8 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.doesNotMatch(feed, /<CommunityFeedEmpty\b/);
   assert.match(page, /function rankedCommunityFeed[\s\S]*?selectVisibleSocialFeed\([\s\S]*?phase,[\s\S]*?isEligible: communityEntryIsEligible/, "The lobby should apply launch phase and market eligibility before prioritizing followed profiles");
   assert.match(feed, /useState\(\(\) => rankedCommunityFeed\(following, demoPhase\)\)/, "The initial Community ranking should use current phase and follow state");
+  assert.match(page, /const HOME_COMMUNITY_PICK_LIMIT = 2;/, "Day 1 Home must cap Community picks at two cards");
+  assert.match(page, /function rankedCommunityFeed[\s\S]*?\.slice\(0, HOME_COMMUNITY_PICK_LIMIT\)/, "The Home cap must apply after eligibility and followed-first ranking");
   assert.match(feed, /rankedCommunityFeed\(following, demoPhase, retiredEntryIds\.current\)/, "Phase or following changes should immediately rerank the visible Community feed");
   assert.match(socialRegistry, /id: "feed-mahomes", domain: "sports"[\s\S]*?id: "feed-crypto", domain: "crypto"[\s\S]*?id: "feed-mentions", domain: "mentions"[\s\S]*?id: "feed-culture", domain: "culture"/, "The canonical initial Community feed should represent Sports, Crypto, Mentions, and Culture together");
   assert.doesNotMatch(feed, /FOLLOW_FEED\.filter\(\(entry\) => following\.includes\(entry\.handle\)\)/);
@@ -4280,6 +4283,17 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   assert.match(css, /\.featuredMarketRail__cards \{[\s\S]{0,360}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: minmax\(280px, calc\(\(100% - 32px\) \/ 3\)\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,180}scroll-snap-type: inline proximity;/, "desktop must expose three cards across in a horizontal snap rail");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel with a visible next-card cue");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
+});
+
+test("Home Crypto uses five desktop windows without changing the shared default", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const cryptoModule = await readFile(new URL("../app/crypto/components/CryptoModule.jsx", import.meta.url), "utf8");
+
+  assert.match(page, /HomeCryptoMarkets[\s\S]*?<CryptoModule[^>]*desktopWindowCount=\{5\}/);
+  assert.match(cryptoModule, /desktopWindowCount = 4/);
+  assert.match(cryptoModule, /showExpandedDesktopRail = desktopWindowCount >= 5/);
+  assert.match(cryptoModule, /next2: fmtRange\(liveMin \+ 2 \* iv, liveMin \+ 3 \* iv\)/);
+  assert.match(cryptoModule, /showExpandedDesktopRail && \([\s\S]*?secondGhostLeft[\s\S]*?ghostCol/);
 });
 
 test("Advanced search specimens cover player availability, scheduling, grouping, and empty states", async () => {

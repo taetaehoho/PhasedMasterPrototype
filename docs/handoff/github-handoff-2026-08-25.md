@@ -32,7 +32,7 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 - V1 Community Picks includes Sports, Mentions, and Culture. Crypto Community Pick entries remain visible only as clearly disabled, deferred-V2 documentation and cannot enter the V1 feed.
 - Profile bios and statuses are not recorded as the V2 deferral; the deferral is Crypto Community Pick entries.
 - Followed profiles rank before unfollowed discovery while the V1 domain mix remains available.
-- Feed refresh is atomic. Retiring an unavailable entry replaces it with eligible V1 inventory and preserves four visible cards whenever at least four eligible entries exist; it cannot leave an empty grid cell.
+- **Updated Aug 26:** Day 1 Home shows no more than two Community Picks at any breakpoint. Feed refresh remains atomic: retiring an unavailable entry replaces it with eligible V1 inventory and preserves two visible cards whenever at least two eligible entries exist; it cannot leave an empty grid cell.
 - V1 sharing continues to open the selected Portfolio entry sidepanel. Bespoke Community Picks share cards remain uncommitted.
 - Community position chips use one direction token across the complete label: turquoise throughout for Yes and orange throughout for No.
 
