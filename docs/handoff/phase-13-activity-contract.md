@@ -4,22 +4,28 @@ This is the normative handoff for **Culture and mentions activity feed**. If ano
 
 ## Outcome
 
-Public Culture and Mention market pages help people understand what others picked without leaving the market. Activity and Chat share the existing support panel. Activity appears only when the current market has at least one public entry.
+Public Culture and Mention market pages help people understand what others picked without leaving the market. Desktop Activity, Chat, and Resolution rules share one main-column panel; mobile keeps Chat and Activity as market-level destinations and rules inside Info. Activity appears only when the current market has at least one qualifying public entry.
 
 ## Change boundary
 
 ### New
 
-- Public, market-specific Activity history inside the existing support panel.
+- Public, market-specific Activity history inside the shared community panel.
 - The Culture and Mention public-activity data adapter.
 - Measured overflow behavior for comment position chips.
+- Main-column Activity, Chat, and Resolution rules placement.
+- Lifecycle-specific Culture and Mention Live presentation.
+- Full-width Live/Resolved layout when no right-rail entry exists.
+- Non-redundant Culture single-entry financial anatomy.
+- Wider desktop Chat position-chip allowance.
 
 ### Reuse existing
 
-- `MarketSocialPanel` shell and support-rail placement. On desktop, Culture and every Mention lifecycle use the same rail location; Scheduled Mention is not a main-column exception.
+- `MarketSocialPanel` shell and fixed-height tab behavior.
 - `UnifiedTabs` visuals, roving focus, underline, and 44px targets.
 - `MarketPredictionActivity` row renderer.
 - `EventChat` messages, composer, authentication gate, validation, and send states.
+- `MarketInfoPanel` resolution criteria and source.
 - Public profile identity, avatar, and navigation.
 - Shared typography, spacing, radius, surface, and focus tokens.
 
@@ -29,7 +35,7 @@ Every item in the on-page **New**, **Reuse existing**, and **Unchanged** lists h
 
 ### Unchanged
 
-- Market outcomes, chart, Info content, slip, and entry submission.
+- Scheduled Culture and Mention selection semantics.
 - Chat message data and composer behavior.
 - Private stake, projected payout, balance, and private-entry data remain private. A resolved winners feed may show the settled public winnings amount as an attributed result; it never exposes the submitted stake or account data.
 - Phases before 13 do not render Activity.
@@ -43,7 +49,11 @@ Every item in the on-page **New**, **Reuse existing**, and **Unchanged** lists h
 - **P13-PANEL-CULTURE-01** — canonical Culture loaded-single panel, Activity/Chat order, responsive typography, privacy, keyboard behavior, and stable height.
 - **P13-PANEL-MENTION-01** — canonical Mention loaded-combo panel, grouped question-to-side mapping, privacy, keyboard behavior, and stable height.
 - **P13-PANEL-RESOLVED-01** — resolved winners rail, attributed public winnings boundary, private-data exclusion, and stable height.
-- **P13-STATE-LOADING-01**, **P13-STATE-EMPTY-01**, and **P13-STATE-ERROR-01** — routed loading, Chat-only, and contained-retry states using the canonical panel.
+- **P13-STATE-LOADING-01**, **P13-STATE-EMPTY-01**, and **P13-STATE-ERROR-01** — routed loading, Chat-plus-rules empty, and contained-retry states using the canonical panel.
+- **P13-CULTURE-LIVE-01** — Culture Live metadata, hidden outcomes/Picks, and removed selection/Slip affordances.
+- **P13-MENTION-LIVE-01** — Mention Live audio and phrase evidence without selection controls.
+- **P13-NO-ENTRY-WIDTH-01** — full-width Live/Resolved desktop layout when no entry rail exists.
+- **P13-CULTURE-ENTRY-01** — non-redundant single-entry anatomy, multiplier, and stake-to-payout summary.
 
 These IDs connect this normative contract to `app/phase-13-audit-manifest.json`, `check:phase-13-contract`, and `check:phase-13-rendered`. Automated boundary widths are 1512px, 901px, 900px, 768px, and 390px. Loading, no-activity, and Activity-error are URL-backed states on the shipping panel through `componentState=loading|empty|error`. Signed-out evidence remains a named manual scenario until the product adapter exposes a deterministic routed fixture.
 
@@ -83,7 +93,8 @@ On desktop, Live and Resolved with no submitted entries collapse the empty right
 | Control | Destination | Availability | Done means |
 | --- | --- | --- | --- |
 | Activity tab | In-place Activity tabpanel for the current market | Only when at least one public Activity entry exists | Selection changes only the support panel and preserves the current market state. |
-| Chat tab | In-place `EventChat` tabpanel for the current market | Always; it is the only view when Activity is absent | The existing message feed and composer appear without a second support card. |
+| Chat tab | In-place `EventChat` tabpanel for the current market | Always; remains alongside Resolution rules when Activity is absent | The existing message feed and composer appear without a second support card. |
+| Resolution rules tab | In-place `MarketInfoPanel` rules content for the current market | Always on desktop, including when Activity is absent | The declared resolution criteria and source remain available without a separate rules card. |
 | Activity avatar or display name | That person’s public Portfolio profile | When the public identity is navigable | Avatar and name resolve to the same person and never to a fallback profile. |
 | Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy. In the wide desktop panel it shares the vertically centered identity row without displacing the display name or timestamp; narrow mobile layouts may wrap it beneath identity. |
 | Comment pick chip documentation link | Phase 13 Components, **Comment pick chip** | Phase 13 handoff checklist | The behavior requirement opens the dedicated desktop/mobile geometry, ticker timing, reduced-motion, and accessibility specimen. |
@@ -119,11 +130,11 @@ Every product-behavior bullet in the Phase 13 readiness report includes a separa
 | Behavior family | Visual reference | What to verify |
 | --- | --- | --- |
 | Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 02, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
-| Desktop placement and customer-state priority | In context, **Culture or Mention**, Desktop | Keep the support panel in the sticky rail for both domains and every lifecycle. Order the rail as actionable Slip when available, then My entries when present, then Activity/Chat. Private submitted entries therefore remain ahead of public activity. |
+| Desktop placement and customer-state priority | In context, **Culture or Mention**, Desktop | Place the shared Activity / Chat / Resolution rules panel in the main column immediately before Related markets / More mention markets. Keep the right rail limited to the actionable Slip and My entries. When Live or Resolved has no entry rail, expand the main column to the full desktop content width. |
 | Activity question typography above 900px | Components 02, **Culture Activity + Chat panel**, Desktop | Question copy is 14px / 20px. |
 | Activity question typography at 900px and below | Components 02, **Culture Activity + Chat panel**, Responsive or Mobile | Question copy switches once to 12px / 16px at 900px; it remains that size at 768px and 390px. |
 | In-context Culture Picks typography | In context, **Culture**, Mobile | Open Culture market questions use 14px / 20px at 720px and below beside the fixed Yes/No controls; the desktop market rows retain 16px. This does not change Activity-chip typography or Mention rows. |
-| Mobile section hierarchy | In context, **Culture or Mention**, Mobile | Reuse the Crypto market-level section pattern: Picks/Results, optional My entries, Info, Chat, then Activity. Selecting either support destination reveals its content directly; no nested Activity/Chat tablist renders. Activity is omitted when no qualifying public entries exist, while Chat remains. |
+| Mobile section hierarchy | In context, **Culture or Mention**, Mobile | Reuse the Crypto market-level section pattern: Picks/Results when applicable, optional My entries, Info, Chat, then Activity. Culture Live removes the inapplicable Picks destination with its hidden outcome region. Selecting either support destination reveals its content directly; no nested Activity/Chat tablist renders. Activity is omitted when no qualifying public entries exist, while Chat remains. Resolution rules remain available through Info on mobile. |
 | Universal mobile Chat | In context, **Culture or Mention**, Mobile | Render the shared `EventChat` and `ChatComposer`, keep the message surface and composer on the 16px edge grid, and use the canonical filled `PaperPlaneRightFill` send glyph. Do not add a phase- or domain-specific composer. |
 | Zero activity | Components 02, **Culture Activity + Chat panel**, Mobile | With zero qualifying public entries, Activity and its tabpanel are absent and Chat is the only support view. |
 | Combo anatomy | Components 03, **Mention Activity + Chat panel**, Desktop | One public combo stays one activity entry and retains every authored question-to-side mapping. |
@@ -153,7 +164,7 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 
 ## Responsive and accessibility acceptance
 
-- At 1512px, the slip retains its natural height and the social panel fills the remaining sticky-rail viewport. Tabs and the Chat composer stay visible while only the selected feed scrolls.
+- At 1512px, the social panel is a 440px main-column surface before Related markets / More mention markets. Its three tabs and Chat composer stay visible while only the selected feed scrolls. The independent right rail retains the natural height of the Slip and My entries and disappears for Live/Resolved when neither is present.
 - At 900px and below, the event detail, Activity, Chat, and expanded slip remain fully scrollable by touch, wheel, and keyboard, but the native document scrollbar chrome is hidden. Continuation is communicated by the clipped content viewport rather than a persistent browser track.
 - At 768px, the same renderer and state are preserved without creating an intermediate-only component.
 - At 390px, tabs remain equal-width 44px targets with 14px / 20px labels, one hairline, and one 2px selected underline. No page-local inset or gap is allowed.

@@ -140,7 +140,7 @@ const requiredPhase13States = [
   "Signed out",
   "Reduced motion",
 ];
-const requiredPhase13Destinations = ["Activity tab", "Chat tab", "Activity avatar or display name", "Comment position chip", "Comment pick chip documentation link", "Retry", "Send"];
+const requiredPhase13Destinations = ["Activity tab", "Chat tab", "Resolution rules tab", "Activity avatar or display name", "Comment position chip", "Comment pick chip documentation link", "Retry", "Send"];
 if (!sameSet(requiredPhase13States, phase13?.states) || !sameSet(requiredPhase13States, phase13?.stateDetails?.map((item) => item.state))) {
   errors.push("Phase 13 must define a trigger, behavior, and acceptance line for every required state.");
 }
@@ -155,7 +155,7 @@ if (!phase13?.changeMap?.new?.length || !phase13?.changeMap?.existing?.length ||
 }
 const phase13ChangeItems = phase13?.changeMap ? [...phase13.changeMap.new, ...phase13.changeMap.existing, ...phase13.changeMap.unchanged] : [];
 const phase13ChangeExamples = phase13?.changeVisualExamples ?? [];
-if (!sameSet(phase13ChangeItems, phase13ChangeExamples.map((item) => item.item)) || phase13ChangeExamples.some((item) => !/^\/\?phase=(12|13)(?:&section=components&component=\d+&viewport=(desktop|responsive|mobile))?$/.test(item.destination))) {
+if (!sameSet(phase13ChangeItems, phase13ChangeExamples.map((item) => item.item)) || phase13ChangeExamples.some((item) => !/^\/\?phase=(12|13)(?:&section=(?:components&component=\d+|context)(?:&[a-zA-Z]+=[a-zA-Z-]+)*&viewport=(desktop|responsive|mobile))?$/.test(item.destination))) {
   errors.push("Every Phase 13 change-boundary item must link to one valid visual example.");
 }
 if (!phase13?.sourceOfTruth?.includes("In context") || !phase13?.sourceOfTruth?.includes("canonical") || (phase13?.acceptanceCriteria?.length ?? 0) < 7) {
@@ -183,7 +183,7 @@ if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation
 }
 const phase13ProductBehaviors = [...(phase13?.specificChecks ?? []), ...(phase13?.behaviorDetails ?? [])];
 const phase13VisualExamples = phase13?.visualExamples ?? [];
-if (!sameSet(phase13ProductBehaviors, phase13VisualExamples.map((item) => item.requirement)) || phase13VisualExamples.some((item) => !/^\/\?phase=13&section=components&component=\d+&viewport=(desktop|responsive|mobile)$/.test(item.destination))) {
+if (!sameSet(phase13ProductBehaviors, phase13VisualExamples.map((item) => item.requirement)) || phase13VisualExamples.some((item) => !/^\/\?phase=13&section=(?:components&component=\d+|context)(?:&[a-zA-Z]+=[a-zA-Z-]+)*&viewport=(desktop|responsive|mobile)$/.test(item.destination))) {
   errors.push("Every Phase 13 product behavior must link to one valid component specimen and viewport.");
 }
 if (!page.includes("View example") || !page.includes("processRequirements={WIP_HANDOFF_GATES.map")) {

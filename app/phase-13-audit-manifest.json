@@ -49,7 +49,7 @@
       "state": "empty",
       "route": "/?phase=13&section=components&component=2&componentState=empty&embed=component-review",
       "states": ["no-activity"],
-      "assertions": ["Chat only", "no duplicate heading"]
+      "assertions": ["Chat and Resolution rules remain", "Activity absent", "no duplicate heading"]
     },
     {
       "id": "P13-STATE-ERROR-01",
@@ -58,6 +58,38 @@
       "route": "/?phase=13&section=components&component=2&componentState=error&embed=component-review",
       "states": ["activity-error"],
       "assertions": ["contained Retry", "Chat remains usable"]
+    },
+    {
+      "id": "P13-CULTURE-LIVE-01",
+      "kind": "lifecycle-layout",
+      "market": "Culture",
+      "route": "/?phase=13&section=context&marketState=live",
+      "states": ["loaded-single"],
+      "assertions": ["Live status beside metadata", "outcome region absent", "selection controls absent", "Slip absent", "mobile Picks absent"]
+    },
+    {
+      "id": "P13-MENTION-LIVE-01",
+      "kind": "lifecycle-layout",
+      "market": "Mention",
+      "route": "/?phase=13&section=context&callState=live",
+      "states": ["loaded-combo"],
+      "assertions": ["selection controls absent", "live audio retained", "phrase evidence retained"]
+    },
+    {
+      "id": "P13-NO-ENTRY-WIDTH-01",
+      "kind": "lifecycle-layout",
+      "market": "Culture",
+      "route": "/?phase=13&section=context&marketState=live",
+      "states": ["no-activity"],
+      "assertions": ["right rail absent", "main column spans content width", "community panel precedes related markets"]
+    },
+    {
+      "id": "P13-CULTURE-ENTRY-01",
+      "kind": "entry-panel",
+      "market": "Culture",
+      "route": "/?phase=13&section=context&marketState=live&cultureEntry=placed",
+      "states": ["loaded-single"],
+      "assertions": ["selection stated once", "multiplier retained", "stake-to-payout retained", "two-column layout retained"]
     }
   ],
   "manualStateEvidence": {
