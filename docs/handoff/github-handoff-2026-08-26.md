@@ -4,10 +4,26 @@ This follow-up reconciles the August 26 Phase 13 QA review and the subsequent Ho
 
 ## Published boundary
 
-- Private Sites release: **220**.
-- Review URL: `https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=220`.
-- Published source commit: `2a443e554f092758dc35b53fbde120baf5bbd6f6`.
+- Private Sites release: **230**.
+- Review URL: `https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&release=230`.
+- Published source commit: `e3ba4865012ed7be8471554e9657a1c5a9884fa2`.
 - This GitHub preparation does not open a pull request or push to a GitHub remote.
+
+## Home ordering update
+
+The August 26 Home change is a semantic reorder, not a desktop-only visual shuffle. Desktop and mobile now share this primary sequence:
+
+1. Latest updates
+2. Featured markets
+3. Deposit Match
+4. NFL
+5. Featured contests
+6. Recent winners
+7. Crypto
+8. Community picks
+9. Leaderboard
+
+The meaningful moves are that Deposit Match is anchored immediately before NFL, Recent winners now precedes Crypto, Crypto occupies its own full-width row, and Community picks follows Crypto before the Leaderboard close. Supporting modules remain in their established contextual positions: Trending follows Featured markets; Popular players follows NFL; NBA follows Crypto; Hot streaks and Refer & Earn follow Community picks; NHL remains immediately before Leaderboard. Existing phase, authentication, eligibility, and inventory gates still apply, and a hidden module leaves no blank slot.
 
 ## Corrected
 
@@ -30,8 +46,8 @@ This follow-up reconciles the August 26 Phase 13 QA review and the subsequent Ho
 - Market Activity is promoted to a first-level mobile tab alongside Chat, matching the established Crypto pattern. Mobile Activity drops its redundant inset container, pauses feed insertion while a ticker is being read, and uses hover-triggered feathered tickers without resize cursors.
 - Chat position chips stack below identity where needed, use the complete direction color, preserve available width before truncating, and show combo count as `+N`.
 - Home now uses one desktop/mobile semantic order: Latest updates, Featured markets, Deposit Match, NFL, Featured contests, Recent winners, Crypto, Community picks, then Leaderboard, with supporting modules retaining their documented anchors.
-- Featured markets contains three ranked cards—Datadog, flagship AI model, and Moderna—in a desktop/mobile carousel. Its header consumes the Phase 0 `SectionHeader`; mobile cards share one height and use a full-gutter 48px overflow feather with protected trailing space.
-- Recent winners now precedes Crypto and uses the same 48px mobile overflow cue and readable end space for loaded rails only.
+- Featured markets contains three ranked cards—Datadog, flagship AI model, and Moderna—in a desktop/mobile carousel. Its header consumes the Phase 0 `SectionHeader`; mobile cards share one height and use scroll-aware, restrained two-sided overflow feathers. Mention selections stay label-only, while the representative Moderna Culture selection retains its price and shared transparent `+N more` treatment.
+- Recent winners now precedes Crypto and uses the same scroll-aware mobile overflow cue for loaded rails only. Featured markets, Recent winners, and Community picks stop at the standard 16px end inset, expose no empty scroll tail, and remove the trailing feather within 8px of the final card.
 - Home Crypto exposes five desktop time windows without changing the shared Crypto default. Day-one Community picks caps the Home section at two entries.
 - Mobile Home retains all three Featured market cards in the carousel rather than changing inventory at the breakpoint.
 
@@ -48,7 +64,7 @@ This follow-up reconciles the August 26 Phase 13 QA review and the subsequent Ho
 - Phase 13’s four reported typography violations are removed. The repository-wide typography command still reports older violations outside this remediation and they remain out of scope.
 - Visual review confirmed mobile semantic chip colors, `flex: 0 1 auto`, long-string Culture Activity, and the contained error/Retry state.
 - Focused rendered checks pass for the animated Markets accordion, the one-line mobile legal row, the dated Phase 0 footer note, and explicit Vault exclusion.
-- Focused rendered checks pass for the canonical Phase 0 Featured markets header, three-card cross-breakpoint carousel, equal-height/feathered mobile market rail, and feathered Recent winners mobile rail.
+- Focused rendered checks pass for the canonical Phase 0 Featured markets header, three-card cross-breakpoint carousel, label-only Mention selections, equal-height mobile rails, restrained two-sided feathers, bounded 16px endpoints, and feather removal within 8px of the final card.
 - Production build passes for the exact published source. The existing large-client-chunk advisory remains non-blocking.
 
 ## Reviewer checklist
@@ -58,12 +74,12 @@ This follow-up reconciles the August 26 Phase 13 QA review and the subsequent Ho
 - In Phase 0 → Footer, confirm the **New · Aug 26** note, mobile specimen, legal-row table rule, and done criteria agree.
 - In Phase 13, exercise `componentState=loading|empty|error|resolved` and confirm each state uses the canonical Activity/Chat panel.
 - Confirm short Activity questions hug their side indicator and only measured-overflow questions receive the ticker and feather.
-- On Home at 390px, confirm Featured markets shows a feathered next-card cue, equal-height cards, and no early clipping; confirm Recent winners uses the same overflow cue.
+- On Home at 390px, confirm Featured markets shows a restrained next-card cue, equal-height cards, and no early clipping; confirm Recent winners and Community picks use the same scroll-aware boundary logic and that the feather disappears at the final card without an empty tail.
 - Confirm Featured markets title/support/action geometry matches Phase 0 exactly and the More markets arrow uses the shared directional-link motion.
 - Confirm the primary Home section order is identical on desktop and mobile, with Recent winners above Crypto and Deposit Match directly above NFL.
 
 ## Repository boundary
 
-- GitHub candidate: the current `codex/phase-20-publish-20260820` branch head after this handoff update. The published product boundary immediately before the handoff-only commit is `2a443e554f092758dc35b53fbde120baf5bbd6f6`.
+- GitHub candidate: the current `codex/phase-20-publish-20260820` branch head after this handoff update. The published product boundary immediately before the handoff-only commit is `e3ba4865012ed7be8471554e9657a1c5a9884fa2`.
 - Local QA exports and the unrelated NFL QA edits remain outside the candidate commit; they are preserved in the working tree and must not be swept into the pull request accidentally.
 - Phase 13 remains WIP until its evidence ledger receives the required engineering-build visual baseline and accessibility-review artifacts. This remediation does not turn pending evidence into a pass.
