@@ -2866,7 +2866,7 @@ h1, h2, h3, p { margin: 0; }
     padding: 0 var(--page-gutter) 0 0;
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(86vw, 360px);
+    grid-auto-columns: calc(100% - (var(--page-gutter) * 2));
     align-items: stretch;
     overflow-x: auto;
   }
@@ -11841,7 +11841,7 @@ h1, h2, h3, p { margin: 0; }
     padding: 0 var(--page-gutter) 0 0;
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(86vw, 360px);
+    grid-auto-columns: calc(100% - (var(--page-gutter) * 2));
     align-items: stretch;
     overflow-x: auto;
   }
@@ -12710,7 +12710,7 @@ h1, h2, h3, p { margin: 0; }
     padding: 0 var(--page-gutter) 4px 0;
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(86vw, 360px);
+    grid-auto-columns: calc(100% - (var(--page-gutter) * 2));
     align-items: stretch;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
@@ -13172,7 +13172,7 @@ h1, h2, h3, p { margin: 0; }
     padding: 0 var(--page-gutter) 4px 0;
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(86vw, 360px);
+    grid-auto-columns: calc(100% - (var(--page-gutter) * 2));
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scroll-snap-type: inline proximity;
@@ -14314,7 +14314,7 @@ h1, h2, h3, p { margin: 0; }
   }
 
   .mobileDrawer__inner {
-    padding: var(--space-32) var(--space-32) var(--space-48);
+    padding: var(--space-24) var(--space-32) var(--space-48);
   }
 
   .menuButton,

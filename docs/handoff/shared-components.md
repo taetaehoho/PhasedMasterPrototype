@@ -42,7 +42,7 @@ type SectionHeaderProps = {
 
 ## Mobile navigation drawer
 
-The Phase 0 mobile drawer is one shared shell across every cumulative phase. Drawer destinations use a dedicated 24px type size with the established lighter display weight, 32px line height, and 70px minimum row height. This navigation role does not change the separate 30px mobile page-heading token. Pages may gate or reorder destinations according to the route-state matrix, but must not override drawer typography, row geometry, dividers, or alignment locally.
+The Phase 0 mobile drawer is one shared shell across every cumulative phase. Drawer destinations use a dedicated 24px type size with the established lighter display weight, 32px line height, and 70px minimum row height. The mobile header-to-list inset is 24px; horizontal drawer padding remains 32px. This navigation role does not change the separate 30px mobile page-heading token. Pages may gate or reorder destinations according to the route-state matrix, but must not override drawer typography, row geometry, dividers, or alignment locally.
 
 - Phase 5 and later place **Home** first as its own top-level group, with a hairline immediately after its row; the wordmark remains a second direct Home affordance.
 - Destination labels remain left aligned and vertically centered within their shared row.

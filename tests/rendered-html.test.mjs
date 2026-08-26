@@ -4294,7 +4294,7 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   assert.match(page, /const FEATURED_TECH_MARKET_IDS = \["earnings-datadog-terms", "more-ai-model-release", "more-moderna-events"\]/, "the reviewed third Featured market must be the Moderna example");
   assert.match(page, /featuredMarketRail__viewport[\s\S]{0,180}featuredMarketRail__cards/, "the scroll rail must sit inside a dedicated overflow viewport");
   assert.match(css, /\.featuredMarketRail__cards \{[\s\S]{0,360}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: minmax\(280px, calc\(\(100% - 32px\) \/ 3\)\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,180}scroll-snap-type: inline proximity;/, "desktop must expose three cards across in a horizontal snap rail");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}padding: 0 var\(--page-gutter\) 0 0;[\s\S]{0,180}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}align-items: stretch;[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel and stop at the standard end inset");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}padding: 0 var\(--page-gutter\) 0 0;[\s\S]{0,180}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: calc\(100% - \(var\(--page-gutter\) \* 2\)\);[\s\S]{0,180}align-items: stretch;[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel, fill the usable rail width, and stop at the standard end inset");
   assert.match(css, /\.featuredMarketRail__viewport \{[\s\S]{0,180}margin-right: -16px;[\s\S]{0,100}overflow: hidden;/, "the mobile viewport must reach the trailing page gutter instead of clipping early");
   assert.match(css, /\.featuredMarketRail \{[\s\S]{0,180}container: featured-market-rail \/ inline-size;/, "the overflow treatment must follow the rail width rather than browser width alone");
   assert.match(css, /@container featured-market-rail \(max-width: 900px\) \{[\s\S]{0,1400}\.featuredMarketRail__viewport::before,[\s\S]{0,100}\.featuredMarketRail__viewport::after \{[\s\S]{0,320}z-index: 4;[\s\S]{0,220}width: 48px;/, "the 768px review frame and narrow product rails must receive two-sided overlay feathers");
@@ -4309,12 +4309,17 @@ test("Featured market cards cap sentence-length selection previews at two rows",
   assert.match(page, /const usesLongSelectionPreview = market\.contracts\.length > 1 && market\.contracts\.some\(\(item\) => item\.label\.length > 42\)/);
   assert.match(page, /const previewLimit = usesLongSelectionPreview \? 1 : contractLimit/);
   assert.match(page, /className=\{usesLongSelectionPreview \? "selectionOverflowCount" : undefined\}>\+\{hiddenSelectionCount\} more/);
-  assert.match(page, /className="featuredMarketCard__selectionLabel">\{item\.label\}<\/span>[\s\S]*?<strong>\{formatMultiplier\(item\.yes\)\}<\/strong>/);
-  assert.match(page, /const metadata = market\.closes\?\.replaceAll\(" • ", ", "\) \|\| market\.description;/);
+  assert.match(page, /className="featuredMarketCard__selectionLabel">\{item\.label\}<\/span>[\s\S]*?market\.category !== "Mention" && <strong>\{formatMultiplier\(item\.yes\)\}<\/strong>/, "Mention selection chips must remain label-only while Culture previews retain their representative price");
+  assert.match(page, /const metadata = market\.closes\?\.replace\(\/ • \(\?=\[\^•\]\+\$\)\/, ", "\) \|\| market\.description;/, "only the final date-to-time separator becomes a comma so Q2 2026 keeps its bullet boundary");
   assert.match(page, /className="mentionCollectionCard__more selectionOverflowCount"/);
   assert.match(css, /\.featuredMarketCard__chips--long \{[^}]*grid-template-rows: repeat\(2, minmax\(34px, auto\)\)/s);
   assert.match(css, /\.selectionOverflowCount \{[^}]*background: transparent;[^}]*color: var\(--color-text-tertiary\);[^}]*font-size: 14px;/s);
   assert.match(css, /\.featuredMarketRail \{[^}]*gap: 0;/s);
+});
+
+test("mobile drawer starts its navigation list on the compact top inset", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.mobileDrawer__inner \{\s*padding: var\(--space-24\) var\(--space-32\) var\(--space-48\);/, "the mobile list should use the reviewed 24px header-to-list inset");
 });
 
 test("Home Crypto uses five desktop windows without changing the shared default", async () => {
