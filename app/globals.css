@@ -4750,7 +4750,7 @@ h1, h2, h3, p { margin: 0; }
    stay optically tuned rather than literally equal: the GIF wordmark is wider,
    while the circular smiley gets slightly more height. */
 .eventChat__tools > button .libraryIcon { width: 22px; height: 22px; }
-.eventChat__tools > button:first-child .libraryIcon { width: 28px; height: 18px; }
+.eventChat__tools > button:first-child .libraryIcon { width: 32px; height: 32px; }
 .eventChat__tools > .eventChat__send { width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); box-shadow: none; transition: background-color var(--motion-micro) var(--ease-standard); }
 .eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
@@ -4770,7 +4770,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools--loggedOut { color: var(--color-icon-secondary); }
 .eventChat__tools--loggedOut > span { width: 32px; height: 32px; display: grid; place-items: center; }
 .eventChat__tools--loggedOut > span .libraryIcon { width: 22px; height: 22px; }
-.eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 28px; height: 18px; }
+.eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 32px; height: 32px; }
 .eventChat__tools--loggedOut > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .eventChat__tools--loggedOut > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
 .phaseChatComposerSpecimen { width: min(100%, 760px); display: grid; gap: 20px; }
