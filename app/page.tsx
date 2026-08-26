@@ -10528,7 +10528,7 @@ function MarketDetailHeader({ market }: { market: DetailMarket; demoPhase?: numb
       : "Resolved"
     : market.closes;
   const metadata = market.category === "Mention" ? mentionMetadata : marketMetadata;
-  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <>{metadata && <p className="detailDeadline">{metadata}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{showMarketLifecycleTag && (lifecycle === "live" ? <span className="detailLiveStatus detailLiveStatus--market"><i aria-hidden="true" />Live</span> : <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>)}</div></header>;
+  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <>{(metadata || lifecycle === "live") && <p className="detailDeadline detailDeadline--status">{metadata && <span>{metadata}</span>}{lifecycle === "live" && <span className="detailLiveStatus detailLiveStatus--metadata"><i aria-hidden="true" />Live</span>}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{showMarketLifecycleTag && lifecycle !== "live" && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>}</div></header>;
 }
 
 // Speech is not a sine wave. Each bar gets its own duration and offset, chosen
