@@ -4288,6 +4288,13 @@ test("Featured markets exposes its destination link at every width", async () =>
   assert.doesNotMatch(css, /\.featuredMarketRail__head(?:Top)?\b/, "Featured markets must not fork the shared header geometry in local CSS");
 });
 
+test("Home card surfaces stay stable on hover except Latest updates", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.homeOverview \.featuredMarketCard:hover,[\s\S]{0,260}\.homeOverview \.winnerCard:hover \{\s*background: var\(--color-surface-base\);\s*\}/, "Home card families must retain their resting surface on pointer hover");
+  assert.match(css, /\.yourUpdateTickerCard:hover \{ background: var\(--color-surface-overlay\); \}/, "the Latest updates ticker card must retain its deliberate hover surface");
+  assert.match(css, /\.yourUpdateCard:hover \{ background: var\(--color-surface-overlay\); \}/, "the Latest updates card must retain its deliberate hover surface");
+});
+
 test("Featured markets uses the same three-card carousel contract on desktop and mobile", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

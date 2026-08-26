@@ -12525,6 +12525,16 @@ h1, h2, h3, p { margin: 0; }
 .pickupCard:hover { background: var(--color-surface-overlay); }
 .winnerCard:hover { background: var(--color-surface-raised); }
 
+/* Home keeps card surfaces visually stable on hover. Latest updates is the
+   deliberate exception; its two update-card hover rules remain above. */
+.homeOverview .featuredMarketCard:hover,
+.homeOverview .homeContestCard:hover,
+.homeOverview .homeMarketCard:hover,
+.homeOverview .pickupCard:hover,
+.homeOverview .winnerCard:hover {
+  background: var(--color-surface-base);
+}
+
 .winnerCard__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .winnerCard__who {
   position: relative;
