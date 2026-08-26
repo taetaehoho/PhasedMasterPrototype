@@ -5864,20 +5864,8 @@ function AggregateMarketSearchView({ definition, selections, reasonFor, onSelect
 
 /** Transient confirmation for the share actions, mirroring the crypto module's
     Toast: render with a message, clear it after the dwell. */
-function SlipToast({ message, onDone, duration = 2400 }: { message: string; onDone: () => void; duration?: number }) {
-  // Held in a ref so a parent re-render during the dwell doesn't restart the
-  // timer and leave the toast up indefinitely.
-  const onDoneRef = useRef(onDone);
-  useEffect(() => {
-    onDoneRef.current = onDone;
-  }, [onDone]);
-  useEffect(() => {
-    if (!message) return;
-    const timer = window.setTimeout(() => onDoneRef.current(), duration);
-    return () => window.clearTimeout(timer);
-  }, [message, duration]);
-  if (!message) return null;
-  return <div className="slipToast" role="status" aria-live="polite">{message}</div>;
+function SlipToast({ message, onDone, duration = 2600 }: { message: string; onDone: () => void; duration?: number }) {
+  return <FeedbackToast className="slipToast" message={message} duration={duration} onDone={onDone} />;
 }
 
 const SHARE_REFERRAL = "LS-7K2P";
@@ -8171,14 +8159,18 @@ function SettingsXMark() {
   return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.9 10.47L21.35 2H19.59L13.12 9.35L7.96 2H2L9.81 13.12L2 22H3.76L10.59 14.25L16.04 22H22L13.9 10.47ZM11.48 13.22L10.69 12.11L4.39 3.3H7.11L12.19 10.41L12.98 11.52L19.59 20.76H16.87L11.48 13.22Z" fill="currentColor" /></svg>;
 }
 
-function SettingsFeedbackToast({ message, duration = 2400 }: { message: string; duration?: number }) {
-  const [visible, setVisible] = useState(true);
+function FeedbackToast({ message, duration = 2600, className = "", onDone }: { message: string; duration?: number; className?: string; onDone?: () => void }) {
+  const [visible, setVisible] = useState(Boolean(message));
+  const onDoneRef = useRef(onDone);
+  useEffect(() => { onDoneRef.current = onDone; }, [onDone]);
   useEffect(() => {
-    const timer = window.setTimeout(() => setVisible(false), duration);
+    if (!message) { setVisible(false); return; }
+    setVisible(true);
+    const timer = window.setTimeout(() => { setVisible(false); onDoneRef.current?.(); }, duration);
     return () => window.clearTimeout(timer);
-  }, [duration]);
+  }, [message, duration]);
   if (!visible) return null;
-  return <div className="settingsFeedbackToast" role="status" aria-live="polite">{message}</div>;
+  return <div className={`feedbackToast${className ? ` ${className}` : ""}`} role="status" aria-live="polite" aria-atomic="true">{message}</div>;
 }
 
 function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved, saveDisabled, initialHandleDraft, initialHandleEditing = false, onDisplayNameChange, onHandleChange, onSave }: { displayName: string; handle: string; avatar?: string; linkedXHandle?: string; saved: boolean; saveDisabled: boolean; initialHandleDraft?: string; initialHandleEditing?: boolean; onDisplayNameChange: (value: string) => void; onHandleChange: (value: string) => void; onSave: () => void }) {
@@ -8200,7 +8192,7 @@ function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved
         <div className="settingsAvatar" aria-hidden="true">
           {avatar ? <img src={avatar} alt="" /> : <span className="settingsAvatar__fallback">G</span>}
         </div>
-        {linkedXHandle && <a className="settingsLinkedXButton" href={`https://x.com/${linkedXHandle.replace(/^@/, "")}`} target="_blank" rel="noreferrer" aria-label={`Open @${linkedXHandle.replace(/^@/, "")} on X`}><SettingsXMark /></a>}
+        {linkedXHandle && <a className="settingsLinkedXButton" href={`https://x.com/${linkedXHandle.replace(/^@/, "")}`} target="_blank" rel="noreferrer" aria-label={`Open @${linkedXHandle.replace(/^@/, "")} on X`}><img src="/assets/icons/x-longshot.svg" alt="" /></a>}
       </div>
       <div className="settingsProfileFields">
         <label className="settingsField">
@@ -8220,7 +8212,7 @@ function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved
         </div>
         {!saveDisabled && <div className="settingsSaveRow"><button type="button" className="settingsPrimaryButton" onClick={onSave}>Save changes</button></div>}
       </div>
-      {saved && <SettingsFeedbackToast message="Changes saved" />}
+      {saved && <FeedbackToast message="Changes saved" />}
     </div>
   );
 }
@@ -8297,7 +8289,7 @@ function SettingsAccountField({ variant, copied = false, onCopy }: { variant: "e
       {isAddress ? <div className="settingsReadout settingsReadout--readonly">
         <strong>0x195e96dF49Dc9E57cc9d60Ef842f6933Aa065eD3</strong>
         <button type="button" className="settingsCopyButton" aria-label={copied ? "Wallet address copied" : "Copy wallet address"} onClick={onCopy}><img src={copied ? "/assets/icons/Check.svg" : "/assets/icons/CopySimple.svg"} alt="" /></button>
-        {copied && <SettingsFeedbackToast message="Wallet address copied" duration={1800} />}
+        {copied && <FeedbackToast message="Wallet address copied" />}
       </div> : <strong className="settingsStaticText">kia@longshot.xyz</strong>}
     </div>
   );
@@ -8347,7 +8339,7 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
           <SettingsAccountField variant="address" copied={walletCopied} onCopy={() => {
             void navigator.clipboard?.writeText("0x195e96dF49Dc9E57cc9d60Ef842f6933Aa065eD3");
             setWalletCopied(true);
-            window.setTimeout(() => setWalletCopied(false), 1800);
+            window.setTimeout(() => setWalletCopied(false), 2600);
           }} />
         </div>
       </section>
@@ -14211,7 +14203,7 @@ function DemoPhaseSpecimen() {
   const quickLinks = [
     ["Overview", "#phase-zero-overview"], ["Section header", "#foundation-section-header"], ["Touch targets", "#foundation-touch-targets"], ["Colors", "#foundation-colors"],
     ["Tabs", "#foundation-tabs"], ["Chips", "#foundation-chips"], ["Avatars", "#foundation-avatars"], ["Links", "#foundation-links"],
-    ["Footer", "#foundation-footer"], ["Overlays", "#foundation-overlays"], ["Chat composer", "#foundation-chat-composer"],
+    ["Footer", "#foundation-footer"], ["Overlays", "#foundation-overlays"], ["Toasts", "#foundation-toasts"], ["Chat composer", "#foundation-chat-composer"],
   ] as const;
 
   return (
@@ -14233,6 +14225,7 @@ function DemoPhaseSpecimen() {
       <PhaseLinkFoundation />
       <PhaseFooterFoundation />
       <PhaseOverlayFoundation />
+      <PhaseToastFoundation />
       <section className="phaseChatComposerFoundation" id="foundation-chat-composer" aria-labelledby="foundation-chat-composer-title">
         <header className="phaseChatComposerFoundation__head">
           <div><strong id="foundation-chat-composer-title">Chat composer</strong><p>One universal input, accessory, reply, send, and authentication contract for every Chat surface.</p></div>
@@ -14379,6 +14372,16 @@ function PhaseOverlayFoundation() {
       </div>}
     </section>
   );
+}
+
+function PhaseToastFoundation() {
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  const showToast = (message: string) => setToast({ id: Date.now(), message });
+  const rows: UniversalVariantRow[] = [
+    { variant: "Confirmation", use: "Confirm a completed, non-blocking action", surfaces: "Save, copy, download, share", rule: "Use concise past-tense copy such as Changes saved or Wallet address copied. Announce politely and dismiss after 2.6 seconds." },
+    { variant: "Confirmation + instruction", use: "Confirm success and state one immediate next step", surfaces: "Copy image then Post on X", rule: "Keep the instruction in the same sentence, for example Image copied. Paste it into your post. Do not add buttons or multiple actions." },
+  ];
+  return <section className="phaseUniversalFoundation phaseToastFoundation" id="foundation-toasts" aria-labelledby="foundation-toasts-title"><header><div><strong id="foundation-toasts-title">Toasts</strong><p>One transient confirmation component promoted from the in-app share and share-image prototypes on Aug 26. Product surfaces reuse its geometry, timing, placement, and announcement behavior.</p></div><span>New · Aug 26</span></header><div className="phaseToastFoundation__preview"><div><button type="button" className="secondaryButton" onClick={() => showToast("Changes saved")}>Preview confirmation</button><button type="button" className="secondaryButton" onClick={() => showToast("Image copied. Paste it into your post")}>Preview instruction</button></div><dl><div><dt>Position</dt><dd>Fixed · centered · 36px from bottom</dd></div><div><dt>Shape</dt><dd>8 × 16px · pill</dd></div><div><dt>Type</dt><dd>14 / 20 · 500</dd></div><div><dt>Motion</dt><dd>200ms entrance</dd></div><div><dt>Dwell</dt><dd>2.6 seconds</dd></div><div><dt>Semantics</dt><dd>Status · polite · atomic</dd></div></dl></div><UniversalVariantTable label="Universal toast variants and uses" rows={rows} /><ul className="phaseToastFoundation__rules"><li>Use for non-blocking confirmation only. Validation and errors requiring correction remain beside the relevant field or control.</li><li>Starting another toast replaces the current message and restarts the 2.6-second dwell; never stack multiple toasts.</li><li>Keep the complete toast within a 16px viewport gutter. Respect the bottom safe area and move above persistent bottom controls rather than covering them.</li><li>The entrance may translate upward by 12px and fade in. Reduced-motion mode removes the translation.</li></ul><p className="phaseUniversalDone"><strong>Done means</strong> save, copy, download, and share confirmations render through this component, use a polite atomic status announcement, dismiss after 2.6 seconds, never stack, and never obscure a persistent action.</p>{toast && <FeedbackToast key={toast.id} message={toast.message} onDone={() => setToast(null)} />}</section>;
 }
 
 function LobbyIntro({ title, description, id, className = "" }: { title: string; description: string; id?: string; className?: string }) {
@@ -16345,7 +16348,7 @@ function PhaseFeaturedMarketRailSpecimen() {
 function PhaseSettingsProfileSpecimen() {
   const initialState = initialComponentState(["default", "edited", "invalid", "saved"] as const, "default");
   const [state, setState] = useState<"default" | "edited" | "invalid" | "saved">(initialState);
-  const [xState, setXState] = useState<"not-linked" | "linked">("linked");
+  const [xState, setXState] = useState<"disconnected" | "connecting" | "connected">("connected");
   const [handleState, setHandleState] = useState<"rest" | "invalid" | "valid">("rest");
   const [displayName, setDisplayName] = useState(initialState === "edited" ? "Gambloor Picks" : initialState === "invalid" ? "" : "gambloor");
   const [savedName, setSavedName] = useState("gambloor");
@@ -16356,14 +16359,14 @@ function PhaseSettingsProfileSpecimen() {
   return (
     <div className="phaseActualComponent phaseActualComponent--settings">
       <div className="phaseStateTabs" role="tablist" aria-label="Profile editor state">{(["default", "edited", "invalid", "saved"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div>
-      <div className="phaseStateTabs" role="tablist" aria-label="X account state">{(["not-linked", "linked"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={xState === item} onClick={() => setXState(item)}>{item === "not-linked" ? "Not linked" : "Linked"}</button>)}</div>
+      <div className="phaseStateTabs" role="tablist" aria-label="X connection state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={xState === item} onClick={() => setXState(item)}>{item}</button>)}</div>
       <div className="phaseStateTabs" role="tablist" aria-label="Handle editing state">{(["rest", "invalid", "valid"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={handleState === item} onClick={() => setHandleState(item)}>{item}</button>)}</div>
       <SettingsProfileCard
         key={handleState}
         displayName={displayName}
         handle={handle}
         avatar="/assets/avatars/portrait-stylized.png"
-        linkedXHandle={xState === "linked" ? "gambloor" : undefined}
+        linkedXHandle={xState === "connected" ? "gambloor" : undefined}
         initialHandleDraft={handleState === "invalid" ? "ab" : handleState === "valid" ? "gambloor_picks" : undefined}
         initialHandleEditing={handleState !== "rest"}
         saved={saved}
@@ -16372,6 +16375,7 @@ function PhaseSettingsProfileSpecimen() {
         onHandleChange={setHandle}
         onSave={() => { if (!dirty || !displayName.trim()) return; setSavedName(displayName.trim()); setDisplayName(displayName.trim()); setSaved(true); }}
       />
+      {xState !== "connected" && <SettingsConnectedAccountRow connected={false} busy={xState === "connecting"} onToggle={() => setXState("connected")} />}
     </div>
   );
 }
@@ -16381,21 +16385,16 @@ function PhaseSettingsProfileContract() {
     { name: "Default", behavior: "Saved values render with no validation message and no save action." },
     { name: "Edited", behavior: "A valid changed display name reveals Save changes." },
     { name: "Invalid", behavior: "An empty or whitespace-only display name shows Enter a display name., marks the field aria-invalid, associates the message with the input, and prevents saving." },
-    { name: "Saved", behavior: "A successful save returns the field to rest and briefly shows a Changes saved toast. The polite status announcement auto-dismisses after 2.4 seconds; no confirmation text persists inside the card." },
+    { name: "Saved", behavior: "A successful save returns the field to rest and briefly shows a Changes saved toast. The polite status announcement auto-dismisses after 2.6 seconds; no confirmation text persists inside the card." },
   ];
-  return <section className="settingsProfileContract" aria-labelledby="settings-profile-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-profile-contract-title">Profile editor state contract</h3><p>Display-name editing, inline handle editing, and X connection are independent state axes inside one profile component. Validation must explain the problem at the field; a selected Invalid tab or disabled save action is not sufficient feedback.</p></div></header><div className="settingsProfileContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><p>{state.behavior}</p></article>)}</div><div className="settingsProfileContract__connections"><article><h4>Handle · Rest</h4><p>Show the saved handle inline. Focusing the field enters editing without opening a dialog.</p></article><article><h4>Handle · Invalid</h4><p>Keep editing inline, mark the input invalid, show the associated 3–20 character requirement, and disable Save handle.</p></article><article><h4>Handle · Valid</h4><p>Keep editing inline, show availability feedback plus Save handle and Cancel actions. Saving returns the field to rest.</p></article></div><div className="settingsProfileContract__connections"><article><h4>Not linked</h4><p>Show the avatar without an adjacent X action. The separate connection row provides the Connect X action below the profile card.</p></article><article><h4>Linked</h4><p>Place one accessible X button beside the avatar. Remove the connection row and any static linked-account label or @handle; no unlink control is currently available.</p></article></div><p className="settingsProfileContract__rule"><strong>Prohibited:</strong> a separate Change your handle dialog. Handle editing remains in context within the Profile editor.</p></section>;
-}
-
-function PhaseSettingsConnectedAccountSpecimen() {
-  const [state, setState] = useState<"disconnected" | "connecting" | "connected">(() => initialComponentState(["disconnected", "connecting", "connected"], "disconnected"));
-  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="phaseStateTabs" role="tablist" aria-label="Connected account state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setState(item)}>{item}</button>)}</div>{state === "connected" ? <SettingsProfileCard displayName="gambloor" handle="gambloor" avatar="/assets/avatars/portrait-stylized.png" linkedXHandle="gambloor" saved={false} saveDisabled onDisplayNameChange={() => {}} onHandleChange={() => {}} onSave={() => {}} /> : <SettingsConnectedAccountRow connected={false} busy={state === "connecting"} onToggle={() => setState("connected")} />}</div>;
+  return <section className="settingsProfileContract" aria-labelledby="settings-profile-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-profile-contract-title">Profile editor state contract</h3><p>Display-name editing, inline handle editing, and X connection are independent state axes inside one profile component. Validation must explain the problem at the field; a selected Invalid tab or disabled save action is not sufficient feedback.</p></div></header><div className="settingsProfileContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><p>{state.behavior}</p></article>)}</div><div className="settingsProfileContract__connections"><article><h4>Handle · Rest</h4><p>Show the saved handle inline. Focusing the field enters editing without opening a dialog.</p></article><article><h4>Handle · Invalid</h4><p>Keep editing inline, mark the input invalid, show the associated 3–20 character requirement, and disable Save handle.</p></article><article><h4>Handle · Valid</h4><p>Keep editing inline, show availability feedback plus Save handle and Cancel actions. Saving returns the field to rest.</p></article></div><p className="settingsProfileContract__rule"><strong>Prohibited:</strong> a separate Change your handle dialog. Handle editing remains in context within the Profile editor.</p></section>;
 }
 
 function PhaseSettingsXConnectionContract() {
   const states = [
     { name: "Disconnected", anatomy: "Standalone connection row with X mark, explanatory copy, and Connect X action.", behavior: "Connect X starts authorization. The profile card has no reserved X-button space.", accessibility: "The action is a labelled 44px button; the decorative X mark is hidden from assistive technology." },
     { name: "Connecting", anatomy: "The same connection row stays in place; its action reads Connecting… and is disabled.", behavior: "Prevent duplicate authorization requests without replacing or shifting the row.", accessibility: "Disabled state is programmatic and the visible progress label remains readable." },
-    { name: "Connected", anatomy: "One 44px X icon button sits directly beside the avatar inside the profile card and uses the footer social buttons’ shared 8px corner radius.", behavior: "The button opens the linked X profile in a new tab. Remove the separate linked-account row and static @handle text; do not expose unlink here.", accessibility: "Name the destination as Open @handle on X, preserve the shared focus ring, and keep the X glyph decorative." },
+    { name: "Connected", anatomy: "One transparent 44px X target sits directly beside the avatar and reuses Portfolio’s 28px X asset treatment. Do not render a filled square behind it.", behavior: "The button opens the linked X profile in a new tab. Remove the separate linked-account row and static @handle text; do not expose unlink here.", accessibility: "Name the destination as Open @handle on X, preserve the 44px target and shared focus ring, and keep the X glyph decorative." },
   ];
   return <section className="settingsXConnectionContract" aria-labelledby="settings-x-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-x-contract-title">X connection state contract</h3><p>The connection row exists only before authorization. A successful link becomes a compact profile action rather than a second read-only field.</p></div></header><div className="settingsXConnectionContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><dl><div><dt>Anatomy</dt><dd>{state.anatomy}</dd></div><div><dt>Behavior</dt><dd>{state.behavior}</dd></div><div><dt>Accessibility</dt><dd>{state.accessibility}</dd></div></dl></article>)}</div><p className="settingsXConnectionContract__rule"><strong>Prohibited:</strong> a connected-state “Linked X account” label, standalone static @handle, duplicate X action below the profile card, or an implied unlink control.</p></section>;
 }
@@ -19931,11 +19930,10 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}
   </> : phase === 8 ? <>
-    {actualCard("Profile editor · Updated Aug 26", <><PhaseSettingsProfileSpecimen /><PhaseSettingsProfileContract /></>, "The profile image, display-name field, handle action, validation, and save state used on Settings. The dated contract requires visible, programmatically associated error feedback for invalid values.")}
-    {actualCard("X connection states · Updated Aug 26", <><PhaseSettingsConnectedAccountSpecimen /><PhaseSettingsXConnectionContract /></>, "Disconnected and connecting use the account row; once linked, the row disappears and the accessible X button sits beside the profile avatar. The dated contract documents anatomy, behavior, accessibility, and prohibited treatments for every state.")}
+    {actualCard("Profile editor · Updated Aug 26", <><PhaseSettingsProfileSpecimen /><PhaseSettingsProfileContract /><PhaseSettingsXConnectionContract /></>, "The complete profile panel with display-name, inline handle, save, validation, and X connection states. Disconnected, Connecting, and Connected remain in this single section and always retain the main profile panel.")}
     {actualCard("Notification preference row", <PhaseSettingsNotificationSpecimen />, "The shared notification preference row and switch interaction.")}
     {actualCard("Read-only account field", <PhaseSettingsAccountFieldSpecimen variant="email" />, "The locked account-field variant used for immutable account details.")}
-    {actualCard("Copyable account field · Updated Aug 26", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant: copied swaps the icon to a check and shows a polite Wallet address copied toast for 1.8 seconds.")}
+    {actualCard("Copyable account field · Updated Aug 26", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant: copied swaps the icon to a check and shows a polite Wallet address copied toast for 2.6 seconds.")}
   </> : phase === 9 ? <>
     {actualCard("Transaction history contract", <PhaseTransactionContractSpecimen />, "The versioned source of truth for ledger taxonomy, row identity, group geometry, detail references, and focus return.")}
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
@@ -20155,9 +20153,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
   }[selectedComponentIndex] ?? []) : phase === 8 ? ({
     0: [{ key: "default", label: "Default" }, { key: "edited", label: "Edited" }, { key: "invalid", label: "Invalid" }, { key: "saved", label: "Saved" }],
-    1: [{ key: "disconnected", label: "Disconnected" }, { key: "connecting", label: "Connecting" }, { key: "connected", label: "Connected" }],
-    2: (Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => ({ key: state, label: NOTIFICATION_STATE_TAB_LABELS[state] })),
-    5: [{ key: "default", label: "Default" }, { key: "invalid", label: "Invalid" }, { key: "valid", label: "Valid" }],
+    1: (Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => ({ key: state, label: NOTIFICATION_STATE_TAB_LABELS[state] })),
+    4: [{ key: "default", label: "Default" }, { key: "invalid", label: "Invalid" }, { key: "valid", label: "Valid" }],
   }[selectedComponentIndex] ?? []) : [18, 19].includes(phase) ? ({
     4: [{ key: "expanded", label: "Expanded" }, { key: "collapsed", label: "Collapsed" }],
     5: SLIP_SPECIMEN_STATES.map((state) => ({ key: state.id, label: state.label })),

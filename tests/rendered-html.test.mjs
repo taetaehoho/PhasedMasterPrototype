@@ -1734,7 +1734,7 @@ test("keeps every phase component page wired to in-context renderers", async () 
   for (const renderer of ["PhaseMarketCardSpecimen", "PhaseMarketHeaderSpecimen", "PhaseMentionLiveAudioSpecimen", "PhaseMarketChartSpecimen", "PhaseMarketContractRowSpecimen", "PhaseMarketInfoSpecimen", "PhaseRelatedMarketSpecimen", "PhaseSlipSpecimen", "EarningsPortfolioCardsSpecimen", "EarningsPortfolioDetailSpecimen"]) {
     assert.match(phaseThree, new RegExp(`<${renderer}\\b`), `Phase 3 must render ${renderer}`);
   }
-  for (const renderer of ["PhaseSettingsProfileSpecimen", "PhaseSettingsConnectedAccountSpecimen", "PhaseSettingsNotificationSpecimen", "PhaseSettingsAccountFieldSpecimen"]) {
+  for (const renderer of ["PhaseSettingsProfileSpecimen", "PhaseSettingsNotificationSpecimen", "PhaseSettingsAccountFieldSpecimen"]) {
     assert.match(phaseEight, new RegExp(`<${renderer}\\b`), `Phase 8 must render ${renderer}`);
   }
   for (const renderer of ["SportsPopularPlayersSpecimen", "SportsHotStreaksSpecimen"]) {
@@ -2363,20 +2363,22 @@ test("Settings components are catalogued individually and assembled by the page"
     assert.match(settingsPage, new RegExp(`<${component}\\b`), `SettingsPage must assemble ${component}`);
   }
   assert.doesNotMatch(phaseEight, /<SettingsPage\b/, "The Settings component page must not recreate the full destination");
-  for (const label of ["Profile editor · Updated Aug 26", "X connection states · Updated Aug 26", "Notification preference row", "Read-only account field", "Copyable account field · Updated Aug 26"]) {
+  for (const label of ["Profile editor · Updated Aug 26", "Notification preference row", "Read-only account field", "Copyable account field · Updated Aug 26"]) {
     assert.match(phaseEight, new RegExp(label));
   }
+  assert.doesNotMatch(phaseEight, /actualCard\("X connection states/, "X states must not be fragmented into a separate component tab");
 
-  const profileSpecimen = sliceBetween(page, "function PhaseSettingsProfileSpecimen", "function PhaseSettingsConnectedAccountSpecimen");
-  const connectedSpecimen = sliceBetween(page, "function PhaseSettingsConnectedAccountSpecimen", "function PhaseSettingsNotificationSpecimen");
+  const profileSpecimen = sliceBetween(page, "function PhaseSettingsProfileSpecimen", "function PhaseSettingsProfileContract");
   for (const state of ["default", "edited", "invalid", "saved"]) assert.match(profileSpecimen, new RegExp(`"${state}"`));
-  assert.match(profileSpecimen, /aria-label="X account state"/);
-  assert.match(profileSpecimen, /"not-linked" \| "linked"/);
-  assert.match(profileSpecimen, /linkedXHandle=\{xState === "linked" \? "gambloor" : undefined\}/);
+  assert.match(profileSpecimen, /aria-label="X connection state"/);
+  assert.match(profileSpecimen, /"disconnected" \| "connecting" \| "connected"/);
+  assert.match(profileSpecimen, /linkedXHandle=\{xState === "connected" \? "gambloor" : undefined\}/);
+  assert.match(profileSpecimen, /<SettingsProfileCard[\s\S]*?\{xState !== "connected" && <SettingsConnectedAccountRow/, "every X state must retain the full profile panel and add the pre-link row only when needed");
+  assert.match(profileSpecimen, /busy=\{xState === "connecting"\}/);
   assert.match(profileSpecimen, /aria-label="Handle editing state"/);
   assert.match(profileSpecimen, /"rest" \| "invalid" \| "valid"/);
   assert.match(profileSpecimen, /initialHandleDraft=\{handleState === "invalid" \? "ab" : handleState === "valid" \? "gambloor_picks" : undefined\}/);
-  const profileContract = sliceBetween(page, "function PhaseSettingsProfileContract", "function PhaseSettingsConnectedAccountSpecimen");
+  const profileContract = sliceBetween(page, "function PhaseSettingsProfileContract", "function PhaseSettingsXConnectionContract");
   assert.match(profileContract, /Updated · Aug 26/);
   assert.match(profileContract, /Enter a display name\./);
   assert.match(profileContract, /aria-invalid/);
@@ -2385,18 +2387,17 @@ test("Settings components are catalogued individually and assembled by the page"
   assert.match(profileContract, /Handle · Invalid/);
   assert.match(profileContract, /Handle · Valid/);
   assert.match(profileContract, /Prohibited:<\/strong> a separate Change your handle dialog/);
-  assert.match(profileContract, /Not linked/);
-  assert.match(profileContract, /Linked/);
-  assert.match(profileContract, /no unlink control is currently available/);
   assert.match(profileContract, /briefly shows a Changes saved toast/);
-  assert.match(profileContract, /auto-dismisses after 2\.4 seconds/);
-  for (const state of ["disconnected", "connecting", "connected"]) assert.match(connectedSpecimen, new RegExp(`"${state}"`));
+  assert.match(profileContract, /auto-dismisses after 2\.6 seconds/);
   const connectionContract = sliceBetween(page, "function PhaseSettingsXConnectionContract", "const NOTIFICATION_STATE_TAB_LABELS");
   assert.match(connectionContract, /Updated · Aug 26/);
   for (const heading of ["Disconnected", "Connecting", "Connected", "Anatomy", "Behavior", "Accessibility", "Prohibited:"]) assert.match(connectionContract, new RegExp(heading));
   assert.match(connectionContract, /Remove the separate linked-account row and static @handle text/);
   assert.match(connectionContract, /do not expose unlink here/);
-  assert.match(connectionContract, /footer social buttons’ shared 8px corner radius/);
+  assert.match(connectionContract, /reuses Portfolio’s 28px X asset treatment/);
+  assert.match(connectionContract, /Do not render a filled square behind it/);
+  assert.match(phaseEight, /<PhaseSettingsProfileSpecimen \/>[\s\S]*?<PhaseSettingsProfileContract \/>[\s\S]*?<PhaseSettingsXConnectionContract \/>/, "profile and X documentation must remain consolidated in section 01");
+  assert.doesNotMatch(page, /function PhaseSettingsConnectedAccountSpecimen/);
   assert.doesNotMatch(page, /function SettingsHandleDialog|function PhaseSettingsHandleDialogSpecimen/);
 });
 
@@ -2419,16 +2420,41 @@ test("Settings uses transient feedback toasts for saves and copied addresses", a
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
-  const toast = sliceBetween(page, "function SettingsFeedbackToast", "function SettingsProfileCard");
+  const toast = sliceBetween(page, "function FeedbackToast", "function SettingsProfileCard");
   const profileCard = sliceBetween(page, "function SettingsProfileCard", "function SettingsConnectedAccountRow");
   const accountField = sliceBetween(page, "function SettingsAccountField", "function SettingsPage");
-  assert.match(toast, /duration = 2400/);
-  assert.match(toast, /window\.setTimeout\(\(\) => setVisible\(false\), duration\)/);
-  assert.match(toast, /role="status" aria-live="polite">\{message\}/);
-  assert.match(profileCard, /\{saved && <SettingsFeedbackToast message="Changes saved" \/>\}/);
-  assert.match(accountField, /\{copied && <SettingsFeedbackToast message="Wallet address copied" duration=\{1800\} \/>\}/);
+  assert.match(toast, /duration = 2600/);
+  assert.match(toast, /window\.setTimeout\(\(\) => \{ setVisible\(false\); onDoneRef\.current\?\.\(\); \}, duration\)/);
+  assert.match(toast, /role="status" aria-live="polite" aria-atomic="true">\{message\}/);
+  assert.match(profileCard, /\{saved && <FeedbackToast message="Changes saved" \/>\}/);
+  assert.match(accountField, /\{copied && <FeedbackToast message="Wallet address copied" \/>\}/);
   assert.doesNotMatch(profileCard, /settingsStatus|\{saved \? "Changes saved"/);
-  assert.match(css, /\.settingsFeedbackToast \{[^}]*position: fixed;[^}]*border-radius: var\(--radius-8\);/);
+  assert.match(css, /\.feedbackToast \{[^}]*padding: 8px 16px;[^}]*position: fixed;[^}]*bottom: max\(36px, env\(safe-area-inset-bottom\)\);[^}]*border-radius: var\(--radius-pill\);/);
+});
+
+test("Phase 0 owns the Aug 26 universal toast contract", async () => {
+  const [page, css, index, handoff] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../docs/handoff/component-index.md", import.meta.url), "utf8"),
+    readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8"),
+  ]);
+  const foundation = sliceBetween(page, "function PhaseToastFoundation", "function LobbyIntro");
+  const toast = sliceBetween(page, "function FeedbackToast", "function SettingsProfileCard");
+  assert.match(page, /\["Toasts", "#foundation-toasts"\]/);
+  assert.match(page, /<PhaseToastFoundation \/>/);
+  assert.match(foundation, /in-app share and share-image prototypes on Aug 26/);
+  assert.match(foundation, /Fixed · centered · 36px from bottom/);
+  assert.match(foundation, /200ms entrance/);
+  assert.match(foundation, /2\.6 seconds/);
+  assert.match(foundation, /Starting another toast replaces the current message[\s\S]*?never stack multiple toasts/);
+  assert.match(foundation, /Image copied\. Paste it into your post/);
+  assert.match(toast, /duration = 2600/);
+  assert.match(toast, /aria-live="polite" aria-atomic="true"/);
+  assert.match(css, /\.feedbackToast \{[^}]*max-width: calc\(100vw - 32px\);[^}]*padding: 8px 16px;[^}]*font-size: 14px;[^}]*font-weight: 500;[^}]*line-height: 20px;[^}]*animation: feedbackToastIn 200ms/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.feedbackToast \{ animation: none; \}/);
+  assert.match(index, /\| 0 \| Toasts · New Aug 26 \| `PhaseToastFoundation` \| `FeedbackToast`/);
+  assert.match(handoff, /## Universal toasts · New Aug 26[\s\S]*?A new toast replaces the visible message and restarts the dwell timer/);
 });
 
 test("Settings moves the linked X state beside the avatar", async () => {
@@ -2444,10 +2470,11 @@ test("Settings moves the linked X state beside the avatar", async () => {
   assert.doesNotMatch(accountSection, /<SettingsConnectedAccountRow\b/, "Account details should only contain account readouts");
   const profileCard = sliceBetween(page, "function SettingsProfileCard", "function SettingsConnectedAccountRow");
   const connectedRow = sliceBetween(page, "function SettingsConnectedAccountRow", "// Push permission is one-way");
-  assert.match(profileCard, /className="settingsProfileIdentity"[\s\S]*?className="settingsAvatar"[\s\S]*?className="settingsLinkedXButton"[\s\S]*?aria-label=\{`Open @\$\{linkedXHandle\.replace/, "linked X must render as an accessible button beside the avatar");
+  assert.match(profileCard, /className="settingsProfileIdentity"[\s\S]*?className="settingsAvatar"[\s\S]*?className="settingsLinkedXButton"[\s\S]*?aria-label=\{`Open @\$\{linkedXHandle\.replace[\s\S]*?src="\/assets\/icons\/x-longshot\.svg"/, "linked X must reuse the Portfolio asset inside an accessible target beside the avatar");
   assert.match(connectedRow, /if \(connected\) return null;/, "the connected state must remove the separate account row");
   assert.doesNotMatch(connectedRow, /Linked X account|settingsStaticText/, "the connected state must not retain static linked-account text");
-  assert.match(css, /\.settingsLinkedXButton \{[^}]*width: 44px;[^}]*height: 44px;[^}]*border-radius: var\(--radius-8\);/, "the linked-X button must reuse the footer social-button corner radius");
+  assert.match(css, /\.settingsLinkedXButton \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/, "the linked-X target must match Portfolio's transparent 44px treatment");
+  assert.match(css, /\.settingsLinkedXButton img \{[^}]*width: 28px;[^}]*height: 28px;[^}]*opacity: \.72;/, "the linked-X asset must match Portfolio's visible dimensions");
 });
 
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {

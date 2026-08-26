@@ -176,6 +176,17 @@ type MarketSelectionProps = {
 
 Modal and bottom-sheet shells are Phase 0 foundations. Product phases own the information and actions placed inside them; they do not fork positioning, chrome, keyboard behavior, dismissal, or overflow. The Phase 0 **Overlays** specimen is the canonical visual and interaction reference.
 
+## Universal toasts · New Aug 26
+
+`FeedbackToast` is the Phase 0 transient-confirmation component, promoted from the existing in-app share and share-image prototypes. Use it after a completed, non-blocking action such as save, copy, download, or share. Validation failures and errors that require correction remain beside the relevant field or control instead of using a toast.
+
+- Place the toast fixed at the horizontal center, 36px above the bottom or the device safe area, whichever is greater. Keep it within a 16px viewport gutter and move it above persistent bottom controls rather than covering them.
+- Use 8px vertical and 16px horizontal padding, the shared pill radius, raised surface, primary text, 14px/20px medium type, and the shared elevated shadow.
+- Enter over 200ms by fading in and translating upward 12px. Remove the translation when reduced motion is requested.
+- Announce with one atomic `role="status"` / `aria-live="polite"` region and dismiss after 2.6 seconds.
+- Keep confirmation copy concise and past tense, such as **Changes saved**, **Wallet address copied**, **Image downloaded**, or **Image copied**. One immediate instruction may follow in the same message, such as **Image copied. Paste it into your post**.
+- A new toast replaces the visible message and restarts the dwell timer. Toasts never stack and do not contain actions.
+
 ### Modal
 
 - Use a centered modal at desktop and responsive widths for a focused task that temporarily interrupts the page. The modal owns one labelled `role="dialog"` with `aria-modal="true"`; the scrim is presentation and dismissal, never a second dialog.
