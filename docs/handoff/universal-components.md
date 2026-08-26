@@ -37,6 +37,7 @@ The color audit allows semantic tokens and documented derived colors such as tok
 - **Yes / positive:** authored Yes selection using shared positive tokens. Every text fragment inside the chip inherits the positive content token.
 - **No / negative:** authored No selection using shared negative tokens. Every text fragment inside the chip inherits the negative content token.
 - **Overflowing position:** Market Chat only; Yes/No remains fixed while only a measured-overflow statement moves. The prefix, statement, and optional `+N` count always share one direction color.
+- **Activity side indicator:** the compact Yes/No marker in a dense public Activity feed is intentionally neutral metadata, not the authored-position chip used in Chat. Its label remains explicit while the subdued treatment prevents a long feed from becoming a field of competing direction colors.
 - Chips are display-only. Interactive filters and other controls do not belong to this component family. Page-local lookalikes are not allowed.
 
 ## Avatars
@@ -64,7 +65,7 @@ Done means every link maps to a named variant, names or clearly cues its destina
 - **Full navigation:** shared customer footer with all eligible launched destinations.
 - **Gated navigation:** unavailable destinations are removed without reserving space; header and footer read one availability registry.
 - **Mobile stacked:** the Phase 0 page includes a dedicated 390px visual specimen. At 390px, navigation is one column, every link target is at least 44px, the navigation and legal sections are separated by 48px, and legal content remains last.
-- **Legal row:** Terms and Privacy precede copyright; copyright is always last.
+- **Legal row:** Terms and Privacy precede copyright; copyright is always last. On mobile, Terms and Privacy remain together on one horizontal line, with copyright on the row below.
 - Markets precedes Contests. The footer is a shared component, not page-specific markup.
 - Vault is not a footer destination at any viewport. Do not render it or reserve space for it on desktop, responsive, or mobile footers.
 

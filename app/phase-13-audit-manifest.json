@@ -26,12 +26,41 @@
       "route": "/?phase=13&section=components&component=3&embed=component-review",
       "states": ["loaded-combo"],
       "assertions": ["canonical panel", "combo remains grouped", "question-side mapping", "privacy", "stable panel height"]
+    },
+    {
+      "id": "P13-PANEL-RESOLVED-01",
+      "kind": "activity-panel",
+      "market": "Resolved",
+      "route": "/?phase=13&section=components&component=2&componentState=resolved&embed=component-review",
+      "states": ["loaded-single"],
+      "assertions": ["resolved winners", "attributed public winnings", "private stake remains absent", "stable panel height"]
+    },
+    {
+      "id": "P13-STATE-LOADING-01",
+      "kind": "activity-state",
+      "state": "loading",
+      "route": "/?phase=13&section=components&component=2&componentState=loading&embed=component-review",
+      "states": ["loading"],
+      "assertions": ["busy Activity feed", "Chat remains usable"]
+    },
+    {
+      "id": "P13-STATE-EMPTY-01",
+      "kind": "activity-state",
+      "state": "empty",
+      "route": "/?phase=13&section=components&component=2&componentState=empty&embed=component-review",
+      "states": ["no-activity"],
+      "assertions": ["Chat only", "no duplicate heading"]
+    },
+    {
+      "id": "P13-STATE-ERROR-01",
+      "kind": "activity-state",
+      "state": "error",
+      "route": "/?phase=13&section=components&component=2&componentState=error&embed=component-review",
+      "states": ["activity-error"],
+      "assertions": ["contained Retry", "Chat remains usable"]
     }
   ],
   "manualStateEvidence": {
-    "loading": "Phase 13 Culture or Mention Activity request held pending while Chat remains usable",
-    "no-activity": "Market with zero public entries renders Chat only",
-    "activity-error": "Activity request fails with contained Retry while Chat remains usable",
     "signed-out": "Public market loaded without an authenticated account",
     "reduced-motion": "Comment-chip scenario is rerun with prefers-reduced-motion: reduce"
   }

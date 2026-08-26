@@ -2727,14 +2727,20 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
 });
 
 test("mobile All markets is grouped with the market destinations", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
   const drawerItems = sliceBetween(page, "const mobileDrawerItems", "\n\n  useEffect(() => {");
   const marketsGroup = sliceBetween(drawerItems, 'group: "Markets"', "],\n    },");
 
   assert.match(marketsGroup, /items: \[\s*\{ label: "All markets"/, "All markets must appear first inside the bordered market group");
   assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: "All markets"/, "All markets must not sit above the market-group separator");
   assert.match(page, /drawerGroup--accordion[\s\S]{0,500}className=\{`drawerGroupTrigger[\s\S]{0,300}aria-expanded=\{marketsDrawerExpanded\}[\s\S]{0,120}aria-controls="mobile-market-destinations"/, "Phase 6+ must expose Markets as one accessible accordion trigger");
-  assert.match(page, /className="drawerGroup__items" hidden=\{demoPhase >= 6 && !marketsDrawerExpanded\}/, "collapsed market children must leave layout and keyboard order");
+  assert.match(page, /className="drawerGroup__items" data-expanded=\{demoPhase < 6 \|\| marketsDrawerExpanded\} aria-hidden=\{demoPhase >= 6 && !marketsDrawerExpanded\}/, "collapsed market children must leave the accessibility tree while remaining mounted for animation");
+  assert.match(page, /tabIndex=\{demoPhase >= 6 && !marketsDrawerExpanded \? -1 : undefined\}/, "collapsed market children must leave keyboard order");
+  assert.match(css, /\.drawerGroup__items \{[^}]*grid-template-rows: 0fr;[^}]*opacity: 0;[^}]*transition:/, "Markets accordion must animate its collapsed state");
+  assert.match(css, /\.drawerGroup__items\[data-expanded="true"\] \{[^}]*grid-template-rows: 1fr;[^}]*opacity: 1;/, "Markets accordion must animate to its expanded state");
   assert.match(page, /if \(!drawerOpen\) setMarketsDrawerExpanded\(false\)/, "closing the mobile drawer should reset Markets to collapsed");
 });
 
@@ -2790,7 +2796,8 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(controls, /phase === 3 && authState === "logged-in" && showMentionCallState && mentionCallState !== "scheduled"/, "placed Mention entry fixtures must not be offered while logged out");
   assert.match(controls, /authState === "logged-in" && \[3, 4, 6, 8, 11\]\.includes\(phase\)/, "Portfolio surface controls must be account-only and limited to owning market phases");
   assert.match(page, /surface === "portfolio" && isLoggedOut\) return;/, "the Portfolio demo action must retain a logged-out guard even when its control is hidden");
-  assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Vault", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out");
+  assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out without introducing Vault");
+  assert.doesNotMatch(footer, /label: "Vault"/, "Vault must never be rendered as a footer destination");
   assert.match(footer, /className="lobbyFooter__social lobbyFooter__social--discord"[\s\S]*?href="https:\/\/discord\.gg\/natExKXH"[\s\S]*?<img src="\/assets\/icons\/discord\.svg" alt="" \/><\/a>/, "the footer should expose Discord as an icon-only link beside X");
   assert.match(footer, /href="https:\/\/x\.com\/longshot"[\s\S]*?<img src="\/assets\/icons\/x-longshot\.svg" alt="" \/><\/a>/, "the footer should expose X as an icon-only link");
   assert.match(css, /\.lobbyFooter__socials \{[^}]*flex-direction: row;[^}]*align-items: center;[^}]*gap: 8px;/, "the X and Discord buttons should sit side by side");
@@ -2807,6 +2814,26 @@ test("logged-out product surfaces never expose account-owned entries or destinat
     assert.match(slip, /const handlePrimary(?:Action)? = \(\) => \{\s*if \(isLoggedOut\) \{\s*onAuth\(\);\s*return;/, `${name} slips should authenticate before running any entry or recovery action`);
     assert.match(slip, /disabled=\{!isLoggedOut && \(/, `${name} logged-out authentication CTA should remain enabled regardless of draft validity`);
   }
+});
+
+test("mobile footer keeps Terms and Privacy on one line above copyright", async () => {
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  const footer = page.slice(page.indexOf("function LobbyFooter"));
+
+  assert.match(footer, /className="lobbyFooter__legalLinks"><button>Terms of Service<\/button><button>Privacy Policy<\/button><\/div><span>© Longshot 2026\. All rights reserved\.<\/span>/, "Terms and Privacy must share one legal-links row before copyright");
+  assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.lobbyFooter__legalLinks \{ flex-wrap: nowrap; \}[\s\S]*?\.lobbyFooter__legalLinks button \{ white-space: nowrap; \}/, "mobile legal links must remain on one line");
+});
+
+test("Phase 0 marks the Aug 26 footer update", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const footerFoundation = sliceBetween(page, "function PhaseFooterFoundation", "function PhaseOverlayFoundation");
+
+  assert.match(footerFoundation, /New · Aug 26/, "Phase 0 must visibly date the latest footer decision");
+  assert.match(footerFoundation, /Terms of Service and Privacy Policy stay on one line above copyright/, "the dated note must state the mobile legal-row decision");
+  assert.match(footerFoundation, /Vault remains excluded at every viewport/, "the dated note must retain the Vault exclusion");
 });
 
 test("logged-out sports events retain the shared NFL slip instead of a league-specific gate", async () => {

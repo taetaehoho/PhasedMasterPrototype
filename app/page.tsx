@@ -4993,10 +4993,12 @@ export default function Home() {
             {mobileDrawerItems.map((item) => ("group" in item ? (
               <div className={`drawerGroup${demoPhase >= 6 ? " drawerGroup--accordion" : ""}`} key={item.group} aria-label={item.group}>
                 {demoPhase >= 6 && <button type="button" className={`drawerGroupTrigger${item.items.some((child) => child.active) ? " drawerGroupTrigger--active" : ""}`} aria-expanded={marketsDrawerExpanded} aria-controls="mobile-market-destinations" onClick={() => setMarketsDrawerExpanded((expanded) => !expanded)}><span>{item.group}</span><LibraryIcon name="CaretDown" rotate={marketsDrawerExpanded ? 180 : 0} /></button>}
-                <div id={demoPhase >= 6 ? "mobile-market-destinations" : undefined} className="drawerGroup__items" hidden={demoPhase >= 6 && !marketsDrawerExpanded}>
+                <div id={demoPhase >= 6 ? "mobile-market-destinations" : undefined} className="drawerGroup__items" data-expanded={demoPhase < 6 || marketsDrawerExpanded} aria-hidden={demoPhase >= 6 && !marketsDrawerExpanded}>
+                  <div className="drawerGroup__itemsInner">
                   {item.items.map((child) => (
-                    <button key={child.label} className={child.active ? "drawerSubLink drawerSubLink--active" : "drawerSubLink"} onClick={child.onSelect}>{child.label}</button>
+                    <button key={child.label} className={child.active ? "drawerSubLink drawerSubLink--active" : "drawerSubLink"} tabIndex={demoPhase >= 6 && !marketsDrawerExpanded ? -1 : undefined} onClick={child.onSelect}>{child.label}</button>
                   ))}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -12489,8 +12491,11 @@ function formatActivityAge(ageSeconds: number) {
   return `${Math.floor(ageSeconds / 60)}m`;
 }
 
-function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }: { market: DetailMarket; hideHeading?: boolean; onOpenProfile?: (profile: Person) => void }) {
+type MarketActivityReviewState = "loaded" | "loading" | "empty" | "error";
+
+function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile, reviewState = "loaded" }: { market: DetailMarket; hideHeading?: boolean; onOpenProfile?: (profile: Person) => void; reviewState?: MarketActivityReviewState }) {
   const isResolved = market.lifecycle === "resolved";
+  const [activeReviewState, setActiveReviewState] = useState(reviewState);
   const [items, setItems] = useState<MarketPredictionActivityItem[]>(() => visibleMarketPredictionActivityFor(market));
   const [announcement, setAnnouncement] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
@@ -12503,6 +12508,8 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
     setAnnouncement("");
     updateIndexRef.current = 0;
   }, [market, isResolved]);
+
+  useEffect(() => setActiveReviewState(reviewState), [reviewState]);
 
   useEffect(() => {
     if (isResolved) return;
@@ -12537,8 +12544,10 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
         <span>{isResolved ? `${items.length} winning ${items.length === 1 ? "entry" : "entries"}` : "Latest predictions"}</span>
       </div>}
       <span className="srOnly" role="status" aria-live="polite">{announcement}</span>
-      <div className="marketPredictionActivity__list" ref={listRef} role="feed" aria-label={isResolved ? "Winning public entries" : "Latest public predictions"} aria-busy="false">
-        {items.map((item) => {
+      <div className="marketPredictionActivity__list" ref={listRef} role="feed" aria-label={isResolved ? "Winning public entries" : "Latest public predictions"} aria-busy={activeReviewState === "loading"}>
+        {activeReviewState === "loading" ? <div className="marketPredictionActivity__state" role="status">Loading public activity…</div> : null}
+        {activeReviewState === "error" ? <div className="marketPredictionActivity__state" role="alert"><strong>Activity couldn’t load</strong><span>Chat remains available while you try again.</span><button type="button" onClick={() => setActiveReviewState("loaded")}>Retry</button></div> : null}
+        {activeReviewState === "loaded" ? items.map((item) => {
           const person = personFor(item.handle);
           const multiplier = item.selections.reduce((total, selection) => total * selection.contract[selection.side], 1);
           const payout = item.stake * multiplier;
@@ -12560,7 +12569,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile }
               </div>
             </article>
           );
-        })}
+        }) : null}
       </div>
     </section>
   );
@@ -12576,7 +12585,10 @@ function ActivityQuestionTicker({ label }: { label: string }) {
     if (!viewport || !text) return;
     const rawDistance = text.scrollWidth - viewport.clientWidth;
     const distance = rawDistance > 1 ? rawDistance + 2 : 0;
-    setTicker({ overflow: distance > 1, distance, duration: Math.max(4, distance / 24) });
+    setTicker((current) => {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches && current.overflow) return current;
+      return { overflow: distance > 1, distance, duration: Math.max(4, distance / (24 * .85)) };
+    });
   };
   useLayoutEffect(() => {
     measure();
@@ -12604,7 +12616,7 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
     if (!viewport || !text) return;
     const rawDistance = text.scrollWidth - viewport.clientWidth;
     const distance = rawDistance > 1 ? rawDistance + 2 : 0;
-    setTicker({ overflow: distance > 1, distance, duration: Math.max(3.5, distance / 24) });
+    setTicker({ overflow: distance > 1, distance, duration: Math.max(3.5, distance / (24 * .76)) });
   };
 
   useLayoutEffect(() => {
@@ -12638,10 +12650,10 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
   );
 }
 
-function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages, idSuffix }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile?: (profile: Person) => void; messages: EventChatMessage[]; idSuffix: string }) {
+function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages, idSuffix, activityReviewState = "loaded" }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile?: (profile: Person) => void; messages: EventChatMessage[]; idSuffix: string; activityReviewState?: MarketActivityReviewState }) {
   const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
-  const hasActivity = visibleMarketPredictionActivityFor(market).length > 0;
+  const hasActivity = activityReviewState !== "empty" && (activityReviewState !== "loaded" || visibleMarketPredictionActivityFor(market).length > 0);
   const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
     { key: "activity", label: "Activity", panelId: `${panelId}-activity-panel` },
     { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
@@ -12649,7 +12661,7 @@ function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages,
   if (!hasActivity) {
     return (
       <section className="marketSocialPanel marketSocialPanel--chatOnly" aria-label="Market chat">
-        <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} headingId={`${panelId}-chat-title`} />
+        <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />
       </section>
     );
   }
@@ -12658,7 +12670,7 @@ function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages,
       <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
       <div className="marketSocialPanel__body">
         <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
-          {activeTab === "activity" && <MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} />}
+          {activeTab === "activity" && <MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} reviewState={activityReviewState} />}
         </div>
         <div role="tabpanel" id={`${panelId}-chat-panel`} aria-labelledby={`${panelId}-chat-tab`} hidden={activeTab !== "chat"}>
           {activeTab === "chat" && <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />}
@@ -14300,9 +14312,9 @@ function PhaseFooterFoundation() {
     { variant: "Full navigation", use: "Primary site footer when all launched destinations are available", surfaces: "Home, Markets, Contests, Portfolio, and eligible detail pages", rule: "Markets precedes Contests. Link visibility comes from the shared phase/availability registry, not page-local conditions." },
     { variant: "Gated navigation", use: "Hide destinations that are not launched or have no eligible inventory", surfaces: "Earlier phases and category-empty market states", rule: "Remove the link without reserving space; header and footer read the same availability data." },
     { variant: "Mobile stacked", use: "Reflow the same content for narrow viewports", surfaces: "All customer pages at 900px and below", rule: "At 390px use one navigation column, 44px link targets, a 48px navigation-to-legal section gap, and legal content last." },
-    { variant: "Legal row", use: "Terms, Privacy, and copyright closure", surfaces: "Every footer variant", rule: "Terms and Privacy precede copyright; copyright is always the final footer item." },
+    { variant: "Legal row", use: "Terms, Privacy, and copyright closure", surfaces: "Every footer variant", rule: "Terms and Privacy precede copyright. At mobile widths they share one horizontal row, with copyright beneath and always last. Vault is never a footer destination." },
   ];
-  return <section className="phaseUniversalFoundation phaseFooterFoundation" id="foundation-footer" aria-labelledby="foundation-footer-title"><header><div><strong id="foundation-footer-title">Footer</strong><p>The shared footer owns navigation order, destination gates, social links, responsive layout, and the legal close.</p></div><span>Universal component</span></header><div className="phaseFooterFoundation__previews"><article><strong>Desktop</strong><div className="phaseFooterFoundation__preview"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div></article><article className="phaseFooterFoundation__mobileSpecimen"><strong>Mobile · 390px</strong><div className="phaseFooterFoundation__preview phaseFooterFoundation__preview--mobile"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div></article></div><UniversalVariantTable label="Universal footer variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> every page renders this shared footer, header and footer use one destination registry, Vault is excluded, mobile targets are at least 44px, Markets precedes Contests, and copyright is last.</p></section>;
+  return <section className="phaseUniversalFoundation phaseFooterFoundation" id="foundation-footer" aria-labelledby="foundation-footer-title"><header><div><strong id="foundation-footer-title">Footer</strong><p>The shared footer owns navigation order, destination gates, social links, responsive layout, and the legal close.</p></div><span>Universal component</span></header><p className="phaseFooterFoundation__update"><strong>New · Aug 26</strong><span>On mobile, Terms of Service and Privacy Policy stay on one line above copyright. Vault remains excluded at every viewport.</span></p><div className="phaseFooterFoundation__previews"><article><strong>Desktop</strong><div className="phaseFooterFoundation__preview"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div></article><article className="phaseFooterFoundation__mobileSpecimen"><strong>Mobile · 390px</strong><div className="phaseFooterFoundation__preview phaseFooterFoundation__preview--mobile"><LobbyFooter demoPhase={22} mentionMarketsAvailable cultureMarketsAvailable isLoggedOut={false} onNavigate={() => undefined} onMarketSection={() => undefined} /></div></article></div><UniversalVariantTable label="Universal footer variants and uses" rows={rows} /><p className="phaseUniversalDone"><strong>Done means</strong> every page renders this shared footer, header and footer use one destination registry, Vault is excluded, mobile targets are at least 44px, Terms and Privacy share one mobile row, Markets precedes Contests, and copyright is last.</p></section>;
 }
 
 function PhaseOverlayFoundation() {
@@ -18674,16 +18686,24 @@ function PhaseYourUpdatesScenarioMatrixSpecimen() {
   </div>;
 }
 
-function PhaseMarketPredictionActivitySpecimen({ category }: { category: "Mention" | "More" }) {
-  const market = DETAIL_MARKETS.find((item) => item.category === category);
+function PhaseMarketPredictionActivitySpecimen({ category, reviewState = "loaded" }: { category: "Mention" | "More"; reviewState?: MarketActivityReviewState | "resolved" }) {
+  const market = category === "More"
+    ? DETAIL_MARKETS.find((item) => item.id === "more-moderna-events")
+    : DETAIL_MARKETS.find((item) => item.category === category);
   if (!market) return null;
+  const shownMarket = reviewState === "resolved" ? {
+    ...market,
+    lifecycle: "resolved" as const,
+    contracts: market.contracts.map((contract, index) => ({ ...contract, settledSide: (["yes", "no", "yes", "no"] as TradeSide[])[index % 4] })),
+  } : market;
   return <div className="phaseActualComponent phaseActualComponent--market-activity">
     <MarketSocialPanel
-      market={market}
+      market={shownMarket}
       authState="logged-in"
       onAuth={() => undefined}
-      messages={category === "Mention" ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)}
+      messages={category === "Mention" ? mentionChatMessagesFor(shownMarket) : marketChatMessagesFor(shownMarket)}
       idSuffix={`component-${category.toLowerCase()}`}
+      activityReviewState={reviewState === "resolved" ? "loaded" : reviewState}
     />
   </div>;
 }
@@ -18701,8 +18721,8 @@ function PhaseCommentPickChipSpecimen() {
   return <div className="phaseActualComponent commentPickChipSpec" aria-label="Comment pick chip component specification">
     <header><span>Comment pick chip</span><h2>Selection context inside Chat</h2><p>The Yes or No label stays anchored. Only a statement that genuinely overflows its measured viewport becomes a ticker.</p></header>
     <div className="commentPickChipSpec__examples" aria-label="Comment pick chip examples">
-      <article><span>Fits at rest</span><EventChatPositionChip position={{ side: "yes", label: "Next child is a boy" }} /></article>
-      <article><span>Overflow state</span><EventChatPositionChip position={{ side: "no", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?" }} /></article>
+      <article><span className="commentPickChipSpec__label">Fits at rest</span><EventChatPositionChip position={{ side: "yes", label: "Next child is a boy" }} /></article>
+      <article><span className="commentPickChipSpec__label">Overflow state</span><EventChatPositionChip position={{ side: "no", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?" }} /></article>
     </div>
     <div className="commentPickChipSpec__tableWrap"><table><thead><tr><th>Property</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{COMMENT_PICK_CHIP_SPEC.map(([property, desktop, mobile]) => <tr key={property}><th>{property}</th><td>{desktop}</td><td>{mobile}</td></tr>)}</tbody></table></div>
     <section className="commentPickChipSpec__motion"><h3>Ticker behavior</h3><dl>
@@ -19926,8 +19946,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
     {actualCard("Comment pick chip", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beside a comment author.")}
-    {actualCard("Culture Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="More" /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. Activity appears once the market has at least one public entry; with zero activity, the Activity tab stays hidden and Chat is shown by itself.")}
-    {actualCard("Mention Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="Mention" /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. Activity remains hidden until the first public entry exists.")}
+    {actualCard("Culture Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.")}
+    {actualCard("Mention Activity + Chat panel", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.")}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -21077,7 +21097,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailab
             ))}
           </div>
         </div>
-        <div className="lobbyFooter__bottom"><button>Terms of Service</button><button>Privacy Policy</button><span>© Longshot 2026. All rights reserved.</span></div>
+        <div className="lobbyFooter__bottom"><div className="lobbyFooter__legalLinks"><button>Terms of Service</button><button>Privacy Policy</button></div><span>© Longshot 2026. All rights reserved.</span></div>
       </div>
     </footer>
   );

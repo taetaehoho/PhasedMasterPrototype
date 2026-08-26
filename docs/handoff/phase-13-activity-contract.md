@@ -31,7 +31,7 @@ Every item in the on-page **New**, **Reuse existing**, and **Unchanged** lists h
 
 - Market outcomes, chart, Info content, slip, and entry submission.
 - Chat message data and composer behavior.
-- Private stake, payout, balance, and private-entry data remain private.
+- Private stake, projected payout, balance, and private-entry data remain private. A resolved winners feed may show the settled public winnings amount as an attributed result; it never exposes the submitted stake or account data.
 - Phases before 13 do not render Activity.
 - Phase 14 owns source-linked X posts and resolved-market evidence.
 
@@ -42,8 +42,10 @@ Every item in the on-page **New**, **Reuse existing**, and **Unchanged** lists h
 - **P13-CHIP-01** — comment-chip geometry, measured overflow, complete accessible name, normal motion, and reduced-motion fallback.
 - **P13-PANEL-CULTURE-01** — canonical Culture loaded-single panel, Activity/Chat order, responsive typography, privacy, keyboard behavior, and stable height.
 - **P13-PANEL-MENTION-01** — canonical Mention loaded-combo panel, grouped question-to-side mapping, privacy, keyboard behavior, and stable height.
+- **P13-PANEL-RESOLVED-01** — resolved winners rail, attributed public winnings boundary, private-data exclusion, and stable height.
+- **P13-STATE-LOADING-01**, **P13-STATE-EMPTY-01**, and **P13-STATE-ERROR-01** — routed loading, Chat-only, and contained-retry states using the canonical panel.
 
-These IDs connect this normative contract to `app/phase-13-audit-manifest.json`, `check:phase-13-contract`, and `check:phase-13-rendered`. Automated boundary widths are 1512px, 901px, 900px, 768px, and 390px. Loading, no-activity, Activity-error, and signed-out evidence remain named manual scenarios until their production data adapters expose deterministic routed fixtures; they may not be represented by parallel specimen markup.
+These IDs connect this normative contract to `app/phase-13-audit-manifest.json`, `check:phase-13-contract`, and `check:phase-13-rendered`. Automated boundary widths are 1512px, 901px, 900px, 768px, and 390px. Loading, no-activity, and Activity-error are URL-backed states on the shipping panel through `componentState=loading|empty|error`. Signed-out evidence remains a named manual scenario until the product adapter exposes a deterministic routed fixture.
 
 ### Non-negotiable tab-height invariant
 
@@ -61,6 +63,7 @@ Done means the panel's measured outer height is identical before and after switc
 | Long content | An Activity question or comment position exceeds available width | Keep each Activity question on one line and the Yes/No chip fixed. Only a question with measured overflow becomes a ticker on hover or keyboard focus. Comment chips retain the same measured-overflow rule. | The final glyph is reachable without changing row height, moving the side chip, adding a browser tooltip, or losing the complete accessible name. |
 | Signed out | The market is public and the viewer is unauthenticated | Public Activity remains readable. Chat uses its existing sign-in gate only for account-required actions. | No private or fabricated personal data appears, and public Activity is unchanged. |
 | Reduced motion | `prefers-reduced-motion` is enabled | Remove entrance and ticker motion. Expand overflowing chip text statically within the viewport. | All content remains readable and focusable without motion-dependent disclosure. |
+| Resolved winners | A Culture or Mention market is resolved and has qualifying public winners | Keep the shared Activity/Chat shell. Activity filters to winning public entries and may show an attributed settled winnings amount; never show submitted stake, projected payout, balance, or account data. | The resolved route is audited separately and the public-result exception cannot leak into open Activity. |
 
 ## Action and destination contract
 
@@ -126,12 +129,14 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 - Measure after layout and resize. Overflow greater than 1px adds keyboard focus and hover behavior; fitting copy stays static and outside the tab order.
 - Hovering anywhere on the selection row or keyboard-focusing its overflowing question starts the ticker. During travel, 18px feathers at both edges show text entering and leaving the viewport.
 - Ticker motion holds at rest for only the first 3% after hover or focus, then travels at 24px per second with a four-second minimum leg and pauses for the final 12% at the far edge. Travel the full measured overflow plus 2px so the final glyph is visible, then reset when interaction ends.
-- The question wrapper exposes the complete label as its accessible name. Do not add a browser `title` tooltip. Reduced motion disables the animation.
+- The question wrapper exposes the complete label as its accessible name. Do not add a browser `title` tooltip. Under reduced motion, focus or hover replaces ticker motion with a static wrapped reveal inside the fixed-height scrollable panel.
+- Activity side indicators intentionally use the neutral metadata treatment. They are not Chat position chips; Chat keeps the direction-colored full-position treatment.
 - The same rule applies to single-pick rows and every combo leg in Components and In context.
 
 ## Responsive and accessibility acceptance
 
 - At 1512px, the slip retains its natural height and the social panel fills the remaining sticky-rail viewport. Tabs and the Chat composer stay visible while only the selected feed scrolls.
+- At 900px and below, the event detail, Activity, Chat, and expanded slip remain fully scrollable by touch, wheel, and keyboard, but the native document scrollbar chrome is hidden. Continuation is communicated by the clipped content viewport rather than a persistent browser track.
 - At 768px, the same renderer and state are preserved without creating an intermediate-only component.
 - At 390px, tabs remain equal-width 44px targets with 14px / 20px labels, one hairline, and one 2px selected underline. No page-local inset or gap is allowed.
 - All interactive targets have visible focus. Tabs support Arrow Left/Right and Home/End. Status changes are announced without moving focus.

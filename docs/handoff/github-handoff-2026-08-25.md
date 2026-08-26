@@ -47,6 +47,7 @@ This record packages the August 25 prototype, documentation, and prevention-gate
 - In-context open Culture market questions use 14px / 20px at 720px and below so long labels remain scannable beside fixed Yes/No controls. Desktop retains the shared 16px size, and Mention rows are unchanged.
 - Mobile no longer nests an Activity/Chat tablist inside the selected Chat section. Activity and Chat are peer destinations in the market-level section row; Activity disappears when there are no qualifying public entries, while Chat remains available.
 - Mobile Culture and Mention Chat reuse the universal `EventChat` and `ChatComposer`. Automated checks lock the 16px edge gutter and canonical filled `PaperPlaneRightFill` glyph.
+- Mobile event details, including long Activity, Chat, and expanded-slip states, retain touch, wheel, and keyboard scrolling while suppressing the native document scrollbar chrome at 900px and below.
 - From Phase 6, the mobile drawer replaces its always-expanded market list with a collapsed-by-default Markets accordion. The resting drawer no longer scrolls; expanding exposes compact, keyboard-reachable market destinations and closing resets the group.
 - Home and the following Markets group share one 1px divider; the group suppresses its leading border at that boundary so the seam never doubles to 2px.
 - Mobile navigation and Account are mutually exclusive overlays. Avatar and notification entry dismiss navigation before opening Account; opening the menu dismisses Account first.
@@ -111,3 +112,5 @@ The readable documents and executable contracts are intentionally redundant at t
 - The branch contains a cumulative day of reviewed commits. Reviewers should use this record and the normative links above rather than treating only the final commit message as the scope.
 - Documentation preparation is complete, but a clean **Ready to merge** claim is blocked by the product-wide browser findings listed under Verification. They should be fixed or accepted through narrow, reviewed contract exceptions before merge.
 - Unrelated modified and untracked QA files remain outside the staged handoff set.
+
+August 26 Phase 13 QA remediation is recorded separately in [github-handoff-2026-08-26.md](./github-handoff-2026-08-26.md).
