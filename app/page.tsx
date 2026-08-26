@@ -11106,6 +11106,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
   const hasPredictionActivity = showPredictionActivity && visibleMarketPredictionActivityFor(market).length > 0;
   const showDesktopTradeRail = (!showMentionActivity && !isResolvedMarket && !isLiveCulture) || visibleEntries.length > 0;
+  const expandDetailColumn = !showDesktopTradeRail && (market.lifecycle === "live" || market.lifecycle === "resolved");
   const outcomeHelper = isClosedMention
     ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
@@ -11173,7 +11174,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
     requestAnimationFrame(() => marketEventTabsRef.current?.scrollIntoView({ block: "start" }));
   };
   return (
-    <div className="detailLayout">
+    <div className={`detailLayout${expandDetailColumn ? " detailLayout--singleColumn" : ""}`}>
       <div className="matchupBreadcrumb">
         <button className="backButton" onClick={onBack}><LibraryIcon name="ArrowRight" className="backButton__arrow" rotate={180} /> Back to {market.category === "Mention" ? mentionSectionLabel().toLowerCase() : market.category === "More" ? "more" : market.category.toLowerCase()} markets</button>
         <SharePageMenu className="matchupShare" title={market.title} />

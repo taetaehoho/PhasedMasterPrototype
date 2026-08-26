@@ -4203,6 +4203,7 @@ h1, h2, h3, p { margin: 0; }
   row-gap: 0;
   align-items: start;
 }
+.detailLayout--singleColumn { grid-template-columns: minmax(0, 1fr); }
 .detailLayout > .matchupBreadcrumb { grid-column: 1 / -1; }
 
 .detailMain,
