@@ -20930,7 +20930,9 @@ function RecentSportsWins({ games, mixedCategories = false, includeContestWinner
   return (
     <section className="recentWins" aria-labelledby="recent-wins-title">
       <SectionHeader title="Recent winners" headingId="recent-wins-title" actionLabel="View leaderboard" onAction={onViewLeaderboard} />
-      <RecentWinnersFeedContent state={feedState} winners={winners} games={games} onRetry={() => setFeedState("loaded")} onOpen={setOpenWinner} onOpenProfile={onOpenProfile} />
+      <div className={feedState === "loaded" ? "recentWins__viewport recentWins__viewport--overflow" : "recentWins__viewport"}>
+        <RecentWinnersFeedContent state={feedState} winners={winners} games={games} onRetry={() => setFeedState("loaded")} onOpen={setOpenWinner} onOpenProfile={onOpenProfile} />
+      </div>
       {openWinner && <WinnerEntryModal winner={openWinner} games={games} onClose={() => setOpenWinner(null)} />}
     </section>
   );

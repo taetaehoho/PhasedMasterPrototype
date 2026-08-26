@@ -8806,6 +8806,8 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
+.recentWins__viewport { min-width: 0; }
+
 .winCard {
   min-width: 0;
   min-height: 92px;
@@ -13019,9 +13021,26 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (max-width: 720px) {
-  .recentWins .winnersGrid {
+  .recentWins__viewport--overflow {
+    position: relative;
+    min-width: 0;
     margin-inline: calc(var(--page-gutter) * -1);
-    padding: 0 var(--page-gutter) 4px;
+    overflow: hidden;
+  }
+  .recentWins__viewport--overflow::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: 4px;
+    width: 48px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--color-surface-canvas));
+  }
+  .recentWins .winnersGrid {
+    margin-inline: 0;
+    padding: 0 calc(var(--page-gutter) + 48px) 4px var(--page-gutter);
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);

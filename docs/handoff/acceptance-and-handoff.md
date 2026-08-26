@@ -182,6 +182,7 @@ broadcasts move to Phase 4.
 - Markets and Home reuse one shared winner-card presentation. The all-Markets and league-lobby feeds remain market-only; Home may include one representative contest winner.
 - Later cumulative phases continue to render that shared presentation; Social and discovery additions must not introduce a second Recent Winners card fork.
 - Every Recent winners section shows no more than three cards; the full category fixture inventory remains available through Components review controls.
+- **Updated Aug 26 — mobile overflow cue:** the loaded Recent winners rail uses the same 48px trailing feather as other horizontal Home rails, extends through both mobile page gutters, and reserves the feather width after the last card so final content remains fully readable. Loading and error states do not render the overflow feather.
 - Recent Winners has no one- or two-card loaded state in Components or customer surfaces: Components shows one complete three-card row and Loading only.
 - The Markets and Home fixture pool includes Sports, Mentions, Crypto, and Culture winners instead of filling every position from one league; each section displays the first three relevant cards, while sports-only destinations remain league-scoped.
 - Before Phase 12, winner cards have no public-profile or Follow controls. Fixtures are limited to launched leagues, so NBA winners first appear in Phase 19.
