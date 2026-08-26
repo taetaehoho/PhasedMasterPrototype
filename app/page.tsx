@@ -10852,10 +10852,10 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
     <article className={`contractRow contractRow--${lifecycle}${isScheduledMention ? " contractRow--mentionScheduled" : ""}${isOpenCulture ? " contractRow--cultureOpen" : ""}`} onMouseEnter={() => onHover?.(contract.id)} onMouseLeave={() => onHover?.(null)}>
       <MarketContractIdentity market={market} contract={contract} showArtwork={showCultureArtwork} />
       <strong className="contractChance">{contract.chance}%</strong>
-      <div className="contractActions">
+      {lifecycle !== "live" && <div className="contractActions">
         <OutcomeSelectorButton className="contractAction" label="Yes" multiplier={formatMultiplier(contract.yes)} selected={selection?.contractId === contract.id && selection.side === "yes"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "yes")} ariaLabel={`Yes, ${formatMultiplier(contract.yes).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
         <OutcomeSelectorButton className="contractAction" label="No" multiplier={formatMultiplier(contract.no)} selected={selection?.contractId === contract.id && selection.side === "no"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "no")} ariaLabel={`No, ${formatMultiplier(contract.no).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
-      </div>
+      </div>}
     </article>
   );
 }
