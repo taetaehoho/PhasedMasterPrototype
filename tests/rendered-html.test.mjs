@@ -4300,7 +4300,8 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   assert.match(css, /@container featured-market-rail \(max-width: 900px\) \{[\s\S]{0,1400}\.featuredMarketRail__viewport::before,[\s\S]{0,100}\.featuredMarketRail__viewport::after \{[\s\S]{0,320}z-index: 4;[\s\S]{0,220}width: 48px;/, "the 768px review frame and narrow product rails must receive two-sided overlay feathers");
   assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*linear-gradient\(90deg, var\(--color-surface-canvas\)/s, "Featured markets must soften content clipped at its leading boundary");
   assert.match(page, /featuredMarketRail__cards[^>]*onScroll=\{\(event\) => event\.currentTarget\.parentElement\?\.classList\.toggle\("carouselViewport--pastStart", event\.currentTarget\.scrollLeft > 2\)\}/, "the leading feather must activate only after the carousel leaves its first card");
-  assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.featuredMarketRail__viewport\.carouselViewport--pastStart::before \{ opacity: 1; \}/, "the first Featured card must remain unfaded at the start boundary");
+  assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.featuredMarketRail__viewport\.carouselViewport--pastStart::before \{ opacity: \.76; \}/, "the first Featured card must remain unfaded at the start boundary and the revealed leading feather must stay subtle");
+  assert.match(css, /\.featuredMarketRail__viewport::after \{[^}]*opacity: \.76;/, "the Featured markets trailing feather must remain a subtle overflow cue");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{[\s\S]{0,100}height: 100%;/, "mobile cards must stretch to one shared carousel height");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
@@ -4328,7 +4329,8 @@ test("mobile Recent winners does not feather its first card on the leading edge"
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(page, /className="winnersGrid"[^>]*onScroll=\{\(event\) => event\.currentTarget\.parentElement\?\.classList\.toggle\("carouselViewport--pastStart", event\.currentTarget\.scrollLeft > 2\)\}/);
-  assert.match(css, /\.recentWins__viewport--overflow::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.recentWins__viewport--overflow\.carouselViewport--pastStart::before \{ opacity: 1; \}/);
+  assert.match(css, /\.recentWins__viewport--overflow::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.recentWins__viewport--overflow\.carouselViewport--pastStart::before \{ opacity: \.76; \}/);
+  assert.match(css, /\.recentWins__viewport--overflow::after \{[^}]*opacity: \.76;/);
 });
 
 test("Home Crypto uses five desktop windows without changing the shared default", async () => {
