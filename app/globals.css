@@ -4641,7 +4641,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChatRow__head { min-width: 0; min-height: 28px; display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .eventChatRow__head strong { flex: none; overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .eventChatRow__head time { flex: none; margin-left: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.eventChatRow__head .eventChatPosition { max-width: min(420px, 60%); }
+.eventChatRow__head .eventChatPosition { max-width: min(720px, 75%); }
 .eventChatPosition { min-width: 0; max-width: min(220px, 60%); height: 24px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; overflow: hidden; contain: paint; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; cursor: default; }
 .eventChatPosition * { cursor: inherit; }
 .eventChatPosition b { flex: none; font-weight: 700; }
@@ -4663,7 +4663,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChatPosition__viewport { color: inherit; }
 .eventChatPosition__additional { flex: none; color: inherit; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
-  .eventChatPosition--tickerActive { max-width: min(420px, 72vw); }
+  .eventChatPosition--tickerActive { max-width: min(720px, 80vw); }
   .eventChatPosition--tickerActive .eventChatPosition__viewport { -webkit-mask-image: none; mask-image: none; }
   .eventChatPosition--tickerActive .eventChatPosition__ticker { animation: none; }
 }

@@ -100,7 +100,7 @@ On desktop, Live and Resolved with no submitted entries collapse the empty right
 The dedicated Components specimen is the geometry and motion reference for desktop and mobile.
 
 - Height: 24px. Horizontal padding: 10px. Type: 12px / 16px.
-- Standalone specimen maximum width: `min(220px, 60% of its review row)`. In Chat, the stacked position line may use `min(100%, 420px)` of the message column before measured overflow begins.
+- Standalone specimen maximum width: `min(220px, 60% of its review row)`. In desktop Chat, the inline identity-row position chip may use `min(720px, 75% of the row)` before measured overflow begins, taking advantage of the wider main-column placement without displacing the timestamp. At 720px and below it wraps to its own line and may use the full row width.
 - “Short” and “long” are measured after layout, never inferred from character count. A statement is short when `statement.scrollWidth - viewport.clientWidth ≤ 1px`; it is long when that difference is greater than 1px. Only the long case receives ticker behavior.
 - Yes or No is fixed at 700 weight. Only the statement may move.
 - The fixed Yes or No prefix, market statement, and optional `+N` combo count all use the same market-direction content token: turquoise throughout for Yes and orange throughout for No. Components and In context must not introduce a neutral or primary text override inside the chip.
@@ -110,7 +110,7 @@ The dedicated Components specimen is the geometry and motion reference for deskt
 - Use the normal arrow cursor. At rest, measured overflow has a persistent trailing feather; during travel, feather both edges so the moving statement remains visibly clipped inside the chip.
 - Keep all moving content clipped inside the chip. The author, timestamp, and chat row do not move.
 - The complete side and statement are the chip’s accessible name. Overflowing chips enter the tab order. Do not add a browser `title` tooltip.
-- Under reduced motion, do not animate; expand statically up to `min(420px, 72vw)`.
+- Under reduced motion, do not animate; expand statically up to `min(720px, 80vw)` on desktop and the full available row width on mobile.
 
 ## Behavior-to-specimen map
 
