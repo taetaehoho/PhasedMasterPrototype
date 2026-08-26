@@ -39,7 +39,7 @@ Phase 7 Components has four top-level tabs:
 3. Winner detail modal
 4. Analytics & metrics
 
-Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview. Every customer-facing Recent Winners section, including Home, all-Markets, and league lobbies, renders at most three cards. On mobile, the first card preserves the shared leading page margin and only the trailing edge extends through the gutter. A 48px trailing feather marks additional off-screen cards and matching trailing scroll space keeps the last card readable; loading and error states omit the feather. Four-category coverage belongs only to the Phase 7 review catalogue.
+Section preview renders a complete review-only Recent winners section with all four market examples and all five supported contest examples side by side. It reuses the production card renderers so focused-card changes stay synchronized with the overview. Every customer-facing Recent Winners section, including Home, all-Markets, and league lobbies, renders at most three cards. On mobile, the rail follows the established NFL carousel treatment: 48px feathers soften clipped cards at both boundaries, and scrolling stops when the final card reaches the standard 16px end inset. Do not reserve the feather width as empty scrollable space. Loading and error states omit the feathers. Four-category coverage belongs only to the Phase 7 review catalogue.
 
 Section preview also owns the limited feed-state catalogue without adding top-level tabs:
 

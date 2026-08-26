@@ -2863,7 +2863,7 @@ h1, h2, h3, p { margin: 0; }
 @container featured-market-rail (max-width: 900px) {
   .featuredMarketRail__cards {
     margin: 0;
-    padding: 0 64px 0 0;
+    padding: 0 var(--page-gutter) 0 0;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);
@@ -2879,15 +2879,24 @@ h1, h2, h3, p { margin: 0; }
     overflow: hidden;
   }
 
+  .featuredMarketRail__viewport::before,
   .featuredMarketRail__viewport::after {
     content: "";
     position: absolute;
     z-index: 4;
     top: 0;
-    right: 0;
     bottom: 0;
     width: 48px;
     pointer-events: none;
+  }
+
+  .featuredMarketRail__viewport::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--color-surface-canvas) 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 55%, transparent 100%);
+  }
+
+  .featuredMarketRail__viewport::after {
+    right: 0;
     background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 45%, var(--color-surface-canvas) 100%);
   }
 
@@ -11829,7 +11838,7 @@ h1, h2, h3, p { margin: 0; }
   }
   .featuredMarketRail__cards {
     margin: 0;
-    padding: 0 64px 0 0;
+    padding: 0 var(--page-gutter) 0 0;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);
@@ -11843,15 +11852,22 @@ h1, h2, h3, p { margin: 0; }
     margin-right: -16px;
     overflow: hidden;
   }
+  .featuredMarketRail__viewport::before,
   .featuredMarketRail__viewport::after {
     content: "";
     position: absolute;
     z-index: 4;
     top: 0;
-    right: 0;
     bottom: 0;
     width: 48px;
     pointer-events: none;
+  }
+  .featuredMarketRail__viewport::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--color-surface-canvas) 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 55%, transparent 100%);
+  }
+  .featuredMarketRail__viewport::after {
+    right: 0;
     background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 45%, var(--color-surface-canvas) 100%);
   }
   .featuredMarketRail__cards::-webkit-scrollbar { display: none; }
@@ -11887,8 +11903,8 @@ h1, h2, h3, p { margin: 0; }
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--carousel-edge-feather)), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--carousel-edge-feather)), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--carousel-edge-feather), #000 calc(100% - var(--carousel-edge-feather)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--carousel-edge-feather), #000 calc(100% - var(--carousel-edge-feather)), transparent 100%);
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
@@ -12691,7 +12707,7 @@ h1, h2, h3, p { margin: 0; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList {
     margin: 0;
-    padding: 0 calc(var(--page-gutter) + 48px) 4px 0;
+    padding: 0 var(--page-gutter) 4px 0;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);
@@ -13133,20 +13149,27 @@ h1, h2, h3, p { margin: 0; }
     margin-right: calc(var(--page-gutter) * -1);
     overflow: hidden;
   }
+  .recentWins__viewport--overflow::before,
   .recentWins__viewport--overflow::after {
     content: "";
     position: absolute;
     z-index: 1;
     top: 0;
-    right: 0;
     bottom: 4px;
     width: 48px;
     pointer-events: none;
+  }
+  .recentWins__viewport--overflow::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--color-surface-canvas), transparent);
+  }
+  .recentWins__viewport--overflow::after {
+    right: 0;
     background: linear-gradient(90deg, transparent, var(--color-surface-canvas));
   }
   .recentWins .winnersGrid {
     margin-inline: 0;
-    padding: 0 calc(var(--page-gutter) + 48px) 4px 0;
+    padding: 0 var(--page-gutter) 4px 0;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);

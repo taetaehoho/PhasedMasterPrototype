@@ -4271,9 +4271,10 @@ test("Recent winners becomes a snap-scrolling card rail in one-column layouts", 
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(page, /feedState === "loaded" \? "recentWins__viewport recentWins__viewport--overflow" : "recentWins__viewport"/, "only loaded winner rails should expose the overflow treatment");
-  assert.match(css, /\.recentWins__viewport--overflow::after \{[^}]*width: 48px;[^}]*linear-gradient\(90deg, transparent, var\(--color-surface-canvas\)\);/s, "mobile Recent winners must feather its trailing overflow edge");
+  assert.match(css, /\.recentWins__viewport--overflow::before,[\s\S]{0,100}\.recentWins__viewport--overflow::after \{[^}]*width: 48px;/s, "mobile Recent winners must feather both overflow edges");
+  assert.match(css, /\.recentWins__viewport--overflow::before \{[^}]*linear-gradient\(90deg, var\(--color-surface-canvas\), transparent\);/s, "the Recent winners leading feather must soften a partially clipped card");
   assert.match(css, /\.recentWins__viewport--overflow \{[^}]*margin-left: 0;[^}]*margin-right: calc\(var\(--page-gutter\) \* -1\);/s);
-  assert.match(css, /\.recentWins \.winnersGrid \{[^}]*padding: 0 calc\(var\(--page-gutter\) \+ 48px\) 4px 0;[^}]*grid-auto-flow: column;[^}]*grid-auto-columns: min\(86vw, 360px\);[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline proximity;/s, "mobile Recent winners must use a horizontal rail with a visible next-card cue and readable end space");
+  assert.match(css, /\.recentWins \.winnersGrid \{[^}]*padding: 0 var\(--page-gutter\) 4px 0;[^}]*grid-auto-flow: column;[^}]*grid-auto-columns: min\(86vw, 360px\);[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline proximity;/s, "mobile Recent winners must stop at the standard end inset without an empty feather-width tail");
   assert.match(css, /\.recentWins \.winnersGrid > \* \{ scroll-snap-align: start; \}/, "each winner card must snap to the rail's leading edge");
 });
 
@@ -4293,10 +4294,11 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   assert.match(page, /const FEATURED_TECH_MARKET_IDS = \["earnings-datadog-terms", "more-ai-model-release", "more-moderna-events"\]/, "the reviewed third Featured market must be the Moderna example");
   assert.match(page, /featuredMarketRail__viewport[\s\S]{0,180}featuredMarketRail__cards/, "the scroll rail must sit inside a dedicated overflow viewport");
   assert.match(css, /\.featuredMarketRail__cards \{[\s\S]{0,360}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: minmax\(280px, calc\(\(100% - 32px\) \/ 3\)\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,180}scroll-snap-type: inline proximity;/, "desktop must expose three cards across in a horizontal snap rail");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}padding: 0 64px 0 0;[\s\S]{0,180}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}align-items: stretch;[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel, equal-height track, and readable trailing space");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}padding: 0 var\(--page-gutter\) 0 0;[\s\S]{0,180}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}align-items: stretch;[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel and stop at the standard end inset");
   assert.match(css, /\.featuredMarketRail__viewport \{[\s\S]{0,180}margin-right: -16px;[\s\S]{0,100}overflow: hidden;/, "the mobile viewport must reach the trailing page gutter instead of clipping early");
   assert.match(css, /\.featuredMarketRail \{[\s\S]{0,180}container: featured-market-rail \/ inline-size;/, "the overflow treatment must follow the rail width rather than browser width alone");
-  assert.match(css, /@container featured-market-rail \(max-width: 900px\) \{[\s\S]{0,1200}\.featuredMarketRail__viewport::after \{[\s\S]{0,320}z-index: 4;[\s\S]{0,220}width: 48px;[\s\S]{0,300}color-mix\(in srgb, var\(--color-surface-canvas\) 72%, transparent\)/, "the 768px review frame and narrow product rails must receive a visible overlay feather");
+  assert.match(css, /@container featured-market-rail \(max-width: 900px\) \{[\s\S]{0,1400}\.featuredMarketRail__viewport::before,[\s\S]{0,100}\.featuredMarketRail__viewport::after \{[\s\S]{0,320}z-index: 4;[\s\S]{0,220}width: 48px;/, "the 768px review frame and narrow product rails must receive two-sided overlay feathers");
+  assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*linear-gradient\(90deg, var\(--color-surface-canvas\)/s, "Featured markets must soften content clipped at its leading boundary");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{[\s\S]{0,100}height: 100%;/, "mobile cards must stretch to one shared carousel height");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
