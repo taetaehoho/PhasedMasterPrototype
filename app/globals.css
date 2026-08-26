@@ -4219,7 +4219,26 @@ h1, h2, h3, p { margin: 0; }
 .marketEventSection--mobile { display: none; }
 .marketContextPlacement--desktop { display: contents; }
 .marketContextPlacement--mobile { display: none; }
-.marketSocialPlacement--desktop { display: contents; }
+.marketSocialPlacement--desktop { display: block; }
+.marketSocialPlacement--desktop > .marketSocialPanel {
+  width: 100%;
+  height: 440px;
+  display: flex;
+  flex-direction: column;
+}
+.marketSocialPlacement--desktop > .marketSocialPanel > .unifiedTabs { flex: none; }
+.marketSocialPlacement--desktop > .marketSocialPanel > .marketSocialPanel__body {
+  min-height: 0;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.marketSocialPlacement--desktop .marketSocialPanel__body > [role="tabpanel"],
+.marketSocialPlacement--desktop .marketPredictionActivity,
+.marketSocialPlacement--desktop .eventChat,
+.marketSocialPlacement--desktop .eventChat__panel { min-height: 0; height: 100%; }
+.marketSocialPlacement--desktop .marketPredictionActivity { display: flex; flex-direction: column; }
+.marketSocialPlacement--desktop .marketPredictionActivity__list { min-height: 0; max-height: none; flex: 1 1 auto; }
 .marketInfoPlacement--mobile { display: none; }
 /* Mobile-only: the desktop table has room for the winner column in place. */
 .matchupWinnerPair { display: none; }
