@@ -11084,6 +11084,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   // Culture retains its settled probability path, matching sports results; its
   // endpoint is static because pulseChartEndpoints is false after resolution.
   const isResolvedMarket = market.category !== "Mention" && market.lifecycle === "resolved";
+  const hideSingleCultureOutcomeHeading = isCultureMarket && market.contracts.length === 1 && !isResolvedMarket;
   const showMarketChart = (!isResolvedMarket || isCultureMarket) && (market.category !== "Mention" || market.lifecycle === "scheduled" || market.lifecycle === undefined);
   // Soonest first, so a list of scheduled events reads as a running order
   // rather than fixture order. Markets without a time keep their source order.
@@ -11192,7 +11193,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 
         <div className="marketEventSection" data-section="markets">
           <section id="market-outcomes" className={isCultureMarket && isResolvedMarket ? "contractSection contractSection--resolvedCulture" : "contractSection"} aria-label={isCultureMarket && isResolvedMarket ? "Final result" : undefined} aria-labelledby={isCultureMarket && isResolvedMarket ? undefined : "contracts-title"}>
-            <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isCultureMarket && isResolvedMarket ? "Final result" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>
+            {hideSingleCultureOutcomeHeading
+              ? <h2 id="contracts-title" className="srOnly">Outcome</h2>
+              : <div className="marketListHead"><div><h2 id="contracts-title">{isClosedMention || isResolvedMention ? "Mention results" : isCultureMarket && isResolvedMarket ? "Final result" : isResolvedMarket ? market.contracts.length === 1 ? "Result" : "Results" : market.category === "Mention" ? "Mentions" : market.contracts.length === 1 ? "Outcome" : "Outcomes"}</h2>{outcomeHelper && <p>{outcomeHelper}</p>}</div></div>}
             <div className="contractRows">
               <span className="srOnly" role="status" aria-live="polite">{newlyMentionedTermId ? `${market.contracts.find((contract) => contract.id === newlyMentionedTermId)?.label ?? "Term"} mentioned` : ""}</span>
               {displayedContracts.map(({ contract, sourceIndex }) => <MarketContractRow key={contract.id} market={market} contract={contract} selection={selections.find((selection) => selection.contractId === contract.id) ?? null} onTrade={onTrade} onHover={setHoveredContractId} said={saidTerms.has(contract.id)} justMentioned={newlyMentionedTermId === contract.id} rowIndex={sourceIndex} liveProbabilityTick={liveProbabilityTick} showCultureArtwork={isCultureMarket && cultureSelectionArtwork === "with-images"} />)}
