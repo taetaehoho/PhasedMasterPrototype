@@ -11136,7 +11136,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const marketEventTabsProbeRef = useRef<HTMLDivElement>(null);
   const showEntriesTab = visibleEntries.length > 0;
   const marketEventSections: Array<{ key: MarketEventSectionKey; label: string; count?: number }> = [
-    { key: "markets", label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : isMentionMarket ? "Mentions" : isCultureMarket ? "Picks" : "Markets" },
+    ...(!isLiveCulture ? [{ key: "markets" as const, label: market.lifecycle === "closed" || market.lifecycle === "resolved" ? "Results" : isMentionMarket ? "Mentions" : isCultureMarket ? "Picks" : "Markets" }] : []),
     ...(showEntriesTab ? [{ key: "entries" as const, label: "My entries", count: visibleEntries.length }] : []),
     { key: "info", label: "Info" },
     { key: "chat", label: "Chat" },
@@ -11193,7 +11193,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
           <UnifiedTabs items={marketEventSections} activeKey={activeMobileSection} onChange={selectMobileSection} ariaLabel="Market event sections" />
         </nav>
 
-        <div className="marketEventSection" data-section="markets">
+        {!isLiveCulture && <div className="marketEventSection" data-section="markets">
           <section id="market-outcomes" className={isCultureMarket && isResolvedMarket ? "contractSection contractSection--resolvedCulture" : "contractSection"} aria-label={isCultureMarket && isResolvedMarket ? "Final result" : undefined} aria-labelledby={isCultureMarket && isResolvedMarket ? undefined : "contracts-title"}>
             {hideSingleCultureOutcomeHeading
               ? <h2 id="contracts-title" className="srOnly">Outcome</h2>
@@ -11204,7 +11204,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
             </div>
           </section>
           {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--desktop"><MarketContextTakes market={market} takes={reviewContextTakes} /></div>}
-        </div>
+        </div>}
 
         {showEntriesTab && <div className="marketEventSection marketEventSection--mobile" data-section="entries">{isMentionMarket ? <MentionEntriesPanel market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />}</div>}
 
