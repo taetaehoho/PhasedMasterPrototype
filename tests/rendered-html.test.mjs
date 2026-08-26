@@ -4281,8 +4281,12 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(page, /const FEATURED_TECH_MARKET_IDS = \[[^\]]+,[^\]]+,[^\]]+\]/, "the ranked fixture must supply three featured markets");
   assert.match(page, /const FEATURED_TECH_MARKET_IDS = \["earnings-datadog-terms", "more-ai-model-release", "more-moderna-events"\]/, "the reviewed third Featured market must be the Moderna example");
+  assert.match(page, /featuredMarketRail__viewport[\s\S]{0,180}featuredMarketRail__cards/, "the scroll rail must sit inside a dedicated overflow viewport");
   assert.match(css, /\.featuredMarketRail__cards \{[\s\S]{0,360}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: minmax\(280px, calc\(\(100% - 32px\) \/ 3\)\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,180}scroll-snap-type: inline proximity;/, "desktop must expose three cards across in a horizontal snap rail");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel with a visible next-card cue");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}padding: 0 64px 0 0;[\s\S]{0,180}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}align-items: stretch;[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel, equal-height track, and readable trailing space");
+  assert.match(css, /\.featuredMarketRail__viewport \{[\s\S]{0,180}margin-right: -16px;[\s\S]{0,100}overflow: hidden;/, "the mobile viewport must reach the trailing page gutter instead of clipping early");
+  assert.match(css, /\.featuredMarketRail__viewport::after \{[\s\S]{0,320}width: 48px;[\s\S]{0,220}background: linear-gradient\(90deg, transparent, var\(--color-surface-canvas\)\);/, "overflowing cards must receive a feathered trailing edge");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{[\s\S]{0,100}height: 100%;/, "mobile cards must stretch to one shared carousel height");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
 

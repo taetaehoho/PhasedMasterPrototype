@@ -2859,11 +2859,14 @@ h1, h2, h3, p { margin: 0; }
   line-height: var(--lobby-section-support-line-height);
 }
 
+.featuredMarketRail__viewport { min-width: 0; }
+
 .featuredMarketRail__cards {
   flex: 1;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(280px, calc((100% - 32px) / 3));
+  align-items: stretch;
   gap: 16px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -2877,6 +2880,7 @@ h1, h2, h3, p { margin: 0; }
 
 .featuredMarketCard {
   width: 100%;
+  height: 100%;
   min-height: 0;
   padding: 20px;
   display: flex;
@@ -11761,17 +11765,34 @@ h1, h2, h3, p { margin: 0; }
   }
   .featuredMarketRail__cards {
     margin: 0;
-    padding: 0;
+    padding: 0 64px 0 0;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);
-    align-items: start;
+    align-items: stretch;
     overflow-x: auto;
+  }
+  .featuredMarketRail__viewport {
+    position: relative;
+    min-width: 0;
+    margin-right: -16px;
+    overflow: hidden;
+  }
+  .featuredMarketRail__viewport::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--color-surface-canvas));
   }
   .featuredMarketRail__cards::-webkit-scrollbar { display: none; }
   .featuredMarketCard {
     min-height: 0;
-    height: max-content;
+    height: 100%;
   }
   .homeOverview { gap: var(--space-layout-section-gap-compact); }
   .contestLobbySection__head--featured {
