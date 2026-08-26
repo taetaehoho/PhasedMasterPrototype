@@ -2960,6 +2960,30 @@ h1, h2, h3, p { margin: 0; }
   line-height: 16px;
 }
 
+.featuredMarketCard__chips--long {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(34px, auto));
+}
+
+.featuredMarketCard__chips--long > span,
+.featuredMarketCard__chips--long > small {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-control-pill);
+  background: var(--color-action-tertiary-bg);
+  overflow: hidden;
+}
+
+.featuredMarketCard__chips--long > span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .featuredMarketCard__outcomes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

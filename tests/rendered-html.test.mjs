@@ -4293,6 +4293,15 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
 
+test("Featured market cards cap sentence-length selection previews at two rows", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(page, /const usesLongSelectionPreview = market\.contracts\.length > 1 && market\.contracts\.some\(\(item\) => item\.label\.length > 42\)/);
+  assert.match(page, /const previewLimit = usesLongSelectionPreview \? 1 : contractLimit/);
+  assert.match(page, /\+\{hiddenSelectionCount\} more\{usesLongSelectionPreview \? " selections" : ""\}/);
+  assert.match(css, /\.featuredMarketCard__chips--long \{[^}]*grid-template-rows: repeat\(2, minmax\(34px, auto\)\)/s);
+});
+
 test("Home Crypto uses five desktop windows without changing the shared default", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const cryptoModule = await readFile(new URL("../app/crypto/components/CryptoModule.jsx", import.meta.url), "utf8");
