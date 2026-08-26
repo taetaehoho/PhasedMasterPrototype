@@ -16355,11 +16355,12 @@ function PhaseSettingsProfileSpecimen() {
   const [saved, setSaved] = useState(initialState === "saved");
   const [handle, setHandle] = useState("gambloor");
   const dirty = displayName.trim() !== savedName;
+  const xStateLabels = { disconnected: "Disconnected X", connecting: "Connecting X", connected: "Connected X" } as const;
   const chooseState = (next: typeof state) => { setState(next); setSaved(next === "saved"); setSavedName("gambloor"); setDisplayName(next === "edited" ? "Gambloor Picks" : next === "invalid" ? "" : "gambloor"); };
   return (
     <div className="phaseActualComponent phaseActualComponent--settings">
       <div className="phaseStateTabs" role="tablist" aria-label="Profile editor state">{(["default", "edited", "invalid", "saved"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div>
-      <div className="phaseStateTabs" role="tablist" aria-label="X connection state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={xState === item} onClick={() => setXState(item)}>{item}</button>)}</div>
+      <div className="phaseStateTabs" role="tablist" aria-label="X connection state">{(["disconnected", "connecting", "connected"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={xState === item} onClick={() => setXState(item)}>{xStateLabels[item]}</button>)}</div>
       <div className="phaseStateTabs" role="tablist" aria-label="Handle editing state">{(["rest", "invalid", "valid"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={handleState === item} onClick={() => setHandleState(item)}>{item}</button>)}</div>
       <SettingsProfileCard
         key={handleState}
@@ -16375,7 +16376,7 @@ function PhaseSettingsProfileSpecimen() {
         onHandleChange={setHandle}
         onSave={() => { if (!dirty || !displayName.trim()) return; setSavedName(displayName.trim()); setDisplayName(displayName.trim()); setSaved(true); }}
       />
-      {xState !== "connected" && <SettingsConnectedAccountRow connected={false} busy={xState === "connecting"} onToggle={() => setXState("connected")} />}
+      {xState !== "connected" && <div className="phaseSettingsConnectionRow"><SettingsConnectedAccountRow connected={false} busy={xState === "connecting"} onToggle={() => setXState("connected")} /></div>}
     </div>
   );
 }
@@ -16392,11 +16393,11 @@ function PhaseSettingsProfileContract() {
 
 function PhaseSettingsXConnectionContract() {
   const states = [
-    { name: "Disconnected", anatomy: "Standalone connection row with X mark, explanatory copy, and Connect X action.", behavior: "Connect X starts authorization. The profile card has no reserved X-button space.", accessibility: "The action is a labelled 44px button; the decorative X mark is hidden from assistive technology." },
-    { name: "Connecting", anatomy: "The same connection row stays in place; its action reads Connecting… and is disabled.", behavior: "Prevent duplicate authorization requests without replacing or shifting the row.", accessibility: "Disabled state is programmatic and the visible progress label remains readable." },
-    { name: "Connected", anatomy: "One transparent 44px X target sits directly beside the avatar and reuses Portfolio’s 28px X asset treatment. Do not render a filled square behind it.", behavior: "The button opens the linked X profile in a new tab. Remove the separate linked-account row and static @handle text; do not expose unlink here.", accessibility: "Name the destination as Open @handle on X, preserve the 44px target and shared focus ring, and keep the X glyph decorative." },
+    { name: "Disconnected X", anatomy: "Keep the complete profile panel visible, followed by a connection row with X mark, explanatory copy, and Connect X action. Separate the two surfaces by 16px.", behavior: "Connect X starts authorization. The profile card has no reserved X-button space.", accessibility: "The action is a labelled 44px button; the decorative X mark is hidden from assistive technology." },
+    { name: "Connecting X", anatomy: "Keep the complete profile panel and the same connection row in place with a 16px section gap; its action reads Connecting… and is disabled.", behavior: "Prevent duplicate authorization requests without replacing or shifting either surface.", accessibility: "Disabled state is programmatic and the visible progress label remains readable." },
+    { name: "Connected X", anatomy: "Keep the complete profile panel visible. One 44px X target sits directly beside the avatar and reuses Portfolio’s dimensions, 12px radius, and 28px X asset. On Settings only, use the lighter neutral surface token so the action separates from the profile panel.", behavior: "The button opens the linked X profile in a new tab. Remove the separate linked-account row and static @handle text; do not expose unlink here.", accessibility: "Name the destination as Open @handle on X, preserve the 44px target and shared focus ring, and keep the X glyph decorative." },
   ];
-  return <section className="settingsXConnectionContract" aria-labelledby="settings-x-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-x-contract-title">X connection state contract</h3><p>The connection row exists only before authorization. A successful link becomes a compact profile action rather than a second read-only field.</p></div></header><div className="settingsXConnectionContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><dl><div><dt>Anatomy</dt><dd>{state.anatomy}</dd></div><div><dt>Behavior</dt><dd>{state.behavior}</dd></div><div><dt>Accessibility</dt><dd>{state.accessibility}</dd></div></dl></article>)}</div><p className="settingsXConnectionContract__rule"><strong>Prohibited:</strong> a connected-state “Linked X account” label, standalone static @handle, duplicate X action below the profile card, or an implied unlink control.</p></section>;
+  return <section className="settingsXConnectionContract" aria-labelledby="settings-x-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-x-contract-title">X connection state contract</h3><p>The connection row exists only before authorization. A successful link becomes a compact profile action rather than a second read-only field.</p></div></header><div className="settingsXConnectionContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><dl><div><dt>Anatomy</dt><dd>{state.anatomy}</dd></div><div><dt>Behavior</dt><dd>{state.behavior}</dd></div><div><dt>Accessibility</dt><dd>{state.accessibility}</dd></div></dl></article>)}</div><p className="settingsXConnectionContract__rule"><strong>Prohibited:</strong> a connected-state “Linked X account” label, standalone static @handle, duplicate X action below the profile card, or an implied unlink control. The lighter surface is a Settings-specific treatment and does not alter Portfolio’s transparent X action.</p></section>;
 }
 
 const NOTIFICATION_STATE_TAB_LABELS: Record<NotificationDemoState, string> = { default: "Off", granted: "On", "denied-browser": "Blocked (tab)", "denied-app": "Blocked (app)", install: "Not installed" };

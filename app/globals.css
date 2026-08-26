@@ -7788,6 +7788,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--featured-market-card { width: 100%; max-width: 354px; height: 292px; }
 .phaseActualComponent--featured-market-card > .featuredMarketCard { height: 100%; }
 .phaseActualComponent--settings { width: 100%; max-width: 760px; }
+.phaseSettingsConnectionRow { margin-top: 16px; }
 .phaseActualComponent--transaction-control { width: 100%; max-width: 1040px; min-height: 132px; padding: 32px; display: flex; align-items: flex-start; overflow: visible; }
 .phaseActualComponent--transaction-control .transactionFilters { width: min(100%, 760px); }
 .phaseActualComponent--transaction-control .transactionRange { width: 180px; }
@@ -13433,7 +13434,8 @@ h1, h2, h3, p { margin: 0; }
 .settingsAvatar { width: 80px; height: 80px; flex: none; align-self: flex-start; overflow: hidden; border-radius: 50%; background: var(--identity-avatar-placeholder-bg); }
 .settingsAvatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .settingsAvatar__fallback { display: grid; width: 100%; height: 100%; place-items: center; color: var(--color-action-primary-text); font-family: Steradian, sans-serif; font-size: 36px; font-weight: 500; }
-.settingsLinkedXButton { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); background: transparent; color: var(--color-icon-primary); }
+.settingsLinkedXButton { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-icon-primary); transition: background-color var(--motion-micro) var(--ease-standard); }
+.settingsLinkedXButton:hover, .settingsLinkedXButton:focus-visible { background: var(--color-surface-inset); }
 .settingsLinkedXButton:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .settingsLinkedXButton img { width: 28px; height: 28px; display: block; opacity: .72; transition: opacity var(--motion-micro) var(--ease-standard); }
 .settingsLinkedXButton:hover img, .settingsLinkedXButton:focus-visible img { opacity: 1; }

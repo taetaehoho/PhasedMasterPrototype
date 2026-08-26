@@ -2354,7 +2354,10 @@ test("Home leaderboard preserves both contest conditions in one responsive tabbe
 });
 
 test("Settings components are catalogued individually and assembled by the page", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
   const settingsPage = sliceBetween(page, "function SettingsPage", "// Account side panel");
   const phaseEight = sliceBetween(page, ": phase === 8 ? <>", ": phase === 3 ? <>");
   const sharedSettingsComponents = ["SettingsProfileCard", "SettingsNotificationRow", "SettingsAnonymousModeRow", "SettingsAccountField"];
@@ -2371,9 +2374,10 @@ test("Settings components are catalogued individually and assembled by the page"
   const profileSpecimen = sliceBetween(page, "function PhaseSettingsProfileSpecimen", "function PhaseSettingsProfileContract");
   for (const state of ["default", "edited", "invalid", "saved"]) assert.match(profileSpecimen, new RegExp(`"${state}"`));
   assert.match(profileSpecimen, /aria-label="X connection state"/);
+  for (const label of ["Disconnected X", "Connecting X", "Connected X"]) assert.match(profileSpecimen, new RegExp(label));
   assert.match(profileSpecimen, /"disconnected" \| "connecting" \| "connected"/);
   assert.match(profileSpecimen, /linkedXHandle=\{xState === "connected" \? "gambloor" : undefined\}/);
-  assert.match(profileSpecimen, /<SettingsProfileCard[\s\S]*?\{xState !== "connected" && <SettingsConnectedAccountRow/, "every X state must retain the full profile panel and add the pre-link row only when needed");
+  assert.match(profileSpecimen, /<SettingsProfileCard[\s\S]*?\{xState !== "connected" && <div className="phaseSettingsConnectionRow"><SettingsConnectedAccountRow/, "every X state must retain the full profile panel and add the pre-link row only when needed");
   assert.match(profileSpecimen, /busy=\{xState === "connecting"\}/);
   assert.match(profileSpecimen, /aria-label="Handle editing state"/);
   assert.match(profileSpecimen, /"rest" \| "invalid" \| "valid"/);
@@ -2391,11 +2395,14 @@ test("Settings components are catalogued individually and assembled by the page"
   assert.match(profileContract, /auto-dismisses after 2\.6 seconds/);
   const connectionContract = sliceBetween(page, "function PhaseSettingsXConnectionContract", "const NOTIFICATION_STATE_TAB_LABELS");
   assert.match(connectionContract, /Updated · Aug 26/);
-  for (const heading of ["Disconnected", "Connecting", "Connected", "Anatomy", "Behavior", "Accessibility", "Prohibited:"]) assert.match(connectionContract, new RegExp(heading));
+  for (const heading of ["Disconnected X", "Connecting X", "Connected X", "Anatomy", "Behavior", "Accessibility", "Prohibited:"]) assert.match(connectionContract, new RegExp(heading));
+  assert.match(connectionContract, /Separate the two surfaces by 16px/);
   assert.match(connectionContract, /Remove the separate linked-account row and static @handle text/);
   assert.match(connectionContract, /do not expose unlink here/);
-  assert.match(connectionContract, /reuses Portfolio’s 28px X asset treatment/);
-  assert.match(connectionContract, /Do not render a filled square behind it/);
+  assert.match(connectionContract, /reuses Portfolio’s dimensions, 12px radius, and 28px X asset/);
+  assert.match(connectionContract, /On Settings only, use the lighter neutral surface token/);
+  assert.match(connectionContract, /does not alter Portfolio’s transparent X action/);
+  assert.match(css, /\.phaseSettingsConnectionRow \{ margin-top: 16px; \}/, "the documented profile and pre-link surfaces need the same 16px section gap as Settings");
   assert.match(phaseEight, /<PhaseSettingsProfileSpecimen \/>[\s\S]*?<PhaseSettingsProfileContract \/>[\s\S]*?<PhaseSettingsXConnectionContract \/>/, "profile and X documentation must remain consolidated in section 01");
   assert.doesNotMatch(page, /function PhaseSettingsConnectedAccountSpecimen/);
   assert.doesNotMatch(page, /function SettingsHandleDialog|function PhaseSettingsHandleDialogSpecimen/);
@@ -2473,7 +2480,8 @@ test("Settings moves the linked X state beside the avatar", async () => {
   assert.match(profileCard, /className="settingsProfileIdentity"[\s\S]*?className="settingsAvatar"[\s\S]*?className="settingsLinkedXButton"[\s\S]*?aria-label=\{`Open @\$\{linkedXHandle\.replace[\s\S]*?src="\/assets\/icons\/x-longshot\.svg"/, "linked X must reuse the Portfolio asset inside an accessible target beside the avatar");
   assert.match(connectedRow, /if \(connected\) return null;/, "the connected state must remove the separate account row");
   assert.doesNotMatch(connectedRow, /Linked X account|settingsStaticText/, "the connected state must not retain static linked-account text");
-  assert.match(css, /\.settingsLinkedXButton \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/, "the linked-X target must match Portfolio's transparent 44px treatment");
+  assert.match(css, /\.settingsLinkedXButton \{[^}]*width: 44px;[^}]*height: 44px;[^}]*border-radius: var\(--radius-12\);[^}]*background: var\(--color-surface-subtle\);/, "the Settings linked-X target must keep Portfolio geometry on a lighter local surface");
+  assert.match(css, /\.settingsLinkedXButton:hover, \.settingsLinkedXButton:focus-visible \{ background: var\(--color-surface-inset\); \}/);
   assert.match(css, /\.settingsLinkedXButton img \{[^}]*width: 28px;[^}]*height: 28px;[^}]*opacity: \.72;/, "the linked-X asset must match Portfolio's visible dimensions");
 });
 
