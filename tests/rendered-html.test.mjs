@@ -4299,8 +4299,11 @@ test("Featured market cards cap sentence-length selection previews at two rows",
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(page, /const usesLongSelectionPreview = market\.contracts\.length > 1 && market\.contracts\.some\(\(item\) => item\.label\.length > 42\)/);
   assert.match(page, /const previewLimit = usesLongSelectionPreview \? 1 : contractLimit/);
-  assert.match(page, /\+\{hiddenSelectionCount\} more\{usesLongSelectionPreview \? " selections" : ""\}/);
+  assert.match(page, /className=\{usesLongSelectionPreview \? "selectionOverflowCount" : undefined\}>\+\{hiddenSelectionCount\} more/);
+  assert.match(page, /className="mentionCollectionCard__more selectionOverflowCount"/);
   assert.match(css, /\.featuredMarketCard__chips--long \{[^}]*grid-template-rows: repeat\(2, minmax\(34px, auto\)\)/s);
+  assert.match(css, /\.selectionOverflowCount \{[^}]*background: transparent;[^}]*color: var\(--color-text-tertiary\);[^}]*font-size: 14px;/s);
+  assert.match(css, /\.featuredMarketRail \{[^}]*gap: 0;/s);
 });
 
 test("Home Crypto uses five desktop windows without changing the shared default", async () => {
