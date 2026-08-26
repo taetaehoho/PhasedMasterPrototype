@@ -10,7 +10,7 @@ function sliceBetween(source, start, end) {
   return source.slice(startIndex, endIndex);
 }
 
-test("the Universal Foundations slip review carries all sixteen wallet funding fixtures", async () => {
+test("the Universal Foundations slip review carries the baseline wallet fixtures plus first deposit", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const fixtures = sliceBetween(page, "const WALLET_FUNDING_FIXTURES", "const WALLET_FUNDING_SCENARIO_ORDER");
   const documentation = sliceBetween(page, "function SharedSlipScenarioDocumentation", "// See TradeTicket above");
@@ -18,6 +18,7 @@ test("the Universal Foundations slip review carries all sixteen wallet funding f
 
   assert.deepEqual(fixtureKeys, [
     "no-funds",
+    "first-deposit",
     "no-picks",
     "no-credits",
     "credits-available",
@@ -34,7 +35,7 @@ test("the Universal Foundations slip review carries all sixteen wallet funding f
     "submitting",
     "submitted",
   ]);
-  assert.equal(new Set(fixtureKeys).size, 16, "wallet fixtures must remain unique as well as complete");
+  assert.equal(new Set(fixtureKeys).size, 17, "baseline and first-deposit wallet fixtures must remain unique as well as complete");
   assert.match(page, /key: "funding", label: "Funding", hashId: "slip-funding", panelId: "slip-workspace-panel-funding"/);
   assert.match(page, /SLIP_WORKSPACE_LEGACY_HASH_IDS = \[[^\]]*"slip-funding"[^\]]*\]/);
   assert.match(documentation, /<h3>\{item\.title\}<\/h3>/);
@@ -50,6 +51,7 @@ test("funding matrix rows open the real interactive wallet specimen for every do
 
   for (const scenario of [
     "No funds",
+    "First-deposit match eligible · New Aug 21",
     "Insufficient balance",
     "No bonus credits",
     "Bonus credits available",

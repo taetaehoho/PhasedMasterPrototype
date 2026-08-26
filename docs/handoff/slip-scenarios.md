@@ -270,7 +270,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 ## Acceptance checklist
 
 - All 40 baseline Coverage rows are generated from the structured documentation contract and remain mapped one-for-one to stable IDs.
-- All sixteen wallet funding fixtures, five recovery conditions, four eligibility conditions, and documented settlement variants retain a canonical scenario or named variant destination.
+- All sixteen baseline wallet funding fixtures, the Aug 21 first-deposit match funding fixture, five recovery conditions, four baseline eligibility conditions plus first deposit, and documented settlement variants retain a canonical scenario or named variant destination.
 - Every scenario explicitly classifies Sports, Mentions, Culture, and Crypto; missing coverage is an error rather than an implicit N/A.
 - Every policy, conditional, not-applicable, or domain-specific result includes a visible rationale. New exceptions require product-owner approval.
 - Aggregate coverage totals remain in the structured contract and automated checks instead of occupying a public status strip. Each focused desktop/mobile pair still reports its implementation-fixture result.
@@ -297,7 +297,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - Confirmation and settlement language distinguish estimated return, potential return, won amount, refund, and unresolved outcomes.
 - Stale, disconnected, reconnecting, expired-session, and unknown-result recovery preserve the populated draft and prevent duplicate submission.
 - Balance, minimum amount, maximum amount, and bonus-credit checks are independently reviewable with a repair path.
-- All sixteen earlier wallet funding states are selectable, and funding changes affect the calculation, primary action, and submitted receipt rather than acting as a visual-only switch.
+- All sixteen earlier wallet funding states remain selectable, and Funding also exposes **First-deposit match eligible · New Aug 21**. It renders the same gift-icon **Get a 100% deposit match** action and **Make a deposit to place this entry** helper as Eligibility while preserving ordinary **No funds** as the returning-customer **Add funds** state. All funding changes affect the calculation, primary action, and submitted receipt rather than acting as a visual-only switch.
 - A zero credit balance removes the bonus control; toggling available credits off restores cash behavior; mixed funding discloses the credit and cash portions when policy permits it.
 - Keyboard, screen-reader, focus-return, live-announcement, and reduced-motion behavior are verified against [Accessibility verification](./accessibility-verification.md).
 - The rendered scenario matrix and this written contract are updated together whenever a new slip state is added.

@@ -17663,6 +17663,7 @@ function SlipEligibilitySpecimen({ game }: { game: Game }) {
 
 type WalletFundingScenario =
   | "no-funds"
+  | "first-deposit"
   | "no-picks"
   | "no-credits"
   | "credits-available"
@@ -17695,6 +17696,7 @@ type WalletFundingFixture = {
 
 const WALLET_FUNDING_FIXTURES: Record<WalletFundingScenario, WalletFundingFixture> = {
   "no-funds": { label: "No funds", note: "No cash or credits. The funding action replaces submission and the credit control stays hidden.", cash: 0, credits: 0, legs: 3, stake: 0, useCredits: false },
+  "first-deposit": { label: "First-deposit match eligible · New Aug 21", note: "No prior deposit. Preserve the configured entry and replace submission with the deposit-match offer and helper text.", cash: 0, credits: 0, legs: 3, stake: 4, useCredits: false },
   "no-picks": { label: "No picks", note: "The slip is empty. Funding controls wait until the first selection is added.", cash: 48.08, credits: 23, legs: 0, stake: 0, useCredits: true },
   "no-credits": { label: "No bonus credits", note: "Cash is available, but a zero credit balance removes the bonus control entirely.", cash: 48.08, credits: 0, legs: 3, stake: 0, useCredits: false },
   "credits-available": { label: "Credits available · no stake", note: "Credits are selected and available; entering a stake reveals the profit-only payout treatment.", cash: 48.08, credits: 23, legs: 3, stake: 0, useCredits: true },
@@ -17739,6 +17741,7 @@ const WALLET_FUNDING_DOMAIN_COPY = {
 
 function walletFundingInterruption(scenario: WalletFundingScenario, fixture: WalletFundingFixture): SlipInterruptionPresentation | undefined {
   if (scenario === "no-funds") return { tone: "warning", title: "Insufficient balance", body: "Add funds to submit this entry.", actionLabel: "Add funds", lockStake: true, lockBonus: true };
+  if (scenario === "first-deposit") return { tone: "warning", title: "Not enough balance", body: "$0 available. Make your first deposit to claim your match.", actionLabel: "Get a 100% deposit match", hideNotice: true, lockBonus: true };
   if (scenario === "insufficient-picks") return { tone: "warning", title: "Add more picks to use bonus credits", body: "This fixture requires three picks for credit-funded entries.", actionLabel: "Add more selections" };
   if (scenario === "credits-expiring") return { tone: "warning", title: "Bonus credits expire soon", body: "Expiry is informational and does not change this entry calculation.", actionLabel: "Submit entry" };
   if (scenario === "below-minimum") return { tone: "warning", title: "Minimum wager is $1", body: "Keep the entered amount available for correction.", actionLabel: "Submit entry", actionDisabled: true };

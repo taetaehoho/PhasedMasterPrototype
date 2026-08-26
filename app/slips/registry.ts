@@ -36,7 +36,7 @@ export const SLIP_IMPLEMENTATION_FIXTURES = new Set([
   "sportsScenarioConfig", "mentionsScenarioConfig", "cultureScenarioConfig", "cryptoScenarioConfig", "crossVerticalConflict",
   "stale", "disconnected", "reconnecting", "session-expired", "unknown-submit",
   "settling", "won", "lost", "voided", "mobile-collapsed", "mobile-expanded",
-  "no-funds", "no-picks", "no-credits", "credits-available", "credits-off", "credit-funded", "mixed-funded", "insufficient-picks",
+  "no-funds", "first-deposit", "no-picks", "no-credits", "credits-available", "credits-off", "credit-funded", "mixed-funded", "insufficient-picks",
   "credits-expiring", "cash-funded", "below-minimum", "payout-cap", "no-quote", "cash-shortfall", "submitting", "submitted",
 ]);
 
@@ -45,7 +45,7 @@ export function isSlipImplementationFixture(fixture?: string): boolean {
 }
 
 const WALLET_FUNDING_FIXTURES = new Set([
-  "no-funds", "no-picks", "no-credits", "credits-available", "credits-off", "credit-funded", "mixed-funded", "insufficient-picks",
+  "no-funds", "first-deposit", "no-picks", "no-credits", "credits-available", "credits-off", "credit-funded", "mixed-funded", "insufficient-picks",
   "credits-expiring", "cash-funded", "below-minimum", "payout-cap", "no-quote", "cash-shortfall", "submitting", "submitted",
 ]);
 

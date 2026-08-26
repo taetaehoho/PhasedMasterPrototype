@@ -5010,6 +5010,10 @@ test("phase 0 exposes one canonical slip-scenario review section", async () => {
   assert.match(page, /submitLabel === "Get a 100% deposit match" && <GiftIcon \/>/, "The first-deposit CTA should use the established gift icon");
   assert.match(page, /className="slipDepositMatchHelper">Make a deposit to place this entry<\/p>/, "The first-deposit CTA should explain that depositing is required to place the configured entry");
   assert.match(css, /\.slipDepositMatchHelper \{ margin: -8px 0 0;/, "The helper should offset the footer's 16px stack gap to leave 8px below the CTA");
+  const fundingFixtures = sliceBetween(page, "const WALLET_FUNDING_FIXTURES", "const WALLET_FUNDING_SCENARIO_ORDER");
+  const fundingInterruptions = sliceBetween(page, "function walletFundingInterruption", "function WalletFundingScenarioSpecimen");
+  assert.match(fundingFixtures, /"first-deposit": \{ label: "First-deposit match eligible · New Aug 21"[\s\S]*?cash: 0, credits: 0,[\s\S]*?stake: 4/, "Funding must expose the dated first-deposit match fixture separately from ordinary no funds");
+  assert.match(fundingInterruptions, /scenario === "first-deposit"[\s\S]*?actionLabel: "Get a 100% deposit match"[\s\S]*?hideNotice: true/, "the Funding first-deposit fixture must reuse the offer-led CTA without a duplicate warning");
   assert.doesNotMatch(eligibilityStates, /location|kyc|responsible-play/i);
   assert.doesNotMatch(page, /slipEligibilityCard/);
   assert.doesNotMatch(page, /SlipAccessibilityMatrix|slip-accessibility/);
