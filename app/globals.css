@@ -14963,6 +14963,23 @@ h1, h2, h3, p { margin: 0; }
   .genericMarketDetail[data-event-section="chat"] .marketEventSection[data-section="chat"] { gap: 0; }
   .genericMarketDetail[data-event-section="chat"] .eventChat__feed { max-height: none; }
 
+  /* Activity is already selected inside the market-level tab surface. A second
+     rounded panel creates false nesting and spends 20px per side on an inset
+     the feed does not need. Let the page own scrolling and the 16px edge grid. */
+  .genericMarketDetail[data-event-section="activity"] .marketEventSection[data-section="activity"] { gap: 0; }
+  .genericMarketDetail[data-event-section="activity"] .marketPredictionActivity {
+    width: 100%;
+    overflow: visible;
+    border-radius: 0;
+    background: transparent;
+  }
+  .genericMarketDetail[data-event-section="activity"] .marketPredictionActivity__list {
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior-y: auto;
+  }
+  .genericMarketDetail[data-event-section="activity"] .marketPredictionActivityRow { margin-inline: 0; }
+
   /* Review chrome should remain reachable without covering product rows in a
      phone capture. The expanded drawer is unchanged; only its resting launcher
      collapses to a compact 32px target. */

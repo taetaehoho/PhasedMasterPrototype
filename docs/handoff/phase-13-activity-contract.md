@@ -143,6 +143,7 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 - At 900px and below, the event detail, Activity, Chat, and expanded slip remain fully scrollable by touch, wheel, and keyboard, but the native document scrollbar chrome is hidden. Continuation is communicated by the clipped content viewport rather than a persistent browser track.
 - At 768px, the same renderer and state are preserved without creating an intermediate-only component.
 - At 390px, tabs remain equal-width 44px targets with 14px / 20px labels, one hairline, and one 2px selected underline. No page-local inset or gap is allowed.
+- On mobile In context, Activity is already contained by its market-level tab. Remove the nested card treatment: no Activity background surface, rounded corners, or additional horizontal inset. Rows use the existing 16px page gutter, and the document owns vertical scrolling.
 - All interactive targets have visible focus. Tabs support Arrow Left/Right and Home/End. Status changes are announced without moving focus.
 - A state is handoff-ready only when its review link or demo control can reproduce it at all required widths.
 

@@ -752,6 +752,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /@keyframes marketPredictionActivityRowIn[\s\S]*?translateY\(-10px\)[\s\S]*?translateY\(0\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.marketPredictionActivityRow--entering \{ animation: none; \}/, "incoming activity motion must respect reduced-motion preferences");
   assert.match(css, /\.marketPredictionActivity__list \{[^}]*max-height: min\(420px, 55vh\);[^}]*overflow-y: auto;[^}]*overflow-anchor: none;/, "activity history must scroll inside the fixed panel with one controlled anchor strategy");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.genericMarketDetail\[data-event-section="activity"\] \.marketPredictionActivity \{[\s\S]*?border-radius: 0;[\s\S]*?background: transparent;[\s\S]*?\.genericMarketDetail\[data-event-section="activity"\] \.marketPredictionActivity__list \{[\s\S]*?max-height: none;[\s\S]*?overflow: visible;/, "mobile In context Activity must flatten into its market-level tab instead of rendering an inset scrolling card");
   assert.match(css, /\.unifiedTabs \{[^}]*width: 100%;[^}]*display: flex;/);
   assert.match(css, /\.unifiedTab \{[^}]*min-width: 0;[^}]*flex: 1 1 0;/);
   assert.match(css, /--tab-label-font-size: 14px;[\s\S]*?--tab-label-line-height: 20px;[\s\S]*?--tab-section-mobile-height: 44px;/, "shared underline tabs must keep compact labels inside a touch-safe target");
