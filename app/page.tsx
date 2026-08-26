@@ -11067,7 +11067,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
   const hasPredictionActivity = showPredictionActivity && visibleMarketPredictionActivityFor(market).length > 0;
   const showMarketActivity = market.category !== "Mention" && visibleEntries.length > 0;
-  const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity);
+  const showEntryActivity = visibleEntries.length > 0 && (showMentionActivity || showMarketActivity || isScheduledMention);
   const outcomeHelper = isClosedMention
     ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
@@ -11177,9 +11177,6 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 
         <div className="marketEventSection marketEventSection--mobile" data-section="chat"><EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} /></div>
 
-        {isScheduledMention && <div className="mentionEventChatPre">{showPredictionActivity
-          ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix="scheduled" />
-          : <EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} />}</div>}
       </div>
       <aside className={showMentionActivity ? "detailTradeRail detailTradeRail--activity" : showMarketChat ? "detailTradeRail detailTradeRail--market-chat" : "detailTradeRail"} aria-label={showEntryActivity ? "Entries and chat" : isResolvedMarket || showMentionActivity ? "Chat" : showMarketChat ? "Slip and chat" : "Slip"}>
         {showMentionActivity
@@ -11189,6 +11186,9 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
             : <>
               <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
               {visibleEntries.length > 0 && (isScheduledMention ? <MentionEntriesPanel market={market} entries={visibleEntries} /> : <MarketEntriesPanel market={market} entries={visibleEntries} />)}
+              {isScheduledMention && (showPredictionActivity
+                ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={mentionChatMessagesFor(market)} idSuffix="scheduled-rail" />
+                : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={mentionChatMessagesFor(market)} headingId={`mention-chat-${market.id}-scheduled`} /></div>)}
               {showMarketChat && (showPredictionActivity
                 ? <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={marketChatMessagesFor(market)} idSuffix="trade-rail" />
                 : <div className="marketEventChat"><EventChat authState={authState} onAuth={onAuth} seedMessages={marketChatMessagesFor(market)} /></div>)}
@@ -19638,7 +19638,7 @@ function PhaseChatComposerSpecimen() {
 
   return (
     <div className="phaseChatComposerSpecimen">
-      <p className="phaseChatComposerSpecimen__intro">One composer for every Chat surface. The host owns message submission; the component owns reply context, picker placement, signed-out gating, and control states.</p>
+      <p className="phaseChatComposerSpecimen__intro"><strong>Updated Aug 26:</strong> GIF and emoji now share 32px targets with an 8px gap; their marks remain optically tuned at 28×18px and 22×22px. One composer serves every Chat surface. The host owns message submission; the component owns reply context, picker placement, signed-out gating, and control states.</p>
       <section className="phaseChatComposerSpecimen__state" aria-labelledby="phase-chat-composer-ready">
         <div className="phaseChatComposerSpecimen__label"><strong id="phase-chat-composer-ready">Signed in · reply ready</strong><span>GIF, emoji, Enter, and the filled send action are available.</span></div>
         <ChatComposer

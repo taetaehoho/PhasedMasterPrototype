@@ -16,7 +16,7 @@ Public Culture and Mention market pages help people understand what others picke
 
 ### Reuse existing
 
-- `MarketSocialPanel` shell and support-rail placement.
+- `MarketSocialPanel` shell and support-rail placement. On desktop, Culture and every Mention lifecycle use the same rail location; Scheduled Mention is not a main-column exception.
 - `UnifiedTabs` visuals, roving focus, underline, and 44px targets.
 - `MarketPredictionActivity` row renderer.
 - `EventChat` messages, composer, authentication gate, validation, and send states.
@@ -106,6 +106,7 @@ Every product-behavior bullet in the Phase 13 readiness report includes a separa
 | Behavior family | Visual reference | What to verify |
 | --- | --- | --- |
 | Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 02, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
+| Desktop placement and customer-state priority | In context, **Culture or Mention**, Desktop | Keep the support panel in the sticky rail for both domains and every lifecycle. Order the rail as actionable Slip when available, then My entries when present, then Activity/Chat. Private submitted entries therefore remain ahead of public activity. |
 | Activity question typography above 900px | Components 02, **Culture Activity + Chat panel**, Desktop | Question copy is 14px / 20px. |
 | Activity question typography at 900px and below | Components 02, **Culture Activity + Chat panel**, Responsive or Mobile | Question copy switches once to 12px / 16px at 900px; it remains that size at 768px and 390px. |
 | In-context Culture Picks typography | In context, **Culture**, Mobile | Open Culture market questions use 14px / 20px at 720px and below beside the fixed Yes/No controls; the desktop market rows retain 16px. This does not change Activity-chip typography or Mention rows. |

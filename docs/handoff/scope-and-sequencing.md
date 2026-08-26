@@ -71,7 +71,7 @@ from the lobby.
   specimen uses the three visual moments `Pre-call → Live → Post-call` because Closed and
   Resolved share the same completed-header anatomy. Do not expose `Suspended` as a call state;
   show feed or pricing interruptions as temporary unavailability on the affected outcomes and slip instead.
-- Keep call-specific chat visible in the scheduled state beneath the market detail while the actionable slip owns the rail. A submitted pre-call entry appears beneath that slip with every locked Yes/No side intact and no call result yet; it does not add a redundant Upcoming badge. At live and settled states, move chat and submitted entries into the activity rail and replace the pre-live slip. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
+- Keep call-specific Activity/Chat in the desktop support rail at every Mention lifecycle. In Scheduled, the actionable slip leads; a submitted pre-call entry appears beneath it with every locked Yes/No side intact and no call result yet, followed by Activity/Chat. It does not add a redundant Upcoming badge. At live and settled states, remove the pre-live slip while My entries continues to precede Activity/Chat. A draft does not become an entry until submission, and settled outcomes come from the declared result rather than the odds display.
 - Mobile Mention detail uses a 24px title, an edge-to-edge odds chart without a local surface or inset, and no lifecycle chips.
 - Expose the surface as **Mentions** in lobby filters, footer, and other launched discovery
   surfaces only now; earnings calls are its only inventory until Phase 4.

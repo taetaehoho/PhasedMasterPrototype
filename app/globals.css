@@ -4636,16 +4636,15 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__composer input { min-width: 0; width: auto; height: 42px; padding: 0; flex: 1 1 auto; border: 0; border-radius: 0; background: transparent; color: var(--color-text-primary); font-size: 14px; }
 .eventChat__composer input:focus-visible { outline: none; }
 .eventChat__composer:has(input:focus-visible) { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
-.eventChat__tools { min-width: max-content; flex: 0 0 auto; display: flex; align-items: center; gap: 16px; }
-.eventChat__tools > button { width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-icon-secondary); box-shadow: none; cursor: pointer; }
+.eventChat__tools { min-width: max-content; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.eventChat__tools > button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-icon-secondary); box-shadow: none; cursor: pointer; }
 .eventChat__tools > button:hover,
 .eventChat__tools > button.is-active { background: transparent; color: var(--color-text-primary); }
-/* Optical, not nominal: a 28x16 wordmark has roughly 11px of cap height, so
-   beside a full 24px circle it read small and the smiley read heavy. The
-   wordmark comes up and the circle comes down until the two carry equal weight. */
-.eventChat__tools > button .libraryIcon { width: 20px; height: 20px; }
-.eventChat__tools > button:first-child { width: 38px; }
-.eventChat__tools > button:first-child .libraryIcon { width: 38px; height: 21px; }
+/* Both accessories share a 32px target and an 8px relationship. Their marks
+   stay optically tuned rather than literally equal: the GIF wordmark is wider,
+   while the circular smiley gets slightly more height. */
+.eventChat__tools > button .libraryIcon { width: 22px; height: 22px; }
+.eventChat__tools > button:first-child .libraryIcon { width: 28px; height: 18px; }
 .eventChat__tools > .eventChat__send { width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); box-shadow: none; transition: background-color var(--motion-micro) var(--ease-standard); }
 .eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
@@ -4663,10 +4662,9 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__loginPrompt { min-width: 0; flex: 1 1 auto; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; line-height: 20px; }
 .eventChat__loginPrompt .libraryIcon { width: 16px; height: 16px; }
 .eventChat__tools--loggedOut { color: var(--color-icon-secondary); }
-.eventChat__tools--loggedOut > span { width: 24px; height: 24px; display: grid; place-items: center; }
-.eventChat__tools--loggedOut > span .libraryIcon { width: 20px; height: 20px; }
-.eventChat__tools--loggedOut > span:first-child { width: 38px; }
-.eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 38px; height: 21px; }
+.eventChat__tools--loggedOut > span { width: 32px; height: 32px; display: grid; place-items: center; }
+.eventChat__tools--loggedOut > span .libraryIcon { width: 22px; height: 22px; }
+.eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 28px; height: 18px; }
 .eventChat__tools--loggedOut > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .eventChat__tools--loggedOut > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
 .phaseChatComposerSpecimen { width: min(100%, 760px); display: grid; gap: 20px; }
@@ -4961,7 +4959,6 @@ h1, h2, h3, p { margin: 0; }
 .detailTradeRail--market-chat .marketPredictionActivity { display: flex; flex-direction: column; }
 .detailTradeRail--market-chat .marketPredictionActivity__list { min-height: 0; max-height: none; flex: 1 1 auto; }
 .marketEventChat { --sports-support-panel-height: 380px; }
-.mentionEventChatPre { --sports-support-panel-height: 380px; display: flex; flex-direction: column; gap: 16px; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
 .tradeTicketEmpty p { margin-top: 8px; color: var(--color-text-tertiary); font-size: 12px; line-height: 18px; }
@@ -9417,7 +9414,6 @@ h1, h2, h3, p { margin: 0; }
   .detailTradeRail--market-chat > .tradeTicket { display: none; }
   /* Scheduled Mentions owns the same chat in the mobile activity flow. Keep
      the desktop pre-call copy out of layout and the accessibility tree. */
-  .mentionEventChatPre { display: none; }
   .sportsDetailLayout { display: block; }
   .sportsLiveEntryMobile { display: block; }
   .sportsLiveEntryMobile .sportsLiveEntry { min-height: 0; }

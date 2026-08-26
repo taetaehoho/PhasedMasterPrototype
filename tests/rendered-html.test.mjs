@@ -538,7 +538,7 @@ test("event chat uses the universal Phase 0 composer for signed-in and signed-ou
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const sendIcon = await readFile(new URL("../public/assets/icons/longshot-icon-PaperPlaneRightFill.svg", import.meta.url), "utf8");
   const composer = sliceBetween(page, "function ChatComposer", "function EventChat");
-  const chat = sliceBetween(page, "function EventChat", "type LiveLegProgress");
+  const chat = sliceBetween(page, "function EventChat({", "type LiveLegProgress");
   const phaseZero = sliceBetween(page, "function DemoPhaseSpecimen", "function PhaseOverlayFoundation");
   const toastFoundation = sliceBetween(page, "function PhaseToastFoundation", "function LobbyIntro");
 
@@ -556,8 +556,12 @@ test("event chat uses the universal Phase 0 composer for signed-in and signed-ou
   assert.match(css, /\.eventChat__composer--loggedOut \{[\s\S]*?width: calc\(100% - 28px\);[\s\S]*?padding: 0 3px 0 18px;/, "the logged-out composer should share the signed-in shell padding");
   assert.match(css, /\.eventChat__loginPrompt \.libraryIcon \{ width: 16px; height: 16px; \}/);
   assert.match(css, /\.eventChat__tools--loggedOut \{ color: var\(--color-icon-secondary\); \}/, "logged-out accessory icons should use the same neutral color as signed-in tools");
-  assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \{ width: 38px; \}/);
-  assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 38px; height: 21px; \}/, "the GIF mark should retain the signed-in optical size");
+  assert.match(css, /\.eventChat__tools \{[^}]*gap: 8px;/, "GIF and emoji controls should use the balanced 8px relationship");
+  assert.match(css, /\.eventChat__tools > button \{ width: 32px; height: 32px;/, "signed-in GIF and emoji controls should share 32px targets");
+  assert.match(css, /\.eventChat__tools > button \.libraryIcon \{ width: 22px; height: 22px; \}/, "the emoji mark should use its optically balanced size");
+  assert.match(css, /\.eventChat__tools > button:first-child \.libraryIcon \{ width: 28px; height: 18px; \}/, "the GIF mark should use its optically balanced size");
+  assert.match(css, /\.eventChat__tools--loggedOut > span \{ width: 32px; height: 32px;/, "signed-out orientation tools should retain the same 32px geometry");
+  assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 28px; height: 18px; \}/, "the signed-out GIF mark should retain the signed-in optical size");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?padding: 0 16px max\(4px, calc\(env\(safe-area-inset-bottom\) - 12px\)\);/, "every mobile market composer should retain the universal 16px edge gutter");
   assert.match(css, /\.eventChat__tools--loggedOut > \.eventChat__send \{ width: 36px; height: 36px;[^}]*color: var\(--color-action-disabled-content\); \}/);
   assert.match(css, /\.eventChat__tools > \.eventChat__send \{[^}]*border: 0;[^}]*background: var\(--color-action-primary-bg\);[^}]*box-shadow: none;/, "the send disc should be a solid primary action without an outline or shadow");
@@ -656,7 +660,7 @@ test("logged-out event side panels omit private entries", async () => {
   assert.match(marketRail, /authState === "logged-in" && entries\.length > 0 && <MarketEntriesPanel/);
 });
 
-test("scheduled Mention event pages keep call-specific chat alongside the actionable slip", async () => {
+test("scheduled Mention event pages keep call-specific chat in the shared rail after private entries", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
@@ -665,11 +669,13 @@ test("scheduled Mention event pages keep call-specific chat alongside the action
 
   assert.match(detail, /const isMentionMarket = market\.category === "Mention"/);
   assert.match(detail, /const isScheduledMention = isMentionMarket/);
-  assert.match(detail, /isScheduledMention && <div className="mentionEventChatPre">[\s\S]{0,220}<MarketSocialPanel/);
+  assert.doesNotMatch(detail, /mentionEventChatPre/, "Scheduled Mention must not fork Activity and Chat into the main column");
+  assert.match(detail, /<MarketSlip[\s\S]{0,900}visibleEntries\.length > 0 && \(isScheduledMention \? <MentionEntriesPanel[\s\S]{0,500}isScheduledMention && \(showPredictionActivity[\s\S]{0,220}<MarketSocialPanel/, "the desktop rail must order Slip, My entries, then the shared social panel");
+  assert.match(detail, /idSuffix="scheduled-rail"/);
   assert.match(messages, /market\.lifecycle === "scheduled" \|\| market\.lifecycle === undefined/);
   assert.match(messages, /Building my picks before the call starts\./);
-  assert.match(css, /\.mentionEventChatPre \{ --sports-support-panel-height: 380px; display: flex;/);
-  assert.match(requirements, /call-specific chat appears in the main event-page flow/);
+  assert.doesNotMatch(css, /\.mentionEventChatPre/);
+  assert.match(requirements, /Culture and every Mention lifecycle use the same sticky support-rail placement/);
 });
 
 test("Phase 13 combines public prediction activity and Chat in an Activity-first tab panel", async () => {
