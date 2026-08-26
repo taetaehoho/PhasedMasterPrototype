@@ -134,7 +134,7 @@ const requiredPhase13States = [
   "Loaded · single",
   "Loaded · combo",
   "Loading",
-  "No activity → Chat only",
+  "No activity → Chat + Resolution rules",
   "Error · Activity only",
   "Long content",
   "Signed out",
@@ -202,14 +202,14 @@ const requiredPositionChipBehavior = [
 if (!sameSet(requiredPositionChipBehavior, phase13?.behaviorDetails)) {
   errors.push("Phase 13 must document the complete position-chip interaction and accessibility contract.");
 }
-if (!phase13?.specificChecks.includes("Activity tab appears before Chat when activity exists") || !phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity → Chat only")) {
-  errors.push("Phase 13 must document the zero-activity Chat-only behavior.");
+if (!phase13?.specificChecks.includes("Activity tab appears before Chat when activity exists") || !phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity → Chat + Resolution rules")) {
+  errors.push("Phase 13 must document the zero-activity Chat and Resolution rules behavior.");
 }
-if (!phase13?.specificChecks.includes("Activity and Chat always share the same panel height within a viewport: 440px above 900px and 520px at 900px and below") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel {\n  width: 100%;\n  height: 440px;") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel { height: 520px; }") || !phase13Doc.includes("Non-negotiable tab-height invariant")) {
-  errors.push("Phase 13 must lock Activity and Chat to the same documented panel height at every review viewport.");
+if (!phase13?.specificChecks.includes("Activity, Chat, and Resolution rules always share the same panel height within a viewport: 440px above 900px and 520px at 900px and below") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel {\n  width: 100%;\n  height: 440px;") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel { height: 520px; }") || !phase13Doc.includes("Non-negotiable tab-height invariant")) {
+  errors.push("Phase 13 must lock Activity, Chat, and Resolution rules to the same documented panel height at every review viewport.");
 }
-if (!page.includes('const hasActivity = activityReviewState !== "empty"') || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {
-  errors.push("The canonical market social panel must hide Activity and render Chat only when there are no public entries.");
+if (!page.includes('const hasActivity = activityReviewState !== "empty"') || !page.includes('{ key: "rules", label: "Resolution rules"') || !page.includes('...(hasActivity ? [{ key: "activity"')) {
+  errors.push("The canonical market social panel must always expose Chat and Resolution rules while hiding Activity when there are no public entries.");
 }
 if (!phase13?.specificChecks.includes("Overflowing chat position chips remeasure and reveal the full statement on hover or focus without a browser tooltip") || !page.includes("onPointerEnter={() => { setPointerInside(true); measureTicker(); }}") || !page.includes("onFocus={() => { setHasFocus(true); measureTicker(); }}") || page.includes('title={ticker.overflow')) {
   errors.push("Phase 13 must preserve the accessible overflow behavior for chat position chips.");

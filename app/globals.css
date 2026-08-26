@@ -4220,6 +4220,7 @@ h1, h2, h3, p { margin: 0; }
 .marketContextPlacement--desktop { display: contents; }
 .marketContextPlacement--mobile { display: none; }
 .marketSocialPlacement--desktop { display: contents; }
+.marketInfoPlacement--mobile { display: none; }
 /* Mobile-only: the desktop table has room for the winner column in place. */
 .matchupWinnerPair { display: none; }
 .matchupDetail .lobbySectionHeader,
@@ -4878,6 +4879,7 @@ h1, h2, h3, p { margin: 0; }
 .contractAction { width: 100%; }
 
 .rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
+.marketSocialPanel .rulesSection--embedded { border-radius: 0; background: transparent; }
 .marketContextSection { min-width: 0; display: flex; flex-direction: column; }
 .marketContextSection > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .marketContextGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-layout-grid-gap); }
@@ -9493,6 +9495,7 @@ h1, h2, h3, p { margin: 0; }
   .detailLayout { display: block; }
   .detailTradeRail { max-height: none; display: none; overflow: visible; }
   .marketSocialPlacement--desktop { display: none; }
+  .marketInfoPlacement--mobile { display: contents; }
   .detailTradeRail--market-chat { position: static; margin-top: 32px; display: flex; }
   .detailTradeRail--market-chat > .tradeTicket { display: none; }
   /* Scheduled Mentions owns the same chat in the mobile activity flow. Keep

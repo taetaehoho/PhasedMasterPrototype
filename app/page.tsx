@@ -10877,13 +10877,14 @@ function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel
   </div>;
 }
 
-function MarketInfoPanel({ market, activeTab, onChange }: { market: DetailMarket; activeTab: "rules" | "context"; onChange: (tab: "rules" | "context") => void }) {
+function MarketInfoPanel({ market, activeTab, onChange, embedded = false }: { market: DetailMarket; activeTab: "rules" | "context"; onChange: (tab: "rules" | "context") => void; embedded?: boolean }) {
   const showMarketContext = market.category === "Crypto";
   const visibleTab = showMarketContext ? activeTab : "rules";
+  const titleId = embedded ? `rules-title-${market.id}-embedded` : `rules-title-${market.id}`;
   return (
-    <section className="rulesSection" aria-labelledby="rules-title">
+    <section className={embedded ? "rulesSection rulesSection--embedded" : "rulesSection"} aria-labelledby={titleId}>
       {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Background" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
-      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id="rules-title">Background</h2><p>{market.context}</p></div>}
+      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>Background</h2><p>{market.context}</p></div>}
     </section>
   );
 }
@@ -11206,7 +11207,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
 
         <div className="marketEventSection" data-section="info">
           {demoPhase >= 14 && <div className="marketContextPlacement marketContextPlacement--mobile"><MarketContextTakes market={market} takes={reviewContextTakes} /></div>}
-          <MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} />
+          <div className="marketInfoPlacement--mobile"><MarketInfoPanel market={market} activeTab={detailTab} onChange={setDetailTab} /></div>
           <div className="marketSocialPlacement marketSocialPlacement--desktop">
             <MarketSocialPanel market={market} authState={authState} onAuth={onAuth} onOpenProfile={onOpenProfile} messages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} idSuffix="detail-main" />
           </div>
@@ -12644,7 +12645,7 @@ function ActivityQuestionTicker({ label, tickerId, onReadingChange }: { label: s
   </span>;
 }
 
-type MarketSocialTab = "activity" | "chat";
+type MarketSocialTab = "activity" | "chat" | "rules";
 
 function EventChatPositionChip({ position }: { position: EventChatPosition }) {
   const viewportRef = useRef<HTMLSpanElement>(null);
@@ -12698,29 +12699,26 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
 }
 
 function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages, idSuffix, activityReviewState = "loaded" }: { market: DetailMarket; authState: SportsDemoAuthState; onAuth: () => void; onOpenProfile?: (profile: Person) => void; messages: EventChatMessage[]; idSuffix: string; activityReviewState?: MarketActivityReviewState }) {
-  const [activeTab, setActiveTab] = useState<MarketSocialTab>("activity");
   const panelId = `market-social-${market.id}-${idSuffix}`;
   const hasActivity = activityReviewState !== "empty" && (activityReviewState !== "loaded" || visibleMarketPredictionActivityFor(market).length > 0);
+  const [activeTab, setActiveTab] = useState<MarketSocialTab>(() => hasActivity ? "activity" : "chat");
   const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
-    { key: "activity", label: "Activity", panelId: `${panelId}-activity-panel` },
+    ...(hasActivity ? [{ key: "activity" as const, label: "Activity", panelId: `${panelId}-activity-panel` }] : []),
     { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
+    { key: "rules", label: "Resolution rules", panelId: `${panelId}-rules-panel` },
   ];
-  if (!hasActivity) {
-    return (
-      <section className="marketSocialPanel marketSocialPanel--chatOnly" aria-label="Market chat">
-        <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />
-      </section>
-    );
-  }
   return (
-    <section className="marketSocialPanel" aria-label="Market activity and chat">
-      <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market community" idPrefix={panelId} />
+    <section className="marketSocialPanel" aria-label="Market activity, chat, and resolution rules">
+      <UnifiedTabs items={socialTabs} activeKey={activeTab} onChange={setActiveTab} ariaLabel="Market details" idPrefix={panelId} />
       <div className="marketSocialPanel__body">
-        <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
+        {hasActivity && <div role="tabpanel" id={`${panelId}-activity-panel`} aria-labelledby={`${panelId}-activity-tab`} hidden={activeTab !== "activity"}>
           {activeTab === "activity" && <MarketPredictionActivity market={market} hideHeading onOpenProfile={onOpenProfile} reviewState={activityReviewState} />}
-        </div>
+        </div>}
         <div role="tabpanel" id={`${panelId}-chat-panel`} aria-labelledby={`${panelId}-chat-tab`} hidden={activeTab !== "chat"}>
           {activeTab === "chat" && <EventChat authState={authState} onAuth={onAuth} seedMessages={messages} hideHeading headingId={`${panelId}-chat-title`} />}
+        </div>
+        <div role="tabpanel" id={`${panelId}-rules-panel`} aria-labelledby={`${panelId}-rules-tab`} hidden={activeTab !== "rules"}>
+          {activeTab === "rules" && <MarketInfoPanel market={market} activeTab="rules" onChange={() => undefined} embedded />}
         </div>
       </div>
     </section>
