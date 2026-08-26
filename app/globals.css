@@ -3016,15 +3016,21 @@ h1, h2, h3, p { margin: 0; }
   padding: 7px 12px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   border-radius: var(--radius-control-pill);
   background: var(--color-action-tertiary-bg);
   overflow: hidden;
 }
 
-.featuredMarketCard__chips--long > span {
+.featuredMarketCard__selectionLabel {
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.featuredMarketCard__chips--long > span > strong { flex: none; }
 
 .selectionOverflowCount {
   width: auto;

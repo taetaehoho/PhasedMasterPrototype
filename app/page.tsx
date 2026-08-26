@@ -7278,7 +7278,9 @@ function ContestsLobby({ isLoggedOut, featuredSet, searchTarget, onOpenStreaks, 
 
 function FeaturedMarketCard({ market, onOpenMarket, contractLimit = 5 }: { market: DetailMarket; onOpenMarket: (id: string, prefill?: { contractId: string; side: TradeSide }) => void; contractLimit?: number }) {
   const contract = market.contracts[0];
-  const metadata = market.closes ? [market.tag ? market.topic : undefined, market.closes].filter(Boolean).join(" • ") : market.description;
+  /* The topic chip already names the category; repeating it in the subtitle is
+     redundant and creates drift between binary and multi-outcome cards. */
+  const metadata = market.closes || market.description;
   const usesLongSelectionPreview = market.contracts.length > 1 && market.contracts.some((item) => item.label.length > 42);
   const previewLimit = usesLongSelectionPreview ? 1 : contractLimit;
   const hiddenSelectionCount = Math.max(0, market.contracts.length - previewLimit);
@@ -7294,7 +7296,12 @@ function FeaturedMarketCard({ market, onOpenMarket, contractLimit = 5 }: { marke
       </span>
       {market.contracts.length > 1 ? (
         <span className={`featuredMarketCard__chips${usesLongSelectionPreview ? " featuredMarketCard__chips--long" : ""}`}>
-          {market.contracts.slice(0, previewLimit).map((item) => <span key={item.id}>{item.label}</span>)}
+          {market.contracts.slice(0, previewLimit).map((item) => (
+            <span key={item.id}>
+              <span className="featuredMarketCard__selectionLabel">{item.label}</span>
+              <strong>{formatMultiplier(item.yes)}</strong>
+            </span>
+          ))}
           {hiddenSelectionCount > 0 && <small className={usesLongSelectionPreview ? "selectionOverflowCount" : undefined}>+{hiddenSelectionCount} more</small>}
         </span>
       ) : (

@@ -4300,6 +4300,8 @@ test("Featured market cards cap sentence-length selection previews at two rows",
   assert.match(page, /const usesLongSelectionPreview = market\.contracts\.length > 1 && market\.contracts\.some\(\(item\) => item\.label\.length > 42\)/);
   assert.match(page, /const previewLimit = usesLongSelectionPreview \? 1 : contractLimit/);
   assert.match(page, /className=\{usesLongSelectionPreview \? "selectionOverflowCount" : undefined\}>\+\{hiddenSelectionCount\} more/);
+  assert.match(page, /className="featuredMarketCard__selectionLabel">\{item\.label\}<\/span>[\s\S]*?<strong>\{formatMultiplier\(item\.yes\)\}<\/strong>/);
+  assert.match(page, /const metadata = market\.closes \|\| market\.description;/);
   assert.match(page, /className="mentionCollectionCard__more selectionOverflowCount"/);
   assert.match(css, /\.featuredMarketCard__chips--long \{[^}]*grid-template-rows: repeat\(2, minmax\(34px, auto\)\)/s);
   assert.match(css, /\.selectionOverflowCount \{[^}]*background: transparent;[^}]*color: var\(--color-text-tertiary\);[^}]*font-size: 14px;/s);
