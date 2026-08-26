@@ -2835,30 +2835,6 @@ h1, h2, h3, p { margin: 0; }
   gap: 16px;
 }
 
-.featuredMarketRail__head {
-  min-height: 56px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.featuredMarketRail__headTop { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.featuredMarketRail__more { display: inline-flex; }
-
-.featuredMarketRail__head h2 {
-  font-family: var(--font-brand);
-  font-size: var(--lobby-title-font-size);
-  font-weight: 500;
-  line-height: var(--lobby-title-line-height);
-  letter-spacing: var(--lobby-title-letter-spacing);
-}
-
-.featuredMarketRail__head p {
-  color: var(--color-text-secondary);
-  font-size: var(--lobby-section-support-font-size);
-  line-height: var(--lobby-section-support-line-height);
-}
-
 .featuredMarketRail__viewport { min-width: 0; }
 
 .featuredMarketRail__cards {

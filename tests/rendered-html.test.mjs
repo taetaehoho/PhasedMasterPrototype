@@ -4271,9 +4271,9 @@ test("Featured markets exposes its destination link at every width", async () =>
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const rail = sliceBetween(page, "function FeaturedMarketRail", "// ─── Social layer");
-  assert.match(rail, /More markets[\s\S]{0,80}ArrowRight/, "the Featured markets rail must name and mark its destination action");
+  assert.match(rail, /<SectionHeader title="Featured markets" description="What people are talking about right now\." headingId="featured-market-rail-title" actionLabel=\{onViewMore \? "More markets" : undefined\} onAction=\{onViewMore\}/, "Featured markets must consume the Phase 0 shared section-header renderer");
   assert.match(page, /<HomeFeaturedMarkets[^>]*onViewMore=\{onOpenMarkets\}/, "the Home action must route through the Markets destination");
-  assert.match(css, /\.featuredMarketRail__more \{ display: inline-flex; \}/, "the carousel must retain its More markets destination at every width");
+  assert.doesNotMatch(css, /\.featuredMarketRail__head(?:Top)?\b/, "Featured markets must not fork the shared header geometry in local CSS");
 });
 
 test("Featured markets uses the same three-card carousel contract on desktop and mobile", async () => {
