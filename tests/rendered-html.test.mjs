@@ -3025,7 +3025,7 @@ test("every Aug 26 prototype documentation change has an in-section change log",
   assert.match(toastFoundation, /promoted from the in-app share and share-image prototypes on Aug 26/);
   assert.match(funding, /className="slipFundingUpdateNote" aria-label="Aug 26 funding documentation update"/);
   assert.match(funding, /Added the Aug 21 first-deposit match scenario to Funding as well as Eligibility/);
-  assert.match(page, /Featured market rail · Updated Aug 26[\s\S]*?date: "Aug 26"[\s\S]*?Replaced the one-card-per-view mobile carousel with a vertical stack/);
+  assert.match(page, /Featured markets and Home hierarchy · Updated Aug 26[\s\S]*?date: "Aug 26"[\s\S]*?Expanded Featured markets to three ranked cards in one shared desktop\/mobile carousel/);
   for (const title of ["Profile editor", "Copyable account field"]) {
     assert.match(phaseEight, new RegExp(`${title} · Updated Aug 26[\\s\\S]*?date: "Aug 26"`));
   }
@@ -3035,7 +3035,7 @@ test("every Aug 26 prototype documentation change has an in-section change log",
   assert.match(css, /\.phaseDocumentationUpdate \{[^}]*background: var\(--color-surface-subtle\);/);
   assert.match(css, /\.slipFundingUpdateNote \{[^}]*margin-bottom: 20px;/);
   assert.match(index, /Every dated component card must render a visible update note inside that section/);
-  assert.match(index, /Featured market rail · Updated Aug 26[\s\S]*?replaced the one-card mobile carousel with a vertical stack/);
+  assert.match(index, /Featured markets and Home hierarchy · Updated Aug 26[\s\S]*?Three ranked cards in one horizontal carousel on desktop and mobile/);
 });
 
 test("logged-out sports events retain the shared NFL slip instead of a league-specific gate", async () => {
@@ -4264,19 +4264,21 @@ test("Recent winners becomes a snap-scrolling card rail in one-column layouts", 
   assert.match(css, /\.recentWins \.winnersGrid > \* \{ scroll-snap-align: start; \}/, "each winner card must snap to the rail's leading edge");
 });
 
-test("Featured markets exposes its destination link in one-column layouts", async () => {
+test("Featured markets exposes its destination link at every width", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const rail = sliceBetween(page, "function FeaturedMarketRail", "// ─── Social layer");
   assert.match(rail, /More markets[\s\S]{0,80}ArrowRight/, "the Featured markets rail must name and mark its destination action");
   assert.match(page, /<HomeFeaturedMarkets[^>]*onViewMore=\{onOpenMarkets\}/, "the Home action must route through the Markets destination");
-  assert.match(css, /\.featuredMarketRail__more \{ display: none; \}[\s\S]*?@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__more \{ display: inline-flex; \}/, "the action should appear only when Featured markets collapses to one column");
+  assert.match(css, /\.featuredMarketRail__more \{ display: inline-flex; \}/, "the carousel must retain its More markets destination at every width");
 });
 
-test("Featured market cards hug their content in one-column layouts", async () => {
+test("Featured markets uses the same three-card carousel contract on desktop and mobile", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,360}grid-template-columns: minmax\(0, 1fr\);[\s\S]{0,180}grid-auto-flow: row;[\s\S]{0,180}overflow: visible;[\s\S]*?\.featuredMarketCard \{\s*min-height: 0;\s*height: max-content;/, "mobile Featured market cards must stack vertically and remain content-height");
-  assert.doesNotMatch(css, /\.featuredMarketRail__cards \{[\s\S]{0,420}grid-auto-columns: 100%;[\s\S]{0,160}overflow-x: auto;/, "mobile Featured markets must not hide the second card in a horizontal carousel");
+  assert.match(page, /const FEATURED_TECH_MARKET_IDS = \[[^\]]+,[^\]]+,[^\]]+\]/, "the ranked fixture must supply three featured markets");
+  assert.match(css, /\.featuredMarketRail__cards \{[\s\S]{0,360}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: minmax\(280px, calc\(\(100% - 32px\) \/ 3\)\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,180}scroll-snap-type: inline proximity;/, "desktop must expose three cards across in a horizontal snap rail");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel with a visible next-card cue");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
 

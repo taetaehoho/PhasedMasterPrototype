@@ -53,6 +53,8 @@
 
 Supporting sections retain their contextual anchors rather than competing with the primary ranking: Trending follows Featured markets; Popular players follows NFL; Deposit Match follows Recent winners; NBA follows Deposit Match; Hot streaks and then referral follow Community picks; NHL sits immediately before Leaderboard. Breakpoint CSS must not change this order. Featured markets and Crypto are independent full-width sections rather than a desktop split.
 
+**Updated Aug 26 — Featured markets:** render three ranked cards in one horizontal carousel on desktop and mobile whenever the gated Mention and Culture inventory supports all three. Use scroll snapping and a visible next-card cue at narrow widths; do not convert the rail into a vertical mobile stack. Removing a category removes its cards, and no available cards removes the entire section.
+
 ## Leaderboard destination
 
 **Change type:** integrate the supplied Leaderboard prototype as a working product destination.
