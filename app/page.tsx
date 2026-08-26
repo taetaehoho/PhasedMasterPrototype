@@ -7280,7 +7280,7 @@ function FeaturedMarketCard({ market, onOpenMarket, contractLimit = 5 }: { marke
   const contract = market.contracts[0];
   /* The topic chip already names the category; repeating it in the subtitle is
      redundant and creates drift between binary and multi-outcome cards. */
-  const metadata = market.closes || market.description;
+  const metadata = market.closes?.replaceAll(" • ", ", ") || market.description;
   const usesLongSelectionPreview = market.contracts.length > 1 && market.contracts.some((item) => item.label.length > 42);
   const previewLimit = usesLongSelectionPreview ? 1 : contractLimit;
   const hiddenSelectionCount = Math.max(0, market.contracts.length - previewLimit);
