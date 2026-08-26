@@ -2904,6 +2904,8 @@ h1, h2, h3, p { margin: 0; }
     background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 45%, var(--color-surface-canvas) 100%);
   }
 
+  .featuredMarketRail__viewport.carouselViewport--atEnd::after { opacity: 0; }
+
   .featuredMarketCard {
     min-height: 0;
     height: 100%;
@@ -11877,6 +11879,7 @@ h1, h2, h3, p { margin: 0; }
     opacity: .76;
     background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-surface-canvas) 72%, transparent) 45%, var(--color-surface-canvas) 100%);
   }
+  .featuredMarketRail__viewport.carouselViewport--atEnd::after { opacity: 0; }
   .featuredMarketRail__cards::-webkit-scrollbar { display: none; }
   .featuredMarketCard {
     min-height: 0;
@@ -12707,8 +12710,10 @@ h1, h2, h3, p { margin: 0; }
     bottom: 4px;
     width: 48px;
     pointer-events: none;
+    opacity: .76;
     background: linear-gradient(90deg, transparent, var(--color-surface-canvas));
   }
+  .tailFadeViewport.carouselViewport--atEnd::after { opacity: 0; }
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
@@ -13177,6 +13182,7 @@ h1, h2, h3, p { margin: 0; }
     opacity: .76;
     background: linear-gradient(90deg, transparent, var(--color-surface-canvas));
   }
+  .recentWins__viewport--overflow.carouselViewport--atEnd::after { opacity: 0; }
   .recentWins .winnersGrid {
     margin-inline: 0;
     padding: 0 var(--page-gutter) 4px 0;

@@ -88,6 +88,16 @@ const LEAGUES: LeagueId[] = ["NFL", "NHL", "NBA"];
 type ViewId = "games" | "props";
 type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
 type AppPage = "Home" | "Contests" | "Markets" | "Portfolio" | "Leaderboard" | "Settings" | "Transaction history";
+
+const CAROUSEL_EDGE_THRESHOLD_PX = 8;
+function syncCarouselEdgeState(event: SyntheticEvent<HTMLElement>) {
+  const rail = event.currentTarget;
+  const viewport = rail.parentElement;
+  if (!viewport) return;
+  viewport.classList.toggle("carouselViewport--pastStart", rail.scrollLeft > 2);
+  viewport.classList.toggle("carouselViewport--atEnd", rail.scrollWidth - rail.clientWidth - rail.scrollLeft <= CAROUSEL_EDGE_THRESHOLD_PX);
+}
+
 const EARLY_PHASE_NAV_ITEMS = ["Home", "Contests", "Crypto", "Mentions", "Culture", "Portfolio", "Leaderboard"] as const;
 type EarlyPhaseNavItem = (typeof EARLY_PHASE_NAV_ITEMS)[number];
 /* One availability source is shared by desktop navigation, the mobile drawer,
@@ -7333,7 +7343,7 @@ function FeaturedMarketRail({ onOpenMarket, onViewMore, demoPhase = FINAL_DEMO_P
     <aside className="featuredMarketRail" aria-labelledby="featured-market-rail-title">
       <SectionHeader title="Featured markets" description="What people are talking about right now." headingId="featured-market-rail-title" actionLabel={onViewMore ? "More markets" : undefined} onAction={onViewMore} />
       <div className="featuredMarketRail__viewport">
-        <div className="featuredMarketRail__cards" aria-label={`${markets.length} featured markets`} onScroll={(event) => event.currentTarget.parentElement?.classList.toggle("carouselViewport--pastStart", event.currentTarget.scrollLeft > 2)}>
+        <div className="featuredMarketRail__cards" aria-label={`${markets.length} featured markets`} onScroll={syncCarouselEdgeState}>
           {markets.map((market) => <FeaturedMarketCard key={market.id} market={market} onOpenMarket={onOpenMarket} />)}
         </div>
       </div>
@@ -8159,7 +8169,7 @@ function TailFadeFeed({ following, demoPhase, onToggleFollow, onOpenProfile, onC
         trailing={<span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>}
       />
       <div className="tailFadeViewport">
-        <div className="tailFadeList">
+        <div className="tailFadeList" onScroll={syncCarouselEdgeState}>
           {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} replacing={replacingEntryId === entry.id} refreshed={refreshedEntryId === entry.id} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
         </div>
       </div>
@@ -20907,7 +20917,7 @@ function RecentWinnersFeedContent({ state, winners, games, onRetry, onOpen, onOp
     {[0, 1, 2].map((item) => <div className="winnerCardSkeleton" aria-hidden="true" key={item}><span /><div><i /><i /><i /></div></div>)}
   </div>;
   if (state === "error") return <div className="recentWinnersError" role="status"><span><strong>Recent winners are unavailable</strong><small>Try again in a moment.</small></span><button type="button" className="secondaryButton" onClick={onRetry}>Try again</button></div>;
-  return <div className="winnersGrid" data-contract-part="winner-grid" onScroll={(event) => event.currentTarget.parentElement?.classList.toggle("carouselViewport--pastStart", event.currentTarget.scrollLeft > 2)}>
+  return <div className="winnersGrid" data-contract-part="winner-grid" onScroll={syncCarouselEdgeState}>
     {winners.map((winner) => winner.kind === "contest"
       ? <ContestWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} onOpenProfile={onOpenProfile} />
       : <SportsWinnerCard key={`${winner.handle}-${winner.when}`} winner={winner} games={games} onOpen={onOpen ? () => onOpen(winner) : undefined} onOpenProfile={onOpenProfile} />)}

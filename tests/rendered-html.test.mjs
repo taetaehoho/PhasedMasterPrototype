@@ -4260,10 +4260,11 @@ test("Community picks becomes a snap-scrolling card rail in one-column layouts",
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
-  assert.match(css, /\.tailFadeList \{[^}]*grid-auto-flow: column;[^}]*grid-auto-columns: min\(86vw, 360px\);[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline proximity;/s, "mobile Community picks must use a horizontal rail with a visible next-card cue");
+  assert.match(css, /\.tailFadeList \{[^}]*grid-auto-flow: column;[^}]*grid-auto-columns: calc\(100% - \(var\(--page-gutter\) \* 2\)\);[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline proximity;/s, "mobile Community picks must use a horizontal rail with a visible next-card cue");
   assert.match(css, /\.tailFadeList > \.feedCard \{ scroll-snap-align: start; \}/, "each Community card must snap to the rail's leading edge");
-  assert.match(page, /<div className="tailFadeViewport">[\s\S]*?<div className="tailFadeList">/);
+  assert.match(page, /<div className="tailFadeViewport">[\s\S]*?<div className="tailFadeList" onScroll=\{syncCarouselEdgeState\}>/);
   assert.match(css, /\.tailFadeViewport::after \{[\s\S]{0,300}width: 48px;[\s\S]{0,220}linear-gradient\(90deg, transparent, var\(--color-surface-canvas\)\);/);
+  assert.match(css, /\.tailFadeViewport\.carouselViewport--atEnd::after \{ opacity: 0; \}/, "Community picks must remove the trailing feather at the final card");
   assert.match(css, /\.tailFadeViewport \{[^}]*margin-right: calc\(var\(--page-gutter\) \* -1\);/s);
 });
 
@@ -4299,9 +4300,10 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   assert.match(css, /\.featuredMarketRail \{[\s\S]{0,180}container: featured-market-rail \/ inline-size;/, "the overflow treatment must follow the rail width rather than browser width alone");
   assert.match(css, /@container featured-market-rail \(max-width: 900px\) \{[\s\S]{0,1400}\.featuredMarketRail__viewport::before,[\s\S]{0,100}\.featuredMarketRail__viewport::after \{[\s\S]{0,320}z-index: 4;[\s\S]{0,220}width: 48px;/, "the 768px review frame and narrow product rails must receive two-sided overlay feathers");
   assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*linear-gradient\(90deg, var\(--color-surface-canvas\)/s, "Featured markets must soften content clipped at its leading boundary");
-  assert.match(page, /featuredMarketRail__cards[^>]*onScroll=\{\(event\) => event\.currentTarget\.parentElement\?\.classList\.toggle\("carouselViewport--pastStart", event\.currentTarget\.scrollLeft > 2\)\}/, "the leading feather must activate only after the carousel leaves its first card");
+  assert.match(page, /featuredMarketRail__cards[^>]*onScroll=\{syncCarouselEdgeState\}/, "Featured markets must update both edge feathers from its scroll position");
   assert.match(css, /\.featuredMarketRail__viewport::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.featuredMarketRail__viewport\.carouselViewport--pastStart::before \{ opacity: \.76; \}/, "the first Featured card must remain unfaded at the start boundary and the revealed leading feather must stay subtle");
   assert.match(css, /\.featuredMarketRail__viewport::after \{[^}]*opacity: \.76;/, "the Featured markets trailing feather must remain a subtle overflow cue");
+  assert.match(css, /\.featuredMarketRail__viewport\.carouselViewport--atEnd::after \{ opacity: 0; \}/, "the Featured markets trailing feather must disappear at the final card");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{[\s\S]{0,100}height: 100%;/, "mobile cards must stretch to one shared carousel height");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
@@ -4328,9 +4330,16 @@ test("mobile drawer starts its navigation list on the compact top inset", async 
 test("mobile Recent winners does not feather its first card on the leading edge", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(page, /className="winnersGrid"[^>]*onScroll=\{\(event\) => event\.currentTarget\.parentElement\?\.classList\.toggle\("carouselViewport--pastStart", event\.currentTarget\.scrollLeft > 2\)\}/);
+  assert.match(page, /className="winnersGrid"[^>]*onScroll=\{syncCarouselEdgeState\}/);
   assert.match(css, /\.recentWins__viewport--overflow::before \{[^}]*opacity: 0;[^}]*\}[\s\S]*?\.recentWins__viewport--overflow\.carouselViewport--pastStart::before \{ opacity: \.76; \}/);
   assert.match(css, /\.recentWins__viewport--overflow::after \{[^}]*opacity: \.76;/);
+  assert.match(css, /\.recentWins__viewport--overflow\.carouselViewport--atEnd::after \{ opacity: 0; \}/);
+});
+
+test("carousel edge state uses a small endpoint threshold", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /const CAROUSEL_EDGE_THRESHOLD_PX = 8;/);
+  assert.match(page, /rail\.scrollWidth - rail\.clientWidth - rail\.scrollLeft <= CAROUSEL_EDGE_THRESHOLD_PX/);
 });
 
 test("Home Crypto uses five desktop windows without changing the shared default", async () => {
