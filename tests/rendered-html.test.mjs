@@ -679,8 +679,10 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   ]);
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
   const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
+  const activityTicker = sliceTopLevelFunction(page, "ActivityQuestionTicker");
   const socialPanel = sliceTopLevelFunction(page, "MarketSocialPanel");
   const eventChat = sliceTopLevelFunction(page, "EventChat");
+  const eventChatFeed = sliceBetween(page, "function EventChat({", "function liveSelectionProgress");
   const cultureMessages = sliceBetween(page, "function marketChatMessagesFor", "const EVENT_CHAT_EMOJI");
   const unifiedTabs = sliceTopLevelFunction(page, "UnifiedTabs");
   const phaseThirteen = sliceBetween(page, ": phase === 13 ? <>", ": phase === 4 ? <>");
@@ -702,13 +704,19 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(page, /picks: Array<\{ contractIndex: number; side: TradeSide \}>/);
   assert.match(activity, /made a \{item\.selections\.length\}-pick \{formatMultiplier\(multiplier\)\} entry/);
   assert.match(activity, /item\.selections\.map\(\(\{ contract, side \}\) => <div className="marketPredictionActivityRow__selection"/);
-  assert.match(activity, /<ActivityQuestionTicker label=\{contract\.label\} \/>/, "activity selection copy must use the measured one-line ticker");
+  assert.match(activity, /<ActivityQuestionTicker label=\{contract\.label\} tickerId=\{`\$\{item\.id\}:\$\{contract\.id\}`\} onReadingChange=\{setTickerReading\} \/>/, "activity selection copy must use the measured one-line ticker and report its reading state");
   assert.match(activity, /aria-label=\{isCombo \? `\$\{item\.selections\.length\} picks` : "1 pick"\}/);
   assert.match(activity, /\{!isResolved && <time>\{formatActivityAge\(item\.ageSeconds\)\}<\/time>\}/);
   assert.match(activity, /<a className="marketPredictionActivityRow__identity" href=\{publicPortfolioHref\(person\.handle\)\} aria-label=\{`View \$\{person\.name\}'s portfolio`\}/, "activity identities must expose a real Portfolio destination");
   assert.match(activity, /event\.preventDefault\(\); onOpenProfile\(person\)/, "the live app must preserve in-app Portfolio navigation");
   assert.match(activity, /role="feed" aria-label=\{isResolved \? "Winning public entries" : "Latest public predictions"\}/);
   assert.match(activity, /window\.setInterval\(\(\) => \{/);
+  assert.match(activity, /if \(isResolved \|\| feedUpdatesPaused\) return;/, "incoming entries must pause while an overflowing ticker is being read");
+  assert.match(activity, /\[market, isResolved, feedUpdatesPaused\]/, "leaving the ticker must restart a full update interval");
+  assert.match(activityTicker, /onPointerEnter=\{\(\) => \{ pointerInsideRef\.current = true; syncReading\(measure\(\)\); \}\}/, "pointer hover must pause only after measured overflow");
+  assert.match(activityTicker, /onPointerLeave=\{\(\) => \{ pointerInsideRef\.current = false; syncReading\(\); \}\}/);
+  assert.match(activityTicker, /onFocus=\{\(\) => \{ focusInsideRef\.current = true; syncReading\(measure\(\)\); \}\}/, "keyboard focus must receive the same reading-stability behavior");
+  assert.match(activityTicker, /onBlur=\{\(\) => \{ focusInsideRef\.current = false; syncReading\(\); \}\}/);
   assert.match(activity, /setItems\(\(current\) => \[next, \.\.\.current\.map/, "the prototype must prepend incoming public entries");
   assert.match(activity, /isCombo \? "marketPredictionActivityRow--combo" : "marketPredictionActivityRow--single"/, "activity rows must distinguish single and combo alignment");
   assert.match(activity, /\}, 12000\)/);
@@ -726,11 +734,19 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__identity:hover p strong \{[^}]*color: var\(--color-text-accent\)/, "Activity profile hover must not use the positive accent color");
   assert.match(css, /\.marketPredictionActivityRow__selections \{[^}]*display: flex;/);
   assert.match(css, /\.marketPredictionActivityRow__question \{[^}]*overflow: hidden;[^}]*white-space: nowrap;/, "activity questions must remain on one line");
-  assert.match(css, /\.marketPredictionActivityRow__question \{[^}]*mask-image: linear-gradient\(90deg, #000 0, #000 calc\(100% - 28px\), transparent 100%\)/, "activity questions must show a persistent trailing overflow feather");
+  assert.match(css, /\.marketPredictionActivityRow__question--overflowing \{[^}]*mask-image: linear-gradient\(90deg, #000 0, #000 calc\(100% - 28px\), transparent 100%\)/, "overflowing activity questions must show a persistent trailing feather");
   assert.match(css, /\.marketPredictionActivityRow__selection:hover \.marketPredictionActivityRow__question--overflowing \.marketPredictionActivityRow__questionTicker/, "hovering the complete selection row must start an overflowing question ticker");
   assert.match(css, /@keyframes marketPredictionQuestionTicker[\s\S]*?var\(--activity-question-ticker-distance\)/, "overflowing activity questions must travel their measured distance");
   assert.match(css, /@keyframes marketPredictionQuestionTicker\s*\{\s*0%,\s*3%/, "activity question tickers must use only the approved 3% starting hold");
-  assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: grid;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
+  assert.match(css, /\.marketPredictionActivityRow__question--overflowing \{[^}]*cursor: default;/, "passive Activity tickers must not imply horizontal dragging or resizing");
+  assert.match(css, /\.eventChatPosition--overflowing \{ cursor: default; \}/, "passive Chat position tickers must use the same normal cursor");
+  assert.match(eventChat, /onPointerEnter=\{\(\) => \{ setPointerInside\(true\); measureTicker\(\); \}\}/, "position ticker motion must arm on pointer hover without a click");
+  assert.match(eventChat, /onPointerLeave=\{\(\) => setPointerInside\(false\)\}/);
+  assert.match(eventChat, /onFocus=\{\(\) => \{ setHasFocus\(true\); measureTicker\(\); \}\}/, "position ticker motion must also support keyboard focus");
+  assert.match(css, /\.eventChatPosition--overflowing \.eventChatPosition__viewport \{[^}]*mask-image: linear-gradient\(90deg, #000 0, #000 calc\(100% - 18px\), transparent 100%\)/, "overflowing position chips must advertise hidden copy with a trailing feather");
+  assert.match(css, /\.eventChatPosition--tickerActive \.eventChatPosition__ticker \{[^}]*animation: eventChatPositionTicker/, "hover or focus state must trigger the position ticker directly");
+  assert.doesNotMatch(css, /(?:marketPredictionActivityRow__question--overflowing|eventChatPosition--overflowing) \{[^}]*cursor: ew-resize;/);
+  assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: flex;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");
   assert.match(css, /\.marketPredictionActivityRow--entering \{[^}]*animation: marketPredictionActivityRowIn/);
   assert.match(css, /@keyframes marketPredictionActivityRowIn[\s\S]*?translateY\(-10px\)[\s\S]*?translateY\(0\)/);
@@ -744,10 +760,12 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(cultureMessages, /position: marketChatPositionForHandle\(market, "bobcombos", 1, "no"\)/, "Culture chat should support both Yes and No positions");
   assert.match(page, /placedEntry\?\.selections\.length/, "chat combo counts must come from the user's placed entry");
   assert.match(eventChat, /eventChatPosition__additional[\s\S]*?\+\{position\.additionalPicks\}/, "combo position chips must show the additional-pick count");
+  assert.match(eventChatFeed, /<p className="eventChatRow__head">[\s\S]*?<strong>\{person\.handle\}<\/strong>[\s\S]*?<time>\{message\.when\}<\/time>[\s\S]*?<\/p>\s*\{message\.position && <div className="eventChatRow__position"><EventChatPositionChip position=\{message\.position\} \/><\/div>\}/, "Chat positions must stack beneath the identity and timestamp row");
+  assert.match(css, /\.eventChatRow__position \{[^}]*display: flex;[\s\S]*?\.eventChatRow__position \.eventChatPosition \{ max-width: min\(100%, 420px\); \}/, "stacked positions must use the message width instead of competing with identity");
   assert.match(css, /\.eventChatPosition__viewport \{ color: inherit; \}[\s\S]*?\.eventChatPosition__additional \{[^}]*color: inherit;/, "the statement and combo count must inherit the Yes or No direction token");
-  assert.match(eventChat, /message\.position && <span className=\{`eventChatPosition eventChatPosition--\$\{message\.position\.side\}`\}/);
-  assert.match(eventChat, /aria-label=\{`\$\{message\.position\.side === "yes" \? "Yes" : "No"\} position on \$\{message\.position\.label\}`\}/, "truncated position chips must retain the full accessible contract label");
-  assert.match(css, /\.eventChatPosition \{[^}]*max-width: min\(180px, 52%\);[^}]*text-overflow|\.eventChatPosition[\s\S]*?\.eventChatPosition span \{[^}]*text-overflow: ellipsis;/);
+  assert.match(eventChat, /className=\{`eventChatPosition eventChatPosition--\$\{position\.side\}\$\{ticker\.overflow \? " eventChatPosition--overflowing" : ""\}\$\{tickerActive \? " eventChatPosition--tickerActive" : ""\}`\}/);
+  assert.match(eventChat, /aria-label=\{`\$\{sideLabel\} position on \$\{position\.label\}/, "truncated position chips must retain the full accessible contract label");
+  assert.match(css, /\.eventChatPosition \{[^}]*max-width: min\(220px, 60%\);[^}]*overflow: hidden;[\s\S]*?\.eventChatPosition__viewport \{[^}]*overflow: hidden;[^}]*white-space: nowrap;/, "position chips must constrain long statements inside their measured ticker viewport");
   assert.match(css, /\.detailTradeRail--market-chat \{[^}]*height: calc\(100dvh - var\(--nav-height\) - 48px\);[^}]*overflow: hidden;/, "the desktop social rail must keep one stable viewport-relative height across tabs");
   assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel \{[^}]*min-height: 280px;[^}]*flex: 1 1 auto;[^}]*display: flex;/, "the social panel must fill the rail space left by the slip");
   assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);
@@ -2485,9 +2503,10 @@ test("Settings moves the linked X state beside the avatar", async () => {
   assert.match(profileCard, /className="settingsProfileIdentity"[\s\S]*?className="settingsAvatar"[\s\S]*?className="settingsLinkedXButton"[\s\S]*?aria-label=\{`Open @\$\{linkedXHandle\.replace[\s\S]*?<SettingsXMark \/>/, "linked X must use the shared unframed X mark inside an accessible target beside the avatar");
   assert.match(connectedRow, /if \(connected\) return null;/, "the connected state must remove the separate account row");
   assert.doesNotMatch(connectedRow, /Linked X account|settingsStaticText/, "the connected state must not retain static linked-account text");
-  assert.match(css, /\.settingsLinkedXButton \{[^}]*width: 44px;[^}]*height: 44px;[^}]*border-radius: var\(--radius-12\);[^}]*background: var\(--color-surface-subtle\);/, "the Settings linked-X target must keep Portfolio geometry on a lighter local surface");
-  assert.match(css, /\.settingsLinkedXButton:hover, \.settingsLinkedXButton:focus-visible \{ background: var\(--color-surface-inset\); \}/);
-  assert.match(css, /\.settingsLinkedXButton svg \{[^}]*width: 20px;[^}]*height: 20px;[^}]*opacity: \.72;/, "the linked-X mark must remain compact without nesting the framed Portfolio asset inside the button surface");
+  assert.match(css, /\.settingsLinkedXButton \{[^}]*width: 44px;[^}]*height: 44px;[^}]*background: transparent;/, "the Settings linked-X action must retain a 44px accessible target");
+  assert.match(css, /\.settingsLinkedXButton::before \{[^}]*inset: 4px;[^}]*border-radius: var\(--radius-8\);[^}]*background: var\(--color-surface-subtle\);/, "the visible Settings X surface must be 36px inside the larger hit target");
+  assert.match(css, /\.settingsLinkedXButton:hover::before, \.settingsLinkedXButton:focus-visible::before \{ background: var\(--color-surface-inset\); \}/);
+  assert.match(css, /\.settingsLinkedXButton svg \{[^}]*width: 18px;[^}]*height: 18px;[^}]*opacity: \.72;/, "the linked-X mark must remain compact without nesting the framed Portfolio asset inside the button surface");
 });
 
 test("Mention and culture phases catalogue molecules instead of recreating destinations", async () => {
@@ -2810,7 +2829,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.doesNotMatch(desktopNav, /disabled=\{!earlyPhaseNavItemAvailable\(item\)\}/, "unavailable early destinations must be omitted instead of rendered disabled");
   assert.match(page, /if \(item === "Home"\) return demoPhase >= 5;/);
   assert.match(page, /const mobileDrawerItems: MobileDrawerRow\[\] = \[[\s\S]{0,180}\.\.\.\(demoPhase >= 5[\s\S]{0,180}label: "Home"[\s\S]{0,80}divider: true[\s\S]{0,120}navigatePrimary\("Home"\)/, "the mobile drawer must add a working, divided Home destination at Phase 5 and keep it absent before launch");
-  assert.match(page, /\{ label: demoPhase >= 6 \? "All" : "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: \(\) => navigatePrimary\("Markets"\) \}/, "the mobile drawer must retain a direct route to the all-markets lobby and shorten it only after the accordion gate");
+  assert.match(page, /\{ label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: \(\) => navigatePrimary\("Markets"\) \}/, "the mobile drawer must retain an explicit direct route to the all-markets lobby");
   assert.match(css, /\.drawerLink \{[\s\S]*?font-size: 24px;[\s\S]*?line-height: 32px;/, "the universal mobile drawer must use the compact 24px navigation role");
   assert.match(css, /\.drawerGroup--accordion \.drawerSubLink \{[\s\S]*?min-height: 48px;[\s\S]*?padding: 8px 0;[\s\S]*?font-size: 20px;[\s\S]*?line-height: 28px;/, "expanded market destinations should use the compact, flush accordion-child role");
   assert.match(css, /\.mobileDrawer \{[\s\S]*?overflow: hidden;/, "the mobile navigation drawer must fit without its own scroll container");
@@ -2819,6 +2838,7 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(css, /\.mobileDrawer__inner--accordion \.drawerLink--divided,[\s\S]*?\.mobileDrawer__inner--accordion \.drawerGroup \{ border-top: 0; border-bottom: 0; \}/, "once the Markets accordion exists, its disclosure must replace the legacy grouping hairlines");
   assert.match(page, /searchOpen \? "topNav topNav--searchOpen" : drawerOpen \? "topNav topNav--drawerOpen"/, "the open mobile drawer must give its header an explicit shared-surface state");
   assert.match(css, /\.topNav--drawerOpen \{[^}]*background: var\(--color-surface-canvas\);[^}]*backdrop-filter: none;/, "the open drawer header and destination list must use one continuous canvas treatment");
+  assert.match(css, /@media \(max-width: 1099px\) \{[\s\S]*?\.topNav__inner \{[^}]*padding: 0 var\(--space-layout-gutter-mobile\);/, "the mobile header must adopt its fixed 16px gutter at the same breakpoint as its structure");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
@@ -2843,8 +2863,8 @@ test("mobile All markets is grouped with the market destinations", async () => {
   const drawerItems = sliceBetween(page, "const mobileDrawerItems", "\n\n  useEffect(() => {");
   const marketsGroup = sliceBetween(drawerItems, 'group: "Markets"', "],\n    },");
 
-  assert.match(marketsGroup, /items: \[\s*\{ label: demoPhase >= 6 \? "All" : "All markets"/, "the All destination must appear first and shorten only inside the accordion era");
-  assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: demoPhase >= 6 \? "All" : "All markets"/, "the All destination must not sit above the market group");
+  assert.match(marketsGroup, /items: \[\s*\{ label: "All markets"/, "All markets must remain explicit and appear first inside the accordion");
+  assert.doesNotMatch(drawerItems.slice(0, drawerItems.indexOf('group: "Markets"')), /label: "All markets"/, "All markets must not sit above the market group");
   assert.match(marketsGroup, /label: demoPhase >= 6 \? \(demoPhase >= 18 \? "Sports" : "NFL"\) : \(demoPhase >= 18 \? "Sports markets" : "NFL markets"\)/);
   assert.match(marketsGroup, /label: demoPhase >= 6 \? "Crypto" : "Crypto markets"/);
   assert.match(marketsGroup, /label: demoPhase >= 6 \? mentionSectionLabel\(\) : `\$\{mentionSectionLabel\(\)\} markets`/);
@@ -2969,6 +2989,7 @@ test("every Aug 26 prototype documentation change has an in-section change log",
   assert.match(toastFoundation, /promoted from the in-app share and share-image prototypes on Aug 26/);
   assert.match(funding, /className="slipFundingUpdateNote" aria-label="Aug 26 funding documentation update"/);
   assert.match(funding, /Added the Aug 21 first-deposit match scenario to Funding as well as Eligibility/);
+  assert.match(page, /Featured market rail · Updated Aug 26[\s\S]*?date: "Aug 26"[\s\S]*?Replaced the one-card-per-view mobile carousel with a vertical stack/);
   for (const title of ["Profile editor", "Copyable account field"]) {
     assert.match(phaseEight, new RegExp(`${title} · Updated Aug 26[\\s\\S]*?date: "Aug 26"`));
   }
@@ -2978,6 +2999,7 @@ test("every Aug 26 prototype documentation change has an in-section change log",
   assert.match(css, /\.phaseDocumentationUpdate \{[^}]*background: var\(--color-surface-subtle\);/);
   assert.match(css, /\.slipFundingUpdateNote \{[^}]*margin-bottom: 20px;/);
   assert.match(index, /Every dated component card must render a visible update note inside that section/);
+  assert.match(index, /Featured market rail · Updated Aug 26[\s\S]*?replaced the one-card mobile carousel with a vertical stack/);
 });
 
 test("logged-out sports events retain the shared NFL slip instead of a league-specific gate", async () => {
@@ -4216,7 +4238,8 @@ test("Featured markets exposes its destination link in one-column layouts", asyn
 
 test("Featured market cards hug their content in one-column layouts", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,360}align-items: start;[\s\S]*?\.featuredMarketCard \{\s*min-height: 0;\s*height: max-content;/, "mobile Featured market cards must not stretch beyond their content");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,360}grid-template-columns: minmax\(0, 1fr\);[\s\S]{0,180}grid-auto-flow: row;[\s\S]{0,180}overflow: visible;[\s\S]*?\.featuredMarketCard \{\s*min-height: 0;\s*height: max-content;/, "mobile Featured market cards must stack vertically and remain content-height");
+  assert.doesNotMatch(css, /\.featuredMarketRail__cards \{[\s\S]{0,420}grid-auto-columns: 100%;[\s\S]{0,160}overflow-x: auto;/, "mobile Featured markets must not hide the second card in a horizontal carousel");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");
 });
 

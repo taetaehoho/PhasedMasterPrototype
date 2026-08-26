@@ -2145,7 +2145,10 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 1099px) {
   .topNav { height: var(--nav-height-mobile); }
-  .topNav__inner { height: var(--nav-height-mobile); padding: 0 var(--page-gutter); gap: 12px; }
+  /* The mobile header begins here, so its edge alignment must begin here too.
+     Keeping the fluid desktop gutter until 900px made the wordmark and account
+     actions jump sideways while the header structure itself stayed unchanged. */
+  .topNav__inner { height: var(--nav-height-mobile); padding: 0 var(--space-layout-gutter-mobile); gap: 12px; }
   .topNav__left, .depositMatchNav { display: none; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 6px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
@@ -4469,7 +4472,7 @@ h1, h2, h3, p { margin: 0; }
 .marketPredictionActivityRow__selection { min-width: 0; display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .marketPredictionActivityRow__question { min-width: 0; position: relative; flex: 0 1 auto; overflow: hidden; white-space: nowrap; }
 .marketPredictionActivityRow__questionTicker { width: max-content; display: block; white-space: nowrap; will-change: transform; }
-.marketPredictionActivityRow__question--overflowing { flex: 1 1 auto; cursor: ew-resize; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); }
+.marketPredictionActivityRow__question--overflowing { flex: 1 1 auto; cursor: default; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%); }
 .marketPredictionActivityRow__selection:hover .marketPredictionActivityRow__question--overflowing .marketPredictionActivityRow__questionTicker,
 .marketPredictionActivityRow__selection:focus-within .marketPredictionActivityRow__question--overflowing .marketPredictionActivityRow__questionTicker { animation: marketPredictionQuestionTicker var(--activity-question-ticker-duration) linear infinite alternate; }
 .marketPredictionActivityRow__selection:hover .marketPredictionActivityRow__question--overflowing,
@@ -4535,13 +4538,17 @@ h1, h2, h3, p { margin: 0; }
 .eventChatRow__head { min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .eventChatRow__head strong { overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .eventChatRow__head time { flex: none; margin-left: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.eventChatPosition { min-width: 0; max-width: min(220px, 60%); height: 24px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; overflow: hidden; contain: paint; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; }
+.eventChatRow__position { min-width: 0; margin-top: 2px; display: flex; }
+.eventChatRow__position .eventChatPosition { max-width: min(100%, 420px); }
+.eventChatPosition { min-width: 0; max-width: min(220px, 60%); height: 24px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; overflow: hidden; contain: paint; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; cursor: default; }
+.eventChatPosition * { cursor: inherit; }
 .eventChatPosition b { flex: none; font-weight: 700; }
 .eventChatPosition__viewport { min-width: 0; max-width: 100%; display: block; flex: 1 1 auto; overflow: hidden; white-space: nowrap; }
 .eventChatPosition__ticker { width: max-content; display: block; overflow: visible; text-overflow: clip; white-space: nowrap; }
-.eventChatPosition--overflowing { cursor: ew-resize; }
-.eventChatPosition--overflowing:hover .eventChatPosition__ticker,
-.eventChatPosition--overflowing:focus-visible .eventChatPosition__ticker {
+.eventChatPosition--overflowing { cursor: default; }
+.eventChatPosition--overflowing .eventChatPosition__viewport { -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%); }
+.eventChatPosition--tickerActive .eventChatPosition__viewport { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%); }
+.eventChatPosition--tickerActive .eventChatPosition__ticker {
   animation: eventChatPositionTicker var(--event-chat-ticker-duration) linear infinite alternate;
 }
 .eventChatPosition--overflowing:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
@@ -4554,10 +4561,9 @@ h1, h2, h3, p { margin: 0; }
 .eventChatPosition__viewport { color: inherit; }
 .eventChatPosition__additional { flex: none; color: inherit; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
-  .eventChatPosition--overflowing:hover,
-  .eventChatPosition--overflowing:focus-visible { max-width: min(420px, 72vw); }
-  .eventChatPosition--overflowing:hover .eventChatPosition__ticker,
-  .eventChatPosition--overflowing:focus-visible .eventChatPosition__ticker { animation: none; }
+  .eventChatPosition--tickerActive { max-width: min(420px, 72vw); }
+  .eventChatPosition--tickerActive .eventChatPosition__viewport { -webkit-mask-image: none; mask-image: none; }
+  .eventChatPosition--tickerActive .eventChatPosition__ticker { animation: none; }
 }
 .eventChatRow__text { color: var(--color-text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 .eventChatRow__replying { color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); line-height: 16px; }
@@ -11761,21 +11767,13 @@ h1, h2, h3, p { margin: 0; }
     gap: 24px;
   }
   .featuredMarketRail__cards {
-    --carousel-edge-feather: 40px;
-    margin: 0 -16px;
-    padding: 0 16px 4px;
+    margin: 0;
+    padding: 0;
     grid-template-rows: none;
-    grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
     align-items: start;
-    /* Each featured market gets the full content width on mobile; the rail
-       still supports swiping to the next card without a narrow first card. */
-    grid-auto-columns: 100%;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    /* The snapport would otherwise start at the padding box, parking each card
-       against the screen edge instead of the page gutter. */
-    scroll-padding-inline: 16px;
-    scrollbar-width: none;
+    overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -11784,7 +11782,6 @@ h1, h2, h3, p { margin: 0; }
   .featuredMarketCard {
     min-height: 0;
     height: max-content;
-    scroll-snap-align: start;
   }
   .marketFeatureSplit__all { margin-top: 12px; }
   .homeOverview { gap: var(--space-layout-section-gap-compact); }
@@ -13453,10 +13450,11 @@ h1, h2, h3, p { margin: 0; }
 .settingsAvatar { width: 80px; height: 80px; flex: none; align-self: flex-start; overflow: hidden; border-radius: 50%; background: var(--identity-avatar-placeholder-bg); }
 .settingsAvatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .settingsAvatar__fallback { display: grid; width: 100%; height: 100%; place-items: center; color: var(--color-action-primary-text); font-family: Steradian, sans-serif; font-size: 36px; font-weight: 500; }
-.settingsLinkedXButton { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); background: var(--color-surface-subtle); color: var(--color-icon-primary); transition: background-color var(--motion-micro) var(--ease-standard); }
-.settingsLinkedXButton:hover, .settingsLinkedXButton:focus-visible { background: var(--color-surface-inset); }
+.settingsLinkedXButton { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: var(--radius-12); background: transparent; color: var(--color-icon-primary); }
+.settingsLinkedXButton::before { content: ""; position: absolute; inset: 4px; border-radius: var(--radius-8); background: var(--color-surface-subtle); transition: background-color var(--motion-micro) var(--ease-standard); }
+.settingsLinkedXButton:hover::before, .settingsLinkedXButton:focus-visible::before { background: var(--color-surface-inset); }
 .settingsLinkedXButton:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
-.settingsLinkedXButton svg { width: 20px; height: 20px; display: block; opacity: .72; transition: opacity var(--motion-micro) var(--ease-standard); }
+.settingsLinkedXButton svg { position: relative; width: 18px; height: 18px; display: block; opacity: .72; transition: opacity var(--motion-micro) var(--ease-standard); }
 .settingsLinkedXButton:hover svg, .settingsLinkedXButton:focus-visible svg { opacity: 1; }
 .settingsLinkedXButton:active svg { opacity: .84; }
 .settingsXConnectionContract { margin-top: 20px; display: grid; gap: 16px; }

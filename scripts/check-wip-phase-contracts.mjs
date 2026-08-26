@@ -126,7 +126,7 @@ const activitySpecimen = /function PhaseMarketPredictionActivitySpecimen[\s\S]*?
 if (!activitySpecimen.includes("<MarketSocialPanel") || activitySpecimen.includes("<MarketPredictionActivity")) {
   errors.push("Phase 13 component specimens must reuse the canonical in-context MarketSocialPanel renderer.");
 }
-if (!page.includes('<ActivityQuestionTicker label={contract.label} />\n                  <span className={`marketPredictionActivityRow__side')) {
+if (!page.includes('<ActivityQuestionTicker label={contract.label} tickerId={`${item.id}:${contract.id}`} onReadingChange={setTickerReading} />\n                  <span className={`marketPredictionActivityRow__side')) {
   errors.push("Phase 13 activity rows must place the question before its content-hugging selection chip.");
 }
 const phase13 = phases.find((item) => item.phase === 13);
@@ -211,7 +211,7 @@ if (!phase13?.specificChecks.includes("Activity and Chat always share the same p
 if (!page.includes('const hasActivity = activityReviewState !== "empty"') || !page.includes('className="marketSocialPanel marketSocialPanel--chatOnly"')) {
   errors.push("The canonical market social panel must hide Activity and render Chat only when there are no public entries.");
 }
-if (!phase13?.specificChecks.includes("Overflowing chat position chips remeasure and reveal the full statement on hover or focus without a browser tooltip") || !page.includes("onPointerEnter={measureTicker}") || !page.includes("onFocus={measureTicker}") || page.includes('title={ticker.overflow')) {
+if (!phase13?.specificChecks.includes("Overflowing chat position chips remeasure and reveal the full statement on hover or focus without a browser tooltip") || !page.includes("onPointerEnter={() => { setPointerInside(true); measureTicker(); }}") || !page.includes("onFocus={() => { setHasFocus(true); measureTicker(); }}") || page.includes('title={ticker.overflow')) {
   errors.push("Phase 13 must preserve the accessible overflow behavior for chat position chips.");
 }
 if (!phase13?.specificChecks.includes("Single-pick entries omit the redundant predicted subheader") || page.includes(': "predicted"}</p>')) {

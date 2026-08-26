@@ -60,7 +60,7 @@ Done means the panel's measured outer height is identical before and after switc
 | Loading | The public Activity request has not returned | Keep the tab row and Chat available. Reserve the Activity feed footprint, announce loading once, and never use seeded demo rows as product data. | Loading does not block Chat, move the support panel, or present fake activity. |
 | No activity → Chat only | The current market has zero public Activity entries. This includes a new account with no qualifying entries. | Remove the Activity tab and tabpanel. Render Chat as the only support view, with no Activity placeholder or gap. | Activity is absent at all widths until the first public entry arrives; Chat remains usable. |
 | Activity error | Activity fails while the market and Chat remain available | Keep both tabs. Contain the error and Retry inside Activity. Preserve the working Chat panel and composer. | Retry repeats only the Activity request and never reloads or disables Chat. |
-| Long content | An Activity question or comment position exceeds available width | Keep each Activity question on one line and the Yes/No chip fixed. Only a question with measured overflow becomes a ticker on hover or keyboard focus. Comment chips retain the same measured-overflow rule. | The final glyph is reachable without changing row height, moving the side chip, adding a browser tooltip, or losing the complete accessible name. |
+| Long content | An Activity question or comment position exceeds available width | Keep each Activity question on one line and the Yes/No chip fixed. Only a question with measured overflow becomes a ticker on hover or keyboard focus. While that ticker is hovered or focused, pause incoming Activity entries; resume after both interactions leave and restart the full 12-second interval. Comment chips retain the same measured-overflow rule. | The final glyph is reachable without changing row height, moving the side chip, adding a browser tooltip, losing the complete accessible name, or having the row displaced while it is being read. |
 | Signed out | The market is public and the viewer is unauthenticated | Public Activity remains readable. Chat uses its existing sign-in gate only for account-required actions. | No private or fabricated personal data appears, and public Activity is unchanged. |
 | Reduced motion | `prefers-reduced-motion` is enabled | Remove entrance and ticker motion. Expand overflowing chip text statically within the viewport. | All content remains readable and focusable without motion-dependent disclosure. |
 | Resolved winners | A Culture or Mention market is resolved and has qualifying public winners | Keep the shared Activity/Chat shell. Activity filters to winning public entries and may show an attributed settled winnings amount; never show submitted stake, projected payout, balance, or account data. | The resolved route is audited separately and the public-result exception cannot leak into open Activity. |
@@ -72,7 +72,7 @@ Done means the panel's measured outer height is identical before and after switc
 | Activity tab | In-place Activity tabpanel for the current market | Only when at least one public Activity entry exists | Selection changes only the support panel and preserves the current market state. |
 | Chat tab | In-place `EventChat` tabpanel for the current market | Always; it is the only view when Activity is absent | The existing message feed and composer appear without a second support card. |
 | Activity avatar or display name | That person’s public Portfolio profile | When the public identity is navigable | Avatar and name resolve to the same person and never to a fallback profile. |
-| Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy. |
+| Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy, and it stacks beneath identity rather than truncating the display name. |
 | Comment pick chip documentation link | Phase 13 Components, **Comment pick chip** | Phase 13 handoff checklist | The behavior requirement opens the dedicated desktop/mobile geometry, ticker timing, reduced-motion, and accessibility specimen. |
 | Retry | Repeat this market’s public Activity request | Activity error only | Chat stays usable and the whole page does not reload. |
 | Send | Existing `EventChat` send flow | Signed in with valid content; otherwise existing authentication behavior | Phase 13 does not fork composer validation, send states, or authentication. |
@@ -82,17 +82,19 @@ Done means the panel's measured outer height is identical before and after switc
 - A single-pick entry shows its side and market statement only.
 - A combo shows the lead side and statement followed by `+N`, where `N` is the number of additional picks in that user's placed entry. The count comes from entry data, not message copy.
 - The accessible name expands the shorthand (for example, “plus 2 more picks”).
+- In Chat, place the position chip on its own line beneath the display-name and timestamp row. Do not place identity, selection, and time in one shrinking horizontal row. The message follows beneath the position.
 
 The dedicated Components specimen is the geometry and motion reference for desktop and mobile.
 
 - Height: 24px. Horizontal padding: 10px. Type: 12px / 16px.
-- Desktop and mobile maximum width: `min(220px, 60% of row header)`.
+- Standalone specimen maximum width: `min(220px, 60% of its review row)`. In Chat, the stacked position line may use `min(100%, 420px)` of the message column before measured overflow begins.
 - “Short” and “long” are measured after layout, never inferred from character count. A statement is short when `statement.scrollWidth - viewport.clientWidth ≤ 1px`; it is long when that difference is greater than 1px. Only the long case receives ticker behavior.
 - Yes or No is fixed at 700 weight. Only the statement may move.
 - The fixed Yes or No prefix, market statement, and optional `+N` combo count all use the same market-direction content token: turquoise throughout for Yes and orange throughout for No. Components and In context must not introduce a neutral or primary text override inside the chip.
-- Measure overflow after layout and again on resize, pointer hover, and keyboard focus.
+- Measure overflow after layout and again on resize, pointer hover, and keyboard focus. Pointer entry starts the ticker without a click; keyboard focus provides the equivalent non-pointer trigger.
 - Animate only when measured overflow is positive: 24px per second, minimum 3.5 seconds per leg, with the first and last 12% paused.
 - Travel the full overflow distance plus 2px so the final glyph is visible; reset when hover or focus ends.
+- Use the normal arrow cursor. At rest, measured overflow has a persistent trailing feather; during travel, feather both edges so the moving statement remains visibly clipped inside the chip.
 - Keep all moving content clipped inside the chip. The author, timestamp, and chat row do not move.
 - The complete side and statement are the chip’s accessible name. Overflowing chips enter the tab order. Do not add a browser `title` tooltip.
 - Under reduced motion, do not animate; expand statically up to `min(420px, 72vw)`.
@@ -128,6 +130,8 @@ The report’s **Handoff gates** are process checks, not UI behavior. They are s
 - The question uses one line and the Yes or No chip never shrinks. Long questions use the remaining width and become a measured-overflow ticker; the side chip stays anchored. A persistent 28px trailing feather at rest signals that more text is available.
 - Measure after layout and resize. Overflow greater than 1px adds keyboard focus and hover behavior; fitting copy stays static and outside the tab order.
 - Hovering anywhere on the selection row or keyboard-focusing its overflowing question starts the ticker. During travel, 18px feathers at both edges show text entering and leaving the viewport.
+- While an overflowing ticker is pointer-hovered or keyboard-focused, pause incoming entries for the entire Activity feed. Track pointer and focus independently so leaving one does not resume updates while the other remains active.
+- Resume only after both pointer and focus leave. Start a fresh 12-second update interval; do not insert a queued entry immediately after the reader disengages.
 - Ticker motion holds at rest for only the first 3% after hover or focus, then travels at 24px per second with a four-second minimum leg and pauses for the final 12% at the far edge. Travel the full measured overflow plus 2px so the final glyph is visible, then reset when interaction ends.
 - The question wrapper exposes the complete label as its accessible name. Do not add a browser `title` tooltip. Under reduced motion, focus or hover replaces ticker motion with a static wrapped reveal inside the fixed-height scrollable panel.
 - Activity side indicators intentionally use the neutral metadata treatment. They are not Chat position chips; Chat keeps the direction-colored full-position treatment.

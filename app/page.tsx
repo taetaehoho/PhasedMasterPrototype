@@ -3939,7 +3939,7 @@ export default function Home() {
     {
       group: "Markets",
       items: [
-        { label: demoPhase >= 6 ? "All" : "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
+        { label: "All markets", active: activePage === "Markets" && marketSection === "all", onSelect: () => navigatePrimary("Markets") },
         ...(destinationAvailable(demoPhase, "sports")
           ? [{
               label: demoPhase >= 6 ? (demoPhase >= 18 ? "Sports" : "NFL") : (demoPhase >= 18 ? "Sports markets" : "NFL markets"),
@@ -12490,21 +12490,32 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile, 
   const [activeReviewState, setActiveReviewState] = useState(reviewState);
   const [items, setItems] = useState<MarketPredictionActivityItem[]>(() => visibleMarketPredictionActivityFor(market));
   const [announcement, setAnnouncement] = useState("");
+  const [readingTickerIds, setReadingTickerIds] = useState<Set<string>>(() => new Set());
   const listRef = useRef<HTMLDivElement>(null);
   const updateIndexRef = useRef(0);
   const pendingScrollHeightRef = useRef<number | null>(null);
   const headingId = `market-activity-${market.id}`;
+  const feedUpdatesPaused = readingTickerIds.size > 0;
+  const setTickerReading = useCallback((tickerId: string, reading: boolean) => {
+    setReadingTickerIds((current) => {
+      const next = new Set(current);
+      if (reading) next.add(tickerId);
+      else next.delete(tickerId);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     setItems(visibleMarketPredictionActivityFor(market));
     setAnnouncement("");
+    setReadingTickerIds(new Set());
     updateIndexRef.current = 0;
   }, [market, isResolved]);
 
   useEffect(() => setActiveReviewState(reviewState), [reviewState]);
 
   useEffect(() => {
-    if (isResolved) return;
+    if (isResolved || feedUpdatesPaused) return;
     const updates = marketPredictionUpdatesFor(market);
     if (!updates.length) return;
     const timer = window.setInterval(() => {
@@ -12519,7 +12530,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile, 
       setAnnouncement(`${person.name} added ${next.selections.length > 1 ? `a ${next.selections.length}-pick entry` : "a prediction"}.`);
     }, 12000);
     return () => window.clearInterval(timer);
-  }, [market, isResolved]);
+  }, [market, isResolved, feedUpdatesPaused]);
 
   useLayoutEffect(() => {
     const previousHeight = pendingScrollHeightRef.current;
@@ -12555,7 +12566,7 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile, 
               </div>
               <div className="marketPredictionActivityRow__selections" aria-label={isCombo ? `${item.selections.length} picks` : "1 pick"}>
                 {item.selections.map(({ contract, side }) => <div className="marketPredictionActivityRow__selection" key={contract.id}>
-                  <ActivityQuestionTicker label={contract.label} />
+                  <ActivityQuestionTicker label={contract.label} tickerId={`${item.id}:${contract.id}`} onReadingChange={setTickerReading} />
                   <span className={`marketPredictionActivityRow__side marketPredictionActivityRow__side--${side}`}>{side === "yes" ? "Yes" : "No"}</span>
                 </div>)}
               </div>
@@ -12567,20 +12578,30 @@ function MarketPredictionActivity({ market, hideHeading = false, onOpenProfile, 
   );
 }
 
-function ActivityQuestionTicker({ label }: { label: string }) {
+function ActivityQuestionTicker({ label, tickerId, onReadingChange }: { label: string; tickerId: string; onReadingChange: (tickerId: string, reading: boolean) => void }) {
   const viewportRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
+  const pointerInsideRef = useRef(false);
+  const focusInsideRef = useRef(false);
+  const readingRef = useRef(false);
   const [ticker, setTicker] = useState({ overflow: false, distance: 0, duration: 0 });
   const measure = () => {
     const viewport = viewportRef.current;
     const text = textRef.current;
-    if (!viewport || !text) return;
+    if (!viewport || !text) return false;
     const rawDistance = text.scrollWidth - viewport.clientWidth;
     const distance = rawDistance > 1 ? rawDistance + 2 : 0;
     setTicker((current) => {
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches && current.overflow) return current;
       return { overflow: distance > 1, distance, duration: Math.max(4, distance / (24 * .85)) };
     });
+    return distance > 1;
+  };
+  const syncReading = (overflow = ticker.overflow) => {
+    const reading = overflow && (pointerInsideRef.current || focusInsideRef.current);
+    if (reading === readingRef.current) return;
+    readingRef.current = reading;
+    onReadingChange(tickerId, reading);
   };
   useLayoutEffect(() => {
     measure();
@@ -12589,7 +12610,17 @@ function ActivityQuestionTicker({ label }: { label: string }) {
     if (textRef.current) observer?.observe(textRef.current);
     return () => observer?.disconnect();
   }, [label]);
-  return <span className={`marketPredictionActivityRow__question${ticker.overflow ? " marketPredictionActivityRow__question--overflowing" : ""}`} aria-label={label} tabIndex={ticker.overflow ? 0 : undefined} ref={viewportRef} onPointerEnter={measure} onFocus={measure}>
+  useEffect(() => {
+    syncReading();
+  }, [ticker.overflow]);
+  useEffect(() => () => {
+    if (readingRef.current) onReadingChange(tickerId, false);
+  }, [onReadingChange, tickerId]);
+  return <span className={`marketPredictionActivityRow__question${ticker.overflow ? " marketPredictionActivityRow__question--overflowing" : ""}`} aria-label={label} tabIndex={ticker.overflow ? 0 : undefined} ref={viewportRef}
+    onPointerEnter={() => { pointerInsideRef.current = true; syncReading(measure()); }}
+    onPointerLeave={() => { pointerInsideRef.current = false; syncReading(); }}
+    onFocus={() => { focusInsideRef.current = true; syncReading(measure()); }}
+    onBlur={() => { focusInsideRef.current = false; syncReading(); }}>
     <span className="marketPredictionActivityRow__questionTicker" aria-hidden="true" ref={textRef} style={{ "--activity-question-ticker-distance": `${ticker.distance}px`, "--activity-question-ticker-duration": `${ticker.duration}s` } as CSSProperties}>{label}</span>
   </span>;
 }
@@ -12600,7 +12631,10 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
   const viewportRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const [ticker, setTicker] = useState({ overflow: false, distance: 0, duration: 0 });
+  const [pointerInside, setPointerInside] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
   const sideLabel = position.side === "yes" ? "Yes" : "No";
+  const tickerActive = ticker.overflow && (pointerInside || hasFocus);
 
   const measureTicker = () => {
     const viewport = viewportRef.current;
@@ -12621,11 +12655,13 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
 
   return (
     <span
-      className={`eventChatPosition eventChatPosition--${position.side}${ticker.overflow ? " eventChatPosition--overflowing" : ""}`}
+      className={`eventChatPosition eventChatPosition--${position.side}${ticker.overflow ? " eventChatPosition--overflowing" : ""}${tickerActive ? " eventChatPosition--tickerActive" : ""}`}
       aria-label={`${sideLabel} position on ${position.label}${position.additionalPicks ? ` plus ${position.additionalPicks} more ${position.additionalPicks === 1 ? "pick" : "picks"}` : ""}`}
       tabIndex={ticker.overflow ? 0 : undefined}
-      onPointerEnter={measureTicker}
-      onFocus={measureTicker}
+      onPointerEnter={() => { setPointerInside(true); measureTicker(); }}
+      onPointerLeave={() => setPointerInside(false)}
+      onFocus={() => { setHasFocus(true); measureTicker(); }}
+      onBlur={() => setHasFocus(false)}
     >
       <b>{sideLabel}</b>
       <span className="eventChatPosition__viewport" ref={viewportRef}>
@@ -12925,9 +12961,9 @@ function EventChat({ authState, onAuth, seedMessages = EVENT_CHAT_MESSAGES, hide
                 <div className="eventChatRow__body">
                   <p className="eventChatRow__head">
                     <strong>{person.handle}</strong>
-                    {message.position && <EventChatPositionChip position={message.position} />}
                     <time>{message.when}</time>
                   </p>
+                  {message.position && <div className="eventChatRow__position"><EventChatPositionChip position={message.position} /></div>}
                   {message.replyTo && <p className="eventChatRow__replying">Replying to @{message.replyTo}</p>}
                   {message.body && <p className="eventChatRow__text">{message.body}</p>}
                   {message.gif && <div className="eventChatRow__gif" role="img" aria-label={`${message.gif} GIF`}><span>{message.gif}</span></div>}
@@ -14209,7 +14245,7 @@ function DemoPhaseSpecimen() {
   return (
     <section className="phaseSpecimen" aria-labelledby="phase-specimen-title">
       <header><span>Phase 0 • Universal foundations</span><h1 id="phase-specimen-title">Shared system behavior and contracts</h1><p>This phase centralizes tokens, typography, responsive shell rules, focus, motion, universal controls, and the cross-vertical Slip, My entries, and Portfolio scenario contracts. Phase-specific product components still appear where they are introduced.</p></header>
-      <aside className="phaseDocumentationUpdate" aria-label="Aug 26 universal foundations update"><strong>Aug 26 update</strong><p>Mobile Markets became a non-scrolling animated accordion with synchronized caret motion; at the Phase 6 accordion gate, the former navigation-group hairlines and child indentation are removed, and child labels drop the redundant “markets” suffix because the disclosure supplies their context; the open drawer and mobile header now share one continuous canvas surface; mobile navigation and Account became mutually exclusive; event-detail scrollbars are visually hidden without disabling scrolling; Footer received its legal-row/Vault decision; and Toasts became a universal confirmation foundation. The Slip Funding workspace separately records the restored first-deposit match scenario.</p></aside>
+      <aside className="phaseDocumentationUpdate" aria-label="Aug 26 universal foundations update"><strong>Aug 26 update</strong><p>Mobile Markets became a non-scrolling animated accordion with synchronized caret motion; at the Phase 6 accordion gate, the former navigation-group hairlines and child indentation are removed, category labels drop the redundant “markets” suffix because the disclosure supplies their context, while “All markets” stays explicit; the open drawer and mobile header now share one continuous canvas surface; the mobile header uses a stable 16px gutter throughout its full 1099px-and-below range so the logo and account actions do not shift at 900px; mobile navigation and Account became mutually exclusive; event-detail scrollbars are visually hidden without disabling scrolling; Footer received its legal-row/Vault decision; and Toasts became a universal confirmation foundation. The Slip Funding workspace separately records the restored first-deposit match scenario.</p></aside>
       <nav className="phaseZeroQuickLinks" aria-label="Phase 0 sections">{quickLinks.map(([label, href]) => <a className="phaseUniversalLink" href={href} key={href}>{label}</a>)}</nav>
       <div className="phaseSpecimen__grid" id="phase-zero-overview">
         <article className="phaseTokenCard"><strong>Surface hierarchy</strong><div className="phaseSwatches"><i /><i /><i /><i /></div><small>Canvas • base • raised • strong</small></article>
@@ -19652,10 +19688,10 @@ function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {
 type Phase13ContractKind = "comment" | "culture" | "mention" | "analytics";
 const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; sections: { heading: string; items: string[] }[] }> = {
   comment: { title: "Comment pick chip contract", sections: [
-    { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Yes or No is a fixed prefix; only the statement may move."] },
+    { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Stack the position beneath the display-name and timestamp row so identity never competes with selection copy. Yes or No is a fixed prefix; only the statement may move."] },
     { heading: "States", items: ["Show fit-at-rest, measured overflow, pointer hover, keyboard focus, interaction reset, and reduced motion.", "Short means rendered overflow is 1px or less; long means rendered overflow is greater than 1px."] },
     { heading: "Responsive values", items: ["Chip height 24px, horizontal padding 10px, type 12px / 16px.", "Desktop cap is min(220px, 60% of the row header). Reduced motion may expand statically to min(420px, 72vw)."] },
-    { heading: "Motion and interaction", items: ["Remeasure after layout, resize, hover, and focus. Move at 24px per second with a 3.5-second minimum leg and a 12% pause at each end.", "Reveal the final glyph, keep the row fixed, and reset to the beginning when hover or focus ends."] },
+    { heading: "Motion and interaction", items: ["Remeasure after layout, resize, pointer hover, and keyboard focus. Pointer entry starts motion without a click. Move at 24px per second with a 3.5-second minimum leg and a 12% pause at each end.", "Use a normal arrow cursor. Show a trailing feather whenever overflow exists and feathers at both edges during travel. Reveal the final glyph, keep the row fixed, and reset to the beginning when hover or focus ends."] },
     { heading: "Accessibility", items: ["The accessible name contains the complete side and statement. Only overflowing chips enter the tab order.", "Do not use a browser title tooltip. Reduced motion disables animation."] },
     { heading: "Done means", items: ["Short text is fully visible at rest; long text reveals every glyph on hover and focus without clipping or moving identity and time."] },
   ] },
@@ -19663,7 +19699,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
     { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
     { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself. An Activity error keeps Activity visible with Retry."] },
     { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. On mobile, Activity and Chat are peer market-level tabs and render directly without a nested tablist.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
-    { heading: "Layout and interaction", items: ["Desktop Activity appears before Chat inside the support panel. Mobile reuses the established Crypto section pattern: Picks, optional My entries, Info, Chat, then Activity; with no public entries, omit Activity but keep Chat. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
+    { heading: "Layout and interaction", items: ["Desktop Activity appears before Chat inside the support panel. Mobile reuses the established Crypto section pattern: Picks, optional My entries, Info, Chat, then Activity; with no public entries, omit Activity but keep Chat. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed. Overflow tickers retain the default cursor because they are passive motion, not draggable or resizable controls.", "While an overflowing question ticker is pointer-hovered or keyboard-focused, pause incoming feed entries so the row being read cannot be displaced. Resume only after both pointer and focus leave, restarting the full 12-second update interval rather than inserting a queued entry immediately.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
     { heading: "Destinations and privacy", items: ["Desktop Activity and Chat switch views in place; mobile selects them from the market-level section row. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
     { heading: "Done means", items: ["Tab order, equal-height Activity and Chat panels, empty behavior, type breakpoint, destinations, privacy, and every required state match the In context Culture fixture."] },
   ] },
@@ -19672,6 +19708,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
     { heading: "Required states", items: ["Loaded combo, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself."] },
     { heading: "Combo anatomy", items: ["Keep one authored combo as one activity entry with its pick count, multiplier, and every leg.", "Keep combo identity and timestamp top-aligned for the multi-line summary; only single-pick identity headers vertically center their contents. Never flatten a combo into unrelated single-pick activity rows."] },
     { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. Mobile promotes Activity and Chat into the market-level section row and renders each directly, with no nested tablist.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
+    { heading: "Reading stability", items: ["Pointer hover and keyboard focus on an overflowing question pause incoming Activity entries across the panel.", "Resume after both pointer and focus leave; restart the full 12-second interval so an entry does not appear immediately after the reader disengages."] },
     { heading: "Destinations and privacy", items: ["Desktop Activity and Chat switch views in place; mobile selects them from the market-level section row. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses shared Chat.", "Public identity and authored selections are allowed; stake, payout, and private entry data are not."] },
     { heading: "Done means", items: ["Combo grouping, all legs, equal-height Activity and Chat panels, destinations, empty/error behavior, responsive type, and privacy match the canonical Mention fixture."] },
   ] },
@@ -19928,12 +19965,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
-    {actualCard("Featured market rail", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home featured-market rail with its open-inventory states: a Mention or Culture card is present only while that category has open markets, and the rail is absent when neither does. One card per view on mobile.")}
+    {actualCard("Featured market rail · Updated Aug 26", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home featured-market rail with its open-inventory states: a Mention or Culture card is present only while that category has open markets, and the rail is absent when neither does. Both available cards stack vertically on mobile.", { date: "Aug 26", summary: "Replaced the one-card-per-view mobile carousel with a vertical stack so both available featured markets remain visible without horizontal discovery." })}
     {actualCard("Deposit Match offer", <div className="phaseActualComponent phaseActualComponent--page"><HomeDepositOffer /></div>, "The exact standalone Home deposit offer, including its artwork and primary action.")}
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
     {actualCard("Tabbed leaderboard contest", <PhaseHomeLeaderboardSpecimen />, "The shared Home leaderboard module with PnL and Combo contest conditions, condition-specific columns, responsive labels, and compact mobile metrics.")}
   </> : phase === 8 ? <>
-    {actualCard("Profile editor · Updated Aug 26", <><PhaseSettingsProfileSpecimen /><PhaseSettingsProfileContract /><PhaseSettingsXConnectionContract /></>, "The complete profile panel with display-name, inline handle, save, validation, and X connection states. Disconnected, Connecting, and Connected remain in this single section and always retain the main profile panel.", { date: "Aug 26", summary: "Consolidated profile, inline handle editing, and X connection states into one section; retained the full profile panel in every state; added field-level validation, transient save confirmation, explicit X-state labels, a 16px pre-link section gap, and the Settings-specific lighter X surface." })}
+    {actualCard("Profile editor · Updated Aug 26", <><PhaseSettingsProfileSpecimen /><PhaseSettingsProfileContract /><PhaseSettingsXConnectionContract /></>, "The complete profile panel with display-name, inline handle, save, validation, and X connection states. Disconnected, Connecting, and Connected remain in this single section and always retain the main profile panel.", { date: "Aug 26", summary: "Consolidated profile, inline handle editing, and X connection states into one section; retained the full profile panel in every state; added field-level validation, transient save confirmation, explicit X-state labels, a 16px pre-link section gap, and a compact 36px Settings X surface inside its 44px accessible target." })}
     {actualCard("Notification preference row", <PhaseSettingsNotificationSpecimen />, "The shared notification preference row and switch interaction.")}
     {actualCard("Read-only account field", <PhaseSettingsAccountFieldSpecimen variant="email" />, "The locked account-field variant used for immutable account details.")}
     {actualCard("Copyable account field · Updated Aug 26", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant: copied swaps the icon to a check and shows a polite Wallet address copied toast for 2.6 seconds.", { date: "Aug 26", summary: "Replaced persistent copied feedback with the shared check-icon state and a polite Wallet address copied toast that dismisses after 2.6 seconds." })}
@@ -19968,9 +20005,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
-    {actualCard("Comment pick chip · Updated Aug 26", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beside a comment author.", { date: "Aug 26", summary: "Unified the complete chip text under the Yes/No direction color, kept the direction prefix fixed, and documented measured one-line overflow motion with a trailing feather, immediate hover/focus response, a 3% start hold, reset behavior, and reduced-motion fallback." })}
-    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon." })}
-    {actualCard("Mention Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row, combo identity remains top-aligned, every authored leg stays grouped, and long one-line questions use the shared feathered ticker behavior." })}
+    {actualCard("Comment pick chip · Updated Aug 26", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 26", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}
+    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon." })}
+    {actualCard("Mention Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, and incoming entries pause while a ticker is hovered or focused." })}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
