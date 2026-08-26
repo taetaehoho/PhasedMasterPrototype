@@ -3792,7 +3792,7 @@ export default function Home() {
     : detailMarket;
   const displayedMarketAcceptsTrades = Boolean(displayedDetailMarket) && (displayedDetailMarket?.category === "Mention"
     ? displayedDetailMarket.lifecycle === undefined || displayedDetailMarket.lifecycle === "scheduled"
-    : displayedDetailMarket.lifecycle !== "suspended" && displayedDetailMarket.lifecycle !== "closed" && displayedDetailMarket.lifecycle !== "resolved");
+    : displayedDetailMarket.lifecycle !== "live" && displayedDetailMarket.lifecycle !== "suspended" && displayedDetailMarket.lifecycle !== "closed" && displayedDetailMarket.lifecycle !== "resolved");
   const sportsDetailGame = GAMES.find((game) => game.id === sportsDetailGameId);
   useEffect(() => {
     if (!sportsDetailGame) return;
@@ -4449,8 +4449,8 @@ export default function Home() {
     window.history.replaceState({}, "", url);
     if (state === "scheduled") return;
 
-    // A resolved market is a factual record, not another entry surface.
-    // Remove any draft from both desktop and mobile before showing the result.
+    // Culture drafts are actionable only while the market is scheduled.
+    // Live and resolved states remove them from desktop and mobile together.
     clearTradeTicket();
     setMobileTradeOpen(false);
   };
@@ -10528,7 +10528,7 @@ function MarketDetailHeader({ market }: { market: DetailMarket; demoPhase?: numb
       : "Resolved"
     : market.closes;
   const metadata = market.category === "Mention" ? mentionMetadata : marketMetadata;
-  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <>{metadata && <p className="detailDeadline">{metadata}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{showMarketLifecycleTag && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>}</div></header>;
+  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <>{metadata && <p className="detailDeadline">{metadata}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{showMarketLifecycleTag && (lifecycle === "live" ? <span className="detailLiveStatus detailLiveStatus--market"><i aria-hidden="true" />Live</span> : <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>)}</div></header>;
 }
 
 // Speech is not a sine wave. Each bar gets its own duration and offset, chosen
@@ -10844,7 +10844,8 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       </article>
     );
   }
-  const locked = lifecycle === "suspended" || lifecycle === "closed" || lifecycle === "resolved";
+  const locked = lifecycle === "live" || lifecycle === "suspended" || lifecycle === "closed" || lifecycle === "resolved";
+  const lockedReason = lifecycle === "live" ? "Market is live" : "Market temporarily unavailable";
   const isScheduledMention = market.category === "Mention" && lifecycle === "scheduled";
   const isOpenCulture = market.category === "More" && lifecycle === "scheduled";
   return (
@@ -10852,8 +10853,8 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       <MarketContractIdentity market={market} contract={contract} showArtwork={showCultureArtwork} />
       <strong className="contractChance">{contract.chance}%</strong>
       <div className="contractActions">
-        <OutcomeSelectorButton className="contractAction" label="Yes" multiplier={formatMultiplier(contract.yes)} selected={selection?.contractId === contract.id && selection.side === "yes"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? "Market temporarily unavailable" : ""} onSelect={() => onTrade(market.id, contract.id, "yes")} ariaLabel={`Yes, ${formatMultiplier(contract.yes).replace("x", " times")}${locked ? ", market temporarily unavailable" : ""}`} inspectorLabel="Mention outcome selector" />
-        <OutcomeSelectorButton className="contractAction" label="No" multiplier={formatMultiplier(contract.no)} selected={selection?.contractId === contract.id && selection.side === "no"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? "Market temporarily unavailable" : ""} onSelect={() => onTrade(market.id, contract.id, "no")} ariaLabel={`No, ${formatMultiplier(contract.no).replace("x", " times")}${locked ? ", market temporarily unavailable" : ""}`} inspectorLabel="Mention outcome selector" />
+        <OutcomeSelectorButton className="contractAction" label="Yes" multiplier={formatMultiplier(contract.yes)} selected={selection?.contractId === contract.id && selection.side === "yes"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "yes")} ariaLabel={`Yes, ${formatMultiplier(contract.yes).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
+        <OutcomeSelectorButton className="contractAction" label="No" multiplier={formatMultiplier(contract.no)} selected={selection?.contractId === contract.id && selection.side === "no"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "no")} ariaLabel={`No, ${formatMultiplier(contract.no).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
       </div>
     </article>
   );
@@ -11098,12 +11099,13 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
   const isLiveMention = market.category === "Mention" && market.lifecycle === "live";
   const isClosedMention = market.category === "Mention" && market.lifecycle === "closed";
   const isResolvedMention = market.category === "Mention" && market.lifecycle === "resolved";
+  const isLiveCulture = isCultureMarket && market.lifecycle === "live";
   // Submitted entries are private account data. Keep the auth boundary here at
   // the shared detail renderer so every desktop and mobile rail inherits it.
   const visibleEntries = authState === "logged-out" ? [] : entries;
   const showPredictionActivity = demoPhase >= 13 && (isMentionMarket || isCultureMarket);
   const hasPredictionActivity = showPredictionActivity && visibleMarketPredictionActivityFor(market).length > 0;
-  const showDesktopTradeRail = (!showMentionActivity && !isResolvedMarket) || visibleEntries.length > 0;
+  const showDesktopTradeRail = (!showMentionActivity && !isResolvedMarket && !isLiveCulture) || visibleEntries.length > 0;
   const outcomeHelper = isClosedMention
     ? "Confirmed results remain visible while the remaining phrases are verified."
     : isResolvedMention
@@ -11219,10 +11221,10 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         <div className="marketEventSection marketEventSection--mobile" data-section="chat"><EventChat authState={authState} onAuth={onAuth} seedMessages={isMentionMarket ? mentionChatMessagesFor(market) : marketChatMessagesFor(market)} headingId={`${isMentionMarket ? "mention" : "culture"}-chat-${market.id}-mobile`} /></div>
 
       </div>
-      {showDesktopTradeRail && <aside className="detailTradeRail" aria-label={visibleEntries.length > 0 ? isResolvedMarket || showMentionActivity ? "Entries" : "Slip and entries" : "Slip"}>
+      {showDesktopTradeRail && <aside className="detailTradeRail" aria-label={visibleEntries.length > 0 ? isResolvedMarket || isLiveCulture || showMentionActivity ? "Entries" : "Slip and entries" : "Slip"}>
         {showMentionActivity
           ? authState === "logged-in" && visibleEntries.length > 0 && <MentionEntriesPanel market={market} entries={visibleEntries} confirmedMentionIds={saidTerms} />
-          : isResolvedMarket
+          : isResolvedMarket || isLiveCulture
             ? authState === "logged-in" && visibleEntries.length > 0 && <MarketEntriesPanel market={market} entries={visibleEntries} />
             : <>
               <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={authState} onAuth={onAuth} onClear={onClearTrade} onRemove={onRemoveTrade} state={ticketState} onSubmit={onSubmitTrade} />
@@ -11264,14 +11266,14 @@ function MarketEntryCard({ market, entry }: { market: DetailMarket; entry: Marke
     <article className={!voided && (won || partialVoid) ? "entryCard entryCard--won" : "entryCard"} data-entry-card data-entry-domain="culture" data-entry-state={status?.toLowerCase() ?? "active"} data-entry-financial-mode={financialMode}>
       <div className="entryCard__head">
         <div className="entryCard__ident">{status && <span className={voided ? "entryCard__pill entryCard__pill--void" : won || partialVoid ? "entryCard__pill entryCard__pill--win" : "entryCard__pill"}>{status}</span>}<span className="entryCard__copy"><strong>{legs.length === 1 ? `${legs[0].contract.label} • ${legs[0].selection.side === "yes" ? "Yes" : "No"}` : `${legs.length} pick combo`}</strong></span></div>
-        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout"><b>{formatEntryAmount(payout)}</b> {voided ? "Refunded" : resolved ? won || partialVoid ? "Won" : "" : "Potential payout"}</span></span>
+        <span className="entryCard__stats">{!voided && <span className="entryCard__statLine"><strong>{formatMultiplier(effectiveMultiplier)}</strong></span>}<span className="entryCard__payout">{voided ? <b>{formatEntryAmount(entry.stake)} refunded</b> : <>{formatEntryAmount(entry.stake)} <i aria-hidden="true">&rarr;</i> <b>{formatEntryAmount(payout)}</b></>}</span></span>
       </div>
-      <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
+      {legs.length > 1 && <div className="entryCard__legs">{legs.map(({ contract, selection }) => {
         const legVoided = voided || (partialVoid && contract.id === legs[0]?.contract.id);
         const result = legVoided ? "Voided" : resolved ? marketSettledSide(contract) === "yes" ? "Resolved Yes" : "Resolved No" : "Open";
         const correct = legVoided ? null : resolved ? selection.side === marketSettledSide(contract) : null;
         return <div className={`entryCard__leg${correct === null ? " entryCard__leg--unmarked" : ""}`} key={contract.id} data-entry-evidence={result}>{legVoided ? <span className="entryCard__mark entryCard__mark--void" aria-label="Voided">−</span> : correct !== null && <EntryLegResultMark correct={correct} />}<span className="entryCard__legCopy"><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span><span className="entryCard__legResult">{result}</span></div>;
-      })}</div>
+      })}</div>}
     </article>
   );
 }

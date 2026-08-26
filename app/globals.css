@@ -4344,6 +4344,7 @@ h1, h2, h3, p { margin: 0; }
 @keyframes sharePageMenuIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .detailHeader .detailDeadline { margin: 8px 0 0; color: var(--color-text-tertiary); font-size: 14px; line-height: 20px; }
 .detailLiveStatus { display: inline-flex; align-items: center; gap: 6px; line-height: 20px; }
+.detailLiveStatus--market { width: fit-content; margin-top: 12px; color: var(--color-live-content); font-size: 12px; font-weight: 600; }
 /* A live signal should stay calm at reading distance. The dot now breathes by
    opacity only; no expanding ring or scale motion competes with the timer. */
 .detailLiveStatus > i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; animation: detail-live-blink 2.4s ease-in-out infinite; }

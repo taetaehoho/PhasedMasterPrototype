@@ -74,7 +74,7 @@ Phase 13 **In context** exposes the same two review axes for Culture and Mention
 | Culture | No entry · Active entry | No entry · Active entry | No entry · Settled entry |
 | Mentions | No entry · Active entry | No entry · Active entry | No entry · Settled entry |
 
-The controls drive the shipping market lifecycle, Slip availability, My entries destination, entry rail, and Activity/Chat panel together. They do not swap in documentation-only cards. Entry absence removes My entries rather than leaving an empty destination. Entry presence places My entries ahead of public Activity on desktop and adds the existing My entries market-level tab on mobile. Resolved entry fixtures use settled/result presentation; open and live fixtures use active/in-progress presentation.
+The controls drive the shipping market lifecycle, Slip availability, My entries destination, entry rail, and Activity/Chat panel together. They do not swap in documentation-only cards. Open is the only actionable Culture/Mention state. Live renders the inline red-dot status, locks outcome controls, and removes every new-selection and slip affordance while preserving submitted entries. Entry absence removes My entries rather than leaving an empty destination. Entry presence places My entries ahead of public Activity on desktop and adds the existing My entries market-level tab on mobile. Resolved entry fixtures use settled/result presentation; open and live fixtures use active/in-progress presentation. A single Culture entry states its selection only once and uses the shared multiplier plus `stake → payout` financial summary; only multi-selection entries repeat individual leg rows.
 
 ## Action and destination contract
 
