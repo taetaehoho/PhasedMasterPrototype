@@ -7795,8 +7795,6 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--featured-market-card { width: 100%; max-width: 354px; height: 292px; }
 .phaseActualComponent--featured-market-card > .featuredMarketCard { height: 100%; }
 .phaseActualComponent--settings { width: 100%; max-width: 760px; }
-.phaseActualComponent--settings-dialog { width: 100%; max-width: 440px; }
-.phaseActualComponent--settings-dialog > .settingsDialog { width: 100%; }
 .phaseActualComponent--transaction-control { width: 100%; max-width: 1040px; min-height: 132px; padding: 32px; display: flex; align-items: flex-start; overflow: visible; }
 .phaseActualComponent--transaction-control .transactionFilters { width: min(100%, 760px); }
 .phaseActualComponent--transaction-control .transactionRange { width: 180px; }
@@ -13473,6 +13471,8 @@ h1, h2, h3, p { margin: 0; }
 .settingsProfileContract__connections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .settingsProfileContract__connections article { padding: 16px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-subtle); }
 .settingsProfileContract__connections h4 { font-size: 14px; line-height: 20px; }
+.settingsProfileContract__rule { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 19px; }
+.settingsProfileContract__rule strong { color: var(--color-text-primary); }
 .settingsProfileFields, .settingsAccountFields { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .settingsField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .settingsField > span { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
@@ -13488,7 +13488,8 @@ h1, h2, h3, p { margin: 0; }
 .settingsReadout--readonly strong { flex: 0 1 auto; }
 .settingsReadout--readonly > img { width: 18px; height: 18px; margin-right: 9px; opacity: .72; }
 .settingsSaveRow { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
-.settingsStatus { flex: 1; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); }
+.settingsFeedbackToast { padding: 10px 16px; position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 120; border-radius: var(--radius-8); background: var(--color-surface-raised); color: var(--color-text-primary); box-shadow: 0 8px 32px rgba(0, 0, 0, .45); font-size: 14px; font-weight: 600; line-height: 20px; transform: translateX(-50%); animation: settingsFeedbackToastIn var(--motion-micro) var(--ease-standard); }
+@keyframes settingsFeedbackToastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .settingsPrimaryButton, .settingsSecondaryButton, .settingsTertiaryButton { min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-control-pill); font: 600 14px/20px var(--font-ui); white-space: nowrap; cursor: pointer; transition: background var(--motion-micro) var(--ease-standard), color var(--motion-micro) var(--ease-standard); }
 .settingsPrimaryButton { background: var(--color-action-primary-bg); color: var(--color-action-primary-text); }
 .settingsPrimaryButton:hover { background: var(--color-action-primary-bg-hover); }
@@ -13516,20 +13517,14 @@ h1, h2, h3, p { margin: 0; }
 .settingsCopyButton { min-height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: var(--radius-8); background: transparent; color: var(--color-text-secondary); font: 600 var(--type-desktop-emphasis-sm-font-size)/var(--type-desktop-emphasis-sm-line-height) var(--font-ui); cursor: pointer; }
 .settingsCopyButton:hover { background: var(--color-surface-subtle); color: var(--color-text-primary); }
 .settingsCopyButton img { width: 16px; height: 16px; }
-.settingsDialogLayer { position: fixed; inset: 0; z-index: 160; display: grid; place-items: center; padding: 16px; }
-.settingsDialogScrim { position: absolute; inset: 0; border: 0; background: var(--overlay-scrim); }
-.settingsDialog { position: relative; width: min(100%, 440px); padding: 24px; display: flex; flex-direction: column; gap: 20px; border-radius: var(--radius-24); background: var(--color-surface-overlay); }
-.settingsDialog h2 { margin: 0; font-family: var(--font-brand); font-size: 24px; font-weight: 500; line-height: 30px; color: var(--color-text-primary); }
-.settingsDialog > p { margin: -12px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 20px; }
 .settingsHandleInput { display: flex; align-items: center; gap: 4px; }
 .settingsHandleInput--inline { border: 1px solid transparent; }
 .settingsHandleInput--editing { border-color: var(--color-text-primary); }
+.settingsHandleInput:has(input[aria-invalid="true"]) { border-color: var(--color-error-content); }
 .settingsHandleInput > span { color: var(--color-text-secondary); }
 .settingsHandleInput input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font: 400 14px/20px var(--font-ui); }
 .settingsHandleValid { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--color-action-primary-bg); color: var(--color-action-primary-text) !important; font-size: 12px; font-weight: 700; line-height: 1; }
 .settingsHandleActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.settingsHelper { color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.settingsDialogActions { display: flex; justify-content: flex-end; gap: 8px; }
 
 @media (max-width: 720px) {
   /* Tabbed sections, following the roster-contest build's .mobile-section-tabs.
@@ -14074,7 +14069,6 @@ h1, h2, h3, p { margin: 0; }
   .settingsPreferenceRow .settingsSecondaryButton, .settingsPreferenceRow .settingsTertiaryButton { width: 100%; }
   .settingsSwitch { margin: 8px 0 0 auto; }
   .settingsReadout--readonly strong { white-space: normal; overflow-wrap: anywhere; }
-  .settingsDialog { align-self: end; width: calc(100% + 32px); margin: 0 -16px -16px; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); border-radius: var(--radius-24) var(--radius-24) 0 0; }
 }
 
 /* Custom properties inside @keyframes resolve against the animated element, and
@@ -14606,8 +14600,7 @@ h1, h2, h3, p { margin: 0; }
   .aggregateSearchGroup .aggregatePropRows { padding-inline: 16px; }
   .aggregateGameOptions { padding: 0 16px 16px; }
 
-  .confirmDialog,
-  .settingsDialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .confirmDialog { max-height: calc(100dvh - 32px); overflow-y: auto; }
 }
 
 @media (max-width: 420px) {

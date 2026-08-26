@@ -8171,9 +8171,19 @@ function SettingsXMark() {
   return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.9 10.47L21.35 2H19.59L13.12 9.35L7.96 2H2L9.81 13.12L2 22H3.76L10.59 14.25L16.04 22H22L13.9 10.47ZM11.48 13.22L10.69 12.11L4.39 3.3H7.11L12.19 10.41L12.98 11.52L19.59 20.76H16.87L11.48 13.22Z" fill="currentColor" /></svg>;
 }
 
-function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved, saveDisabled, onDisplayNameChange, onHandleChange, onSave }: { displayName: string; handle: string; avatar?: string; linkedXHandle?: string; saved: boolean; saveDisabled: boolean; onDisplayNameChange: (value: string) => void; onHandleChange: (value: string) => void; onSave: () => void }) {
-  const [handleDraft, setHandleDraft] = useState(handle);
-  const [isEditingHandle, setIsEditingHandle] = useState(false);
+function SettingsFeedbackToast({ message, duration = 2400 }: { message: string; duration?: number }) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), duration);
+    return () => window.clearTimeout(timer);
+  }, [duration]);
+  if (!visible) return null;
+  return <div className="settingsFeedbackToast" role="status" aria-live="polite">{message}</div>;
+}
+
+function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved, saveDisabled, initialHandleDraft, initialHandleEditing = false, onDisplayNameChange, onHandleChange, onSave }: { displayName: string; handle: string; avatar?: string; linkedXHandle?: string; saved: boolean; saveDisabled: boolean; initialHandleDraft?: string; initialHandleEditing?: boolean; onDisplayNameChange: (value: string) => void; onHandleChange: (value: string) => void; onSave: () => void }) {
+  const [handleDraft, setHandleDraft] = useState(initialHandleDraft ?? handle);
+  const [isEditingHandle, setIsEditingHandle] = useState(initialHandleEditing);
   const normalizedHandle = handleDraft.trim().replace(/^@/, "");
   const handleIsValid = normalizedHandle.length >= 3;
   const handleHasChange = normalizedHandle !== handle;
@@ -8202,16 +8212,15 @@ function SettingsProfileCard({ displayName, handle, avatar, linkedXHandle, saved
           <span>Unique handle</span>
           <div className={isEditingHandle ? "settingsHandleInput settingsHandleInput--inline settingsHandleInput--editing" : "settingsHandleInput settingsHandleInput--inline"}>
             <span>@</span>
-            <input aria-label="Unique handle" value={handleDraft} maxLength={20} onFocus={() => setIsEditingHandle(true)} onChange={(event) => setHandleDraft(event.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} />
+            <input aria-label="Unique handle" value={handleDraft} maxLength={20} aria-invalid={isEditingHandle && !handleIsValid} aria-describedby={isEditingHandle && !handleIsValid ? "settings-handle-error" : undefined} onFocus={() => setIsEditingHandle(true)} onChange={(event) => setHandleDraft(event.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} />
             {isEditingHandle && handleIsValid && <span className="settingsHandleValid" aria-label="Handle available">✓</span>}
           </div>
+          {isEditingHandle && !handleIsValid && <small className="settingsFieldError" id="settings-handle-error" role="alert">Use 3–20 letters, numbers, or underscores.</small>}
           {handleHasChange && <div className="settingsHandleActions"><button type="button" className="settingsPrimaryButton" disabled={!handleIsValid} onClick={saveHandle}>Save handle</button><button type="button" className="settingsTertiaryButton" onClick={() => { setHandleDraft(handle); setIsEditingHandle(false); }}>Cancel</button></div>}
         </div>
-        {(!saveDisabled || saved) && <div className="settingsSaveRow">
-          <span className="settingsStatus" role="status">{saved ? "Changes saved" : ""}</span>
-          {!saveDisabled && <button type="button" className="settingsPrimaryButton" onClick={onSave}>Save changes</button>}
-        </div>}
+        {!saveDisabled && <div className="settingsSaveRow"><button type="button" className="settingsPrimaryButton" onClick={onSave}>Save changes</button></div>}
       </div>
+      {saved && <SettingsFeedbackToast message="Changes saved" />}
     </div>
   );
 }
@@ -8288,18 +8297,8 @@ function SettingsAccountField({ variant, copied = false, onCopy }: { variant: "e
       {isAddress ? <div className="settingsReadout settingsReadout--readonly">
         <strong>0x195e96dF49Dc9E57cc9d60Ef842f6933Aa065eD3</strong>
         <button type="button" className="settingsCopyButton" aria-label={copied ? "Wallet address copied" : "Copy wallet address"} onClick={onCopy}><img src={copied ? "/assets/icons/Check.svg" : "/assets/icons/CopySimple.svg"} alt="" /></button>
+        {copied && <SettingsFeedbackToast message="Wallet address copied" duration={1800} />}
       </div> : <strong className="settingsStaticText">kia@longshot.xyz</strong>}
-    </div>
-  );
-}
-
-function SettingsHandleDialog({ value, onChange, onCancel, onSave }: { value: string; onChange: (value: string) => void; onCancel: () => void; onSave: () => void }) {
-  return (
-    <div className="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="change-handle-title">
-      <h2 id="change-handle-title">Change your handle</h2>
-      <p>Your handle is how people find and mention you on Longshot.</p>
-      <label className="settingsField"><span>Unique handle</span><div className="settingsHandleInput"><span>@</span><input autoFocus value={value} maxLength={20} onChange={(event) => onChange(event.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} /></div><small className="settingsHelper">Use 3–20 letters, numbers, or underscores.</small></label>
-      <div className="settingsDialogActions"><button type="button" className="settingsTertiaryButton" onClick={onCancel}>Cancel</button><button type="button" className="settingsPrimaryButton" disabled={value.trim().replace(/^@/, "").length < 3} onClick={onSave}>Save handle</button></div>
     </div>
   );
 }
@@ -8319,7 +8318,6 @@ function SettingsPage({ xAccount, onConnectX, pushState, onPushState }: { xAccou
     setSavedDisplayName(displayName.trim());
     setDisplayName(displayName.trim());
     setSaved(true);
-    window.setTimeout(() => setSaved(false), 1800);
   };
 
   return (
@@ -16348,6 +16346,7 @@ function PhaseSettingsProfileSpecimen() {
   const initialState = initialComponentState(["default", "edited", "invalid", "saved"] as const, "default");
   const [state, setState] = useState<"default" | "edited" | "invalid" | "saved">(initialState);
   const [xState, setXState] = useState<"not-linked" | "linked">("linked");
+  const [handleState, setHandleState] = useState<"rest" | "invalid" | "valid">("rest");
   const [displayName, setDisplayName] = useState(initialState === "edited" ? "Gambloor Picks" : initialState === "invalid" ? "" : "gambloor");
   const [savedName, setSavedName] = useState("gambloor");
   const [saved, setSaved] = useState(initialState === "saved");
@@ -16358,11 +16357,15 @@ function PhaseSettingsProfileSpecimen() {
     <div className="phaseActualComponent phaseActualComponent--settings">
       <div className="phaseStateTabs" role="tablist" aria-label="Profile editor state">{(["default", "edited", "invalid", "saved"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div>
       <div className="phaseStateTabs" role="tablist" aria-label="X account state">{(["not-linked", "linked"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={xState === item} onClick={() => setXState(item)}>{item === "not-linked" ? "Not linked" : "Linked"}</button>)}</div>
+      <div className="phaseStateTabs" role="tablist" aria-label="Handle editing state">{(["rest", "invalid", "valid"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={handleState === item} onClick={() => setHandleState(item)}>{item}</button>)}</div>
       <SettingsProfileCard
+        key={handleState}
         displayName={displayName}
         handle={handle}
         avatar="/assets/avatars/portrait-stylized.png"
         linkedXHandle={xState === "linked" ? "gambloor" : undefined}
+        initialHandleDraft={handleState === "invalid" ? "ab" : handleState === "valid" ? "gambloor_picks" : undefined}
+        initialHandleEditing={handleState !== "rest"}
         saved={saved}
         saveDisabled={!dirty || !displayName.trim()}
         onDisplayNameChange={(value) => { setDisplayName(value); setSaved(false); }}
@@ -16378,9 +16381,9 @@ function PhaseSettingsProfileContract() {
     { name: "Default", behavior: "Saved values render with no validation message and no save action." },
     { name: "Edited", behavior: "A valid changed display name reveals Save changes." },
     { name: "Invalid", behavior: "An empty or whitespace-only display name shows Enter a display name., marks the field aria-invalid, associates the message with the input, and prevents saving." },
-    { name: "Saved", behavior: "A successful save returns the field to rest and announces Changes saved through the polite status region." },
+    { name: "Saved", behavior: "A successful save returns the field to rest and briefly shows a Changes saved toast. The polite status announcement auto-dismisses after 2.4 seconds; no confirmation text persists inside the card." },
   ];
-  return <section className="settingsProfileContract" aria-labelledby="settings-profile-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-profile-contract-title">Profile editor state contract</h3><p>Profile editing and X connection are independent state axes. Validation must explain the problem at the field; a selected Invalid tab or disabled save action is not sufficient feedback.</p></div></header><div className="settingsProfileContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><p>{state.behavior}</p></article>)}</div><div className="settingsProfileContract__connections"><article><h4>Not linked</h4><p>Show the avatar without an adjacent X action. The separate connection row provides the Connect X action below the profile card.</p></article><article><h4>Linked</h4><p>Place one accessible X button beside the avatar. Remove the connection row and any static linked-account label or @handle; no unlink control is currently available.</p></article></div></section>;
+  return <section className="settingsProfileContract" aria-labelledby="settings-profile-contract-title"><header><span>Updated · Aug 26</span><div><h3 id="settings-profile-contract-title">Profile editor state contract</h3><p>Display-name editing, inline handle editing, and X connection are independent state axes inside one profile component. Validation must explain the problem at the field; a selected Invalid tab or disabled save action is not sufficient feedback.</p></div></header><div className="settingsProfileContract__grid">{states.map((state) => <article key={state.name}><h4>{state.name}</h4><p>{state.behavior}</p></article>)}</div><div className="settingsProfileContract__connections"><article><h4>Handle · Rest</h4><p>Show the saved handle inline. Focusing the field enters editing without opening a dialog.</p></article><article><h4>Handle · Invalid</h4><p>Keep editing inline, mark the input invalid, show the associated 3–20 character requirement, and disable Save handle.</p></article><article><h4>Handle · Valid</h4><p>Keep editing inline, show availability feedback plus Save handle and Cancel actions. Saving returns the field to rest.</p></article></div><div className="settingsProfileContract__connections"><article><h4>Not linked</h4><p>Show the avatar without an adjacent X action. The separate connection row provides the Connect X action below the profile card.</p></article><article><h4>Linked</h4><p>Place one accessible X button beside the avatar. Remove the connection row and any static linked-account label or @handle; no unlink control is currently available.</p></article></div><p className="settingsProfileContract__rule"><strong>Prohibited:</strong> a separate Change your handle dialog. Handle editing remains in context within the Profile editor.</p></section>;
 }
 
 function PhaseSettingsConnectedAccountSpecimen() {
@@ -16408,14 +16411,6 @@ function PhaseSettingsNotificationSpecimen() {
 function PhaseSettingsAccountFieldSpecimen({ variant }: { variant: "email" | "address" }) {
   const [copied, setCopied] = useState(false);
   return <div className="phaseActualComponent phaseActualComponent--settings"><SettingsAccountField variant={variant} copied={copied} onCopy={() => setCopied(true)} /></div>;
-}
-
-function PhaseSettingsHandleDialogSpecimen() {
-  const initialState = initialComponentState(["default", "invalid", "valid"] as const, "default");
-  const [state, setState] = useState<"default" | "invalid" | "valid">(initialState);
-  const [value, setValue] = useState(initialState === "invalid" ? "ab" : initialState === "valid" ? "gambloor_picks" : "gambloor");
-  const chooseState = (next: typeof state) => { setState(next); setValue(next === "invalid" ? "ab" : next === "valid" ? "gambloor_picks" : "gambloor"); };
-  return <div className="phaseActualComponent phaseActualComponent--settings-dialog"><div className="phaseStateTabs" role="tablist" aria-label="Handle dialog state">{(["default", "invalid", "valid"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{item}</button>)}</div><SettingsHandleDialog value={value} onChange={setValue} onCancel={() => chooseState("default")} onSave={() => {}} /></div>;
 }
 
 type CommunityTopicReview = "sports" | "crypto" | "mentions" | "culture";
@@ -19940,8 +19935,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("X connection states · Updated Aug 26", <><PhaseSettingsConnectedAccountSpecimen /><PhaseSettingsXConnectionContract /></>, "Disconnected and connecting use the account row; once linked, the row disappears and the accessible X button sits beside the profile avatar. The dated contract documents anatomy, behavior, accessibility, and prohibited treatments for every state.")}
     {actualCard("Notification preference row", <PhaseSettingsNotificationSpecimen />, "The shared notification preference row and switch interaction.")}
     {actualCard("Read-only account field", <PhaseSettingsAccountFieldSpecimen variant="email" />, "The locked account-field variant used for immutable account details.")}
-    {actualCard("Copyable account field", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant and copied feedback state.")}
-    {actualCard("Change-handle dialog", <PhaseSettingsHandleDialogSpecimen />, "The exact handle-editing dialog card, validation, and actions used over Settings.")}
+    {actualCard("Copyable account field · Updated Aug 26", <PhaseSettingsAccountFieldSpecimen variant="address" />, "The copyable account-field variant: copied swaps the icon to a check and shows a polite Wallet address copied toast for 1.8 seconds.")}
   </> : phase === 9 ? <>
     {actualCard("Transaction history contract", <PhaseTransactionContractSpecimen />, "The versioned source of truth for ledger taxonomy, row identity, group geometry, detail references, and focus return.")}
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
