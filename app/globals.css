@@ -12669,12 +12669,29 @@ h1, h2, h3, p { margin: 0; }
 /* Tail & fade feed */
 .tailFadeList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 12px; }
 @media (max-width: 720px) {
+  .tailFadeViewport {
+    position: relative;
+    min-width: 0;
+    margin-right: calc(var(--page-gutter) * -1);
+    overflow: hidden;
+  }
+  .tailFadeViewport::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    bottom: 4px;
+    width: 48px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--color-surface-canvas));
+  }
   .winnerCard { gap: 12px; }
   .winnerCard__what { width: 100%; flex-direction: column; gap: 8px; }
   .winnerCard__picks { width: 100%; margin-top: 0; }
   .tailFadeList {
-    margin-inline: calc(var(--page-gutter) * -1);
-    padding: 0 var(--page-gutter) 4px;
+    margin: 0;
+    padding: 0 calc(var(--page-gutter) + 48px) 4px 0;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);
@@ -12685,6 +12702,7 @@ h1, h2, h3, p { margin: 0; }
     touch-action: pan-x;
     scrollbar-width: none;
   }
+  .tailFadeList::-webkit-scrollbar { display: none; }
   .tailFadeList > .feedCard { scroll-snap-align: start; }
   .feedCard { height: auto; }
   /* The profile opens from the identity block, so on narrow Community cards
@@ -13111,7 +13129,8 @@ h1, h2, h3, p { margin: 0; }
   .recentWins__viewport--overflow {
     position: relative;
     min-width: 0;
-    margin-inline: calc(var(--page-gutter) * -1);
+    margin-left: 0;
+    margin-right: calc(var(--page-gutter) * -1);
     overflow: hidden;
   }
   .recentWins__viewport--overflow::after {
@@ -13127,7 +13146,7 @@ h1, h2, h3, p { margin: 0; }
   }
   .recentWins .winnersGrid {
     margin-inline: 0;
-    padding: 0 calc(var(--page-gutter) + 48px) 4px var(--page-gutter);
+    padding: 0 calc(var(--page-gutter) + 48px) 4px 0;
     grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: min(86vw, 360px);

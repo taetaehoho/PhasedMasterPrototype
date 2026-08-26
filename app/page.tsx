@@ -8155,8 +8155,10 @@ function TailFadeFeed({ following, demoPhase, onToggleFollow, onOpenProfile, onC
         headingId="home-tailfade-title"
         trailing={<span className="communityRefreshStatus" role="status" aria-live="polite">{refreshMessage}</span>}
       />
-      <div className="tailFadeList">
-        {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} replacing={replacingEntryId === entry.id} refreshed={refreshedEntryId === entry.id} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
+      <div className="tailFadeViewport">
+        <div className="tailFadeList">
+          {entries.map((entry) => <CommunityPickCard key={entry.id} entry={entry} replacing={replacingEntryId === entry.id} refreshed={refreshedEntryId === entry.id} following={following.includes(entry.handle)} onToggleFollow={onToggleFollow} onOpenProfile={onOpenProfile} onCopySelections={onCopySelections} selected={selected} isLoggedOut={isLoggedOut} onAuth={onAuth} />)}
+        </div>
       </div>
     </section>
   );

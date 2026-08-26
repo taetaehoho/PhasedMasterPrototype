@@ -2202,7 +2202,7 @@ test("Recent Winners market titles have balanced vertical breathing room", async
 test("mobile matchup, winner, and Community cards keep compact horizontal structure", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.compactMatchupHeader__h2h \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\);/, "The shared matchup header must retain its compact horizontal team/time/team anatomy");
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,140}\.winnerCard__what \{[^}]*flex-direction: column;[^}]*\}[\s\S]{0,100}\.winnerCard__picks \{[^}]*width: 100%;/, "Winner context and picks must each own the full mobile card width");
+  assert.match(css, /\.winnerCard__what \{[^}]*width: 100%;[^}]*flex-direction: column;[^}]*\}\s*\.winnerCard__picks \{[^}]*width: 100%;/s, "Winner context and picks must each own the full mobile card width");
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]{0,240}\.feedCard__head \{[^}]*flex-wrap: nowrap;/, "Community identity and actions must stay in one compact header row");
 });
 
@@ -4256,17 +4256,24 @@ test("Community follow controls stay visually compact at the intermediate breakp
 });
 
 test("Community picks becomes a snap-scrolling card rail in one-column layouts", async () => {
-  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,420}\.tailFadeList \{[\s\S]{0,420}grid-auto-flow: column;[\s\S]{0,160}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,160}scroll-snap-type: inline proximity;/, "mobile Community picks must use a horizontal rail with a visible next-card cue");
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  assert.match(css, /\.tailFadeList \{[^}]*grid-auto-flow: column;[^}]*grid-auto-columns: min\(86vw, 360px\);[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline proximity;/s, "mobile Community picks must use a horizontal rail with a visible next-card cue");
   assert.match(css, /\.tailFadeList > \.feedCard \{ scroll-snap-align: start; \}/, "each Community card must snap to the rail's leading edge");
+  assert.match(page, /<div className="tailFadeViewport">[\s\S]*?<div className="tailFadeList">/);
+  assert.match(css, /\.tailFadeViewport::after \{[\s\S]{0,300}width: 48px;[\s\S]{0,220}linear-gradient\(90deg, transparent, var\(--color-surface-canvas\)\);/);
+  assert.match(css, /\.tailFadeViewport \{[^}]*margin-right: calc\(var\(--page-gutter\) \* -1\);/s);
 });
 
 test("Recent winners becomes a snap-scrolling card rail in one-column layouts", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(page, /feedState === "loaded" \? "recentWins__viewport recentWins__viewport--overflow" : "recentWins__viewport"/, "only loaded winner rails should expose the overflow treatment");
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,520}\.recentWins__viewport--overflow::after \{[\s\S]{0,300}width: 48px;[\s\S]{0,220}linear-gradient\(90deg, transparent, var\(--color-surface-canvas\)\);/, "mobile Recent winners must feather its trailing overflow edge");
-  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]{0,900}\.recentWins \.winnersGrid \{[\s\S]{0,220}padding: 0 calc\(var\(--page-gutter\) \+ 48px\) 4px var\(--page-gutter\);[\s\S]{0,220}grid-auto-flow: column;[\s\S]{0,160}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,160}scroll-snap-type: inline proximity;/, "mobile Recent winners must use a horizontal rail with a visible next-card cue and readable end space");
+  assert.match(css, /\.recentWins__viewport--overflow::after \{[^}]*width: 48px;[^}]*linear-gradient\(90deg, transparent, var\(--color-surface-canvas\)\);/s, "mobile Recent winners must feather its trailing overflow edge");
+  assert.match(css, /\.recentWins__viewport--overflow \{[^}]*margin-left: 0;[^}]*margin-right: calc\(var\(--page-gutter\) \* -1\);/s);
+  assert.match(css, /\.recentWins \.winnersGrid \{[^}]*padding: 0 calc\(var\(--page-gutter\) \+ 48px\) 4px 0;[^}]*grid-auto-flow: column;[^}]*grid-auto-columns: min\(86vw, 360px\);[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline proximity;/s, "mobile Recent winners must use a horizontal rail with a visible next-card cue and readable end space");
   assert.match(css, /\.recentWins \.winnersGrid > \* \{ scroll-snap-align: start; \}/, "each winner card must snap to the rail's leading edge");
 });
 
