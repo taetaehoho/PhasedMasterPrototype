@@ -2928,14 +2928,14 @@ test("Home uses one canonical primary-section order at every width", async () =>
     "<HomeDepositOffer",
     '<SportsLeaguePreview league="NFL"',
     "<HomeFeaturedContests",
-    "<HomeCryptoMarkets",
     "<RecentSportsWins",
+    "<HomeCryptoMarkets",
     "<TailFadeFeed",
     "<HomeLeaderboard",
   ];
   const positions = primarySections.map((marker) => home.indexOf(marker));
   assert.ok(positions.every((position) => position >= 0), "Home must retain every primary section in its cumulative DOM sequence");
-  assert.deepEqual([...positions].sort((a, b) => a - b), positions, "desktop and mobile must share Latest updates → Featured markets → Deposit Match → NFL → Featured contests → Crypto → Recent winners → Community picks → Leaderboard DOM order");
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions, "desktop and mobile must share Latest updates → Featured markets → Deposit Match → NFL → Featured contests → Recent winners → Crypto → Community picks → Leaderboard DOM order");
   assert.doesNotMatch(css, /\.(?:homeFeaturedMarkets|homeCrypto|homeFeaturedContests|recentWins|homeLeaderboard)\s*\{[^}]*\border\s*:/, "responsive CSS must not reorder the canonical Home sequence");
 });
 
@@ -4280,6 +4280,7 @@ test("Featured markets uses the same three-card carousel contract on desktop and
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(page, /const FEATURED_TECH_MARKET_IDS = \[[^\]]+,[^\]]+,[^\]]+\]/, "the ranked fixture must supply three featured markets");
+  assert.match(page, /const FEATURED_TECH_MARKET_IDS = \["earnings-datadog-terms", "more-ai-model-release", "more-moderna-events"\]/, "the reviewed third Featured market must be the Moderna example");
   assert.match(css, /\.featuredMarketRail__cards \{[\s\S]{0,360}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: minmax\(280px, calc\(\(100% - 32px\) \/ 3\)\);[\s\S]{0,220}overflow-x: auto;[\s\S]{0,180}scroll-snap-type: inline proximity;/, "desktop must expose three cards across in a horizontal snap rail");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketRail__cards \{[\s\S]{0,300}grid-auto-flow: column;[\s\S]{0,180}grid-auto-columns: min\(86vw, 360px\);[\s\S]{0,180}overflow-x: auto;/, "mobile must preserve the horizontal carousel with a visible next-card cue");
   assert.doesNotMatch(css, /@media \(max-width: 900px\) \{[\s\S]*?\.featuredMarketCard \{\s*min-height: 250px;/, "the former fixed mobile card height must stay removed");

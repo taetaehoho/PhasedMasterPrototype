@@ -49,11 +49,11 @@
 
 ## Home hierarchy
 
-**Updated Aug 26 — cumulative ordering contract.** Home uses a single semantic DOM sequence on desktop and mobile: **Latest updates → Featured markets → Deposit Match → NFL → Featured contests → Crypto → Recent winners → Community picks → Leaderboard**. The modules retain their existing launch, authentication, eligibility, and inventory gates; when one is unavailable, the next module moves up without an empty slot.
+**Updated Aug 26 — cumulative ordering contract.** Home uses a single semantic DOM sequence on desktop and mobile: **Latest updates → Featured markets → Deposit Match → NFL → Featured contests → Recent winners → Crypto → Community picks → Leaderboard**. The modules retain their existing launch, authentication, eligibility, and inventory gates; when one is unavailable, the next module moves up without an empty slot.
 
 Supporting sections retain their contextual anchors rather than competing with the primary ranking: Trending follows Featured markets; Deposit Match sits immediately before NFL; Popular players follows NFL; NBA follows Recent winners; Hot streaks and then referral follow Community picks; NHL sits immediately before Leaderboard. Breakpoint CSS must not change this order. Featured markets and Crypto are independent full-width sections rather than a desktop split.
 
-**Updated Aug 26 — Featured markets:** render three ranked cards in one horizontal carousel on desktop and mobile whenever the gated Mention and Culture inventory supports all three. Use scroll snapping and a visible next-card cue at narrow widths; do not convert the rail into a vertical mobile stack. Removing a category removes its cards, and no available cards removes the entire section.
+**Updated Aug 26 — Featured markets:** render three ranked cards in one horizontal carousel on desktop and mobile whenever the gated Mention and Culture inventory supports all three. The reviewed order is Datadog, the flagship AI model market, then the multi-outcome Moderna Culture market. Use scroll snapping and a visible next-card cue at narrow widths; do not convert the rail into a vertical mobile stack. Removing a category removes its cards, and no available cards removes the entire section.
 
 **Updated Aug 26 — Home Crypto capacity:** because Crypto occupies its own full-width Home row, desktop shows five simultaneous time windows: two past, the live window, and two upcoming windows. This is a Home-specific desktop capacity increase; mobile and the shared Crypto route retain their existing compact window treatment.
 

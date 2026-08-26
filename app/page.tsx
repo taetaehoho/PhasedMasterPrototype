@@ -1717,7 +1717,7 @@ const DETAIL_MARKETS: DetailMarket[] = [
 
 // Keep the featured rail distinct from the live Nebius fixture used by Latest
 // updates. A single market cannot simultaneously read as live and pre-event.
-const FEATURED_TECH_MARKET_IDS = ["earnings-datadog-terms", "more-ai-model-release", "more-bieber-baby"];
+const FEATURED_TECH_MARKET_IDS = ["earnings-datadog-terms", "more-ai-model-release", "more-moderna-events"];
 
 const TEAM_SOURCE: Record<string, Omit<Team, "key">> = {
   // Team palette values are identity imagery, matching the tricode-chip treatment
@@ -9070,8 +9070,6 @@ function HomeOverview({
 
       {demoPhase >= 5 && <HomeFeaturedContests onOpenContests={onOpenContests} />}
 
-      {demoPhase >= 5 && <HomeCryptoMarkets onOpenCrypto={onOpenCrypto} />}
-
       {demoPhase >= 7 && <RecentSportsWins
         games={GAMES.filter((game) => game.league === "NFL" ? demoPhase >= 6 : game.league === "NHL" ? demoPhase >= 18 : demoPhase >= 19)}
         mixedCategories
@@ -9079,6 +9077,8 @@ function HomeOverview({
         onViewLeaderboard={onOpenLeaderboard}
         onOpenProfile={onOpenProfile}
       />}
+
+      {demoPhase >= 5 && <HomeCryptoMarkets onOpenCrypto={onOpenCrypto} />}
 
       {demoPhase >= 19 && <SportsLeaguePreview league="NBA" surface="home" onOpenLeague={() => onOpenSports()} onOpenGame={onOpenSportsGame} onAddPrebuilt={onAddPrebuilt} onSelect={onSelect} selected={selected} />}
 
@@ -19974,7 +19974,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 5 ? <>
     {actualCard("Featured contest card • roster • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-roster" showActions={false} />, "The action-free roster variant of the shared Featured contest card assembled on Home.")}
     {actualCard("Featured contest card • survivor • action-free", <PhaseContestFeaturedSpecimen featuredSet="core" card="core-survivor" showActions={false} />, "The action-free survivor variant of the shared Featured contest card assembled on Home.")}
-    {actualCard("Featured markets and Home hierarchy · Updated Aug 26", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home carousel contains three ranked markets when Mention and Culture inventory are available. The same horizontal carousel is used on desktop and mobile; inventory gates remove unavailable-category cards, and the section is absent when neither category is open.", { date: "Aug 26", summary: "Expanded Featured markets to three ranked cards in one shared desktop/mobile carousel; separated the section from Crypto; and established one desktop/mobile sequence: Latest updates, Featured markets, Deposit Match, NFL, Featured contests, Crypto, Recent winners, Community picks, then Leaderboard. Supporting promotions retain their documented anchors and conditional modules collapse without blank space." })}
+    {actualCard("Featured markets and Home hierarchy · Updated Aug 26", <PhaseFeaturedMarketRailSpecimen />, "The shipping Home carousel contains three ranked markets when Mention and Culture inventory are available. The ranked fixture uses Datadog first, the AI model market second, and the multi-outcome Moderna Culture market third. The same horizontal carousel is used on desktop and mobile; inventory gates remove unavailable-category cards, and the section is absent when neither category is open.", { date: "Aug 26", summary: "Expanded Featured markets to three ranked cards in one shared desktop/mobile carousel, using the Moderna multi-outcome market as the third example; separated the section from Crypto; and established one desktop/mobile sequence: Latest updates, Featured markets, Deposit Match, NFL, Featured contests, Recent winners, Crypto, Community picks, then Leaderboard. Supporting promotions retain their documented anchors and conditional modules collapse without blank space." })}
     {actualCard("Home Crypto markets · Updated Aug 26", <div className="phaseActualComponent phaseActualComponent--page"><CryptoModule desktopWindowCount={5} /></div>, "Home uses the shared Crypto module with an expanded desktop rail: two past windows, the live window, and two upcoming windows. Mobile retains the compact shared Crypto treatment.", { date: "Aug 26", summary: "Expanded the standalone Home Crypto row from four to five visible desktop time windows while preserving the existing mobile and shared-route contracts." })}
     {actualCard("Deposit Match offer", <div className="phaseActualComponent phaseActualComponent--page"><HomeDepositOffer /></div>, "The exact standalone Home deposit offer, including its artwork and primary action.")}
     {actualCard("Refer & Earn banner", <div className="phaseActualComponent phaseActualComponent--page"><HomeReferralBanner /></div>, "The exact standalone Home referral banner and clipboard feedback state.")}
