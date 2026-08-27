@@ -69,9 +69,12 @@ The Phase 13 Components tab now begins with **Latest Aug 27 handoff updates**, a
 
 ## Commit map
 
-- `70e31e3b` — August 27 NFL, shared foundation, responsive, and handoff updates.
-- `fa8e3526` — whole-dollar mobile payout-preview formatting.
-- The GitHub push also contains `30a836f4`, the late-August-26 Phase 13 handoff finalization; it is not part of the August 27 morning product-change list above.
+- Locally recorded GitHub baseline: `2f1005b6` (`origin/main`, **docs: record Aug 27 morning handoff**).
+- Candidate range: `1546fd3e..HEAD`. After this handoff correction is committed, local `main` is 30 commits ahead of that recorded baseline and contains no uncommitted or untracked files.
+- Phase 6 sequence: NFL color-contract clarification and explorer completion; synthetic QA removal; component-doc slip isolation; postseason hairline removal; Touchdowns labels, row geometry, locked-Under evidence, responsive event layout, compact wager allocation, full scorer names, cross-game parlays, and slip/Portfolio label deduplication.
+- Shared/Home sequence: universal composer mark sizing, shared shell-gutter alignment, and the Home-only desktop Crypto height reduction.
+- Phase 13 sequence: Resolution source anchor, Culture outcome-row handoff, tablet Chat spacing, compact market-header stacking, and the visible releases 267–270 update index.
+- Published review boundary: [Sites release 271](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&section=components&component=0&viewport=desktop&release=271).
 
 ## Reviewer checklist
 
@@ -92,5 +95,6 @@ The Phase 13 Components tab now begins with **Latest Aug 27 handoff updates**, a
 ## Repository boundary
 
 - Target branch: `main`.
-- Candidate source: current local `main` after this handoff note.
-- This file records the GitHub boundary only and makes no new Sites publication claim.
+- Candidate source: current local `main` after this handoff note; working tree and untracked-file checks are clean.
+- Recorded comparison: `origin/main` at `2f1005b6`, with the candidate 30 commits ahead after this note. A live fetch could not be completed because this environment has no GitHub credential; GitHub Desktop or another authenticated client must refresh the remote before pushing.
+- Sites release 271 is the published product/documentation evidence for this candidate. Publishing to Sites does not mean the GitHub push has occurred.
