@@ -91,6 +91,12 @@ Whenever the shared `MarketSocialPanel` is rendered, Activity, Chat, and Resolut
 
 Done means the panel's measured outer height is identical before and after switching Activity → Chat → Resolution rules → Activity in the 1512px and 768px In-context layouts and in the 1512px, 768px, and 390px component specimens. At 390px In context, done means the peer market-level sections render without a nested panel or tablist.
 
+### Aug 27 resolution-source anchor
+
+At 721px and above, the embedded Resolution rules view is a full-height column inside the fixed support panel. The heading and criteria remain at the top; the complete Resolution source row uses the remaining vertical space to align with the bottom of the tab body. This is flow-based alignment, not a fixed or sticky overlay: if rule content grows, the source follows the criteria and must never cover or clip them. At 720px and below, rules remain in the flat Info destination and the source keeps its natural document-flow spacing rather than being pushed to the viewport bottom.
+
+Done means the source row forms the bottom visual anchor in both the 440px desktop shell and 520px tablet shell, remains fully visible after switching tabs, and retains ordinary Info flow at 390px.
+
 | State | Trigger | Required behavior | Done means |
 | --- | --- | --- | --- |
 | Loaded, single | At least one public single-pick entry exists | Activity is first and Chat is second. Omit the redundant “predicted” subheader. Vertically center the avatar, display name, and timestamp within the identity header because there is no combo summary beneath the name. Put the exact question before a content-hugging Yes or No chip. | The newest single is first with a vertically centered identity header, relative time, exact question, and an adjacent side chip at 1512px, 768px, and 390px, with no private money data. |
@@ -122,7 +128,7 @@ Above 900px, Live and Resolved with no submitted entries collapse the empty righ
 | --- | --- | --- | --- |
 | Activity tab | In-place Activity tabpanel for the current market | Only when at least one public Activity entry exists | Selection changes only the support panel and preserves the current market state. |
 | Chat tab | In-place `EventChat` tabpanel for the current market | Always; remains alongside Resolution rules when Activity is absent | The existing message feed and composer appear without a second support card. |
-| Resolution rules tab | In-place `MarketInfoPanel` rules content for the current market | At 721px and above, including when Activity is absent; at 720px and below the same rules remain in Info | The declared resolution criteria and source remain available without a separate rules card. |
+| Resolution rules tab | In-place `MarketInfoPanel` rules content for the current market | At 721px and above, including when Activity is absent; at 720px and below the same rules remain in Info | The declared resolution criteria and source remain available without a separate rules card; the source anchors the embedded tab bottom at 721px and above without overlaying criteria, while mobile Info remains natural flow. |
 | Activity avatar or display name | That person’s public Portfolio profile | When the public identity is navigable | Avatar and name resolve to the same person and never to a fallback profile. |
 | Comment position chip | No destination; display-only context | Only for an explicit current-market position | The chip never navigates or infers a position from message copy. At 721px and above it shares the vertically centered identity row without displacing the display name or timestamp; at 720px and below it may wrap beneath identity. |
 | Comment pick chip documentation link | Phase 13 Components, **Comment pick chip** | Phase 13 handoff checklist | The behavior requirement opens the dedicated desktop/mobile geometry, ticker timing, reduced-motion, and accessibility specimen. |

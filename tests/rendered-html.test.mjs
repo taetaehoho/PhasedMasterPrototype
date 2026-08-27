@@ -841,6 +841,9 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(css, /\.marketSocialPlacement--desktop > \.marketSocialPanel \{[^}]*width: 100%;[^}]*height: 440px;[^}]*display: flex;/, "the desktop main-column social panel must keep its fixed height");
   assert.match(css, /\.marketSocialPlacement--desktop > \.marketSocialPanel > \.unifiedTabs \{ flex: none; \}/);
   assert.match(css, /\.marketSocialPlacement--desktop > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);
+  assert.match(css, /\.marketSocialPanel \.rulesSection--embedded \{[^}]*height: 100%;/, "the embedded rules section must fill the active desktop or tablet tab body");
+  assert.match(css, /\.marketSocialPanel \.rulesSection--embedded \.rulesContent \{[^}]*min-height: 100%;[^}]*display: flex;[^}]*flex-direction: column;/, "embedded rules must form a full-height column");
+  assert.match(css, /\.marketSocialPanel \.rulesSection--embedded \.resolutionSource \{ margin-top: auto; \}/, "the embedded resolution source must anchor the tab bottom without changing standalone mobile Info flow");
   assert.match(css, /@media \(min-width: 721px\) and \(max-width: 900px\) \{[\s\S]*?\.marketSocialPlacement--desktop \{ display: block; \}[\s\S]*?\.marketSocialPlacement--desktop > \.marketSocialPanel \{ height: 520px; \}/, "tablet must retain the complete shared panel at the 768px review width");
   assert.doesNotMatch(css, /marketSocialTabIn|marketSocialPanel__transition/, "Activity and Chat content must not slide or fade during tab changes");
   assert.match(css, /\.unifiedTabs__indicator \{[^}]*transform: translateX\(calc\(var\(--unified-tab-index\) \* 100%\)\);[^}]*transition: transform var\(--motion-tab\)/, "only the shared tab underline should slide between selections");

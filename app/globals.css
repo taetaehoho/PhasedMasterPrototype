@@ -4979,7 +4979,12 @@ h1, h2, h3, p { margin: 0; }
 .contractAction { width: 100%; }
 
 .rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.marketSocialPanel .rulesSection--embedded { border-radius: 0; background: transparent; }
+.marketSocialPanel .rulesSection--embedded { height: 100%; border-radius: 0; background: transparent; }
+.marketSocialPanel .rulesSection--embedded .rulesContent { min-height: 100%; display: flex; flex-direction: column; }
+/* The fixed-height Phase 13 support panel uses the source as its visual
+   endpoint. Auto space keeps it at the bottom without overlaying long rules;
+   the standalone phone Info section remains normal document flow. */
+.marketSocialPanel .rulesSection--embedded .resolutionSource { margin-top: auto; }
 .marketContextSection { min-width: 0; display: flex; flex-direction: column; }
 .marketContextSection > .marketListHead { margin-bottom: var(--section-header-to-content-gap); }
 .marketContextGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-layout-grid-gap); }

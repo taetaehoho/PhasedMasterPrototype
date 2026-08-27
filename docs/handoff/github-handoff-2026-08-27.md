@@ -36,6 +36,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 ### Phase 13 Activity and Chat
 
 - Desktop Chat position pills cap at `min(360px, 45% of the identity row)` so the authored message remains primary. Yes/No and `+N` remain fixed, complete position copy remains available through the measured ticker and accessible name, and mobile retains the full-width wrapped treatment.
+- Resolution rules now use the fixed panel height intentionally: at 721px and above the complete Resolution source row anchors the bottom of the tab body beneath the criteria, without a sticky overlay. The 720px-and-below Info destination retains natural document flow.
 
 ## Contract and prevention updates
 
