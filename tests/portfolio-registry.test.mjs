@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "377ea8fb1bd042474fb96f16904997ca520a7c0812afc19f298dadb0b92820a2";
-const PROTECTED_DOCUMENTATION_DIGEST = "4ad8a7f9bcadc79a316e5078bd5b6c63adf2dcbc535c11ee4a5bc35c7d3a79b5";
+const PROTECTED_DOCUMENTATION_DIGEST = "4d1e659b32e0381f9cd92e74aede52149b0270193a43918b2437680c5a8e210a";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -702,6 +702,25 @@ test("shipping card and detail source independently satisfy registry anatomy and
   }
 });
 
+test("single-choice anytime-touchdown Portfolio surfaces do not repeat the market label", async () => {
+  const portfolio = await read("public/portfolio/index.html");
+  for (const [fixture, player] of [
+    ["phi-atd-pre", "A.J. Brown"],
+    ["kelce-atd-single", "Travis Kelce"],
+    ["brown-atd-won", "A.J. Brown"],
+  ]) {
+    const card = cardFixtureSource(portfolio, fixture).source;
+    const detail = detailFixtureSource(portfolio, fixture);
+    assert.match(card, /class="ft">Anytime touchdown<\/div>/, `${fixture} card must lead with the market once`);
+    assert.match(card, new RegExp(`class="fs">[\\s\\S]*${escapeRegExp(player)}`), `${fixture} card must identify the player in supporting copy`);
+    assert.doesNotMatch(card, new RegExp(`class="ft">${escapeRegExp(player)} anytime touchdown`, "i"), `${fixture} card must not combine the repeated market with the player`);
+    assert.match(detail, /'Anytime touchdown'/, `${fixture} detail must lead with the market once`);
+    assert.match(detail, new RegExp(`label:'${escapeRegExp(player)}'`), `${fixture} detail pick row must be player-only`);
+    assert.doesNotMatch(detail, new RegExp(`(?:^|[,{}]\\s*)label:'${escapeRegExp(player)}[^']*anytime`, "i"), `${fixture} detail row must not repeat the market`);
+  }
+  assert.match(portfolio, /class="optchip">A\.J\. Brown anytime TD<\/span>/, "standalone combo chips must retain touchdown context");
+});
+
 test("local Crypto audit presentations independently satisfy their registry semantics", async () => {
   const [{ PORTFOLIO_SCENARIOS }, { buildLocalCryptoAuditPresentation }, page] = await Promise.all([
     registryModule,
@@ -896,7 +915,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
-  assert.equal(discoveredSources.length, 40, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
+  assert.equal(discoveredSources.length, 44, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
   const inventoryTable = docs.slice(docs.indexOf("## Complete Markdown source inventory"), docs.indexOf("## Conservation and conflict rules"));
   const inventoriedSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \|/gm)].map(([, source]) => source).sort();
   assert.deepEqual(inventoriedSources, discoveredSources, "the Portfolio documentation ledger must contain exactly the currently discovered Markdown sources");

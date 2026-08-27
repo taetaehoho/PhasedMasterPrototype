@@ -261,6 +261,7 @@ type PlayerPropRowProps = {
 - Slip copy inherits that single-choice deduplication. The primary slip line is **Anytime touchdown** and the secondary line is the compact player identity only (`D. Henry`); the secondary line must not repeat `anytime TD`. Multi-choice threshold selections retain compact touchdown context beneath `1+` or `2+` because those labels are not self-describing. This rule applies to embedded, floating, and mobile-sheet presentations through the shared `Slip` renderer.
 - Above an 840px component width, identity, L5, and selectors share one row even when the desktop event slip is visible. At 840px and below, selectors stack beneath identity.
 - Availability is per side. Phase 6's single-priced touchdown fixture keeps Under present but disabled with the shared lock treatment and **Market temporarily unavailable** accessible reason at every stepped line; adjacent multi-choice touchdown rows retain priced Unders. Consumers must not remove an unavailable side and silently recenter the remaining button.
+- Portfolio inherits the same single-choice hierarchy. Pregame, live, and resolved summary cards and detail panels use **Anytime touchdown** as the primary label, name the player once in supporting copy, and render a player-only pick row. Standalone combo chips retain `PLAYER anytime TD` because they have no adjacent primary market label.
 
 ## Matchup header
 

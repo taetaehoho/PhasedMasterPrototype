@@ -10,7 +10,7 @@ Run this case-insensitive repository-root inventory whenever Portfolio documenta
 rg -l -i '\bportfolio\b' --glob '*.md' --glob '!node_modules/**' . | sort
 ```
 
-Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 39 files enumerated below; no returned source is intentionally omitted.
+Every returned Markdown file must appear in the inventory below as either **Normative**, **Supporting**, **Evidence**, **Historical**, or **Asset provenance**. A new or renamed result reopens this ledger until its role, canonical destination, and proving evidence are recorded. The current audit returned the 44 files enumerated below; no returned source is intentionally omitted.
 
 ## Canonical ownership
 
@@ -56,7 +56,10 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/github-handoff-2026-08-18.md` | Evidence | Current local GitHub candidate boundary, including the embedded public-Portfolio startup guard and preflight outcome; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current local handoff; not a second product contract |
 | `docs/handoff/github-handoff-2026-08-19.md` | Evidence | Current August 19 cumulative handoff boundary and verification record; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current local handoff; not a second product contract |
 | `docs/handoff/github-handoff-2026-08-23.md` | Evidence | Phase 14 Market context publication boundary and clean exact-commit Portfolio documentation verification; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current Market context handoff; not a second product contract |
+| `docs/handoff/github-handoff-2026-08-25.md` | Evidence | Phase 13 decision and publication history that references Community Picks and Portfolio behavior; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; not a second product contract |
+| `docs/handoff/github-handoff-2026-08-27.md` | Evidence | Current Phase 6 NFL publication and reviewer boundary, including the anytime-touchdown Portfolio hierarchy; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Current release handoff; not a second product contract |
 | `docs/handoff/my-entries-release-candidate-2026-08-12.md` | Historical | Superseded drafting chronology and preserved earlier candidate evidence; current release status routes to `github-handoff-2026-08-12.md`. | Conserved; not the current push boundary or a second product contract |
+| `docs/handoff/phase-13-activity-contract.md` | Supporting | Phase 13 activity ownership references Portfolio entry destinations without owning Portfolio entry anatomy or lifecycle. | Conserved; canonical Portfolio behavior remains in `portfolio-scenarios.md` |
 | `docs/handoff/phase-coverage-matrix.md` | Normative | Six-family Portfolio evidence and cumulative phase ownership. | Conserved |
 | `docs/handoff/recent-winners-market-lobby.md` | Supporting | Phase 7 Recent Winners contract references settled My Entries/Portfolio sports-leg reuse; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; no Portfolio family inventory owned here |
 | `docs/handoff/portfolio-documentation-conservation.md` | Normative | Comprehensive Markdown-source discovery, ownership, and no-loss rule. | Current ledger |
@@ -70,6 +73,7 @@ This is an accidental-loss tripwire, not permission to replace semantic review w
 | `docs/handoff/slip-scenarios.md` | Supporting | Shared review-tab primitive and the boundary between slip and Portfolio; no Portfolio scenario inventory is owned here. | Conserved |
 | `docs/handoff/social-scenarios.md` | Supporting | Phase 12 public Portfolio query contract, parent-owned Social header, selected identity conservation, and follow/list interactions; canonical Portfolio entry behavior remains in `portfolio-scenarios.md`. | Reconciled with the current cumulative phase map |
 | `docs/handoff/transaction-history.md` | Supporting | Phase 9 ledger boundary keeps ordinary Credits use in entry and Portfolio activity rather than duplicating it as a wallet transaction. | Conserved; no Portfolio family inventory owned here |
+| `docs/handoff/universal-components.md` | Supporting | Phase 0 universal component ownership references Portfolio consumers; category-specific entry behavior remains in `portfolio-scenarios.md`. | Conserved; no Portfolio scenario inventory owned here |
 | `docs/handoff/visual-regression-matrix.md` | Normative | Required six-family focused, default Desktop + mobile, additive-state, financial-visibility, and card/detail visual-verification scope. It defines what must be captured; it is not evidence that capture occurred. | Canonical verification plan; protected by the documentation baseline |
 | `docs/handoff/your-updates-scenarios.md` | Supporting | Boundary between the personalized digest and Portfolio plus Streaks destinations; no Portfolio scenario inventory is owned here. | Conserved |
 | `docs/qa/longshot-qa-tickets.md` | Evidence | Dated visual QA findings that mention Portfolio alongside other product surfaces; canonical Portfolio behavior remains in `portfolio-scenarios.md`. | Conserved; findings may drive fixes but do not form a second product contract |
