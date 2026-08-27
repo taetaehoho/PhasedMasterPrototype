@@ -388,11 +388,11 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=264/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=265/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
   assert.match(docs.componentIndex, /Player prop row and L5[^\n]+locked Under[^\n]+840px component breakpoint/i);
   assert.match(docs.coverage, /Aug 27 Touchdowns improvement[\s\S]{0,700}840px component breakpoint/i);
-  assert.match(docs.sharedComponents, /Phase 6's single-priced anytime-touchdown fixture[\s\S]{0,1400}shared lock treatment/i);
+  assert.match(docs.sharedComponents, /Phase 6's single-priced anytime-touchdown fixture[\s\S]{0,1800}shared lock treatment/i);
   assert.match(docs.githubHandoffAug27, /Release 258 corrects the missed single-choice class trigger[\s\S]{0,500}does not misstate either later boundary as independently visually signed off/i);
   assert.match(docs.componentIndex, /1100px desktop-rail \/ 1099px single-column handoff/i);
   assert.match(docs.coverage, /1099px single-column event handoff/i);

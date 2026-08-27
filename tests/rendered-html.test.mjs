@@ -1382,7 +1382,7 @@ test("mobile entry headers vertically center a short market label beside the sta
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.entryCard__head \{ align-items: flex-start; \}[\s\S]*?\.entryCard__ident,\s*\.entryCard__head > \.entryCard__copy \{ align-self: center; \}/);
 });
 
-test("sports slips compact anytime-touchdown detail without truncating the player", async () => {
+test("sports slips show the full player name for a single anytime-touchdown choice", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const compactDetail = sliceBetween(page, "function slipLegDetail", "function TeamChip");
   const slip = sliceBetween(page, "function Slip(", "const SLIP_SUBMIT_MS");
@@ -1390,10 +1390,10 @@ test("sports slips compact anytime-touchdown detail without truncating the playe
   assert.match(compactDetail, /nameParts\[0\]\.charAt\(0\)\.toUpperCase\(\)/);
   assert.match(compactDetail, /nameParts\.at\(-1\)/);
   assert.match(compactDetail, /const singleAnytimeTouchdown = isSingleAnytimeTouchdownSelection\(selection\)/);
-  assert.match(compactDetail, /\$\{singleAnytimeTouchdown \? "" : compactSuffix\}/, "a single-choice touchdown must not repeat the market name beneath its primary label");
+  assert.match(compactDetail, /if \(singleAnytimeTouchdown\) return metric\.player;/, "a single-choice touchdown should use the full player name when the shared row has room");
   assert.match(compactDetail, /replace\(\/anytime touchdown\$\/i, "anytime TD"\)/, "multi-choice touchdown thresholds must retain their compact market context");
   assert.match(slip, /<small>\{slipLegDetail\(selection\)\}<\/small>/);
-  assert.match(page, /A single-choice touchdown pick prints Anytime touchdown once as the primary selection and uses only the compact player identity beneath it/, "the visible Phase 6 slip note must document the deduplication rule");
+  assert.match(page, /A single-choice touchdown pick prints Anytime touchdown once as the primary selection and uses the player's full name beneath it whenever it fits/, "the visible Phase 6 slip note must document the full-name rule");
 });
 
 test("live mobile timeout bars align to the team-mark width", async () => {
