@@ -2153,6 +2153,15 @@ h1, h2, h3, p { margin: 0; }
   .sportsDetailLayout { grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; }
 }
 
+/* The embedded event slip has its narrowest valid desktop rail in this band.
+   Protect the three high-frequency quick amounts and let the directly editable
+   number field give up width first; below 1100px the rail leaves layout. */
+@media (min-width: 1100px) and (max-width: 1180px) {
+  .sportsDetailSlip .stakeRow { grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
+  .sportsDetailSlip .quickAdds { grid-template-columns: repeat(3, minmax(48px, 1fr)); }
+  .sportsDetailSlip .stakeInput { min-width: 0; padding-inline: 10px; }
+}
+
 @media (max-width: 1099px) {
   .topNav { height: var(--nav-height-mobile); }
   /* The mobile header begins here, so its edge alignment must begin here too.

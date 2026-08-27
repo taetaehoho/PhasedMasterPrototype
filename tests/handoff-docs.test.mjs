@@ -388,7 +388,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=258/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=259/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
   assert.match(docs.componentIndex, /Player prop row and L5[^\n]+locked Under[^\n]+840px component breakpoint/i);
   assert.match(docs.coverage, /Aug 27 Touchdowns improvement[\s\S]{0,700}840px component breakpoint/i);
@@ -397,6 +397,11 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.match(docs.componentIndex, /1100px desktop-rail \/ 1099px single-column handoff/i);
   assert.match(docs.coverage, /1099px single-column event handoff/i);
   assert.match(docs.sharedComponents, /At 1100px and above[\s\S]{0,500}At 1099px and below/i);
+  assert.match(docs.features, /compact event-slip wager allocation[\s\S]{0,500}minimum 48px width[\s\S]{0,500}96px/i);
+  assert.match(docs.acceptance, /compact event-slip wager allocation[\s\S]{0,500}1100px` through `1180px[\s\S]{0,500}48px wide and 48px high/i);
+  assert.match(docs.sharedComponents, /Compact embedded wager allocation:[\s\S]{0,500}96px[\s\S]{0,500}48px minimum width and height/i);
+  assert.match(docs.componentIndex, /Slip[^\n]+compact 1100–1180px event rail[^\n]+48px quick-wager targets[^\n]+96px/i);
+  assert.match(docs.coverage, /compact 1100–1180px embedded-slip band[\s\S]{0,300}96px/i);
 });
 
 test("canonical Phase 9–22 sequence stays aligned across current contracts", () => {
