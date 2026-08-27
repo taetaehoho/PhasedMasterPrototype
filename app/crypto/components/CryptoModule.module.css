@@ -27,6 +27,12 @@
   border-radius: var(--radius-24);
   overflow: hidden;
 }
+/* Home keeps the full five-window rail but shortens only its desktop stage so
+   the next section remains visible below the fold. The mobile renderer exits
+   before this card is mounted, and the shared Crypto route keeps 600px. */
+.cardCompactDesktop {
+  height: 520px;
+}
 .heading {
   font-family: var(--font-brand);
   font-size: 20px;

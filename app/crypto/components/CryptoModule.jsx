@@ -28,7 +28,7 @@ const ASSET_OPTIONS = [...ASSETS, MULTI];
 // Per-asset identity-colored lines drawn together in Multi mode.
 const MULTI_LINES = ASSETS.map((a) => ({ id: a.id, color: a.color, symbol: a.symbol }));
 
-export default function CryptoModule({ onExplore, onPick, desktopWindowCount = 4 }) {
+export default function CryptoModule({ onExplore, onPick, desktopWindowCount = 4, compactDesktop = false }) {
   const isMobile = useIsMobile("(max-width: 900px)");
   const [assetId, setAssetId] = useState("btc");
   const [pick, setPick] = useState(null); // Up/Down selection (null = none yet)
@@ -184,7 +184,7 @@ export default function CryptoModule({ onExplore, onPick, desktopWindowCount = 4
         <AssetSelect value={assetId} onChange={setAssetId} caret={caretDownUrl} options={ASSET_OPTIONS} />
       </div>
 
-      <div className={styles.card}>
+      <div className={`${styles.card} ${compactDesktop ? styles.cardCompactDesktop : ""}`}>
         <div className={styles.rail} ref={railRef}>
         <LivePriceChart
           engine={engine}

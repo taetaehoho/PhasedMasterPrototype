@@ -60,7 +60,7 @@ Supporting sections retain their contextual anchors rather than competing with t
 
 **Updated Aug 26 — Featured card metadata:** the topic chip is the single category label. Do not repeat Culture, Technology, or another category in the subtitle; show only the remaining event qualifier and timing. Within Featured-card date/time strings, separate the date and time with a comma (`Aug 23, 11pm CT`), not a bullet. A representative multi-outcome selection retains its price on the same row, followed by the shared transparent `+N more` overflow treatment.
 
-**Updated Aug 26 — Home Crypto capacity:** because Crypto occupies its own full-width Home row, desktop shows five simultaneous time windows: two past, the live window, and two upcoming windows. This is a Home-specific desktop capacity increase; mobile and the shared Crypto route retain their existing compact window treatment.
+**Updated Aug 27 — Home Crypto capacity and desktop height:** because Crypto occupies its own full-width Home row, desktop shows five simultaneous time windows: two past, the live window, and two upcoming windows. The Home-only desktop card is 520px tall rather than the shared Crypto route's 600px so the following Home section remains visibly discoverable below the fold. This is a Home-specific desktop treatment; mobile retains its existing compact renderer and dimensions, and the shared Crypto route retains its existing four-window default and 600px desktop card.
 
 **Updated Aug 26 — Day 1 Community Picks:** Home renders no more than two ranked Community Picks at every breakpoint. Eligibility, followed-profile priority, replacement behavior, and the broader Community Picks destination remain unchanged; the limit applies only to Day 1 Home inventory.
 

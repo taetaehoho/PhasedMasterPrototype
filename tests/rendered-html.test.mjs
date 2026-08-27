@@ -4570,9 +4570,14 @@ test("carousel edge state uses a small endpoint threshold", async () => {
 test("Home Crypto uses five desktop windows without changing the shared default", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const cryptoModule = await readFile(new URL("../app/crypto/components/CryptoModule.jsx", import.meta.url), "utf8");
+  const cryptoCss = await readFile(new URL("../app/crypto/components/CryptoModule.module.css", import.meta.url), "utf8");
 
-  assert.match(page, /HomeCryptoMarkets[\s\S]*?<CryptoModule[^>]*desktopWindowCount=\{5\}/);
+  assert.match(page, /HomeCryptoMarkets[\s\S]*?<CryptoModule[^>]*desktopWindowCount=\{5\}[^>]*compactDesktop/);
   assert.match(cryptoModule, /desktopWindowCount = 4/);
+  assert.match(cryptoModule, /compactDesktop = false/);
+  assert.match(cryptoModule, /compactDesktop \? styles\.cardCompactDesktop : ""/);
+  assert.match(cryptoCss, /\.card \{[\s\S]{0,180}height: 600px;/, "the shared desktop Crypto route must retain its 600px card");
+  assert.match(cryptoCss, /\.cardCompactDesktop \{\s*height: 520px;\s*\}/, "Home must use the shorter desktop card that reveals the following section");
   assert.match(cryptoModule, /showExpandedDesktopRail = desktopWindowCount >= 5/);
   assert.match(cryptoModule, /next2: fmtRange\(liveMin \+ 2 \* iv, liveMin \+ 3 \* iv\)/);
   assert.match(cryptoModule, /showExpandedDesktopRail && \([\s\S]*?secondGhostLeft[\s\S]*?ghostCol/);

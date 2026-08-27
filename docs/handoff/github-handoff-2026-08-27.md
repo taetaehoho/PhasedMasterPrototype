@@ -4,6 +4,10 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 
 ## August 27 product updates
 
+### Phase 5 Home
+
+- The standalone Home Crypto module retains its five-window desktop rail but shortens only that card from 600px to 520px, leaving a visible preview of the following Home section below the fold. The shared Crypto route keeps its four-window, 600px desktop default, and the mobile Crypto renderer remains unchanged.
+
 ### Phase 0 shared foundations
 
 - The global product header and standard customer pages now share the same centered `--page-max` / `--page-gutter` rail. Compact navigation keeps the fluid page gutter from 901–1099px and both resolve to 16px at 900px and below, eliminating the visible left/right edge drift without changing the phone margin.
@@ -64,6 +68,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 - In-context pregame event page: confirm the slip owns the rail and mobile tabs omit **My entries**; confirm submitted pregame history remains available in Portfolio.
 - Check suspended, rescheduled, postponed, canceled, no-contest, and no-report matchups for complete Lineups & injuries omission.
 - At 390px with the preloaded NFL combo, confirm the launcher reads `$5 pays ~$29`, fits without horizontal overflow, and opens the same $5 stake in the sheet.
+- On Home at desktop width, confirm Crypto shows two past, live, and two upcoming windows in the 520px card and that the following section is visibly discoverable below it. At 390px, confirm the compact Crypto chart remains 220px tall.
 - Phase 13 Chat: confirm long position pills remain subordinate to the authored message, retain Yes/No and `+N`, and reveal the full position through the documented overflow behavior.
 - Check Sports, Mentions, Culture, Crypto, signed-out, and appendix composers for consistent GIF/emoji perceived scale.
 - Confirm the footer X and Discord actions have matching mobile target geometry and neither mark appears optically oversized.
