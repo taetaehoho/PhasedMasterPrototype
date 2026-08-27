@@ -4153,6 +4153,8 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(touchdownInventory, /milestoneMultipliers: index === 1 \? \[firstMultiplier\] : \[firstMultiplier, secondMultiplier\]/);
   assert.match(page, /const isSingleAnytimeTouchdown = selection\.milestoneMultipliers\.length === 1 && \/ anytime touchdown\$\/i\.test\(selection\.detail\)/);
   assert.match(page, /label: isSingleAnytimeTouchdown \? "Anytime touchdown" : `\$\{index \+ 1\}\+`/);
+  assert.match(page, /const hideRepeatedSingleTouchdownLabel = milestones\.length === 1 && milestones\[0\]\?\.label === "Anytime touchdown"/);
+  assert.match(page, /identityMeta && <small>\{identityMeta\}<\/small>/);
   assert.match(page, /milestones\.length === 2 \? "propMilestoneOptions--pair"/);
   assert.doesNotMatch(page, /propMilestoneRow--pair/);
   assert.doesNotMatch(css, /\.propMilestoneRow--pair/);

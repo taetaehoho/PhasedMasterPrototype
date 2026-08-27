@@ -5673,6 +5673,10 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
   const profile = PLAYER_PROFILES[metric.player];
   const showJerseyNumbers = useContext(JerseyNumbersContext);
   const milestones = propMilestones(selection);
+  const hideRepeatedSingleTouchdownLabel = milestones.length === 1 && milestones[0]?.label === "Anytime touchdown";
+  const identityMeta = profile
+    ? [profile.position, ...(showJerseyNumbers ? [`#${profile.number}`] : []), ...(!hideRepeatedSingleTouchdownLabel ? [metric.label] : [])].join(" • ")
+    : hideRepeatedSingleTouchdownLabel ? "" : metric.label;
   const { railRef, edges: railEdges, update: updateRailEdges } = useRailEdges(milestones.length);
   // The whole identity area routes to the event page on lobby surfaces, but the
   // L5 trigger inside it keeps its own behaviour. The name is the real control,
@@ -5687,7 +5691,7 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
           {onOpenGame
             ? <button type="button" className="propMilestoneIdentity__name" onClick={onOpenGame}>{metric.player}</button>
             : <strong>{metric.player}</strong>}
-          <small>{profile ? `${profile.position}${showJerseyNumbers ? ` • #${profile.number}` : ""} • ${metric.label}` : metric.label}</small>
+          {identityMeta && <small>{identityMeta}</small>}
         </span>
         <PlayerLastFive selection={selection} />
       </div>
@@ -20220,7 +20224,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 16.</p>
-        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. A single priced outcome is labelled Anytime touchdown. On wide desktop, player identity, L5 evidence, and the selector group share one row; a two-choice 1+ / 2+ ladder flexes equally within the selector area. Compact widths stack the selector group. Quarterback passing-touchdown lines stay in Passing.</p>
+        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. A single priced outcome is labelled Anytime touchdown, so its identity subheader shows position only instead of repeating the market label. On wide desktop, player identity, L5 evidence, and the selector group share one row; a two-choice 1+ / 2+ ladder flexes equally within the selector area. Compact widths stack the selector group. Quarterback passing-touchdown lines stay in Passing.</p>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact player-prop milestone renderer, L5 data, scroll fades, and selectable thresholds shown in context.</small>
       </article>
