@@ -15,7 +15,13 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 
 - Every open NFL event now exposes a non-empty **Touchdowns** category between **Receiving** and **Game props**. Skill-position anytime-touchdown rows offer **1+** and **2+** where priced; quarterback passing-touchdown props remain in **Passing**. NBA and NHL taxonomies are unchanged.
 - Paired NFL identity now resolves visually similar primary colors through authored secondary team colors. An OKLab distance below `0.08` keeps the home primary and tries the away secondary first; only when that still misses the threshold does the resolver evaluate home secondary against away primary. One resolved pair drives every paired NFL surface. Single-team identity and probability-chart colors remain unchanged.
-- The Phase 6 scoreboard specimen now carries the full visible Aug 27 implementation contract, not only a toggle: decision order, data ownership, shared consumer scope, explicit exclusions, acceptance gates, expected-result copy, and four URL-backed review cases—**Distinct primaries**, **Exact match**, **Near match**, and **Home fallback QA**—at desktop, responsive, and mobile widths.
+- The Phase 6 scoreboard specimen now carries the full visible Aug 27 implementation contract plus a contextual matchup explorer. Reviewers can select any two of the 32 NFL teams, see the resolved pair in the actual scoreboard, and read each team's Primary/Secondary role, hex value, OKLab distance, and fallback explanation. Same-team pairings are blocked and both selections persist in the review URL. Four quick cases—**49ers / Eagles**, **Patriots / Seahawks**, **Texans / Titans**, and **Home fallback QA**—preserve the resolver boundaries at desktop, responsive, and mobile widths.
+- The color contract sits after the scoreboard specimen so it does not push the component example below the initial review area. Each branch includes a visual primary-pair → resolved-pair comparison before the implementation rule.
+- Pregame event pages have one owner for action and history: the actionable slip owns the event rail, submitted pregame history belongs in Portfolio, and neither the desktop entry panel nor mobile **My entries** appears before play. The event-entry specimen therefore starts at Live and continues through Won, Lost, Void, and combo-only **1 pick voided**.
+- Settlement pending and stat correction are entry/Portfolio states only. The event scoreboard remains **Final**; neither state appears as an event-header control.
+- The event-entry specimen directly includes moneyline, spread, total, game prop, player prop, and combo fixtures. The game-prop case carries event-level progress evidence rather than borrowing a player-stat rail.
+- Lineups & injuries is omitted when neither club has a report and when the game is suspended, rescheduled, postponed, canceled, or no-contest.
+- Every Phase 6 component card now names its shipping surfaces directly. The player-prop card carries its visible **New Aug 27 improvement** note locally instead of relying on a dated navigation label.
 
 ### Phase 13 Activity and Chat
 
@@ -23,16 +29,16 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 
 ## Contract and prevention updates
 
-- Feature requirements, acceptance criteria, shared-component ownership, the component index, Phase 13 activity contract, phase coverage, and WIP phase contracts now describe the August 27 behavior.
-- Rendered regression coverage verifies NFL touchdown inventory, paired-color fallback and specimen state, mobile payout formatting, composer accessory sizing, footer social assets, header semantics, and responsive behavior.
+- Feature requirements, acceptance criteria, shared-component ownership, the component index, My entries scenarios, phase coverage, publication metadata, Phase 13 activity contract, and WIP phase contracts now describe the August 27 behavior without assigning event states to entry surfaces or vice versa.
+- Rendered regression coverage verifies NFL touchdown inventory, paired-color fallback and specimen state, mobile payout formatting, composer accessory sizing, footer social assets, header semantics, responsive behavior, no pregame event-entry state, direct game-prop evidence, lineup suppression, exact component-index labels, and URL-state synchronization between desktop card controls and framed review controls.
 
 ## Verification
 
 - Production build: pass.
 - WIP phase contracts for Phases 13–22: pass.
 - Appendix frame contract: pass.
-- Focused rendered checks for the August 27 NFL, mobile payout, footer, composer, and handoff contracts: pass.
-- Desktop and mobile visual review confirmed the Patriots/Seahawks fallback and the 390px `$5 pays ~$29` launcher without page overflow.
+- Focused rendered checks for the August 27 NFL, Phase 6 ownership reconciliation, mobile payout, footer, composer, and handoff contracts: pass.
+- Desktop, 768px, and 390px visual review confirmed the Patriots/Seahawks fallback, scoreboard-first documentation order, all four primary-to-resolved color examples, visible Touchdowns update note, direct game-prop entry fixture, synchronized outer/inner controls, and the `$5 pays ~$29` mobile launcher without page overflow.
 - Repository-wide `pnpm test`: the production build completes, but the legacy source-regex suite remains red in pre-existing Portfolio, Culture/Mentions, component-catalog, and wallet expectations outside the August 27 scope. This candidate does not describe that broader suite as a passing gate.
 - The existing large-client-chunk advisory remains non-blocking. The production build does not replace the separately documented TypeScript review boundary.
 
@@ -45,7 +51,10 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 ## Reviewer checklist
 
 - Phase 6 event page: confirm **Touchdowns** follows **Receiving**, contains actionable anytime-touchdown rows, and remains absent from NBA/NHL.
-- Phase 6 Components → Event scoreboard header: read the visible color contract, then review **Distinct primaries**, **Exact match**, **Near match**, and **Home fallback QA** at desktop, 768px, and 390px. Confirm the expected-result note names the fallback, the pair does not change across lifecycle states, and the synthetic fixture is clearly identified as QA-only.
+- Phase 6 Components → Event scoreboard header: use the home and away selectors to sample real matchups, then review **49ers / Eagles**, **Patriots / Seahawks**, **Texans / Titans**, and **Home fallback QA** at desktop, 768px, and 390px. Confirm both selectors contain all 32 teams, the opposite team is disabled, the scoreboard matches the visible swatches/roles/hex values, the URL retains both choices, lifecycle changes do not swap the pair, and the synthetic fixture is clearly identified as QA-only.
+- Phase 6 Components → Event page entry panel: confirm there is no Pregame lifecycle control, Game prop is directly selectable with event-level evidence, and Partial appears only for Combo.
+- In-context pregame event page: confirm the slip owns the rail and mobile tabs omit **My entries**; confirm submitted pregame history remains available in Portfolio.
+- Check suspended, rescheduled, postponed, canceled, no-contest, and no-report matchups for complete Lineups & injuries omission.
 - At 390px with the preloaded NFL combo, confirm the launcher reads `$5 pays ~$29`, fits without horizontal overflow, and opens the same $5 stake in the sheet.
 - Phase 13 Chat: confirm long position pills remain subordinate to the authored message, retain Yes/No and `+N`, and reveal the full position through the documented overflow behavior.
 - Check Sports, Mentions, Culture, Crypto, signed-out, and appendix composers for consistent GIF/emoji perceived scale.

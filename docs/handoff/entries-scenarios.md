@@ -134,7 +134,7 @@ Event-level settlement applies to the complete event-entry collection, not only 
 
 Live numerical fixtures are league and metric aware. An NBA points prop may use a basketball-scale value and scoring cadence; an NHL player-points prop starts from a plausible hockey value and advances only in one-point increments. A `1+ point` hockey fixture must not begin at `21 of 1 point` or settle immediately merely because it matched the generic word `point`. NHL totals and line explanations use **goals**, and NHL margin markets use **Puck line** in customer-facing copy. The internal shared market key may remain `spread` so selection, slip, analytics, and Portfolio routing do not fork by league.
 
-A sports event-page entry panel has no pregame documentation variant. Before play, the actionable slip owns the event rail; pregame submitted history belongs in Portfolio. Once the event starts or new picks close, the desktop rail may show entries and the mobile surface may expose **My entries** when at least one submitted entry exists.
+A sports event-page entry panel has no pregame documentation variant on desktop or mobile. Before play, the actionable slip owns the event rail; pregame submitted history belongs in Portfolio. Once the event starts or new picks close, the desktop rail may show entries and the mobile surface may expose **My entries** when at least one submitted entry exists.
 
 ## Mentions scenario family
 

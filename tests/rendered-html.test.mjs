@@ -1121,6 +1121,9 @@ test("component review supports desktop, intermediate responsive, and phone view
   assert.match(css, /\.appShell--componentCatalog \.phaseSpecimen \{ margin-top: 20px; \}/);
   assert.match(viewport, /value === "mobile" \|\| value === "responsive"/);
   assert.match(viewport, /return viewport !== "desktop"/);
+  assert.match(page, /window\.dispatchEvent\(new Event\("specimenurlchange"\)\)/, "desktop card controls must synchronize URL-backed responsive controls");
+  assert.match(page, /window\.addEventListener\("specimenurlchange", syncFromHistory\)/);
+  assert.match(page, /window\.removeEventListener\("specimenurlchange", syncFromHistory\)/);
 });
 
 test("a collapsed mobile slip reflects price lifecycle changes", async () => {
@@ -2639,11 +2642,11 @@ test("the component index and built specimen lists stay reconciled across every 
   /* Two shapes in the source: the sports phase writes its cards out longhand
      with a <strong> title, the others go through the actualCard() helper. */
   const cardTitles = (source) =>
-    [...source.matchAll(/<strong>([^<]+)<\/strong>|actualCard\("([^"]+)"/g)]
+    [...source.replace(/<p className="phaseComponentUpdate">[\s\S]*?<\/p>/g, "").matchAll(/<strong>([^<]+)<\/strong>|actualCard\("([^"]+)"/g)]
       .map((match) => (match[1] ?? match[2]).replaceAll("&amp;", "&"));
 
   const codeCards = {
-    0: ["Foundations inventory", "Universal section header", "Tabs", "Overlays", "Chat composer"],
+    0: ["Foundations inventory", "Universal section header", "Tabs", "Overlays", "Toasts · New Aug 26", "Chat composer · Updated Aug 27"],
     1: cardTitles(sliceBetween(page, "phase === 1 ? <>", "</>")),
     2: cardTitles(sliceBetween(page, "phase === 2 ? <>", "</>")),
     3: cardTitles(sliceBetween(page, ": phase === 3 ? <>", ": phase === 12 ? <>")),
@@ -2652,10 +2655,10 @@ test("the component index and built specimen lists stay reconciled across every 
     6: cardTitles(sliceBetween(page, "const nflComponents", "const leagueDeltaComponents")),
     7: [...cardTitles(sliceBetween(page, ": phase === 7 ? <>", ": phase === 5 ? <>")), "Analytics & metrics"],
     8: cardTitles(sliceBetween(page, ": phase === 8 ? <>", ": phase === 9 ? <>")),
-    9: cardTitles(sliceBetween(page, ": phase === 9 ? <>", ": phase === 3 ? <>")),
+    9: cardTitles(sliceBetween(page, ": phase === 9 ? <>", ": phase === 10 ? <>")),
     11: cardTitles(sliceBetween(page, ": phase === 11 ? <>", ": phase === 14 ? <>")),
     12: cardTitles(sliceBetween(page, ": phase === 12 ? <>", ": phase === 13 ? <>")),
-    13: cardTitles(sliceBetween(page, ": phase === 13 ? <>", ": phase === 4 ? <>")),
+    13: [...cardTitles(sliceBetween(page, ": phase === 13 ? <>", ": phase === 4 ? <>")), "Handoff readiness"],
     14: cardTitles(sliceBetween(page, ": phase === 14 ? <>", ": phase === 16 ? <>")),
     15: cardTitles(sliceBetween(page, ": phase === 15 ? <>", ": phase === 20 ? <>")),
     16: cardTitles(sliceBetween(page, ": phase === 16 ? <>", ": phase === 15 ? <>")),
@@ -2667,7 +2670,7 @@ test("the component index and built specimen lists stay reconciled across every 
     22: cardTitles(sliceBetween(page, ": phase === 22 ? <>", ": null;")),
   };
 
-  const groupedIndexPhases = new Set([11, 12, 15, 18, 19, 20]);
+  const groupedIndexPhases = new Set([9, 11, 12, 15, 18, 19, 20]);
   for (const [phase, cards] of Object.entries(codeCards)) {
     assert.ok(cards.length > 0, `Phase ${phase} must expose at least one component card`);
     if (groupedIndexPhases.has(Number(phase))) continue;
@@ -2676,7 +2679,7 @@ test("the component index and built specimen lists stay reconciled across every 
   }
 
   const expectedGroupedSourceCards = {
-    9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
+    9: ["Transaction history contract", "Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
     15: ["Search input states", "Search overlay anatomy", "Recent search history", "League result", "Game and event result", "Market and contest result states", "Topic result", "Topic chips and icons", "Keyboard navigation", "Search empty-state recovery", "Search entity coverage"],
     20: ["Search input • predictive completion", "Team result states", "Player result states", "Profile result states", "Market concept result", "Dynamic recent search", "Unavailable search recovery", "Player identity and injury status", "Player next-matchup summary", "Player available-props panel", "Aggregate results summary", "Aggregate matchup group", "Aggregate results empty state", "Search entity coverage"],
   };
@@ -2689,7 +2692,7 @@ test("the component index and built specimen lists stay reconciled across every 
     assert.match(leagueDelta, new RegExp(`<strong>\\{leagueName\\} ${suffix.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}<\\/strong>`), `NHL and NBA component pages must retain the ${suffix}`);
   }
   const expectedGroupedIndexRows = {
-    9: ["Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
+    9: ["Transaction history contract", "Type filter", "Ledger row", "Date group", "Transaction details", "Empty state • guidance", "Loading state", "Error recovery"],
     11: ["Live-market ticker default and maximum", "MVP eligibility, behavior, and hidden state"],
     12: ["Portfolio profile follow control", "Social connections dialog", "Community pick card", "New follower notification", "Landing catch-up summary"],
     15: ["Search input states and overlay anatomy", "Four-item recent history and deduped suggestions", "Representative league, event, topic, lifecycle, and alias rows", "Topic chips and icons", "Keyboard interaction and empty recovery", "Complete search coverage audit"],
@@ -2710,7 +2713,7 @@ test("the component index and built specimen lists stay reconciled across every 
     .filter((symbol) => /^[A-Z][A-Za-z0-9]+$/.test(symbol));
   assert.ok(cited.length > 30, "expected the index to cite specimen symbols across all phases");
   for (const symbol of new Set(cited)) {
-    assert.match(page, new RegExp(`function ${symbol}\\b|const ${symbol}\\b`), `${symbol} is cited by component-index.md but does not exist`);
+    assert.match(page, new RegExp(`function ${symbol}\\b|const ${symbol}\\b|import ${symbol} from`), `${symbol} is cited by component-index.md but does not exist`);
   }
 });
 
@@ -3098,7 +3101,7 @@ test("logged-out sports events retain the shared NFL slip instead of a league-sp
   assert.doesNotMatch(page, /This matchup is underway|This matchup is final|LoggedOutSportsRail/);
   assert.match(page, /<Slip selections=\{slip\} game=\{sportsDetailGame\}/);
   assert.match(page, /authState=\{sportsDemoAuthState\}/);
-  assert.match(detail, /const showEntriesTab = myEntries\.length > 0;/);
+  assert.match(detail, /const showEntriesTab = gameState !== "pregame" && myEntries\.length > 0;/);
   assert.doesNotMatch(detail, /authState === "logged-out" \? <LoggedOutSportsRail/);
   assert.doesNotMatch(css, /\.loggedOutSportsRail/);
 });
@@ -3484,22 +3487,25 @@ test("sports specimens reuse the in-context component renderers and expose lifec
     assert.match(page, new RegExp(`\\| "${state}"`), `League-aware scoreboard state ${state} must be typed`);
   }
   assert.match(page, /const sportsDemoStatesForLeague = \(league: LeagueId\) => league === "NHL" \? NHL_DEMO_GAME_STATES : league === "NBA" \? NBA_DEMO_GAME_STATES : SPORTS_DEMO_GAME_STATES;/);
-  assert.match(scoreboard, /const availableStates = sportsDemoStatesForLeague\(game\.league\);/);
+  assert.match(scoreboard, /const availableStates = sportsDemoStatesForLeague\(reviewGame\.league\);/);
   assert.match(scoreboard, /availableStates\.map/);
   const productionScoreboard = sliceBetween(page, "function SportsScoreboard({", "function sportsLiveInventoryFor");
   assert.match(productionScoreboard, /game\.league !== "NBA" && presentation\.context/, "NBA matchup headers must omit launch-day possession and shot-clock context");
   const possessionMark = sliceBetween(page, "function PossessionMark", "function TimeoutIndicator");
   assert.doesNotMatch(possessionMark, /"Basketball"/, "NBA matchup headers must not show a possession icon before the live-data contract supports it");
-  assert.match(scoreboard, /<SportsScoreboard game=\{game\} gameState=\{gameState\}/);
+  assert.match(scoreboard, /<SportsScoreboard game=\{reviewGame\} gameState=\{gameState\}/);
   assert.match(scoreboard, /!sportsStateHidesProbability\(gameState\) && <SportsProbabilityChart/);
   assert.match(scoreboard, /const presentation = reviewPresentation === "collapsed" \? "collapsed" : "expanded";/);
   assert.doesNotMatch(scoreboard, /Scoreboard presentation|>Expanded<|>Collapsed</, "automatic sticky behavior must not be exposed as a specimen toggle");
   assert.match(scoreboard, /phaseScoreboardSpecimen--\$\{presentation\}/);
 
   const entry = sliceBetween(page, "function SportsEntryStateSpecimen", "function PhaseReferralSpecimen");
-  assert.match(entry, /\["pregame", "live", "won", "lost", "void", "partial"\]/);
-  assert.match(entry, /started=\{state !== "pregame"\}/);
-  assert.match(entry, /gameState=\{state === "pregame" \? "pregame" : "live"\}/);
+  assert.doesNotMatch(entry, /\["pregame",/);
+  assert.match(entry, /\["live", "won", "lost", "void", "partial"\]/);
+  assert.match(entry, /gameState="live" started/);
+  assert.match(entry, /\{ key: "game-prop", label: "Game prop" \}/);
+  assert.match(entry, /phase-6-entry-game-prop/);
+  assert.match(entry, /First-half total points/);
   assert.match(css, /\.entryCard__head \+ \.entryCard__legs:not\(:empty\) \{ margin-top: 12px; \}/);
   assert.match(entry, /<SportsEntriesPanel/);
   assert.doesNotMatch(entry, /<SportsLiveEntry|<SportsSettledEntry/, "The specimen must use the same entries panel as the event rail");
@@ -3619,7 +3625,7 @@ test("delayed and rescheduled sports events preserve their pregame context and p
   assert.match(scoreboard, /\{showsPregameContext && <MatchupFormStats game=\{game\} variant="detail" \/>\}/);
   assert.match(chart, /const isPregameTimeline = sportsStateUsesPregameProbabilityTimeline\(gameState\);/);
   assert.match(chart, /const dateLabel = isPregameTimeline/);
-  assert.match(detail, /const hideProbability = sportsStateHidesProbability\(gameState\);/);
+  assert.match(detail, /const hideProbability = !showProbabilityCharts \|\| sportsStateHidesProbability\(gameState\);/);
   assert.match(detail, /\{!hideProbability && <SportsProbabilityChart game=\{game\} gameState=\{gameState\}/);
   assert.match(detail, /const marketsVisible = marketMode === "pregame-open" \|\| marketMode === "live-open";/, "only open NFL, NHL, and NBA markets may render the market surface");
   assert.match(detail, /\{marketsVisible && <div className="eventSection" data-section="markets">/);
@@ -3770,7 +3776,7 @@ test("every sports scoreboard offers an optional postseason context header", asy
   assert.match(specimen, /aria-label="Season context"/);
   assert.match(specimen, />Regular season<\/button>/);
   assert.match(specimen, />Postseason<\/button>/);
-  assert.match(specimen, /postseason=\{postseason \? sportsPostseasonContext\(game\) : undefined\}/);
+  assert.match(specimen, /postseason=\{postseason \? sportsPostseasonContext\(reviewGame\) : undefined\}/);
   assert.match(css, /\.scoreboardPostseasonHeader \{[^}]*grid-column: 1 \/ -1;[^}]*border-bottom:/);
   assert.match(css, /\.scoreboardPostseasonHeader > span \{ color: inherit; font: inherit; \}/);
   assert.match(css, /\.matchupDetail\[data-hero-stuck="true"\] \.scoreboardPostseasonHeader \{ display: none; \}/);
@@ -3799,7 +3805,7 @@ test("sports event controls exclude entry-only settlement and correction states 
   assert.match(nhlEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"\]/);
   assert.match(nbaEventStates, /\["delayed", "suspended", "rescheduled", "no-contest", "postponed", "canceled"\]/);
   assert.match(page, /const phaseGameStates = sportsDemoStatesForLeague\(phaseLeague\);/);
-  assert.match(page, /const availableStates = sportsDemoStatesForLeague\(game\.league\);/);
+  assert.match(page, /const availableStates = sportsDemoStatesForLeague\(reviewGame\.league\);/);
   assert.match(page, /if \(!supportsState\) setSportsDemoGameState\("pregame"\);/);
   assert.match(page, /const gameState = availableStates\.some\(\(item\) => item\.id === requestedState\) \? requestedState : "pregame";/);
   assert.match(page, /New date to be announced/);
@@ -4141,6 +4147,7 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
 
 test("paired NFL identity falls back from visually similar primary colors", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const teamSource = sliceBetween(page, "const TEAM_SOURCE", "const TEAM:");
   const resolver = sliceBetween(page, "const NFL_MATCHUP_COLOR_MIN_DISTANCE", "const s = (");
   const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
@@ -4150,6 +4157,8 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
   const matchupVisual = sliceTopLevelFunction(page, "MatchupVisual");
   const scoreboardSpecimen = sliceTopLevelFunction(page, "SportsScoreboardSpecimen");
   const colorContract = sliceTopLevelFunction(page, "NflColorDifferentiationContract");
+  const nflComponents = sliceBetween(page, "const nflComponents", "const leagueDeltaComponents");
+  const nflTeamKeys = sliceBetween(page, "const NFL_TEAM_KEYS", "type NflTeamKey");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
   const acceptance = await readFile(new URL("../docs/handoff/acceptance-and-handoff.md", import.meta.url), "utf8");
   const shared = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
@@ -4167,12 +4176,37 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
   assert.match(page, /colorPair === "collision"[\s\S]{0,100}home: TEAM\.NE, away: TEAM\.SEA/);
   assert.match(page, /colorPair === "near"[\s\S]{0,100}home: TEAM\.HOU, away: TEAM\.TEN/);
   assert.match(page, /type NflColorPairReview = "fixture" \| "collision" \| "near" \| "home-fallback"/);
-  assert.match(scoreboardSpecimen, /aria-label="NFL color differentiation"[\s\S]{0,240}NFL_COLOR_PAIR_OPTIONS\.map/);
-  assert.match(scoreboardSpecimen, /Expected result · \{primaryDistance\.toFixed\(3\)\} OKLab distance/);
+  assert.equal(nflTeamKeys.match(/"[A-Z]+"/g)?.length, 32, "The matchup explorer must expose all 32 NFL teams");
+  assert.match(page, /const NFL_TEAM_OPTIONS:[\s\S]{0,240}TEAM\[key\]\.city[\s\S]{0,120}localeCompare/);
+  assert.match(scoreboardSpecimen, /aria-label="Home team color"[\s\S]{0,500}NFL_TEAM_OPTIONS\.map/);
+  assert.match(scoreboardSpecimen, /aria-label="Away team color"[\s\S]{0,500}NFL_TEAM_OPTIONS\.map/);
+  assert.match(scoreboardSpecimen, /disabled=\{option\.key === awayTeam\.key\}/);
+  assert.match(scoreboardSpecimen, /disabled=\{option\.key === homeTeam\.key\}/);
+  assert.match(scoreboardSpecimen, /Expected scoreboard colors/);
+  assert.match(scoreboardSpecimen, /\{homeColorRole\} · \{displayTeams\.home\.color\.toUpperCase\(\)\}/);
+  assert.match(scoreboardSpecimen, /\{awayColorRole\} · \{displayTeams\.away\.color\.toUpperCase\(\)\}/);
+  assert.match(scoreboardSpecimen, /\{primaryDistance\.toFixed\(3\)\} OKLab primary distance/);
+  assert.match(page, /useSpecimenUrlState\("nflHomeTeam", NFL_TEAM_OPTIONS, \{\}, undefined, "SF"\)/);
+  assert.match(page, /useSpecimenUrlState\("nflAwayTeam", NFL_TEAM_OPTIONS, \{\}, undefined, "PHI"\)/);
+  assert.match(page, /aria-label="Review home team color"[\s\S]{0,1200}aria-label="Review away team color"/);
   assert.match(colorContract, /New Aug 27 improvement/);
+  assert.match(colorContract, /all 32 teams and every valid home\/away pairing/);
   assert.match(colorContract, /A distance of <code>0\.08<\/code> or more keeps both primaries/);
   assert.match(colorContract, /Protect home first/);
   assert.match(colorContract, /never invent a color/);
+  assert.match(colorContract, /Color examples/);
+  assert.match(colorContract, /Primary colors/);
+  assert.match(colorContract, /Resolved pair/);
+  assert.match(colorContract, /nflMatchupDisplayTeams\(example\.game\)/);
+  assert.match(colorContract, /--nfl-example-fill/);
+  assert.ok(nflComponents.indexOf("<SportsScoreboardSpecimen") < nflComponents.indexOf("<NflColorDifferentiationContract"), "The scoreboard specimen must appear before its supporting color contract");
+  assert.match(page, /\n        \)\}\n        \{isFramedComponentReview\(reviewViewport\) && isScoreboardReview && phase === 6 && <NflColorDifferentiationContract \/>\}/, "Framed scoreboard reviews must place the color contract below the component frame");
+  assert.match(css, /\.nflColorContract__comparison \{[^}]*grid-template-columns: minmax\(0, 1fr\) 16px minmax\(0, 1fr\)/);
+  assert.match(css, /\.nflColorContract__pair i \{[^}]*width: 42px;[^}]*height: 42px;[^}]*background: var\(--nfl-example-fill\)/);
+  assert.match(css, /\.nflColorExplorer__selectors \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
+  assert.match(css, /\.nflColorContract__resolvedTeams \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media \(max-width: 980px\) \{[\s\S]*?\.nflColorContract__exampleGrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.nflColorContract__exampleGrid \{ grid-template-columns: 1fr; \}[\s\S]*?\.nflColorExplorer__selectors \{ grid-template-columns: 1fr; \}[\s\S]*?\.nflColorContract__resolvedTeams \{ grid-template-columns: 1fr; \}/);
   for (const reviewCase of ["Primary pair passes", "Exact primary match", "Near-primary collision", "Away fallback also fails"]) {
     assert.match(colorContract, new RegExp(reviewCase));
   }
@@ -4182,7 +4216,9 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
   for (const contract of [requirements, acceptance, shared]) {
     assert.match(contract, /\*\*New Aug 27 improvement — (?:paired NFL color differentiation|NFL paired-color resolver):\*\*/);
     assert.match(contract, /0\.08/);
-    assert.match(contract, /(?:synthetic home-secondary escalation fixture|Home fallback QA|synthetic home-fallback fixtures)/i);
+    assert.match(contract, /(?:synthetic home-secondary escalation fixture|Home fallback QA|synthetic home-fallback[^.]*fixtures)/i);
+    assert.match(contract, /all 32 NFL teams|all 32 teams/);
+    assert.match(contract, /Primary or Secondary|Primary\/Secondary role|Primary or Secondary role/i);
   }
 });
 

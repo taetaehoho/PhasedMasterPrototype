@@ -364,6 +364,32 @@ test("phase coverage gives every phase an explicit engineering status", () => {
   assert.doesNotMatch(docs.coverage, /remain unmarked/);
 });
 
+test("Phase 6 event, entry, lineup, component, and publication contracts do not drift", () => {
+  const eventHeaderStates = /Pregame, live, final, delayed, suspended, rescheduled, no-contest, postponed, and canceled event headers/i;
+  assert.match(docs.acceptance, eventHeaderStates);
+  assert.match(docs.features, /Settlement pending and stat correction are entry-owned and do not replace `Final` on an event page/);
+  assert.match(docs.sharedComponents, /Settlement pending and stat correction attach only to affected entries and Portfolio; they never create a separate event-scoreboard state/);
+  assert.match(docs.coverage, /Entry\/Portfolio only: settlement pending and stat correction/);
+
+  for (const [name, content] of [
+    ["feature requirements", docs.features],
+    ["acceptance", docs.acceptance],
+    ["component index", docs.componentIndex],
+  ]) {
+    assert.match(content, /suspended, rescheduled, postponed, canceled, (?:(?:and|or) )?no-contest/i, `${name} must preserve all lineup-suppression states`);
+  }
+
+  assert.match(docs.entries, /no pregame documentation variant on desktop or mobile/i);
+  assert.match(docs.acceptance, /Pregame never exposes My entries on the event page/i);
+  assert.match(docs.componentIndex, /Event page entry panel[^\n]+game prop[^\n]+No pregame variant/i);
+  assert.match(docs.componentIndex, /^\| 6 \| Event scoreboard header \|/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Player prop row and L5 \|/m);
+  assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
+  assert.match(docs.componentIndex, /four URL-backed primary-to-resolved color examples/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=246/i);
+  assert.match(docs.readme, /local Aug 27 Phase 6 reconciliation[\s\S]{0,120}not represented as published/i);
+});
+
 test("canonical Phase 9–22 sequence stays aligned across current contracts", () => {
   const sequence = [
     [9, "Transaction history"],

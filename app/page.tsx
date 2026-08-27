@@ -1788,6 +1788,18 @@ const TEAM: Record<string, Team> = Object.fromEntries(
   Object.entries(TEAM_SOURCE).map(([key, team]) => [key, { ...team, key }]),
 );
 
+const NFL_TEAM_KEYS = [
+  "ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE",
+  "DALF", "DENF", "DET", "GB", "HOU", "IND", "JAX", "KC",
+  "LV", "LAC", "LAR", "MIA", "MIN", "NE", "NO", "NYG",
+  "NYJ", "PHI", "PIT", "SF", "SEA", "TB", "TEN", "WAS",
+] as const;
+type NflTeamKey = (typeof NFL_TEAM_KEYS)[number];
+type NflTeamReviewOption = { key: NflTeamKey; label: string };
+const NFL_TEAM_OPTIONS: NflTeamReviewOption[] = NFL_TEAM_KEYS
+  .map((key) => ({ key, label: `${TEAM[key].city} ${TEAM[key].name} (${TEAM[key].abbr})` }))
+  .sort((first, second) => first.label.localeCompare(second.label));
+
 const NFL_MATCHUP_COLOR_MIN_DISTANCE = 0.08;
 
 function oklabFromHex(hex: string) {
@@ -12411,7 +12423,10 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const myEntries = authState === "logged-out" || !showEntry
     ? []
     : sportsEntriesFor(game, placedEntry, sportsStateEntryOutcome(gameState), entryState === "multiple", gameState);
-  const showEntriesTab = myEntries.length > 0;
+  // Before kickoff the event page belongs to discovery and the actionable slip.
+  // Submitted pregame history remains available in Portfolio; the event-level
+  // destination appears only once the game leaves its pregame state.
+  const showEntriesTab = gameState !== "pregame" && myEntries.length > 0;
   const eventSections: Array<{ key: string; label: string; count?: number }> = [
     ...(marketsVisible ? [{ key: "markets", label: "Markets" }] : []),
     ...(showEntriesTab ? [{ key: "entries", label: "My entries", count: myEntries.length }] : []),
@@ -13170,6 +13185,13 @@ function liveSelectionProgress(selection: Selection, game: Game, gameState: Spor
   const dir: "over" | "under" = /\bunder\b/.test(text) ? "under" : "over";
   const threshold = playerMetric(selection).threshold;
   if (selection.group === "total") {
+    return { current: live.homeScore + live.awayScore, target: threshold, unit: selection.league === "NHL" ? "goals" : "points", dir };
+  }
+  // Event-level total props use the same scoreboard evidence as the full-game
+  // total, while retaining their distinct market identity and settlement rule.
+  // This keeps the Phase 6 Game prop specimen meaningful instead of rendering a
+  // label with no in-progress evidence.
+  if (selection.group.startsWith("game-prop-") && /total (?:goals|points)/.test(text)) {
     return { current: live.homeScore + live.awayScore, target: threshold, unit: selection.league === "NHL" ? "goals" : "points", dir };
   }
   // "Points" is a different scale in hockey and basketball. Resolve the
@@ -14719,11 +14741,17 @@ function PhaseTabFoundation() {
 
 type NflColorPairReview = "fixture" | "collision" | "near" | "home-fallback";
 const NFL_COLOR_PAIR_OPTIONS: Array<{ key: NflColorPairReview; label: string }> = [
-  { key: "fixture", label: "Distinct primaries" },
-  { key: "collision", label: "Exact match" },
-  { key: "near", label: "Near match" },
+  { key: "fixture", label: "49ers / Eagles" },
+  { key: "collision", label: "Patriots / Seahawks" },
+  { key: "near", label: "Texans / Titans" },
   { key: "home-fallback", label: "Home fallback QA" },
 ];
+
+const NFL_COLOR_PRESET_TEAMS: Record<Exclude<NflColorPairReview, "home-fallback">, { home: NflTeamKey; away: NflTeamKey }> = {
+  fixture: { home: "SF", away: "PHI" },
+  collision: { home: "NE", away: "SEA" },
+  near: { home: "HOU", away: "TEN" },
+};
 
 function nflColorReviewGame(game: Game, colorPair: NflColorPairReview) {
   if (game.league !== "NFL" || colorPair === "fixture") return game;
@@ -14739,52 +14767,87 @@ function nflColorReviewGame(game: Game, colorPair: NflColorPairReview) {
 }
 
 function NflColorDifferentiationContract() {
-  const examples: Array<{ key: NflColorPairReview; label: string; input: string; expected: string }> = [
-    { key: "fixture", label: "Primary pair passes", input: "49ers red + Eagles green", expected: "Keep both primaries" },
-    { key: "collision", label: "Exact primary match", input: "Patriots navy + Seahawks navy", expected: "Keep home navy; use away green" },
-    { key: "near", label: "Near-primary collision", input: "Texans navy + Titans navy", expected: "Keep home navy; use away blue" },
-    { key: "home-fallback", label: "Away fallback also fails", input: "Synthetic QA: both primaries and away secondary remain too close", expected: "Use home red; keep away navy" },
+  const baseGame = GAMES.find((game) => game.league === "NFL") ?? GAMES[0];
+  const examples: Array<{ key: NflColorPairReview; label: string; input: string; expected: string; game: Game }> = [
+    { key: "fixture", label: "Primary pair passes", input: "49ers + Eagles", expected: "Keep both primaries", game: { ...baseGame, home: TEAM.SF, away: TEAM.PHI } },
+    { key: "collision", label: "Exact primary match", input: "Patriots + Seahawks", expected: "Keep home navy; use away green", game: nflColorReviewGame(baseGame, "collision") },
+    { key: "near", label: "Near-primary collision", input: "Texans + Titans", expected: "Keep home navy; use away blue", game: nflColorReviewGame(baseGame, "near") },
+    { key: "home-fallback", label: "Away fallback also fails", input: "Synthetic QA fixture", expected: "Use home red; keep away navy", game: nflColorReviewGame(baseGame, "home-fallback") },
   ];
 
   return <section className="nflColorContract" aria-labelledby="nfl-color-contract-title">
     <header className="nflColorContract__head">
       <span>New Aug 27 improvement</span>
       <h2 id="nfl-color-contract-title">NFL paired-color differentiation</h2>
-      <p>Prevent two teams from appearing to share one identity color. This is a deterministic data rule for paired NFL surfaces—not a manual per-matchup styling choice and not a jersey-image rule.</p>
+      <p>Prevent two teams from appearing to share one identity color. The matchup explorer above covers all 32 teams and every valid home/away pairing; these four static cases preserve the resolver’s boundary conditions. This is a deterministic data rule for paired NFL surfaces—not a manual per-matchup styling choice and not a jersey-image rule.</p>
     </header>
-    <ol className="nflColorContract__steps">
-      <li><b>1</b><span><strong>Start with both primaries</strong>Read the authored primary fill and matching ink color for the home and away teams.</span></li>
-      <li><b>2</b><span><strong>Measure similarity</strong>Compare the two fills in OKLab. A distance of <code>0.08</code> or more keeps both primaries.</span></li>
-      <li><b>3</b><span><strong>Protect home first</strong>Below <code>0.08</code>, keep the home primary and try the away team’s authored secondary fill and secondary ink.</span></li>
-      <li><b>4</b><span><strong>Escalate deterministically</strong>If away secondary still misses the threshold, try home secondary against away primary. Use the candidate with greater separation; never invent a color.</span></li>
-    </ol>
     <div className="nflColorContract__examples">
-      <div className="nflColorContract__sectionHead"><h3>Required verification cases</h3><p>All four branches must be reviewed on desktop, 768px, and 390px—not only the Patriots/Seahawks example.</p></div>
+      <div className="nflColorContract__sectionHead"><h3>Color examples</h3><p>Compare the authored primaries with the pair the product actually renders. Review all four cases at desktop, 768px, and 390px.</p></div>
       <div className="nflColorContract__exampleGrid">
-        {examples.map((example) => <article key={example.key}>
-          <span>{example.label}</span>
-          <strong>{example.input}</strong>
-          <p>{example.expected}</p>
-        </article>)}
+        {examples.map((example) => {
+          const resolved = nflMatchupDisplayTeams(example.game);
+          return <article key={example.key} data-fallback={resolved.fallback}>
+            <span>{example.label}</span>
+            <strong>{example.input}</strong>
+            <div className="nflColorContract__comparison">
+              <div className="nflColorContract__pairGroup">
+                <small>Primary colors</small>
+                <div className="nflColorContract__pair" role="img" aria-label={`${example.game.home.name} and ${example.game.away.name} primary colors`}>
+                  {[example.game.home, example.game.away].map((team) => <i key={team.abbr} style={{ "--nfl-example-fill": team.color, "--nfl-example-ink": team.ink } as CSSProperties}><b>{team.abbr}</b></i>)}
+                </div>
+              </div>
+              <b className="nflColorContract__arrow" aria-hidden="true">→</b>
+              <div className="nflColorContract__pairGroup nflColorContract__pairGroup--resolved">
+                <small>Resolved pair</small>
+                <div className="nflColorContract__pair" role="img" aria-label={`${resolved.home.name} and ${resolved.away.name} resolved colors`}>
+                  {[resolved.home, resolved.away].map((team) => <i key={team.abbr} style={{ "--nfl-example-fill": team.color, "--nfl-example-ink": team.ink } as CSSProperties}><b>{team.abbr}</b></i>)}
+                </div>
+              </div>
+            </div>
+            <p>{example.expected}</p>
+          </article>;
+        })}
       </div>
+    </div>
+    <div className="nflColorContract__logic">
+      <h3>How the resolver chooses</h3>
+      <ol className="nflColorContract__steps">
+        <li><b>1</b><span><strong>Start with both primaries</strong>Read each team’s authored fill and ink.</span></li>
+        <li><b>2</b><span><strong>Measure similarity</strong>A distance of <code>0.08</code> or more keeps both primaries.</span></li>
+        <li><b>3</b><span><strong>Protect home first</strong>Below <code>0.08</code>, keep home primary and try away secondary.</span></li>
+        <li><b>4</b><span><strong>Escalate deterministically</strong>If still close, compare the home-secondary pair and keep the greater separation; never invent a color.</span></li>
+      </ol>
     </div>
     <div className="nflColorContract__boundaries">
       <section><h3>Must update together</h3><ul><li>Scoreboard team chips</li><li>Compact matchup and market-row identity</li><li>Overlapping matchup marks</li><li>Event hero tint</li><li>Mobile winner team pair</li></ul></section>
       <section><h3>Explicitly unchanged</h3><ul><li>Single-team identity keeps its primary</li><li>Probability charts keep their independent chart palette</li><li>NBA and NHL colors do not use this resolver</li><li>Secondary fill always travels with its authored ink color</li><li>Missing secondary data is a content defect; do not create a one-off override</li></ul></section>
-      <section><h3>Acceptance gate</h3><ul><li>One resolved home/away pair is computed once per matchup</li><li>Every paired consumer receives that same pair</li><li>Selection, lifecycle, and responsive state changes never swap the assignment</li><li>Deep review links preserve the selected QA fixture</li><li>Engineering and QA can identify the chosen fallback from the visible result note</li></ul></section>
+      <section><h3>Acceptance gate</h3><ul><li>Both selectors expose all 32 NFL teams and prevent a team from playing itself</li><li>One resolved home/away pair is computed once per matchup</li><li>Every paired consumer receives that same pair</li><li>Selection, lifecycle, and responsive state changes never swap the assignment</li><li>Deep review links preserve both selected teams and the selected QA fixture</li><li>Engineering and QA can identify each rendered color’s role and hex value from the visible result</li></ul></section>
     </div>
   </section>;
 }
 
-function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation, colorPair: controlledColorPair, onColorPairChange }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string; colorPair?: NflColorPairReview; onColorPairChange?: (colorPair: NflColorPairReview) => void }) {
+function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation, colorPair: controlledColorPair, onColorPairChange, homeTeam: controlledHomeTeam, awayTeam: controlledAwayTeam, onHomeTeamChange, onAwayTeamChange }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string; colorPair?: NflColorPairReview; onColorPairChange?: (colorPair: NflColorPairReview) => void; homeTeam?: NflTeamReviewOption; awayTeam?: NflTeamReviewOption; onHomeTeamChange?: (team: NflTeamReviewOption) => void; onAwayTeamChange?: (team: NflTeamReviewOption) => void }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
   const [postseason, setPostseason] = useState(false);
   const [localColorPair, setLocalColorPair] = useState<NflColorPairReview>("fixture");
+  const [localHomeTeam, setLocalHomeTeam] = useState<NflTeamReviewOption>(() => NFL_TEAM_OPTIONS.find((item) => item.key === "SF") ?? NFL_TEAM_OPTIONS[0]);
+  const [localAwayTeam, setLocalAwayTeam] = useState<NflTeamReviewOption>(() => NFL_TEAM_OPTIONS.find((item) => item.key === "PHI") ?? NFL_TEAM_OPTIONS[1]);
   const colorPair = controlledColorPair ?? localColorPair;
   const setColorPair = onColorPairChange ?? setLocalColorPair;
-  const reviewGame = nflColorReviewGame(game, colorPair);
+  const homeTeam = controlledHomeTeam ?? localHomeTeam;
+  const requestedAwayTeam = controlledAwayTeam ?? localAwayTeam;
+  const awayTeam = requestedAwayTeam.key === homeTeam.key
+    ? NFL_TEAM_OPTIONS.find((item) => item.key !== homeTeam.key) ?? requestedAwayTeam
+    : requestedAwayTeam;
+  const setHomeTeam = onHomeTeamChange ?? setLocalHomeTeam;
+  const setAwayTeam = onAwayTeamChange ?? setLocalAwayTeam;
+  const reviewGame = colorPair === "home-fallback"
+    ? nflColorReviewGame(game, colorPair)
+    : { ...game, home: TEAM[homeTeam.key], away: TEAM[awayTeam.key] };
   const displayTeams = nflMatchupDisplayTeams(reviewGame);
   const primaryDistance = perceptualColorDistance(reviewGame.home.color, reviewGame.away.color);
+  const homeColorRole = displayTeams.home.color === reviewGame.home.color ? "Primary" : "Secondary";
+  const awayColorRole = displayTeams.away.color === reviewGame.away.color ? "Primary" : "Secondary";
   const fallbackCopy = displayTeams.fallback === "away"
     ? `${reviewGame.home.name} stays on its home primary; ${reviewGame.away.name} changes to its away secondary.`
     : displayTeams.fallback === "home"
@@ -14799,6 +14862,25 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
   const gameState = availableStates.some((item) => item.id === requestedState) ? requestedState : "pregame";
   const setGameState = onStateChange ?? setLocalGameState;
   const demoScores = useDemoGameScores(reviewGame, gameState);
+  const chooseColorPreset = (next: NflColorPairReview) => {
+    setColorPair(next);
+    if (next === "home-fallback") return;
+    const preset = NFL_COLOR_PRESET_TEAMS[next];
+    setHomeTeam(NFL_TEAM_OPTIONS.find((item) => item.key === preset.home) ?? homeTeam);
+    setAwayTeam(NFL_TEAM_OPTIONS.find((item) => item.key === preset.away) ?? awayTeam);
+  };
+  const chooseHomeTeam = (key: NflTeamKey) => {
+    const next = NFL_TEAM_OPTIONS.find((item) => item.key === key);
+    if (!next || next.key === awayTeam.key) return;
+    setColorPair("fixture");
+    setHomeTeam(next);
+  };
+  const chooseAwayTeam = (key: NflTeamKey) => {
+    const next = NFL_TEAM_OPTIONS.find((item) => item.key === key);
+    if (!next || next.key === homeTeam.key) return;
+    setColorPair("fixture");
+    setAwayTeam(next);
+  };
   return (
     <div className="phaseActualComponent">
       <div className="phaseStateTabs" role="tablist" aria-label="Scoreboard state">
@@ -14812,10 +14894,26 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
         <button type="button" role="tab" aria-selected={!postseason} onClick={() => setPostseason(false)}>Regular season</button>
         <button type="button" role="tab" aria-selected={postseason} onClick={() => setPostseason(true)}>Postseason</button>
       </div>
-      {game.league === "NFL" && <div className="phaseStateTabs" role="tablist" aria-label="NFL color differentiation">
-        {NFL_COLOR_PAIR_OPTIONS.map((option) => <button key={option.key} type="button" role="tab" aria-selected={colorPair === option.key} onClick={() => setColorPair(option.key)}>{option.label}</button>)}
+      {game.league === "NFL" && <section className="nflColorExplorer" aria-labelledby="nfl-color-explorer-title">
+        <div className="nflColorExplorer__head"><strong id="nfl-color-explorer-title">Matchup color explorer</strong><span>Choose any two NFL teams. The scoreboard below uses the resolved pair.</span></div>
+        <div className="nflColorExplorer__selectors">
+          <label><span>Home team</span><select aria-label="Home team color" value={homeTeam.key} disabled={colorPair === "home-fallback"} onChange={(event) => chooseHomeTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === awayTeam.key}>{option.label}</option>)}</select></label>
+          <b aria-hidden="true">vs</b>
+          <label><span>Away team</span><select aria-label="Away team color" value={awayTeam.key} disabled={colorPair === "home-fallback"} onChange={(event) => chooseAwayTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === homeTeam.key}>{option.label}</option>)}</select></label>
+        </div>
+        <div className="phaseStateTabs nflColorExplorer__presets" role="tablist" aria-label="NFL color review presets">
+          {NFL_COLOR_PAIR_OPTIONS.map((option) => <button key={option.key} type="button" role="tab" aria-selected={colorPair === option.key} onClick={() => chooseColorPreset(option.key)}>{option.label}</button>)}
+        </div>
+        {colorPair === "home-fallback" && <p className="nflColorExplorer__qaNote">Synthetic QA-only fixture. Choose either team selector or another preset to return to real NFL identities.</p>}
+      </section>}
+      {game.league === "NFL" && <div className="nflColorContract__result" aria-live="polite">
+        <strong>Expected scoreboard colors</strong>
+        <div className="nflColorContract__resolvedTeams">
+          <span><i style={{ "--nfl-resolved-fill": displayTeams.home.color, "--nfl-resolved-ink": displayTeams.home.ink } as CSSProperties}>{displayTeams.home.abbr}</i><b>{displayTeams.home.name}</b><small>{homeColorRole} · {displayTeams.home.color.toUpperCase()}</small></span>
+          <span><i style={{ "--nfl-resolved-fill": displayTeams.away.color, "--nfl-resolved-ink": displayTeams.away.ink } as CSSProperties}>{displayTeams.away.abbr}</i><b>{displayTeams.away.name}</b><small>{awayColorRole} · {displayTeams.away.color.toUpperCase()}</small></span>
+        </div>
+        <p>{primaryDistance.toFixed(3)} OKLab primary distance. {fallbackCopy}</p>
       </div>}
-      {game.league === "NFL" && <p className="nflColorContract__result" aria-live="polite"><strong>Expected result · {primaryDistance.toFixed(3)} OKLab distance</strong>{fallbackCopy}</p>}
       <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": displayTeams.home.color, "--away-tint": displayTeams.away.color, "--home-glow": reviewGame.home.chartColor, "--away-glow": reviewGame.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={reviewGame} gameState={gameState} scores={demoScores} postseason={postseason ? sportsPostseasonContext(reviewGame) : undefined} />
         {presentation === "expanded" && !sportsStateHidesProbability(gameState) && <SportsProbabilityChart game={reviewGame} gameState={gameState} scores={demoScores} />}
@@ -15235,17 +15333,17 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   );
 }
 
-/* Pregame documents the placed-entry state before kickoff. It deliberately
-   keeps the selection and potential payout while withholding live progress,
-   because no game stats have started moving yet. */
 /* Every market settles and reads differently, so one of them is not a stand-in
    for the others: a moneyline or a spread takes the box score and has no rail to
-   run, a total takes both, a player prop takes only the rail. A combo is a
-   bundle of markets and so has no market of its own. */
+   run, a total takes both, a game prop takes event evidence, and a player prop
+   takes only the rail. A combo is a bundle of markets and so has no market of
+   its own. Pregame is intentionally absent: the slip owns the event page until
+   kickoff and submitted pregame history belongs in Portfolio. */
 const ENTRY_SHAPES = [
   { key: "moneyline", label: "Moneyline" },
   { key: "spread", label: "Spread" },
   { key: "total", label: "Total" },
+  { key: "game-prop", label: "Game prop" },
   { key: "prop", label: "Player prop" },
   { key: "combo", label: "Combo" },
 ] as const;
@@ -15257,13 +15355,13 @@ const ENTRY_SHAPE_OPTIONS = ENTRY_SHAPES.map((item) => ({ key: item.key as strin
 const ENTRY_COUNT_OPTIONS = [{ key: "single", label: "1 entry" }, { key: "multiple", label: "Multiple entries" }];
 
 function SportsEntryStateSpecimen({ game, reviewState, mobilePreview = false }: { game: Game; reviewState?: string; mobilePreview?: boolean }) {
-  const [localState, setLocalState] = useState<"pregame" | "live" | SettledEntryOutcome>("pregame");
+  const [localState, setLocalState] = useState<"live" | SettledEntryOutcome>("live");
   const [shapeState, setShape] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
   const [countState, setEntryCount] = useSpecimenUrlState("entryCount", ENTRY_COUNT_OPTIONS);
   const shape = shapeState.key as (typeof ENTRY_SHAPES)[number]["key"];
   const entryCount = countState.key;
   const combo = shape === "combo";
-  const requested = reviewState === "pregame" || reviewState === "won" || reviewState === "lost" || reviewState === "void" || reviewState === "partial" || reviewState === "live" ? reviewState : localState;
+  const requested = reviewState === "won" || reviewState === "lost" || reviewState === "void" || reviewState === "partial" || reviewState === "live" ? reviewState : localState;
   /* Recalculated is a combo outcome: it is what is left when one pick of several
      voids. A single with a voided pick is simply void, so the state cannot be
      reached from here and the tab goes with it. */
@@ -15280,12 +15378,14 @@ function SportsEntryStateSpecimen({ game, reviewState, mobilePreview = false }: 
      either, the card would be a title over a bare label - which documents
      nothing. Falls back to the first prop so the tab is never empty. */
   const railProp = game.props.find((item) => !item.suspended && liveSelectionProgress(item, game)) ?? game.props[0];
+  const gameProp = s("phase-6-entry-game-prop", game.id, game.league, "game-prop-first-half-total", game.league === "NHL" ? "Over 2.5" : "Over 24.5", game.league === "NHL" ? "First-period total goals" : "First-half total points", 1.88);
   const selections = combo
     ? [...pick("moneyline"), ...game.props.slice(0, 2)]
+    : shape === "game-prop" ? [gameProp]
     : shape === "prop" ? [railProp].filter(Boolean)
     : pick(shape);
   const multiplier = multiplierFor(selections);
-  const outcome = state === "pregame" || state === "live" ? undefined : state;
+  const outcome = state === "live" ? undefined : state;
   const entries = sportsEntriesFor(game, { selections, stake: 10, multiplier, payout: 10 * multiplier }, outcome, entryCount === "multiple");
   return (
     <div className="phaseActualComponent phaseActualComponent--entry">
@@ -15293,7 +15393,7 @@ function SportsEntryStateSpecimen({ game, reviewState, mobilePreview = false }: 
         {ENTRY_SHAPE_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={shape === item.key} onClick={() => setShape(item)}>{item.label}</button>)}
       </div>
       <div className="phaseStateTabs" role="tablist" aria-label="Entry lifecycle state">
-        {(["pregame", "live", "won", "lost", "void", "partial"] as const).filter((item) => combo || item !== "partial").map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item === "pregame" ? "Pregame" : item === "live" ? "Live" : item}</button>)}
+        {(["live", "won", "lost", "void", "partial"] as const).filter((item) => combo || item !== "partial").map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => setLocalState(item)}>{item === "live" ? "Live" : item}</button>)}
       </div>
       <div className="phaseStateTabs phaseEntryCountTabs" role="tablist" aria-label="Number of entries">
         {ENTRY_COUNT_OPTIONS.map((item) => <button key={item.key} type="button" role="tab" aria-selected={entryCount === item.key} onClick={() => setEntryCount(item)}>{item.label}</button>)}
@@ -15303,7 +15403,7 @@ function SportsEntryStateSpecimen({ game, reviewState, mobilePreview = false }: 
           when the entries panel replaced them - so the card documented a
           component that no longer existed in the product. One entry is the same
           panel holding one card. */}
-      <SportsEntriesPanel game={game} gameState={state === "pregame" ? "pregame" : "live"} started={state !== "pregame"} entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} showHeading={!mobilePreview} />
+      <SportsEntriesPanel game={game} gameState="live" started entries={entryCount === "multiple" ? entries : entries.slice(0, 1)} showHeading={!mobilePreview} />
     </div>
   );
 }
@@ -15361,13 +15461,14 @@ function PortfolioSpecimenFrame({ specimen, label, mobile = false, reviewViewpor
 // 390px frame built from the current URL. URL-backed review controls preserve
 // a copied review link; each specimen also keeps its own state controls visible
 // in the frame so desktop and mobile documentation expose the same states.
-function useSpecimenUrlState<T extends { key: string }>(param: string, states: T[], aliases: Record<string, string> = {}, fallbackParam?: string) {
+function useSpecimenUrlState<T extends { key: string }>(param: string, states: readonly T[], aliases: Record<string, string> = {}, fallbackParam?: string, defaultKey?: string) {
+  const defaultState = states.find((item) => item.key === defaultKey) ?? states[0];
   const [state, setState] = useState(() => {
-    if (typeof window === "undefined") return states[0];
+    if (typeof window === "undefined") return defaultState;
     const params = new URLSearchParams(window.location.search);
     const rawRequested = params.get(param) ?? (fallbackParam ? params.get(fallbackParam) : null);
     const requested = rawRequested ? aliases[rawRequested] ?? rawRequested : null;
-    return states.find((item) => item.key === requested) ?? states[0];
+    return states.find((item) => item.key === requested) ?? defaultState;
   });
   const select = (next: T) => {
     setState(next);
@@ -15375,17 +15476,27 @@ function useSpecimenUrlState<T extends { key: string }>(param: string, states: T
     const url = new URL(window.location.href);
     url.searchParams.set(param, next.key);
     window.history.replaceState({}, "", url.toString());
+    // Multiple documentation controls can own the same URL-backed state: the
+    // desktop specimen keeps controls in the card while responsive/mobile move
+    // them into the outer review bar. replaceState does not emit popstate, so
+    // notify sibling hooks explicitly or the bar and framed specimen can show
+    // different selected values after a viewport change.
+    window.dispatchEvent(new Event("specimenurlchange"));
   };
   useEffect(() => {
     const syncFromHistory = () => {
       const params = new URLSearchParams(window.location.search);
       const rawRequested = params.get(param) ?? (fallbackParam ? params.get(fallbackParam) : null);
       const requested = rawRequested ? aliases[rawRequested] ?? rawRequested : null;
-      setState(states.find((item) => item.key === requested) ?? states[0]);
+      setState(states.find((item) => item.key === requested) ?? defaultState);
     };
     window.addEventListener("popstate", syncFromHistory);
-    return () => window.removeEventListener("popstate", syncFromHistory);
-  }, [aliases, fallbackParam, param, states]);
+    window.addEventListener("specimenurlchange", syncFromHistory);
+    return () => {
+      window.removeEventListener("popstate", syncFromHistory);
+      window.removeEventListener("specimenurlchange", syncFromHistory);
+    };
+  }, [aliases, defaultKey, fallbackParam, param, states]);
   return [state, select] as const;
 }
 
@@ -19966,6 +20077,7 @@ function PhaseAnalyticsCard({ recommendation, phase }: { recommendation: PhaseAn
   return (
     <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide phaseAnalyticsCard">
       <strong>Analytics &amp; metrics</strong>
+      <p className="phaseComponentSurfaces"><span>Surfaces</span>Documentation only; the named events instrument the product surfaces introduced by this phase and do not add customer-facing UI.</p>
       <p className="phaseAnalyticsObjective">{recommendation.objective}</p>
       <div className="phaseAnalyticsLayout">
         <section className="phaseAnalyticsSection" aria-labelledby="phase-analytics-events">
@@ -20038,6 +20150,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [portfolioCardReview, setPortfolioCardReview] = useSpecimenUrlState("portfolioCard", PORTFOLIO_ENTRY_STATES);
   const [portfolioPanelReview, setPortfolioPanelReview] = useSpecimenUrlState("portfolioPanel", PORTFOLIO_ENTRY_STATES);
   const [nflColorPairReview, setNflColorPairReview] = useSpecimenUrlState("nflColorPair", NFL_COLOR_PAIR_OPTIONS);
+  const [nflHomeTeamReview, setNflHomeTeamReview] = useSpecimenUrlState("nflHomeTeam", NFL_TEAM_OPTIONS, {}, undefined, "SF");
+  const [nflAwayTeamReview, setNflAwayTeamReview] = useSpecimenUrlState("nflAwayTeam", NFL_TEAM_OPTIONS, {}, undefined, "PHI");
   const [comboSizeReview, setComboSizeReview] = useSpecimenUrlState("comboSize", COMBO_SIZE_OPTIONS);
   const [slipPicksReview, setSlipPicksReview] = useSpecimenUrlState("slipPicks", SLIP_PICK_COUNT_OPTIONS);
   const [entryShapeReview, setEntryShapeReview] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
@@ -20057,6 +20171,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const [portfolioStateReview, setPortfolioStateReview] = useSpecimenUrlState("portfolioState", PORTFOLIO_DEMO_STATE_OPTIONS);
   const [transactionRowReview, setTransactionRowReview] = useSpecimenUrlState("transactionRow", TRANSACTION_ROW_REVIEW_OPTIONS);
   const [transactionDetailReview, setTransactionDetailReview] = useSpecimenUrlState("transactionDetail", TRANSACTION_DETAIL_REVIEW_OPTIONS);
+  useEffect(() => {
+    if (nflHomeTeamReview.key !== nflAwayTeamReview.key) return;
+    const replacement = NFL_TEAM_OPTIONS.find((item) => item.key !== nflHomeTeamReview.key);
+    if (replacement) setNflAwayTeamReview(replacement);
+  }, [nflAwayTeamReview.key, nflHomeTeamReview.key]);
   const [linkCopied, setLinkCopied] = useState(false);
   const [componentFrameHeight, setComponentFrameHeight] = useState<number | null>(null);
   const componentFrameObserver = useRef<ResizeObserver | null>(null);
@@ -20066,6 +20185,13 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const specimenGameId = isNbaPhase ? "okc-bos" : isNhlPhase ? "nyr-tor" : "sf-phi";
   const specimenGame = GAMES.find((game) => game.id === specimenGameId) ?? GAMES[0];
   const specimenPrebuilt = PREBUILTS[specimenGame.league].find((prebuilt) => prebuilt.gameId === specimenGame.id) ?? PREBUILTS[specimenGame.league][0];
+  const chooseNflColorPairReview = (option: (typeof NFL_COLOR_PAIR_OPTIONS)[number]) => {
+    setNflColorPairReview(option);
+    if (option.key === "home-fallback") return;
+    const preset = NFL_COLOR_PRESET_TEAMS[option.key];
+    setNflHomeTeamReview(NFL_TEAM_OPTIONS.find((item) => item.key === preset.home) ?? nflHomeTeamReview);
+    setNflAwayTeamReview(NFL_TEAM_OPTIONS.find((item) => item.key === preset.away) ?? nflAwayTeamReview);
+  };
 
   const nflComponents = (
     <>
@@ -20086,9 +20212,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Event scoreboard header</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page hero, above the mobile section tabs, in every game state (desktop and mobile).</p>
+        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} colorPair={nflColorPairReview.key} onColorPairChange={(key) => setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS.find((item) => item.key === key) ?? NFL_COLOR_PAIR_OPTIONS[0])} homeTeam={nflHomeTeamReview} awayTeam={nflAwayTeamReview} onHomeTeamChange={setNflHomeTeamReview} onAwayTeamChange={setNflAwayTeamReview} />
+        <small>Review pregame, live, final, delayed, suspended, rescheduled, no contest, postponed, and canceled together. Settlement pending and stat correction remain entry/Portfolio statuses while the event header stays Final.</small>
         <NflColorDifferentiationContract />
-        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} colorPair={nflColorPairReview.key} onColorPairChange={(key) => setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS.find((item) => item.key === key) ?? NFL_COLOR_PAIR_OPTIONS[0])} />
-        <small>Review ordinary and exceptional event states together: delayed, suspended, rescheduled, settlement pending, stat correction, no contest, postponed, and canceled. Each state preserves or suppresses score and probability anatomy according to its real lifecycle consequence.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Matchup stats overlay</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page, inside the scoreboard hero’s centre column, pregame only (desktop and mobile). Nested inside the Event scoreboard header.</p>
@@ -20107,6 +20233,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 16.</p>
+        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. Skill-position rows price 1+ and available 2+ outcomes; quarterback passing-touchdown lines stay in Passing.</p>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact player-prop milestone renderer, L5 data, scroll fades, and selectable thresholds shown in context.</small>
       </article>
@@ -20116,17 +20243,18 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         <small>Uses the exact Player-props spotlight: matchup header, up to six featured prop rows, and the View props disclosure. Switch between the desktop accordion’s expanded and collapsed states.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
-        <strong>Lineups &amp; injuries accordion</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page Info section, in every game state (desktop scroll, mobile Info tab). Hidden entirely when neither club has a report.</p>
+        <strong>Lineups &amp; injuries accordion</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page Info section (desktop scroll, mobile Info tab). Hidden when neither club has a report and for suspended, rescheduled, postponed, canceled, and no-contest events.</p>
         <SportsLineupsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact event-page disclosure, team tabs, projected lineup, and injury report. Open it to inspect both teams.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside every desktop and mobile slip surface. The Phase 0 and Phase 6 catalogue follows the eight-case priority used by the Sports documentation, including cross-vertical, Crypto-window, and provider-confirmed correlation conflicts.</p><SportsSlipWarningsSpecimen /><small>Every blocking message renders through the same notice component and carries one warning mark. When the blocking condition clears, the message is removed. The supported <code>status</code> tone remains reserved for a future non-blocking message.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside (desktop only) · Event page Entry tab (mobile only). Pregame documents a placed entry before kickoff; live and settled states replace the slip in the event-page aside once play begins.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on any market - moneyline, spread, total, player prop - or a combo through pregame, live, won, lost and void; a combo adds the 1 pick voided state. Pregame keeps the entry details and potential payout but does not show live stat progress.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside after pregame (desktop only) · Event page My entries tab after pregame when at least one submitted entry exists (mobile only). The actionable slip owns the event page during pregame; submitted pregame history stays in Portfolio.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on moneyline, spread, total, game prop, or player prop—or a combo—through live, won, lost, and void; a combo adds the 1 pick voided state.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen reviewViewport={reviewViewport} /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Home matchup discovery card</strong>
+        <p className="phaseComponentSurfaces"><span>Surfaces</span>Home, NFL matchup discovery module introduced in Phase 6 (desktop and mobile). It reuses the same compact matchup renderer as NFL Markets.</p>
         <div className="phaseActualComponent"><PhaseHomeMatchupSpecimen /></div>
         <small>The shared NFL matchup card joins the already-live Home route when NFL launches in Phase 6.</small>
       </article>
@@ -20240,9 +20368,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
-    {actualCard("Comment pick chip · Updated Aug 26", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 26", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}
-    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces loading, zero-activity Chat plus Resolution rules, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
-    {actualCard("Mention Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls now expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
+    {actualCard("Culture prediction activity", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces loading, zero-activity Chat plus Resolution rules, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
+    {actualCard("Mention prediction activity · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls now expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
+    {actualCard("Comment pick chip · Updated Aug 27", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 27", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -20579,9 +20707,27 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
               ))}
             </>}
             {isFramedComponentReview(reviewViewport) && isScoreboardReview && phase === 6 && <>
-              <span className="phaseComponentReviewStateLabel">NFL colors</span>
+              <span className="phaseComponentReviewStateLabel">Home team</span>
+              <select className="phaseComponentReviewSelect" aria-label="Review home team color" value={nflHomeTeamReview.key} disabled={nflColorPairReview.key === "home-fallback"} onChange={(event) => {
+                const next = NFL_TEAM_OPTIONS.find((item) => item.key === event.target.value);
+                if (!next || next.key === nflAwayTeamReview.key) return;
+                setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS[0]);
+                setNflHomeTeamReview(next);
+              }}>
+                {NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === nflAwayTeamReview.key}>{option.label}</option>)}
+              </select>
+              <span className="phaseComponentReviewStateLabel">Away team</span>
+              <select className="phaseComponentReviewSelect" aria-label="Review away team color" value={nflAwayTeamReview.key} disabled={nflColorPairReview.key === "home-fallback"} onChange={(event) => {
+                const next = NFL_TEAM_OPTIONS.find((item) => item.key === event.target.value);
+                if (!next || next.key === nflHomeTeamReview.key) return;
+                setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS[0]);
+                setNflAwayTeamReview(next);
+              }}>
+                {NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === nflHomeTeamReview.key}>{option.label}</option>)}
+              </select>
+              <span className="phaseComponentReviewStateLabel">Quick cases</span>
               {NFL_COLOR_PAIR_OPTIONS.map((option) => (
-                <button key={option.key} type="button" aria-pressed={nflColorPairReview.key === option.key} onClick={() => setNflColorPairReview(option)}>{option.label}</button>
+                <button key={option.key} type="button" aria-pressed={nflColorPairReview.key === option.key} onClick={() => chooseNflColorPairReview(option)}>{option.label}</button>
               ))}
             </>}
             {isFramedComponentReview(reviewViewport) && isHeroBlockReview && <>
@@ -20818,7 +20964,6 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         {isFramedComponentReview(reviewViewport) && componentSurfaces[selectedComponentIndex] && (
           <p className="phaseComponentSurfaces"><span>Surfaces</span>{componentSurfaces[selectedComponentIndex]}</p>
         )}
-        {isFramedComponentReview(reviewViewport) && isScoreboardReview && phase === 6 && <NflColorDifferentiationContract />}
         {isFramedComponentReview(reviewViewport) && isSlipReview && reviewViewport === "mobile" ? (
           <div
             className="phaseComponentMobileComparison"
@@ -20867,6 +21012,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             </div>
           </div>
         )}
+        {isFramedComponentReview(reviewViewport) && isScoreboardReview && phase === 6 && <NflColorDifferentiationContract />}
         <footer className="phaseComponentPagination">
           <span>{selectedComponentIndex + 1} of {componentCards.length}</span>
           <div>
