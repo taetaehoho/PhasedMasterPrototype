@@ -31,7 +31,7 @@ Phase 0 exposes `section=portfolio` as the cross-vertical audit surface. `Shared
 
 | Phase | Components-tab card | Specimen wrapper | Product renderer(s) | Fixture/data source | States exposed in the card | Fidelity |
 |---|---|---|---|---|---|---|
-| 0 | Foundations inventory | `DemoPhaseSpecimen` | System primitives in `DemoPhaseSpecimen` | Token and primitive constants | Focus, hover, selected, disabled, accordion open/closed | Direct |
+| 0 | Foundations inventory · Updated Aug 27 | `DemoPhaseSpecimen` | System primitives in `DemoPhaseSpecimen`; shared `TopNav` / customer-page rail | Token and primitive constants, `--page-max`, `--page-gutter` | Focus, hover, selected, disabled, accordion open/closed; header and first-level content share left/right edges at 1512px, 1100/1099px, 901/900px, 768px, and 390px | Direct |
 | 0 | Universal section header | `PhaseLobbyHeaderFoundation` | `SectionHeader` | Title, optional support copy, optional destination action or live status | Desktop, responsive 768px, mobile 390px; trailing content pinned right and vertically centered on one row; no page-local renderer forks | Direct |
 | 0 | Tabs | `PhaseTabFoundation` | `viewTabs`, `UnifiedTabs` | Shared segmented and underline-tab tokens | Desktop and mobile geometry, equal flex width, keyboard selection, sliding indicator, reduced motion | Direct shipping primitives |
 | 0 | Overlays | `PhaseOverlayFoundation` | Shared modal shell, bottom-sheet shell, `useBottomSheetFocus` | Controlled open/closed fixtures | Scrim, dismissal, focus entry/trap/return, scroll lock, mobile grab handle, safe area | Foundation contract specimens |

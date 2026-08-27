@@ -6,6 +6,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 
 ### Phase 0 shared foundations
 
+- The global product header and standard customer pages now share the same centered `--page-max` / `--page-gutter` rail. Compact navigation keeps the fluid page gutter from 901–1099px and both resolve to 16px at 900px and below, eliminating the visible left/right edge drift without changing the phone margin.
 - Universal Chat composers keep 32px GIF and emoji targets with an 8px gap, while the visible marks are reduced to an approximately 22×13px GIF wordmark and 18×18px smiley. Sports, Mentions, Culture, Crypto, signed-out, and appendix composers share the same perceived scale; the 36px send action is unchanged.
 - Footer X and Discord actions use matching mobile target geometry and perceived icon scale. The Discord mark now comes from the dedicated `discord-longshot.svg` asset, with a rendered regression test preventing a return to the mismatched source asset.
 - Collapsed mobile slip launchers use the shared approximate-payout copy `$[stake] pays ~$[estimated payout]`. The Phase 6 review starts with a real $5 stake, whole-dollar estimates omit a trailing `.00`, and meaningful cents remain visible. The named Phase 0 zero-stake scenario remains available for validation.

@@ -634,7 +634,7 @@ h1, h2, h3, p { margin: 0; }
   .topNav .depositMatchNav > span { display: none; }
 }
 
-.page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 122px var(--space-layout-gutter-desktop) 120px; }
+.page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 122px var(--page-gutter) 120px; }
 
 .portfolioPage {
   width: 100%;
@@ -2164,10 +2164,10 @@ h1, h2, h3, p { margin: 0; }
 
 @media (max-width: 1099px) {
   .topNav { height: var(--nav-height-mobile); }
-  /* The mobile header begins here, so its edge alignment must begin here too.
-     Keeping the fluid desktop gutter until 900px made the wordmark and account
-     actions jump sideways while the header structure itself stayed unchanged. */
-  .topNav__inner { height: var(--nav-height-mobile); padding: 0 var(--space-layout-gutter-mobile); gap: 12px; }
+  /* Header structure becomes compact here, but its content stays on the same
+     shared horizontal rail as the page below. --page-gutter remains fluid
+     through 901px and resolves to the 16px phone gutter at 900px and below. */
+  .topNav__inner { height: var(--nav-height-mobile); padding: 0 var(--page-gutter); gap: 12px; }
   .topNav__left, .depositMatchNav { display: none; }
   .mobileNavLeft { width: auto; display: flex; align-items: center; gap: 6px; }
   .menuButton { display: flex; align-items: center; justify-content: center; }
@@ -2396,7 +2396,7 @@ h1, h2, h3, p { margin: 0; }
   .topNav { height: 64px; }
   .topNav__inner { width: 100%; height: var(--nav-height-mobile); }
   .avatar { width: 36px; height: 36px; font-size: 20px; line-height: 20px; }
-  .page { width: 100%; padding: 90px var(--space-layout-gutter-mobile) 120px; }
+  .page { width: 100%; padding: 90px var(--page-gutter) 120px; }
   .portfolioPage { padding-top: var(--nav-height-mobile); }
   .portfolioFrame { height: calc(100vh - var(--nav-height-mobile)); }
   .leaderboardPage { padding-top: var(--nav-height-mobile); }

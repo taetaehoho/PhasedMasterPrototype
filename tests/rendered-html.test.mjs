@@ -2919,7 +2919,10 @@ test("Phases 1 through 5 use the flat desktop navigation and gate future destina
   assert.match(css, /\.mobileDrawer__inner--accordion \.drawerLink--divided,[\s\S]*?\.mobileDrawer__inner--accordion \.drawerGroup \{ border-top: 0; border-bottom: 0; \}/, "once the Markets accordion exists, its disclosure must replace the legacy grouping hairlines");
   assert.match(page, /searchOpen \? "topNav topNav--searchOpen" : drawerOpen \? "topNav topNav--drawerOpen"/, "the open mobile drawer must give its header an explicit shared-surface state");
   assert.match(css, /\.topNav--drawerOpen \{[^}]*background: var\(--color-surface-canvas\);[^}]*backdrop-filter: none;/, "the open drawer header and destination list must use one continuous canvas treatment");
-  assert.match(css, /@media \(max-width: 1099px\) \{[\s\S]*?\.topNav__inner \{[^}]*padding: 0 var\(--space-layout-gutter-mobile\);/, "the mobile header must adopt its fixed 16px gutter at the same breakpoint as its structure");
+  assert.match(css, /\.page \{[^}]*padding: 122px var\(--page-gutter\) 120px;/, "standard pages and the global header must consume the same horizontal gutter token");
+  assert.match(css, /@media \(max-width: 1099px\) \{[\s\S]*?\.topNav__inner \{[^}]*padding: 0 var\(--page-gutter\);/, "the compact header must remain aligned to the fluid page rail until the shared gutter resolves to 16px on phone");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.page \{[^}]*padding: 90px var\(--page-gutter\) 120px;/, "the phone page must retain the same shared gutter token rather than forking its edge alignment");
+  assert.match(page, /the product header and page content now consume the same responsive horizontal gutter,[\s\S]{0,220}16px at 900px and below/, "the visible Phase 0 foundation note must explain the shared shell alignment boundary");
   assert.match(page, /if \(item === "Mentions"\) return demoPhase >= 3 && mentionMarketsAvailable;/);
   assert.match(page, /if \(item === "Culture"\) return cultureMarketsAvailable;/);
   assert.match(page, /const mentionMarketsAvailable = demoPhase >= 3 && availableMentionCount > 0;/, "Mentions navigation must require at least one open market");
@@ -2957,6 +2960,25 @@ test("mobile All markets is grouped with the market destinations", async () => {
   assert.match(css, /\.drawerGroup__items \{[^}]*grid-template-rows: 0fr;[^}]*opacity: 0;[^}]*transition:/, "Markets accordion must animate its collapsed state");
   assert.match(css, /\.drawerGroup__items\[data-expanded="true"\] \{[^}]*grid-template-rows: 1fr;[^}]*opacity: 1;/, "Markets accordion must animate to its expanded state");
   assert.match(page, /if \(!drawerOpen\) setMarketsDrawerExpanded\(false\)/, "closing the mobile drawer should reset Markets to collapsed");
+});
+
+test("Phase 0 handoff documents one shared header and page gutter contract", async () => {
+  const [requirements, shared, acceptance, coverage, handoff] = await Promise.all([
+    readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8"),
+    readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8"),
+    readFile(new URL("../docs/handoff/acceptance-and-handoff.md", import.meta.url), "utf8"),
+    readFile(new URL("../docs/handoff/phase-coverage-matrix.md", import.meta.url), "utf8"),
+    readFile(new URL("../docs/handoff/github-handoff-2026-08-27.md", import.meta.url), "utf8"),
+  ]);
+
+  for (const [name, document] of [["requirements", requirements], ["shared components", shared], ["acceptance", acceptance], ["coverage", coverage], ["August 27 handoff", handoff]]) {
+    assert.match(document, /--page-gutter/, `${name} must name the canonical shared gutter token`);
+    assert.match(document, /901[–-]1099px/, `${name} must preserve the fluid compact-header boundary`);
+    assert.match(document, /16px/, `${name} must preserve the phone gutter`);
+  }
+  assert.match(shared, /1512px, 1100px, 1099px, 901px, 900px, 768px, and 390px/, "the component contract must name both sides of each responsive edge handoff");
+  assert.match(acceptance, /1100\/1099px and 901\/900px/, "acceptance must explicitly reject edge jumps at both shell boundaries");
+  assert.match(coverage, /header\/content edge parity/, "the Phase 0 coverage row must include shell-edge parity");
 });
 
 test("desktop Markets navigation prioritizes Culture ahead of Crypto", async () => {
