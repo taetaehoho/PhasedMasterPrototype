@@ -159,6 +159,13 @@ Phase 13 has a single normative implementation and QA source in [Phase 13 activi
 
 Phase 14 uses [Market context scenarios](./market-context.md) as the same kind of normative implementation contract. It names the canonical In context renderers, new/reused/unchanged boundaries, eleven required states, all action destinations, media and validation fallbacks, responsive placement, and “done means” smoke tests.
 
+### Phase 14 handoff packet
+
+- Start with the private Phase 14 Components readiness report and use Components 01 for the contract, Components 02 for the exhaustive eleven-state review harness, and **In context** for the canonical composed market page.
+- Treat [Market context scenarios](./market-context.md) as normative for eligibility, source validation, visible and accessible copy, media behavior, lifecycle handling, actions, responsive placement, and acceptance criteria.
+- Review the [Phase 14 readiness evidence — 2026-08-27](./phase-14-readiness-evidence-2026-08-27.md) for the 1512px, 768px, 390px, 721px, and 720px browser results and the exact reviewed revision.
+- Phase 14 is **Ready for handoff**, not Complete. Engineering-build QA, an approved visual baseline, and named assistive-technology review remain downstream Complete-stage gates.
+
 Do not use future content to fill an earlier cumulative phase. A phase may only show routes, search entities, portfolio rows, and modules that are available by that phase. Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4 and whenever zero Culture markets are open. Both open-inventory gates cover desktop, mobile, footer, and category navigation and return an invalid active category to the next available market destination. Home is absent through Phase 4; with open Mention and Culture inventory, Phase 5 prepends Home to form `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 introduces the Markets parent and inline hierarchy with NFL. Phase 0 keeps the product header hidden, and logged-out navigation keeps the existing Portfolio omission.
 
 Phase 0 is limited to universal foundations and its dedicated shared Slip, My entries, and Portfolio audits. Product components are otherwise documented and demonstrated only in their owning phase as `n.a Components`, followed by `n.b In context`. Footer links, demo fixtures, controls, and the enabled state of early-shell destinations must follow the same no-future-leakage rule.
