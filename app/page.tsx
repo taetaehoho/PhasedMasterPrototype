@@ -6570,10 +6570,9 @@ function Slip({
     return <SlipSuccessState stake={stake} multiplier={multiplier} payout={payout} share={share} onDone={onDone ?? onClear} />;
   }
   const selectedIds = new Set(selections.map((selection) => selection.id));
-  /* A slip can temporarily contain picks from more than one event while the
-     composition warning is helping someone fix it. Keep those picks grouped by
-     their own fixture instead of labeling the whole list with the first game.
-     Map order preserves the order in which each event first entered the slip. */
+  /* Cross-game parlays are supported. Keep their picks grouped by fixture
+     instead of labeling the whole list with the first game. Map order preserves
+     the order in which each event first entered the slip. */
   const renderedSelectionGroups = [...renderedSelections.reduce((groups, selection) => {
     const group = groups.get(selection.gameId);
     if (group) group.push(selection);
@@ -6600,11 +6599,6 @@ function Slip({
       && Boolean(item.feed.assets?.length) !== selectionIsMultiAsset);
     return against ? { pick: selection, against } : null;
   }, null);
-  // Only same-game combos are offered, so a slip spanning two events is not a
-  // priceable ticket at all - it is a rule violation, and blocks submission the
-  // same way a conflicting pair does.
-  const gameIds = [...new Set(selections.map((selection) => selection.gameId))];
-  const spansGames = gameIds.length > 1;
   const slipVerticals = [...new Set(selections.map((selection) => {
     if (!selection.feed) return "Sports";
     return selection.feed.domain === "mention"
@@ -6619,7 +6613,7 @@ function Slip({
   const showsConflict = Boolean(conflictPair) || Boolean(cryptoWindowShapeConflict) || demoState === "cannot-combine";
   const conflictPick = conflictPair?.pick ?? cryptoWindowShapeConflict?.pick ?? affectedSelection;
   const conflictAgainst = conflictPair?.against ?? cryptoWindowShapeConflict?.against ?? selections.find((selection) => selection.id !== conflictPick?.id);
-  const blocksSubmission = crossesProductVerticals || spansGames || showsConflict || demoState === "price-unavailable" || demoState === "suspended" || demoState === "repricing";
+  const blocksSubmission = crossesProductVerticals || showsConflict || demoState === "price-unavailable" || demoState === "suspended" || demoState === "repricing";
   const selectionLocked = Boolean(interruption?.lockEditing);
   const stakeLocked = selectionLocked || Boolean(interruption?.lockStake);
   const bonusLocked = selectionLocked || Boolean(interruption?.lockBonus);
@@ -6631,7 +6625,6 @@ function Slip({
   const topSlipWarning = [
     crossesProductVerticals && { id: "cross-vertical", title: "These picks can’t be combined", body: `${slipVerticals.join(" and ")} picks need separate entries.` },
     cryptoWindowShapeConflict && { id: "crypto-window-shape", title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window. Remove one to continue." },
-    spansGames && { id: "one-game", title: "One game per combo", body: "Remove picks until they’re all from the same game." },
     showsConflict && { id: "cannot-combine", title: "These picks can’t be combined", body: "Keep one and remove the rest." },
     demoState === "suspended" && affectedSelection && { id: "suspended", title: "Market suspended", body: "There’s a pick in this slip you can’t submit while its market is suspended." },
     demoState === "price-unavailable" && { id: "price-unavailable", title: "Price unavailable", body: "We couldn’t price this combo. Try again shortly." },
@@ -6655,7 +6648,7 @@ function Slip({
     ? "Sign up to submit entry"
     : interruption?.actionLabel ?? (demoState === "repricing"
       ? "Checking price…"
-      : crossesProductVerticals || Boolean(cryptoWindowShapeConflict) || spansGames || demoState === "cannot-combine"
+      : crossesProductVerticals || Boolean(cryptoWindowShapeConflict) || demoState === "cannot-combine"
         ? "Remove picks to continue"
         : demoState === "price-unavailable"
           ? "Price unavailable"
@@ -15164,7 +15157,6 @@ function SportsSlipSpecimen({ game, providerStates = false, variant = "panel" }:
 const SLIP_NOTICE_SPECIMENS: Array<{ id: string; tone: SlipNoticeTone; title: string; body: string; trigger: string }> = [
   { id: "cross-vertical", tone: "warning", title: "These picks can’t be combined", body: "Sports and Crypto picks need separate entries.", trigger: "Picks span product verticals. The live message derives the category names from the selections in the slip." },
   { id: "crypto-window-shape", tone: "warning", title: "Choose one Crypto window type", body: "A multi-asset window can’t be combined with a single-asset window. Remove one to continue.", trigger: "Crypto picks mix the single-asset and multi-asset window shapes." },
-  { id: "one-game", tone: "warning", title: "One game per combo", body: "Remove picks until they’re all from the same game.", trigger: "Picks span more than one fixture. The count is left out: the leg list already groups by game." },
   { id: "cannot-combine", tone: "warning", title: "These picks can’t be combined", body: "Keep one and remove the rest.", trigger: "Selected picks conflict. Phrased for any number of them - three mutually exclusive picks need two gone, not one. Each is ringed in the leg list, which is why the message names none." },
   { id: "suspended", tone: "warning", title: "Market suspended", body: "There’s a pick in this slip you can’t submit while its market is suspended.", trigger: "One pick's market is suspended. The copy neither promises nor rules out a reopen." },
   { id: "correlated", tone: "warning", title: "These picks can’t be quoted together", body: "These outcomes are too closely related to price together. Keep one and remove the rest.", trigger: "Sports only. A structured provider correlation reason blocks this combination permanently. Returned selection IDs identify the affected legs; without IDs, show the notice without guessing which legs to highlight. Unknown failures remain Price unavailable." },
@@ -20254,7 +20246,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         <small>Uses the exact event-page disclosure, team tabs, projected lineup, and injury report. Open it to inspect both teams.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>In the compact 1100–1180px event-rail band, the directly editable amount field tightens to 96px so the +$5, +$10, and +$15 quick-wager buttons keep at least 48px each. Wider slips retain the standard 124px field; below 1100px the event uses the floating launcher and bottom sheet. A single-choice touchdown pick prints Anytime touchdown once as the primary selection and uses only the compact player identity beneath it; multi-choice 1+/2+ picks retain the touchdown descriptor because the threshold alone does not name the market.</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside every desktop and mobile slip surface. The Phase 0 and Phase 6 catalogue follows the eight-case priority used by the Sports documentation, including cross-vertical, Crypto-window, and provider-confirmed correlation conflicts.</p><SportsSlipWarningsSpecimen /><small>Every blocking message renders through the same notice component and carries one warning mark. When the blocking condition clears, the message is removed. The supported <code>status</code> tone remains reserved for a future non-blocking message.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside every desktop and mobile slip surface. The Phase 0 and Phase 6 catalogue follows the seven-case priority used by the Sports documentation, including cross-vertical, Crypto-window, and provider-confirmed correlation conflicts. Cross-game Sports parlays are valid and never produce a composition warning by themselves.</p><SportsSlipWarningsSpecimen /><small>Every blocking message renders through the same notice component and carries one warning mark. When the blocking condition clears, the message is removed. The supported <code>status</code> tone remains reserved for a future non-blocking message.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside after pregame (desktop only) · Event page My entries tab after pregame when at least one submitted entry exists (mobile only). The actionable slip owns the event page during pregame; submitted pregame history stays in Portfolio.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on moneyline, spread, total, game prop, or player prop—or a combo—through live, won, lost, and void; a combo adds the 1 pick voided state.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio sidepanel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio entry detail, opened from a card’s Details action (desktop right-hand panel, mobile bottom sheet below 600px).</p><SportsPortfolioSidepanelSpecimen reviewViewport={reviewViewport} /><small>The same market entries as detail panels, where the differences show: the box score a core-market pick earns and the columns a settled entry drops.</small></article>

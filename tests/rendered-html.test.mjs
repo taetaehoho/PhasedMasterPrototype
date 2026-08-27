@@ -3494,7 +3494,10 @@ test("sports specimens reuse the in-context component renderers and expose lifec
   }
   assert.match(sportsInventory, /<SportsSlipVariantsSpecimen game=\{specimenGame\}/);
   assert.match(sportsInventory, /<SportsSlipWarningsSpecimen/);
-  assert.match(sportsInventory, /Phase 0 and Phase 6 catalogue follows the eight-case priority/);
+  assert.match(sportsInventory, /Phase 0 and Phase 6 catalogue follows the seven-case priority/);
+  assert.match(sportsInventory, /Cross-game Sports parlays are valid and never produce a composition warning by themselves/);
+  assert.doesNotMatch(page, /One game per combo/, "Cross-game Sports parlays must not restore the retired same-game warning");
+  assert.doesNotMatch(page, /const spansGames =|\|\| spansGames|spansGames &&/, "Multiple fixture IDs must not block submission");
   assert.match(slipNotices, /id: "correlated"[\s\S]*?title: "These picks can’t be quoted together"[\s\S]*?These outcomes are too closely related to price together\. Keep one and remove the rest\./);
   assert.ok(slipNotices.indexOf('id: "suspended"') < slipNotices.indexOf('id: "correlated"'));
   assert.ok(slipNotices.indexOf('id: "correlated"') < slipNotices.indexOf('id: "price-unavailable"'));
