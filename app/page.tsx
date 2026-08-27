@@ -14717,11 +14717,64 @@ function PhaseTabFoundation() {
   );
 }
 
-type NflColorPairReview = "fixture" | "collision";
+type NflColorPairReview = "fixture" | "collision" | "near" | "home-fallback";
 const NFL_COLOR_PAIR_OPTIONS: Array<{ key: NflColorPairReview; label: string }> = [
-  { key: "fixture", label: "Fixture colors" },
-  { key: "collision", label: "Similar primaries" },
+  { key: "fixture", label: "Distinct primaries" },
+  { key: "collision", label: "Exact match" },
+  { key: "near", label: "Near match" },
+  { key: "home-fallback", label: "Home fallback QA" },
 ];
+
+function nflColorReviewGame(game: Game, colorPair: NflColorPairReview) {
+  if (game.league !== "NFL" || colorPair === "fixture") return game;
+  if (colorPair === "collision") return { ...game, home: TEAM.NE, away: TEAM.SEA };
+  if (colorPair === "near") return { ...game, home: TEAM.HOU, away: TEAM.TEN };
+  // This deliberately synthetic fixture makes the otherwise data-dependent
+  // home-secondary branch reviewable. It is QA evidence, not team identity.
+  return {
+    ...game,
+    home: { ...TEAM.NE, abbr: "HME", city: "QA", name: "Home fallback" },
+    away: { ...TEAM.SEA, abbr: "AWY", city: "QA", name: "Away collision", secondaryColor: "#0c2340", secondaryInk: "#ffffff" },
+  };
+}
+
+function NflColorDifferentiationContract() {
+  const examples: Array<{ key: NflColorPairReview; label: string; input: string; expected: string }> = [
+    { key: "fixture", label: "Primary pair passes", input: "49ers red + Eagles green", expected: "Keep both primaries" },
+    { key: "collision", label: "Exact primary match", input: "Patriots navy + Seahawks navy", expected: "Keep home navy; use away green" },
+    { key: "near", label: "Near-primary collision", input: "Texans navy + Titans navy", expected: "Keep home navy; use away blue" },
+    { key: "home-fallback", label: "Away fallback also fails", input: "Synthetic QA: both primaries and away secondary remain too close", expected: "Use home red; keep away navy" },
+  ];
+
+  return <section className="nflColorContract" aria-labelledby="nfl-color-contract-title">
+    <header className="nflColorContract__head">
+      <span>New Aug 27 improvement</span>
+      <h2 id="nfl-color-contract-title">NFL paired-color differentiation</h2>
+      <p>Prevent two teams from appearing to share one identity color. This is a deterministic data rule for paired NFL surfaces—not a manual per-matchup styling choice and not a jersey-image rule.</p>
+    </header>
+    <ol className="nflColorContract__steps">
+      <li><b>1</b><span><strong>Start with both primaries</strong>Read the authored primary fill and matching ink color for the home and away teams.</span></li>
+      <li><b>2</b><span><strong>Measure similarity</strong>Compare the two fills in OKLab. A distance of <code>0.08</code> or more keeps both primaries.</span></li>
+      <li><b>3</b><span><strong>Protect home first</strong>Below <code>0.08</code>, keep the home primary and try the away team’s authored secondary fill and secondary ink.</span></li>
+      <li><b>4</b><span><strong>Escalate deterministically</strong>If away secondary still misses the threshold, try home secondary against away primary. Use the candidate with greater separation; never invent a color.</span></li>
+    </ol>
+    <div className="nflColorContract__examples">
+      <div className="nflColorContract__sectionHead"><h3>Required verification cases</h3><p>All four branches must be reviewed on desktop, 768px, and 390px—not only the Patriots/Seahawks example.</p></div>
+      <div className="nflColorContract__exampleGrid">
+        {examples.map((example) => <article key={example.key}>
+          <span>{example.label}</span>
+          <strong>{example.input}</strong>
+          <p>{example.expected}</p>
+        </article>)}
+      </div>
+    </div>
+    <div className="nflColorContract__boundaries">
+      <section><h3>Must update together</h3><ul><li>Scoreboard team chips</li><li>Compact matchup and market-row identity</li><li>Overlapping matchup marks</li><li>Event hero tint</li><li>Mobile winner team pair</li></ul></section>
+      <section><h3>Explicitly unchanged</h3><ul><li>Single-team identity keeps its primary</li><li>Probability charts keep their independent chart palette</li><li>NBA and NHL colors do not use this resolver</li><li>Secondary fill always travels with its authored ink color</li><li>Missing secondary data is a content defect; do not create a one-off override</li></ul></section>
+      <section><h3>Acceptance gate</h3><ul><li>One resolved home/away pair is computed once per matchup</li><li>Every paired consumer receives that same pair</li><li>Selection, lifecycle, and responsive state changes never swap the assignment</li><li>Deep review links preserve the selected QA fixture</li><li>Engineering and QA can identify the chosen fallback from the visible result note</li></ul></section>
+    </div>
+  </section>;
+}
 
 function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation, colorPair: controlledColorPair, onColorPairChange }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string; colorPair?: NflColorPairReview; onColorPairChange?: (colorPair: NflColorPairReview) => void }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
@@ -14729,10 +14782,14 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
   const [localColorPair, setLocalColorPair] = useState<NflColorPairReview>("fixture");
   const colorPair = controlledColorPair ?? localColorPair;
   const setColorPair = onColorPairChange ?? setLocalColorPair;
-  const reviewGame = game.league === "NFL" && colorPair === "collision"
-    ? { ...game, home: TEAM.NE, away: TEAM.SEA }
-    : game;
+  const reviewGame = nflColorReviewGame(game, colorPair);
   const displayTeams = nflMatchupDisplayTeams(reviewGame);
+  const primaryDistance = perceptualColorDistance(reviewGame.home.color, reviewGame.away.color);
+  const fallbackCopy = displayTeams.fallback === "away"
+    ? `${reviewGame.home.name} stays on its home primary; ${reviewGame.away.name} changes to its away secondary.`
+    : displayTeams.fallback === "home"
+      ? `${reviewGame.away.name} stays on its away primary; ${reviewGame.home.name} changes to its home secondary because the away secondary did not separate the pair.`
+      : "Both teams keep their primary colors because the pair clears the threshold.";
   // The product collapses this header automatically when it sticks on mobile;
   // it is not a user-selectable scoreboard mode. Keep the review specimen
   // expanded unless a framed regression fixture explicitly requests collapsed.
@@ -14756,9 +14813,9 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
         <button type="button" role="tab" aria-selected={postseason} onClick={() => setPostseason(true)}>Postseason</button>
       </div>
       {game.league === "NFL" && <div className="phaseStateTabs" role="tablist" aria-label="NFL color differentiation">
-        <button type="button" role="tab" aria-selected={colorPair === "fixture"} onClick={() => setColorPair("fixture")}>Fixture colors</button>
-        <button type="button" role="tab" aria-selected={colorPair === "collision"} onClick={() => setColorPair("collision")}>Similar primaries</button>
+        {NFL_COLOR_PAIR_OPTIONS.map((option) => <button key={option.key} type="button" role="tab" aria-selected={colorPair === option.key} onClick={() => setColorPair(option.key)}>{option.label}</button>)}
       </div>}
+      {game.league === "NFL" && <p className="nflColorContract__result" aria-live="polite"><strong>Expected result · {primaryDistance.toFixed(3)} OKLab distance</strong>{fallbackCopy}</p>}
       <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": displayTeams.home.color, "--away-tint": displayTeams.away.color, "--home-glow": reviewGame.home.chartColor, "--away-glow": reviewGame.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={reviewGame} gameState={gameState} scores={demoScores} postseason={postseason ? sportsPostseasonContext(reviewGame) : undefined} />
         {presentation === "expanded" && !sportsStateHidesProbability(gameState) && <SportsProbabilityChart game={reviewGame} gameState={gameState} scores={demoScores} />}
@@ -20029,6 +20086,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Event scoreboard header</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page hero, above the mobile section tabs, in every game state (desktop and mobile).</p>
+        <NflColorDifferentiationContract />
         <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} colorPair={nflColorPairReview.key} onColorPairChange={(key) => setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS.find((item) => item.key === key) ?? NFL_COLOR_PAIR_OPTIONS[0])} />
         <small>Review ordinary and exceptional event states together: delayed, suspended, rescheduled, settlement pending, stat correction, no contest, postponed, and canceled. Each state preserves or suppresses score and probability anatomy according to its real lifecycle consequence.</small>
       </article>
@@ -20760,6 +20818,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         {isFramedComponentReview(reviewViewport) && componentSurfaces[selectedComponentIndex] && (
           <p className="phaseComponentSurfaces"><span>Surfaces</span>{componentSurfaces[selectedComponentIndex]}</p>
         )}
+        {isFramedComponentReview(reviewViewport) && isScoreboardReview && phase === 6 && <NflColorDifferentiationContract />}
         {isFramedComponentReview(reviewViewport) && isSlipReview && reviewViewport === "mobile" ? (
           <div
             className="phaseComponentMobileComparison"

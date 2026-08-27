@@ -14,8 +14,8 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 ### Phase 6 NFL
 
 - Every open NFL event now exposes a non-empty **Touchdowns** category between **Receiving** and **Game props**. Skill-position anytime-touchdown rows offer **1+** and **2+** where priced; quarterback passing-touchdown props remain in **Passing**. NBA and NHL taxonomies are unchanged.
-- Paired NFL identity now resolves visually similar primary colors through authored secondary team colors. An OKLab distance below `0.08` keeps the home primary, tries the away secondary first, then evaluates the home secondary and uses the clearest valid pairing. Single-team identity and probability-chart colors remain unchanged.
-- The Phase 6 scoreboard specimen exposes **Fixture colors / Similar primaries** at desktop, responsive, and mobile widths. The Patriots/Seahawks collision fixture resolves from two navy marks to Patriots navy and Seahawks green.
+- Paired NFL identity now resolves visually similar primary colors through authored secondary team colors. An OKLab distance below `0.08` keeps the home primary and tries the away secondary first; only when that still misses the threshold does the resolver evaluate home secondary against away primary. One resolved pair drives every paired NFL surface. Single-team identity and probability-chart colors remain unchanged.
+- The Phase 6 scoreboard specimen now carries the full visible Aug 27 implementation contract, not only a toggle: decision order, data ownership, shared consumer scope, explicit exclusions, acceptance gates, expected-result copy, and four URL-backed review cases—**Distinct primaries**, **Exact match**, **Near match**, and **Home fallback QA**—at desktop, responsive, and mobile widths.
 
 ### Phase 13 Activity and Chat
 
@@ -45,7 +45,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 ## Reviewer checklist
 
 - Phase 6 event page: confirm **Touchdowns** follows **Receiving**, contains actionable anytime-touchdown rows, and remains absent from NBA/NHL.
-- Phase 6 Components → Event scoreboard header: select **Similar primaries** at desktop, 768px, and 390px; confirm Patriots navy and Seahawks green.
+- Phase 6 Components → Event scoreboard header: read the visible color contract, then review **Distinct primaries**, **Exact match**, **Near match**, and **Home fallback QA** at desktop, 768px, and 390px. Confirm the expected-result note names the fallback, the pair does not change across lifecycle states, and the synthetic fixture is clearly identified as QA-only.
 - At 390px with the preloaded NFL combo, confirm the launcher reads `$5 pays ~$29`, fits without horizontal overflow, and opens the same $5 stake in the sheet.
 - Phase 13 Chat: confirm long position pills remain subordinate to the authored message, retain Yes/No and `+N`, and reveal the full position through the documented overflow behavior.
 - Check Sports, Mentions, Culture, Crypto, signed-out, and appendix composers for consistent GIF/emoji perceived scale.

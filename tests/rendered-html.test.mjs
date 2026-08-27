@@ -4149,6 +4149,7 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
   const compactHeader = sliceTopLevelFunction(page, "CompactMatchupHeader");
   const matchupVisual = sliceTopLevelFunction(page, "MatchupVisual");
   const scoreboardSpecimen = sliceTopLevelFunction(page, "SportsScoreboardSpecimen");
+  const colorContract = sliceTopLevelFunction(page, "NflColorDifferentiationContract");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
   const acceptance = await readFile(new URL("../docs/handoff/acceptance-and-handoff.md", import.meta.url), "utf8");
   const shared = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
@@ -4163,11 +4164,25 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
   for (const consumer of [scoreboard, detail, gameCard, compactHeader, matchupVisual]) {
     assert.match(consumer, /nflMatchupDisplayTeams\(game\)|displayTeams\.(?:home|away)/);
   }
-  assert.match(scoreboardSpecimen, /colorPair === "collision"[\s\S]{0,100}home: TEAM\.NE, away: TEAM\.SEA/);
-  assert.match(scoreboardSpecimen, /aria-label="NFL color differentiation"[\s\S]{0,320}>Similar primaries</);
+  assert.match(page, /colorPair === "collision"[\s\S]{0,100}home: TEAM\.NE, away: TEAM\.SEA/);
+  assert.match(page, /colorPair === "near"[\s\S]{0,100}home: TEAM\.HOU, away: TEAM\.TEN/);
+  assert.match(page, /type NflColorPairReview = "fixture" \| "collision" \| "near" \| "home-fallback"/);
+  assert.match(scoreboardSpecimen, /aria-label="NFL color differentiation"[\s\S]{0,240}NFL_COLOR_PAIR_OPTIONS\.map/);
+  assert.match(scoreboardSpecimen, /Expected result · \{primaryDistance\.toFixed\(3\)\} OKLab distance/);
+  assert.match(colorContract, /New Aug 27 improvement/);
+  assert.match(colorContract, /A distance of <code>0\.08<\/code> or more keeps both primaries/);
+  assert.match(colorContract, /Protect home first/);
+  assert.match(colorContract, /never invent a color/);
+  for (const reviewCase of ["Primary pair passes", "Exact primary match", "Near-primary collision", "Away fallback also fails"]) {
+    assert.match(colorContract, new RegExp(reviewCase));
+  }
+  for (const boundary of ["Must update together", "Explicitly unchanged", "Acceptance gate"]) {
+    assert.match(colorContract, new RegExp(boundary));
+  }
   for (const contract of [requirements, acceptance, shared]) {
     assert.match(contract, /\*\*New Aug 27 improvement — (?:paired NFL color differentiation|NFL paired-color resolver):\*\*/);
     assert.match(contract, /0\.08/);
+    assert.match(contract, /(?:synthetic home-secondary escalation fixture|Home fallback QA|synthetic home-fallback fixtures)/i);
   }
 });
 
