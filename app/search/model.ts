@@ -41,7 +41,7 @@ export type SearchEntityCandidate = {
   title: string;
   meta: string;
   aliases: SearchAlias[];
-  introducedInPhase: 12 | 13 | 15 | 16 | 17;
+  introducedInPhase: number;
   lifecycle?: SearchLifecycle;
   actionable: boolean;
   destination?: SearchDestination;

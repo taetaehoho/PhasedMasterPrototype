@@ -14,26 +14,34 @@ This repository contains the cumulative Longshot product prototype for the Conte
 7. Market lobby + Recent winners section
 8. Settings UI refresh (Can pick up whenever)
 9. Transaction history
-10. Following profiles and community picks (social)
-11. Your updates — MVP live-market module + fast follow
-12. Search foundation
-13. Trending markets
-14. Culture and mentions activity feed
-15. NHL market launch • Sep 29
-16. NBA market launch • Oct 20 projected
-17. Advanced search
-18. Popular players
-19. Final
-20. Completed contest nudge (Ready for handoff; not cumulative)
+10. Completed contest nudge (Ready for handoff)
+11. Home: Your Updates
+12. Following profiles and community picks (social)
+13. Culture and mentions activity feed
+14. Market context
+15. Search foundation
+16. Trending markets
+17. Your updates • Fast follow
+18. NHL market launch • Sep 29
+19. NBA market launch • Oct 20 projected
+20. Advanced search
+21. Popular players
+22. Final
 
-Phases 0–19 are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. Mentions is absent before Phase 3 and Culture is absent before Phase 4; either inventory-backed destination is also omitted whenever it has no open markets. Home is absent through Phase 4. Phase 5 prepends Home and keeps the available market group ahead of Contests, producing `Home / Crypto / Mentions / Culture / Contests / Portfolio / Leaderboard` with open inventory. Phase 6 replaces the direct market labels with the Markets parent and orders the primary destinations `Home / Markets / Contests / Portfolio / Leaderboard` as NFL launches. Phase 0 remains a private component catalogue with no product header. Phase 20 is the non-cumulative, handoff-ready **Completed contest nudge** reference and does not introduce product scope.
+The phases are cumulative. A selected phase may show only routes, fixtures, Search results, Portfolio types, and Home sections available by that point. The one intentional shell exception is the signed-in desktop header in product context for Phases 1–2, where Mentions remains visible but disabled until its Phase 3 launch. Culture is absent before Phase 4 and Home is absent through Phase 4; Phase 5 prepends Home to produce the fixed one-line order `Home / Contests / Crypto / Mentions / Culture / Portfolio / Leaderboard`. Phase 6 replaces the direct market labels with the Markets parent and inline market hierarchy as NFL launches. Phase 0 remains a private component catalogue with no product header.
+
+Phase 10 is the handoff-ready completed-contest nudge: it connects the current Contest lobby, Streaks, and Crypto Dailies references; confirms a submitted Streaks pick with **Share your entry**; and reuses the newer Market and Contest cards for inline **While you wait** cross-sells. See [the Phase 10 handoff contract](./docs/handoff/completed-contest-nudge.md). Phase 11 is the deliberately small Your updates MVP: it appears at the top of Home only for eligible live Sports, Mentions, or Culture markets and is otherwise hidden. Phase 17 is the Your updates fast follow; it covers ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.
+
+The current cumulative sequence is Phase 12 **Following profiles and community picks**, Phase 13 **Culture and mentions activity feed**, Phase 14 **Market context**, Phase 15 **Search foundation**, Phase 16 **Trending markets**, Phase 17 **Your updates fast follow**, Phase 18 **NHL market launch**, Phase 19 **NBA market launch**, Phase 20 **Advanced search**, Phase 21 **Popular players**, and Phase 22 **Final release-readiness audit**.
 
 ## Documentation
 
 The implementation handoff is the source of truth:
 
 - Published references are recorded in the dated handoffs below. Confirm the live Sites version and deployed commit at release time; this repository does not treat a private deployment version as a durable source of truth.
-- [Current GitHub handoff — 2026-08-19](./docs/handoff/github-handoff-2026-08-19.md) — verified private Sites version 694 boundary and GitHub preflight; no GitHub push or pull request is implied
+- [GitHub preparation handoff — 2026-08-24](./docs/handoff/github-handoff-2026-08-24.md) — cumulative boundary, latest published as Sites version 128 with the Sports-only correlation warning documented in Phase 0 and Phase 6 and Culture lobby links isolated from resolved-only review state; no GitHub push or pull request is implied
+- [Published handoff — 2026-08-23](./docs/handoff/github-handoff-2026-08-23.md) — historical Phase 14 open, single-question resolved, and multi-question resolved Market context boundary published as Sites version 111
+- [GitHub handoff — 2026-08-19](./docs/handoff/github-handoff-2026-08-19.md) — historical verified private Sites version 694 boundary and GitHub preflight; no GitHub push or pull request is implied
 - [Tuesday GitHub handoff — 2026-08-18](./docs/handoff/github-handoff-2026-08-18.md) — historical local candidate boundary
 - [Monday published handoff — 2026-08-17](./docs/handoff/github-handoff-2026-08-17.md) — historical private Sites version 571 boundary
 - [Sunday published handoff — 2026-08-16](./docs/handoff/github-handoff-2026-08-16.md) — historical private Sites version 517

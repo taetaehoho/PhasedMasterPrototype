@@ -28,7 +28,7 @@ const ASSET_OPTIONS = [...ASSETS, MULTI];
 // Per-asset identity-colored lines drawn together in Multi mode.
 const MULTI_LINES = ASSETS.map((a) => ({ id: a.id, color: a.color, symbol: a.symbol }));
 
-export default function CryptoModule({ onExplore, onPick }) {
+export default function CryptoModule({ onExplore, onPick, desktopWindowCount = 4 }) {
   const isMobile = useIsMobile("(max-width: 900px)");
   const [assetId, setAssetId] = useState("btc");
   const [pick, setPick] = useState(null); // Up/Down selection (null = none yet)
@@ -160,14 +160,17 @@ export default function CryptoModule({ onExplore, onPick }) {
   }
 
   // ----- Desktop layout -----
-  const paneLeft = rail.w * LIVE_LEFT;
-  const paneW = rail.w * COL_W;
-  const ghostLeft = rail.w * GHOST_LEFT;
+  const showExpandedDesktopRail = desktopWindowCount >= 5;
+  const paneLeft = rail.w * (showExpandedDesktopRail ? 2 / 5 : LIVE_LEFT);
+  const paneW = rail.w * (showExpandedDesktopRail ? 1 / 5 : COL_W);
+  const ghostLeft = rail.w * (showExpandedDesktopRail ? 3 / 5 : GHOST_LEFT);
+  const secondGhostLeft = rail.w * 4 / 5;
   const labels = {
     past2: fmtRange(liveMin - 2 * iv, liveMin - iv),
     past1: fmtRange(liveMin - iv, liveMin),
     live: fmtRange(liveMin, liveMin + iv),
     next: fmtRange(liveMin + iv, liveMin + 2 * iv),
+    next2: fmtRange(liveMin + 2 * iv, liveMin + 3 * iv),
   };
 
   return (
@@ -201,17 +204,22 @@ export default function CryptoModule({ onExplore, onPick }) {
           onClock={setClock}
         />
 
-        <span className={styles.pastLabel} style={{ left: `${rail.w * 0.06}px` }}>
+        <span className={styles.pastLabel} style={{ left: `${rail.w * (showExpandedDesktopRail ? 0.1 : 0.06)}px` }}>
           <img className={styles.pastTri} src={timeArrowUrl} alt="" />
           {labels.past2}
         </span>
-        <span className={styles.pastLabel} style={{ left: `${rail.w * 0.29}px` }}>
+        <span className={styles.pastLabel} style={{ left: `${rail.w * (showExpandedDesktopRail ? 0.3 : 0.29)}px` }}>
           <img className={styles.pastTri} src={timeArrowUrl} alt="" />
           {labels.past1}
         </span>
         <span className={styles.futureLabel} style={{ left: `${ghostLeft + paneW / 2}px` }}>
           {labels.next}
         </span>
+        {showExpandedDesktopRail && (
+          <span className={styles.futureLabel} style={{ left: `${secondGhostLeft + paneW / 2}px` }}>
+            {labels.next2}
+          </span>
+        )}
 
         <div className={styles.liveCol} style={{ left: `${paneLeft}px`, width: `${paneW}px` }}>
           <span className={styles.liveTag}>
@@ -252,6 +260,12 @@ export default function CryptoModule({ onExplore, onPick }) {
           <span className={`${styles.ghostArrow} ${styles.arrowUp}`} aria-hidden="true" />
           <span className={`${styles.ghostArrow} ${styles.arrowDown}`} aria-hidden="true" />
         </div>
+        {showExpandedDesktopRail && (
+          <div className={styles.ghostCol} style={{ left: `${secondGhostLeft}px`, width: `${paneW}px` }} aria-hidden="true">
+            <span className={`${styles.ghostArrow} ${styles.arrowUp}`} />
+            <span className={`${styles.ghostArrow} ${styles.arrowDown}`} />
+          </div>
+        )}
         </div>
       </div>
     </section>

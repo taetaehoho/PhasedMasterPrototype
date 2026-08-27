@@ -114,13 +114,11 @@ hint the entry finished. The prototype has the surface already:
 
 ---
 
-### LS-3 — Fix the lifecycle glyphs: XCircle for incorrect, MinusCircle stays void
+### LS-3 — Fix the incorrect-pick glyph: XCircle for incorrect, MinusCircle stays void
 
-**Medium** · Streaks card + entry sheet · Ref: VQA-03, VQA-05
+**Medium** · Streaks card + entry sheet · Ref: VQA-03
 
-Two related glyph problems, same owner, same fix window.
-
-**a) Wrong shape for an incorrect pick.** The Streaks status pill pairs *"1st prediction
+**Wrong shape for an incorrect pick.** The Streaks status pill pairs *"1st prediction
 incorrect"* with a **circle-with-diagonal-slash**. That glyph is not in the product's
 108-icon library at all, and its nearest neighbour in the system means something else:
 `MinusCircle.svg` is what the entry card uses for **void**, tinted
@@ -133,27 +131,11 @@ A user who has seen the void state elsewhere has been taught the slash/minus cir
 *"this didn't count, you got your money back."* Printing it next to "incorrect" tells them
 the opposite of what happened.
 
-**b) Correct-pick marks render white, not accent green.** Observed on two independent
-surfaces — a plain white dot in the Streaks list ("1/1 correct") and a white check-circle in
-the sheet's Prediction table. Spec is
-`.entryCard__mark--correct { background: var(--color-text-accent) }`
-(`app/globals.css:5221`). Correct vs incorrect is currently carried by *lightness alone* at
-12px with no shape difference — the weakest available encoding, and it drops the redundancy
-that keeps the distinction working under glare or low vision. The token is already wired up
-elsewhere: won payouts print in accent correctly today.
-
-> Confidence note: the *substitution* is solid (two surfaces, separate captures). That the
-> intended value is exactly `#79f373` rests on prototype CSS plus an eye reading, not a
-> colour sample — worth one measurement before starting.
-
 **Acceptance criteria**
 
 - [ ] Incorrect / lost uses `longshot-icon-XCircle.svg`
 - [ ] `MinusCircle.svg` appears **only** on voided/refunded states, product-wide
 - [ ] No slash/prohibit glyph ships anywhere; every status glyph comes from the icon library
-- [ ] Correct-pick marks use `--color-text-accent`
-- [ ] Correct and incorrect differ by **shape**, not lightness alone
-- [ ] Fix applies to both the Streaks list and the entry detail sheet
 - [ ] **Regression:** void states elsewhere in Portfolio still render MinusCircle in `--color-warning-content`
 - [ ] **Before closing:** audit for other uses of the slash glyph
 
@@ -209,46 +191,7 @@ now the only way to know is to measure.
 
 ---
 
-### LS-5 — Hide the install row when the app is running standalone
-
-**Medium** · Settings → Notifications · Ref: VQA-07, VQA-09, VQA-10
-
-After installation the **Install Longshot** row stays as the first and tallest item in
-Notifications, with a static **"Installed"** label where a control would be. Nothing on the
-row is tappable and nothing can change the state — a PWA can't be uninstalled from inside
-itself. The leading download glyph is unchanged too, so the row still reads as "tap me to
-install".
-
-The reference has **no standalone install row**: install is a *state of the push row*
-(`status: "install"` swaps the switch for a "Share → Add to Home Screen" instruction,
-`app/page.tsx:7891`, `7898–7920`). When install isn't needed the state doesn't render.
-
-**Measured on production:** in a browser tab the install row **does not render at all** — the
-Notifications section contains only the Push notifications row. So the row is *already* gated
-on something, and this ticket extends an existing condition rather than introducing one. It
-also confirms the uninstalled state is clean today, which is the state the fix must not break.
-
-> ⚠️ **The risk is the condition, not the removal.** It must be a **live `display-mode`
-> check evaluated on render**, never a persisted "installed once" flag — the same account in
-> a browser tab on the same device still needs the CTA, and a stored flag would hide it
-> there. The prototype names the signal: *"`standalone` is the real
-> `window.matchMedia("(display-mode: standalone)")` signal"* (`app/page.tsx:7888–7890`).
-
-**Acceptance criteria**
-
-- [ ] Install row does not render when running standalone
-- [ ] Condition is a live `matchMedia` check, **not** a persisted flag or `appinstalled` memory
-- [ ] iOS Safari also checks `navigator.standalone`
-- [ ] If desktop install is supported, the query includes `minimal-ui` and `window-controls-overlay`
-- [ ] **Regression:** the CTA still appears in a browser tab on a device where the app is installed *(baseline confirmed clean on production today)*
-- [ ] **Regression:** the CTA returns after uninstall
-- [ ] Notifications section renders correctly as a single row — no orphaned header or gap
-- [ ] If a status line is kept instead of removal, it must not reuse the action icon or tile treatment
-- [ ] **Consider with design:** fold install into the push row per the reference, which resolves the "install isn't a notification setting" mis-grouping at the same time
-
----
-
-### LS-6 — Drop the topic from the portfolio entry meta line
+### LS-5 — Drop the topic from the portfolio entry meta line
 
 **Low** · Portfolio list · market entry cards · Ref: VQA-08
 
@@ -276,6 +219,39 @@ cards (`app/page.tsx:9020`). `.detailDeadline` carries deadline metadata only
 - [ ] Meta line fits two lines at 414pt for the longest current title; no orphaned date fragment
 - [ ] **If the topic is still wanted:** it renders as a `.marketTopicTag` chip, not bare text
 - [ ] **Separate follow-up (data, not UI):** CFTC markets are categorised as "Culture" upstream — raise with whoever owns market categorisation
+
+---
+
+### LS-6 — Open mobile drawer must cover the slip bar
+
+**Medium** · Global nav · expanded mobile drawer · Ref: VQA-11
+
+With the drawer open, the collapsed slip bar stays painted **on top of it**, pinned to the
+bottom of the viewport. The drawer is a full-height surface — it takes the whole screen
+below the nav, swaps the hamburger for an ×, and shows only the six destinations. A second
+interactive layer sitting over it, in the thumb zone, competes for the same taps and
+belongs to a surface the user has visually dismissed.
+
+**The reference specifies the opposite of what shipped.** The prototype stacks these
+deliberately, and in the other order:
+
+- `.mobileDrawer` — `z-index: 150`, commented *"Product navigation must cover
+  prototype-only demo controls as well as page content"* (`app/globals.css:2168–2172`)
+- `.mobileSlipBar` — `z-index: 70` (`app/globals.css:2352–2358`)
+
+150 was chosen to clear even `.sportsDemoControls` at 140 (`app/globals.css:5459`), so
+covering a 70 was never in question. Production inverts the pair.
+
+**Acceptance criteria**
+
+- [ ] While the mobile drawer is open, the slip bar is not visible
+- [ ] The slip bar returns unchanged on drawer close — stacking only, no state change
+- [ ] No tap target below the drawer's own content responds while the drawer is open
+- [ ] Same behaviour for the collapsed slip and any expanded slip state
+
+**Evidence note:** behaviour is read off the capture. Production was unreachable from the
+review session, so production's own z-index values were not measured; the reference side is
+source-exact.
 
 ---
 

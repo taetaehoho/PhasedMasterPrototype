@@ -58,6 +58,10 @@
       87.5% { --halo-angle: 320deg; }
       100%  { --halo-angle: 360deg; }
     }
+    @keyframes dialog-submit-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .dialog-submit-spinner { animation: none !important; }
+    }
     .milestone-pill { position: relative; }
     .halo-ring {
       position: absolute; inset: 0px; border-radius: 999px; padding: 1px;
@@ -184,23 +188,23 @@
       display: flex;
       align-items: center;
       padding: 4px;
-      border: 1px solid #202228;
+      border: 1px solid var(--color-divider-default, #202228);
       border-radius: 999px;
       height: 44px;
       transition: background 0.22s ease, border-color 0.22s ease;
     }
     .pill-container.inactive { cursor: pointer; }
-    .pill-container.inactive:hover { border-color: #3a3f4a; }
-    .pill-container.sports-active .tab-btn { background: #f5f7fa; color: #0f1117; }
-    .pill-container.more-active { background: #f5f7fa; border-color: #f5f7fa; }
-    .pill-container.more-active .tab-btn { color: #0f1117; }
+    .pill-container.inactive:hover { border-color: var(--color-border-default, #3a3f4a); }
+    .pill-container.sports-active .tab-btn { background: var(--color-surface-overlay, #2a2d32); color: var(--color-text-primary, #f5f7fa); }
+    .pill-container.more-active { background: var(--color-surface-overlay, #2a2d32); border-color: var(--color-divider-default, #202228); }
+    .pill-container.more-active .tab-btn { color: var(--color-text-primary, #f5f7fa); }
     .tab-btn {
       border-radius: 999px;
       height: 100%;
       padding: 0 14px;
       border: none;
       background: transparent;
-      color: #afb5c0;
+      color: var(--color-text-tertiary, #afb5c0);
       font-size: 14px;
       font-weight: 600; /* type/platform/emphasis/sm — Nav, filters, compact controls */
       font-family: inherit;
@@ -226,7 +230,7 @@
       border: none;
       border-radius: 999px;
       background: transparent;
-      color: #afb5c0;
+      color: var(--color-text-tertiary, #afb5c0);
       font-size: 14px;
       font-weight: 400;
       font-family: inherit;
@@ -234,20 +238,20 @@
       white-space: nowrap;
       transition: color 0.15s ease, background 0.15s ease;
     }
-    .league-btn:hover { color: #d0d5de; }
-    .league-btn.selected { background: #3d4250; color: #f5f7fa; }
+    .league-btn:hover { color: var(--color-text-secondary, #d0d5de); }
+    .league-btn.selected { background: var(--color-surface-subtle, #2a2d32); color: var(--color-text-primary, #f5f7fa); }
     /* ── Compact filters button (mobile) ── */
     .filters-compact-btn {
       display: flex; align-items: center; gap: 8px;
       height: 44px; padding: 0 16px;
-      border: 1px solid #202228; border-radius: 999px;
-      background: transparent; color: #afb5c0;
+      border: 1px solid var(--color-divider-default, #202228); border-radius: 999px;
+      background: transparent; color: var(--color-text-tertiary, #afb5c0);
       font-size: 14px; font-weight: 600; font-family: inherit;
       cursor: pointer; white-space: nowrap;
       transition: border-color 0.15s ease, color 0.15s ease;
     }
-    .filters-compact-btn:hover { border-color: #3a3f4a; color: #d0d5de; }
-    .filters-compact-btn.active { background: #f5f7fa; border-color: #f5f7fa; color: #0f1117; }
+    .filters-compact-btn:hover { border-color: var(--color-border-default, #3a3f4a); color: var(--color-text-secondary, #d0d5de); }
+    .filters-compact-btn.active { background: var(--color-surface-overlay, #2a2d32); border-color: var(--color-divider-default, #202228); color: var(--color-text-primary, #f5f7fa); }
 
     /* ── Filters overlay (bottom sheet) ── */
     @keyframes filterSheetIn {
@@ -2631,12 +2635,43 @@
     /* flush=true → rendered inside the mobile bottom sheet: drop the card
        background/radius/padding so it sits directly on the sheet surface (the
        sheet already provides the surface + rounded top corners). */
-    function StreakSelectionPanel({ selectedPick, onSubmit, flush = false, streak = 0, onEmptyClick }) {
+    function StreakSelectionPanel({ selectedPick, onSubmit, flush = false, streak = 0, onEmptyClick, locked = false }) {
       const hasSelection     = !!selectedPick;
       const isCommunityPick  = hasSelection && !!selectedPick.communityPick;
       const communityPick    = isCommunityPick ? selectedPick.communityPick : null;
       const selectedCard     = !isCommunityPick && hasSelection ? MARKET_CARDS.find(c => c.id === selectedPick.cardId) : null;
       const selectedOption   = !isCommunityPick && selectedCard ? selectedCard.options.find(o => o.id === selectedPick.optionId) : null;
+
+      if (locked) {
+        return (
+          <div style={{background:'#111215', borderRadius:24, padding:24, display:'flex', flexDirection:'column', gap:20}}>
+            <div style={{display:'flex', alignItems:'center'}}>
+              <div style={{fontFamily:"'Inter',sans-serif", fontSize:20, fontWeight:600, lineHeight:'28px', color:'#f5f7fa'}}>Streak Pick</div>
+            </div>
+            {hasSelection && (
+              <div style={{display:'flex', flexDirection:'column', gap:12, paddingTop:4}}>
+                <div style={{fontFamily:"'Inter',sans-serif", fontSize:14, fontWeight:600, lineHeight:'20px', color:'#f5f7fa'}}>
+                  {isCommunityPick ? communityPick.game : (selectedCard ? selectedCard.title : '')}
+                </div>
+                <div style={{display:'flex', alignItems:'center', gap:12}}>
+                  {isCommunityPick
+                    ? <MatchupThumb colA={communityPick.colA} colB={communityPick.colB} sport={communityPick.sport} size={40} />
+                    : <CardThumbnail visual={selectedCard.visual} size={40} />
+                  }
+                  <div style={{display:'flex', flexDirection:'column', gap:2, minWidth:0}}>
+                    <div style={{fontFamily:"'Inter',sans-serif", fontSize:16, fontWeight:600, lineHeight:'24px', color:'#f5f7fa'}}>
+                      {isCommunityPick ? communityPick.prediction : selectedOption?.label}
+                    </div>
+                    <div style={{fontFamily:"'Inter',sans-serif", fontSize:14, fontWeight:400, lineHeight:'20px', color:'#bfc7d3'}}>
+                      {isCommunityPick ? communityPick.game : (selectedCard ? selectedCard.subtitle : '')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
 
       return (
         <div style={flush
@@ -2766,11 +2801,13 @@
       );
     }
 
-    function DialogButton({ label, primary, onClick, grow = false }) {
+    function DialogButton({ label, primary, onClick, grow = false, icon = null, loading = false, disabled = false }) {
       const [hov, setHov] = React.useState(false);
       return (
         <button
           onClick={onClick}
+          disabled={disabled || loading}
+          aria-busy={loading || undefined}
           onMouseEnter={() => setHov(true)}
           onMouseLeave={() => setHov(false)}
           style={{
@@ -2778,35 +2815,58 @@
             ...(grow ? { flex: '1 1 0' } : {}),
             background: primary ? '#006d59' : (hov ? '#2a2d32' : '#202228'),
             color: '#f5f7fa', fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 600,
-            lineHeight: '20px', cursor: 'pointer', whiteSpace: 'nowrap',
+            lineHeight: '20px', cursor: disabled || loading ? 'wait' : 'pointer', whiteSpace: 'nowrap',
+            opacity: disabled ? 0.6 : 1,
             transition: 'background 0.15s ease',
           }}
         >
-          {label}
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            {loading && <span className="dialog-submit-spinner" aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', border: '2px solid rgba(245,247,250,0.38)', borderTopColor: '#f5f7fa', animation: 'dialog-submit-spin 0.7s linear infinite', flexShrink: 0 }} />}
+            {label}
+            {icon && <FigmaIcon src={icon} inset="0%" size={18} alt="" />}
+          </span>
         </button>
       );
     }
 
-    function ConfirmDialog({ dialog, selectedPick, onClose, onConfirm, isMobile = false }) {
+    function ConfirmDialog({ dialog, selectedPick, onClose, onConfirm, onShare, isMobile = false }) {
       // Animate in — hooks must run unconditionally (before the null return)
       const [visible, setVisible] = React.useState(false);
+      const [submitting, setSubmitting] = React.useState(false);
       React.useEffect(() => {
         if (dialog) requestAnimationFrame(() => setVisible(true));
         else setVisible(false);
       }, [dialog]);
+      React.useEffect(() => {
+        if (dialog?.type === 'submitted' || !dialog) setSubmitting(false);
+      }, [dialog]);
 
       if (!dialog) return null;
 
-      const isCommunitySelected = selectedPick && !!selectedPick.communityPick;
-      const currentCP   = isCommunitySelected ? selectedPick.communityPick : null;
-      const currentCard = !isCommunitySelected && selectedPick ? MARKET_CARDS.find(c => c.id === selectedPick.cardId) : null;
-      const currentOption = currentCard ? currentCard.options.find(o => o.id === selectedPick.optionId) : null;
-
-      const close = () => { setVisible(false); setTimeout(onClose, 200); };
-      const confirm = () => { setVisible(false); setTimeout(onConfirm, 200); };
+      const displayedPick = dialog.type === 'submitted' ? dialog.pick : selectedPick;
+      const isCommunitySelected = displayedPick && !!displayedPick.communityPick;
+      const currentCP   = isCommunitySelected ? displayedPick.communityPick : null;
+      const currentCard = !isCommunitySelected && displayedPick ? MARKET_CARDS.find(c => c.id === displayedPick.cardId) : null;
+      const currentOption = currentCard ? currentCard.options.find(o => o.id === displayedPick.optionId) : null;
 
       const isReplace         = dialog.type === 'replace';
       const isCommunityCopy   = dialog.type === 'confirm-community';
+      const isSubmitted       = dialog.type === 'submitted';
+      const close = () => {
+        if (submitting) return;
+        setVisible(false);
+        setTimeout(onClose, 200);
+      };
+      const confirm = () => {
+        if (submitting) return;
+        if (isReplace) {
+          setVisible(false);
+          setTimeout(onConfirm, 200);
+          return;
+        }
+        setSubmitting(true);
+        setTimeout(onConfirm, 200);
+      };
 
       return (
         <div
@@ -2843,11 +2903,13 @@
               <div style={isMobile
                 ? { fontFamily: "'Inter',sans-serif", fontSize: 18, fontWeight: 600, lineHeight: '26px', color: '#f5f7fa', textAlign: 'center' }
                 : { fontFamily: "'Inter',sans-serif", fontSize: 24, fontWeight: 600, lineHeight: '32px', color: '#f5f7fa' }}>
-                {isReplace ? 'Replace your current pick?' : 'Add this pick to your streak?'}
+                {isSubmitted ? 'Your Streaks pick is in' : (isReplace ? 'Replace your current pick?' : 'Add this pick to your streak?')}
               </div>
               {!isMobile && (
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 16, fontWeight: 400, lineHeight: '24px', color: '#bfc7d3' }}>
-                  {isReplace
+                  {isSubmitted
+                    ? 'Your pick is locked. Share your entry or come back tomorrow to see if your streak continues.'
+                    : isReplace
                     ? 'You already have a selection in your entry slip.'
                     : "Once you submit, your pick is locked in and can't be changed."}
                 </div>
@@ -2857,7 +2919,9 @@
             {/* Mobile subtext — sits above the selection card per Figma */}
             {isMobile && (
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 16, fontWeight: 400, lineHeight: '20px', color: '#a8b0bc', marginTop: -4 }}>
-                {isReplace
+                {isSubmitted
+                  ? 'Your pick is locked. Share your entry or come back tomorrow to see if your streak continues.'
+                  : isReplace
                   ? 'You already have a selection in your entry slip.'
                   : 'Once you submit, your pick is locked in and can’t be changed.'}
               </div>
@@ -2899,7 +2963,7 @@
                 )}
               </div>
               {/* Settlement rules — mobile sheet shows it under the selection card */}
-              {isMobile && (
+              {isMobile && !isSubmitted && (
                 <a href="#" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 400, lineHeight: '20px', color: '#a8b0bc', textDecoration: 'none' }}>
                   Settlement rules
                 </a>
@@ -2908,11 +2972,101 @@
 
             {/* Actions — full-width 50/50 split on mobile */}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-              <DialogButton label={isReplace ? 'Keep current' : 'Cancel'} primary={false} onClick={close} grow={isMobile} />
-              <DialogButton label={isReplace ? 'Replace pick' : 'Add to streak'} primary={true} onClick={confirm} grow={isMobile} />
+              {isSubmitted ? (
+                <>
+                  <DialogButton label="Done" primary={false} onClick={close} grow={isMobile} />
+                  <DialogButton label="Share your entry" icon={imgShareFatFill} primary={true} onClick={onShare} grow={isMobile} />
+                </>
+              ) : (
+                <>
+                  <DialogButton label={isReplace ? 'Keep current' : 'Cancel'} primary={false} onClick={close} grow={isMobile} disabled={submitting} />
+                  <DialogButton label={submitting ? 'Submitting' : (isReplace ? 'Replace pick' : 'Add to streak')} loading={submitting} primary={true} onClick={confirm} grow={isMobile} />
+                </>
+              )}
             </div>
           </div>
         </div>
+      );
+    }
+
+    function PostSubmissionCrossSell({ open, onFeaturedContest, onPaidMarket, isMobile = false }) {
+      if (!open) return null;
+
+      const DestinationButton = ({ label, primary, onClick, fullWidth = false }) => {
+        const [hovered, setHovered] = React.useState(false);
+        return (
+          <button
+            onClick={onClick}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            style={{
+              height:44, padding:'0 18px', border:0, borderRadius:999,
+              background:primary ? (hovered ? '#e6e9ed' : '#f5f7fa') : (hovered ? '#2a2d32' : '#202228'),
+              color:primary ? '#0c0c0e' : '#f5f7fa', cursor:'pointer',
+              fontFamily:"'Inter',sans-serif", fontSize:14, fontWeight:600, lineHeight:'20px',
+              whiteSpace:'nowrap', width:fullWidth ? '100%' : 'auto',
+              transition:'background 0.15s ease',
+            }}
+          >
+            {label}
+          </button>
+        );
+      };
+
+      const Offer = ({ image, eyebrow, title, detail, actionLabel, onAction, primary, options = [], moreLabel }) => (
+        <div className="pred-card" style={{minWidth:0, padding:isMobile ? 16 : 20, border:'1px solid #202228', borderRadius:20}}>
+          <div style={{display:'flex', alignItems:'center', gap:12, minWidth:0}}>
+            <img src={image} alt="" style={{width:48, height:48, borderRadius:14, objectFit:'cover', flexShrink:0}} />
+            <div style={{display:'flex', flexDirection:'column', gap:2, flex:'1 1 0', minWidth:0}}>
+              <div style={{fontFamily:"'Inter',sans-serif", fontSize:12, fontWeight:600, lineHeight:'16px', letterSpacing:'0.06em', textTransform:'uppercase', color:'#8f98a6'}}>{eyebrow}</div>
+              <div style={{fontFamily:"'Steradian','Inter',sans-serif", fontSize:16, fontWeight:500, lineHeight:'22px', color:'#f5f7fa'}}>{title}</div>
+              <div style={{fontFamily:"'Inter',sans-serif", fontSize:12, fontWeight:400, lineHeight:'16px', color:'#8f98a6'}}>{detail}</div>
+            </div>
+            {!options.length && !isMobile && <DestinationButton label={actionLabel} primary={primary} onClick={onAction} />}
+          </div>
+          {!options.length && isMobile && <DestinationButton label={actionLabel} primary={primary} onClick={onAction} fullWidth={true} />}
+          {!!options.length && (
+            <div style={{display:'grid', gap:8}}>
+              {options.map((option) => (
+                <button key={option.label} className="pred-option" onClick={onAction} style={{height:'auto', minHeight:50, padding:'8px 0'}}>
+                  <span style={{flex:'1 1 0', minWidth:0, textAlign:'left', fontFamily:"'Inter',sans-serif", fontSize:13, fontWeight:600, lineHeight:'18px', color:'#f5f7fa'}}>{option.label}</span>
+                  <span className="pred-value-pill" style={{height:36, minWidth:72, padding:'0 14px', fontSize:13}}>{option.multiplier}</span>
+                </button>
+              ))}
+              <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:16, marginTop:2}}>
+                <span style={{fontFamily:"'Inter',sans-serif", fontSize:12, fontWeight:400, lineHeight:'16px', color:'#8f98a6'}}>{moreLabel}</span>
+                <DestinationButton label={actionLabel} primary={primary} onClick={onAction} />
+              </div>
+            </div>
+          )}
+        </div>
+      );
+
+      return (
+        <section aria-labelledby="post-pick-cross-sell-title" style={{marginTop:isMobile ? 24 : 32}}>
+          <div style={{display:'flex', alignItems:'baseline', justifyContent:'space-between', gap:16, marginBottom:12}}>
+            <h2 id="post-pick-cross-sell-title" style={{fontFamily:"'Steradian','Inter',sans-serif", fontSize:isMobile ? 20 : 24, fontWeight:500, lineHeight:isMobile ? '28px' : '32px', letterSpacing:'-0.4px', color:'#f5f7fa', margin:0}}>
+              While you wait
+            </h2>
+          </div>
+          <div style={{display:'grid', gridTemplateColumns:isMobile ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))', gap:12, alignItems:'start'}}>
+            <Offer image="/assets/home/contest-badge-mentions.png" eyebrow="Featured contest" title="Nvidia earnings Lineups" detail="$2 entry · $30+ prize pool" actionLabel="Enter contest" onAction={onFeaturedContest} primary={true} />
+            <Offer
+              image="/assets/markets/moderna-logo.png"
+              eyebrow="Market"
+              title="What Moderna-related events will occur by end of week?"
+              detail="Expected to resolve Aug 23 · 11pm"
+              options={[
+                {label:"Will Donald Trump post on Truth/X about Moderna's INTerpath-001 trial?", multiplier:'18.18x'},
+                {label:"Will Robert Kennedy Jr post on X about Moderna's INTerpath-001 trial?", multiplier:'11.11x'},
+              ]}
+              moreLabel="+3 more"
+              actionLabel="View market"
+              onAction={onPaidMarket}
+              primary={false}
+            />
+          </div>
+        </section>
       );
     }
 
@@ -3530,18 +3684,40 @@
     }
 
     function App() {
-      // ── Page routing — lobby (contests home) ⇄ streaks page ──
+      // ── Page routing — the current prototype owns the lobby; this file owns Streaks. ──
       const [page, setPage] = React.useState('streaks');
       const goStreaks = React.useCallback(() => { setPage('streaks'); window.scrollTo(0, 0); }, []);
-      const goLobby   = React.useCallback(() => { setPage('lobby');   window.scrollTo(0, 0); }, []);
+      const goLobby   = React.useCallback(() => { window.parent.postMessage({ type: 'longshot:open-contest-lobby' }, window.location.origin); }, []);
 
       const [streak,          setStreak]          = React.useState(3);
       const [mode,            setMode]            = React.useState("normal");
       const [viewMode,        setViewMode]        = React.useState("desktop");
       const [controlsVisible, setControlsVisible] = React.useState(true);
+      const [crossSellEnabled, setCrossSellEnabled] = React.useState(true);
+      const [crossSellOpen, setCrossSellOpen] = React.useState(false);
+      const [hasSubmittedPick, setHasSubmittedPick] = React.useState(false);
+      const [submittedPick, setSubmittedPick] = React.useState(null);
       // Mobile bottom sheet open state — used to hide the demo controls so they
       // don't overlap the sheet CTA at small window sizes.
       const [mobileSheetOpen, setMobileSheetOpen] = React.useState(false);
+
+      React.useEffect(() => {
+        const onDemoState = (event) => {
+          if (event.origin !== window.location.origin || event.data?.type !== 'longshot:streaks-demo-state') return;
+          if (event.data.viewMode === 'desktop' || event.data.viewMode === 'mobile') setViewMode(event.data.viewMode);
+          if (['normal', 'urgent', 'locked'].includes(event.data.mode)) setMode(event.data.mode);
+          if (Number.isFinite(event.data.streak)) setStreak(Math.max(0, Math.min(25, event.data.streak)));
+          if (typeof event.data.crossSellEnabled === 'boolean') {
+            setCrossSellEnabled(previous => {
+              if (!previous && event.data.crossSellEnabled) setHasSubmittedPick(false);
+              return event.data.crossSellEnabled;
+            });
+            if (!event.data.crossSellEnabled) setCrossSellOpen(false);
+          }
+        };
+        window.addEventListener('message', onDemoState);
+        return () => window.removeEventListener('message', onDemoState);
+      }, []);
 
       // selectedPick: { cardId, optionId } | null — one active pick at a time
       const [selectedPick, setSelectedPick] = React.useState(null);
@@ -3567,12 +3743,27 @@
       }, []);
 
       const handleDialogConfirm = React.useCallback(() => {
-        // Streak submitted — clear slip and close
+        setSubmittedPick(selectedPick);
+        setDialog({ type: 'submitted', pick: selectedPick });
         setSelectedPick(null);
-        setDialog(null);
-      }, []);
+        setHasSubmittedPick(true);
+        window.parent.postMessage({ type: 'longshot:streaks-pick-submitted' }, window.location.origin);
+      }, [selectedPick]);
 
       const handleDialogClose = React.useCallback(() => setDialog(null), []);
+      const handleShareSubmittedPick = React.useCallback(async () => {
+        const shareData = {
+          title: 'My Longshot Streaks pick',
+          text: `I locked in my ${ordinal(streak + 1)} Longshot Streaks pick.`,
+          url: window.location.href,
+        };
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else if (navigator.clipboard) await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+        } catch (error) {
+          if (error?.name !== 'AbortError') console.warn('Unable to share Streaks pick', error);
+        }
+      }, [streak]);
       const [collapsed,  setCollapsed]  = React.useState(false);
       const marketsRef  = React.useRef(null);
 
@@ -3707,7 +3898,9 @@
         return () => window.removeEventListener('scroll', onScroll);
       }, []);
 
-      const effectiveMode  = (streak === 0 || streak === 25) ? "normal" : mode;
+      const effectiveMode  = hasSubmittedPick
+        ? "locked"
+        : (streak === 0 || streak === 25) ? "normal" : mode;
       const modesDisabled  = streak === 0 || streak === 25;
       const streakLabel    = streak === 0 ? "Default" : streak === 25 ? "Complete" : `${streak} / 25`;
       const pct            = (streak / 25) * 100;
@@ -3727,10 +3920,9 @@
         <>
           <TopNav onContests={goLobby} />
 
-          {/* ── Floating state controls overlay (fixed bottom-right) ──
-              Hidden while a mobile sheet/dialog is open so it never covers the
-              sheet CTA (this is a demo-only control, not part of the product). */}
+          {/* State controls are owned by the parent prototype's single Demo panel. */}
           <div style={{
+            display: 'none',
             position: 'fixed',
             bottom: 24,
             right: 24,
@@ -3741,8 +3933,8 @@
             boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
             fontFamily: "'Inter',sans-serif",
             overflow: 'hidden',
-            opacity: (mobileSheetOpen || dialog) ? 0 : 1,
-            pointerEvents: (mobileSheetOpen || dialog) ? 'none' : 'auto',
+            opacity: (mobileSheetOpen || dialog || crossSellOpen) ? 0 : 1,
+            pointerEvents: (mobileSheetOpen || dialog || crossSellOpen) ? 'none' : 'auto',
             transition: 'opacity 0.2s ease',
           }}>
 
@@ -3826,6 +4018,35 @@
               })}
             </div>
 
+            {/* Post-submission cross-sell demo state */}
+            <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', gap:12}}>
+              <span style={{fontSize:11, fontWeight:500, color:'#a8b0bc'}}>Post-pick cross-sell</span>
+              <div style={{display:'flex', alignItems:'center', gap:3, background:'#1c1f24', borderRadius:999, padding:3}}>
+                {[true, false].map(enabled => {
+                  const active = crossSellEnabled === enabled;
+                  return (
+                    <button
+                      key={String(enabled)}
+                      onClick={() => {
+                        setCrossSellEnabled(enabled);
+                        setCrossSellOpen(false);
+                        if (enabled) setHasSubmittedPick(false);
+                      }}
+                      aria-pressed={active}
+                      style={{
+                        fontFamily:"'Inter',sans-serif", background:active ? '#2a2d32' : 'transparent',
+                        border:`1px solid ${active ? '#4a4d54' : 'transparent'}`,
+                        color:active ? '#f5f7fa' : '#6b7280', cursor:'pointer', padding:'3px 10px',
+                        borderRadius:999, fontSize:11, fontWeight:500,
+                      }}
+                    >
+                      {enabled ? 'On' : 'Off'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Streak slider */}
             <div style={{display:'flex', alignItems:'center', gap:10}}>
               <span style={{fontSize:11, fontWeight:600, color:'#f5f7fa', minWidth:58, textAlign:'right', fontVariantNumeric:'tabular-nums'}}>
@@ -3874,17 +4095,16 @@
             {/* Spacer — pushes content below fixed nav */}
             <div style={{height: 80}} />
 
-            {/* ── Back to all contests — Inter Regular 16/24, text/secondary ── */}
+            {/* ── Shared contest-detail breadcrumb ── */}
             <div style={{paddingTop: 20, paddingBottom: 24}}>
-              {/* Figma 1832:47934 — plain text node, unicode arrow, type/desktop/default/md, text/secondary */}
-              <a href="#" className="text-link text-link-secondary" onClick={e => { e.preventDefault(); goLobby(); }} style={{
-                fontFamily: "'Inter', sans-serif",
-                fontWeight: 400,
-                fontSize: 16,
-                lineHeight: '20px',
-              }}>
-                ← Back to all contests
-              </a>
+              <button type="button" className="appendixContest__back" onClick={goLobby}>
+                <span className="libraryIcon" style={{
+                  WebkitMaskImage: "url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4')",
+                  maskImage: "url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4')",
+                  transform: 'rotate(180deg)',
+                }} aria-hidden="true" />
+                Back to all contests
+              </button>
             </div>
 
             {/* ── Banner wrapper — collapses at scroll start, then scrolls away ── */}
@@ -3928,7 +4148,7 @@
 
                 {/* Page heading — removed on mobile so the slate isn't pushed down;
                     the floating slip bar explains the mechanics instead */}
-                {!isMobile && (
+                {(!isMobile || hasSubmittedPick) && (
                 <div style={{marginBottom: 20}}>
                   {/* type/display/md — Steradian Medium 500, 40/48 */}
                   <h1 style={{
@@ -3941,9 +4161,11 @@
                     letterSpacing: isMobile ? '-0.5px' : 0,
                     whiteSpace: isMobile ? 'nowrap' : 'normal',
                   }}>
-                    Make your{' '}
-                    <span style={{color: '#79f373'}}>{ordinal(streak + 1)}</span>
-                    {' '}streaks pick
+                    {hasSubmittedPick ? <>
+                      Your <span style={{color: '#79f373'}}>{ordinal(streak + 1)}</span> streaks pick is locked
+                    </> : <>
+                      Make your <span style={{color: '#79f373'}}>{ordinal(streak + 1)}</span> streaks pick
+                    </>}
                   </h1>
                   {/* type/platform/default/md — Inter Regular 400, 16/24 */}
                   <p style={{
@@ -3954,13 +4176,17 @@
                     color: '#98a1ad',
                     margin: '8px 0 0',
                   }}>
-                    {streak === 0
-                      ? 'Choose your first pick from the slate below to start your streak.'
-                      : 'Choose your next pick from the slate below to keep your streak alive.'}
+                    {hasSubmittedPick
+                      ? 'You made your pick. Check back tomorrow to see if your streak continues.'
+                      : streak === 0
+                        ? 'Choose your first pick from the slate below to start your streak.'
+                        : 'Choose your next pick from the slate below to keep your streak alive.'}
                   </p>
+                  <div id="appendix-streaks-cross-sell-root" />
                 </div>
                 )}
 
+                {!hasSubmittedPick && <>
                 {/* Filter + sort bar */}
                 <div style={{marginBottom: 24}}>
                   <FilterPills onFilterChange={refreshCards} mobileRow={isMobile} />
@@ -3986,13 +4212,14 @@
                     ))
                   )}
                 </div>
+                </>}
 
               </div>{/* /left column */}
 
               {/* ── Right sidebar — desktop/tablet: inline. mobile: sticky bottom sheet ── */}
               {isMobile ? (
                 /* ── Floating slip bar (mobile) — collapsed summary, expands to sheet ── */
-                <MobileSlipBar streak={streak} selectedPick={selectedPick} onSubmit={handleSubmitStreak} onOpenChange={setMobileSheetOpen} onEmptyClick={flashSlate} />
+                !hasSubmittedPick && <MobileSlipBar streak={streak} selectedPick={selectedPick} onSubmit={handleSubmitStreak} onOpenChange={setMobileSheetOpen} onEmptyClick={flashSlate} />
               ) : (
                 /* Right rail — plain flow (it's the tallest column; any sticky trick
                    inside it clips or overlaps). Desktop gets a floating slip bar
@@ -4013,7 +4240,7 @@
                     </>
                   ) : (
                     <>
-                      <StreakSelectionPanel selectedPick={selectedPick} onSubmit={handleSubmitStreak} streak={streak} onEmptyClick={flashSlate} />
+                      <StreakSelectionPanel selectedPick={hasSubmittedPick ? submittedPick : selectedPick} onSubmit={handleSubmitStreak} streak={streak} onEmptyClick={flashSlate} locked={hasSubmittedPick} />
                       <CommunityActivityPanel onCopy={handleCopyCommunityPick} />
                     </>
                   )}
@@ -4031,6 +4258,7 @@
             selectedPick={selectedPick}
             onClose={handleDialogClose}
             onConfirm={handleDialogConfirm}
+            onShare={handleShareSubmittedPick}
             isMobile={isMobile}
           />
         </>

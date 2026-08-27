@@ -7,7 +7,7 @@ const readJson = async (path) => JSON.parse(await read(path));
 
 const DOMAINS = ["sports", "mentions", "culture", "crypto"];
 const FUNDING_FIXTURES = [
-  "no-funds", "no-picks", "no-credits", "credits-available", "credits-off", "credit-funded", "mixed-funded", "insufficient-picks",
+  "no-funds", "first-deposit", "no-picks", "no-credits", "credits-available", "credits-off", "credit-funded", "mixed-funded", "insufficient-picks",
   "credits-expiring", "cash-funded", "below-minimum", "payout-cap", "no-quote", "cash-shortfall", "submitting", "submitted",
 ];
 
@@ -40,7 +40,7 @@ test("Slip documentation conserves all 40 matrix scenarios with explicit four-do
   }
 });
 
-test("all sixteen wallet states and every recovery state retain a documented destination", async () => {
+test("all baseline wallet states, the Aug 21 first-deposit fixture, and every recovery state retain a documented destination", async () => {
   const contract = await readJson("docs/handoff/slip-scenarios/scenarios.json");
   const fixtures = new Set(contract.scenarios.flatMap((scenario) => [
     ...Object.values(scenario.domains).map((coverage) => coverage.fixture),
@@ -56,9 +56,9 @@ test("workspace consolidation preserves the exact executable support-state inven
   const recovery = recordKeys(sliceBetween(page, "const SLIP_RECOVERY_STATES", "function SlipRecoverySpecimen"));
   const eligibility = recordKeys(sliceBetween(page, "const SLIP_ELIGIBILITY_STATES", "function SlipEligibilitySpecimen"));
 
-  assert.deepEqual(funding, FUNDING_FIXTURES, "all sixteen wallet states must survive workspace consolidation unchanged");
+  assert.deepEqual(funding, FUNDING_FIXTURES, "all baseline wallet states and the Aug 21 first-deposit fixture must survive workspace consolidation");
   assert.deepEqual(recovery, ["stale", "disconnected", "reconnecting", "session-expired", "unknown-submit"]);
-  assert.deepEqual(eligibility, ["insufficient", "minimum", "maximum", "bonus"]);
+  assert.deepEqual(eligibility, ["insufficient", "first-deposit", "minimum", "maximum", "bonus"]);
 });
 
 test("every documented fixture has a named implementation adapter", async () => {

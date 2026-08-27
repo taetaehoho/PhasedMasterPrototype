@@ -42,7 +42,7 @@ type SectionHeaderProps = {
 
 ## Mobile navigation drawer
 
-The Phase 0 mobile drawer is one shared shell across every cumulative phase. Drawer destinations use a dedicated 24px type size with the established lighter display weight, 32px line height, and 70px minimum row height. This navigation role does not change the separate 30px mobile page-heading token. Pages may gate or reorder destinations according to the route-state matrix, but must not override drawer typography, row geometry, dividers, or alignment locally.
+The Phase 0 mobile drawer is one shared shell across every cumulative phase. Drawer destinations use a dedicated 24px type size with the established lighter display weight, 32px line height, and 70px minimum row height. The mobile header-to-list inset is 24px; horizontal drawer padding remains 32px. This navigation role does not change the separate 30px mobile page-heading token. Pages may gate or reorder destinations according to the route-state matrix, but must not override drawer typography, row geometry, dividers, or alignment locally.
 
 - Phase 5 and later place **Home** first as its own top-level group, with a hairline immediately after its row; the wordmark remains a second direct Home affordance.
 - Destination labels remain left aligned and vertically centered within their shared row.
@@ -59,7 +59,7 @@ type TopicIconProps = {
 - `TopicIcon` normalizes the string and resolves these shipping families: NFL/football, NBA/basketball, NHL/hockey, Bitcoin/Crypto/Ethereum/Solana, television, weather, film, technology, health/science, energy, industrial, politics, and culture/music.
 - The component does not accept size or tone props. Its consumer owns geometry; mask icons inherit the consumer's current color. Television remains an image export, while Weather, Film, and Technology use the current-color mask treatment.
 - Crypto uses the recognizable Bitcoin glyph. Unknown or temporary taxonomy alone falls back to Star.
-- Search, lobby cards, topic filters, and the Phase 12 icon guide share this mapping.
+- Search, lobby cards, topic filters, and the Phase 15 icon guide share this mapping.
 
 ## Underline tabs
 
@@ -175,6 +175,17 @@ type MarketSelectionProps = {
 ## Universal overlays
 
 Modal and bottom-sheet shells are Phase 0 foundations. Product phases own the information and actions placed inside them; they do not fork positioning, chrome, keyboard behavior, dismissal, or overflow. The Phase 0 **Overlays** specimen is the canonical visual and interaction reference.
+
+## Universal toasts · New Aug 26
+
+`FeedbackToast` is the Phase 0 transient-confirmation component, promoted from the existing in-app share and share-image prototypes. Use it after a completed, non-blocking action such as save, copy, download, or share. Validation failures and errors that require correction remain beside the relevant field or control instead of using a toast.
+
+- Place the toast fixed at the horizontal center, 36px above the bottom or the device safe area, whichever is greater. Keep it within a 16px viewport gutter and move it above persistent bottom controls rather than covering them.
+- Use 8px vertical and 16px horizontal padding, the shared pill radius, raised surface, primary text, 14px/20px medium type, and the shared elevated shadow.
+- Enter over 200ms by fading in and translating upward 12px. Remove the translation when reduced motion is requested.
+- Announce with one atomic `role="status"` / `aria-live="polite"` region and dismiss after 2.6 seconds.
+- Keep confirmation copy concise and past tense, such as **Changes saved**, **Wallet address copied**, **Image downloaded**, or **Image copied**. One immediate instruction may follow in the same message, such as **Image copied. Paste it into your post**.
+- A new toast replaces the visible message and restarts the dwell timer. Toasts never stack and do not contain actions.
 
 ### Modal
 
@@ -377,7 +388,7 @@ Culture event detail uses the shared submitted-entry presentation after a succes
 
 - `ChatComposer` is a Phase 0 universal component. Sports, Mentions, Culture, Crypto, and any future Chat host pass draft/reply/picker state and a submit callback into the same renderer; a domain may not fork its pill, tools, picker placement, auth gate, or send treatment. Phase 0 Components is the canonical visual review surface for the signed-in reply-ready and signed-out gated states.
 - Desktop event chat has a finite panel height (380px when a surface does not provide a more specific height). Its message feed scrolls independently and its composer stays pinned to the panel bottom, including when Chat follows My entries in the right rail.
-- The composer remains reachable without scrolling the whole event page to the end of the message history. Its emoji and GIF pickers anchor to that pinned control. Logged-in and logged-out composers share the same pill height, margins, inline padding, accessory gaps, optical icon sizes, and 36px send disc; logged out changes only the prompt/lock content and disabled control colors. When a message is sendable, the disc uses the solid primary fill and the exact filled `PaperPlaneRight` glyph from Icon Library node `1:541`; an empty draft uses the same glyph with the disabled fill.
+- The composer remains reachable without scrolling the whole event page to the end of the message history. Its emoji and GIF pickers anchor to that pinned control. **Updated Aug 26:** GIF and emoji each use a 32px target with an 8px gap; the GIF mark is 28×18px and the emoji mark is 22×22px for optical balance. Logged-in and logged-out composers share the same pill height, margins, inline padding, accessory geometry, optical icon sizes, and 36px send disc; logged out changes only the prompt/lock content and disabled control colors. When a message is sendable, the disc uses the solid primary fill and the exact filled `PaperPlaneRight` glyph from Icon Library node `1:541`; an empty draft uses the same glyph with the disabled fill.
 - Mobile keeps chat in its event tab rather than inheriting the desktop card container. Short chats hug their messages and composer; long chats cap at the available viewport, where the message feed alone scrolls and a safe-area-aware composer remains visible beneath it. Visible reaction controls retain their complete 44px targets without being clipped by the desktop chip-height animation. Logged-out visitors see the same feed with the sign-in gate in place of the composer.
 
 ## Sports entry and Portfolio detail
@@ -406,7 +417,7 @@ type SlipProviderNoticeProps = {
 
 - One renderer for every message the slip raises. The slip and the Components-tab catalogue both go through it, so the catalogue cannot drift from the shipped treatment; only the copy is supplied per call, because live copy counts games and names the affected leg.
 - `warning` fills with `--color-warning-bg`, colours its whole message `--color-warning-content`, announces as `role="alert"`, and carries the Icon Library `WarningFill` mark. **The test is whether submission is blocked**, not whether the customer caused it: picks spanning product verticals, incompatible Crypto window shapes, picks spanning more than one fixture, picks that cannot be combined, an unavailable price, a suspended market, and a price change that has not been accepted. Price acceptance uses the secondary treatment so the filled button stays reserved for the submit that follows it.
-- One mark for the whole seven-warning family (decision 2026-08-06). Per-case glyphs were rejected because tint and copy already carry severity and resolution.
+- One mark for the whole eight-warning family (decision 2026-08-06). Per-case glyphs were rejected because tint and copy already carry severity and resolution.
 - `status` keeps the neutral surface with a primary-tone title and secondary-tone body, announces as `role="status"`, and carries no mark. **No slip message currently uses it.** A notice exists only while submission is blocked; once it is unblocked the notice is removed rather than restated in a calmer tone. Accepting a price change is the case that proved it — the button already flips to `Submit entry` and the payout row already carries the new figure, so a `New price accepted` card said the same thing a third time. The acceptance is announced through the visually hidden live region beside the button instead. The tone stays in the component for a future message that genuinely does not block.
 - **One message at a time.** Several conditions can be true at once, but the slip shows only the highest-ranked; fixing it reveals the next. Stacking them asked the customer to hold several fixes at once, and the lower ones were usually moot — there is no point pricing a combo that is not yet a legal combo. The ranking, most blocking first, is composition → leg → price:
   1. `These picks can't be combined` — picks span product verticals and need separate entries
@@ -414,8 +425,10 @@ type SlipProviderNoticeProps = {
   3. `One game per combo` — Sports picks span more than one fixture
   4. `These picks can't be combined` — picks conflict inside one fixture
   5. `Market suspended` — one sports pick is holding up the rest; in Mentions this customer-facing title is `Temporarily unavailable`
-  6. `Price unavailable` — no price came back
-  7. `Your price changed` — a price came back and needs accepting
+  6. `These picks can’t be quoted together` — Sports provider returned a structured correlation reason; removal, not retry, resolves it
+  7. `Price unavailable` — no price came back and no recognized permanent reason was supplied
+  8. `Your price changed` — a price came back and needs accepting
+- Correlation is initially Sports-only and must be mapped from a stable provider reason/code, never inferred by parsing provider prose. When the response includes implicated selection IDs, highlight those legs using the existing conflict treatment. If it supplies no IDs, show the notice without guessing which legs are implicated. Unknown failures fall through to `Price unavailable`.
 - Copy is one line: the title carries the rule, the body carries the fix, and neither restates what the leg list above already shows. No counts (`picks from 2 games`) — the list groups by game. Phrase conflicts for any number of picks: `Keep one and remove the rest`, not `Remove one to continue`, because three mutually exclusive picks need two removed.
 - The mark sits outside the copy and centres against the whole message; it does not ride the title line.
 - The warning treatment is the Deposit & Withdraw project's `.warn` callout at the slip's scale: `--color-warning-bg` fill, whole message in `--color-warning-content`, mark outside the copy — run at 12/16 with a 16px mark because the slip column is 320px wide, where the callout's 14/20 and 20px mark suit its 432px sheet. Keep the two in step if either moves.
@@ -526,7 +539,7 @@ type RecentWinnerCardProps = {
 - Contest cards never repeat rank. Roster puts total points in the subheader; Survivor uses the concise completion summary; Classic lineups and Crypto Twitter use normalized chips plus written `of` accuracy copy; Crypto Dailies shows prediction/final/difference without a redundant `Closest prediction` heading.
 - Phase 4 adds the settled Bieber binary Culture fixture and the multi-selection awards fixture to the shared data set. Both become customer-visible when Recent Winners launches in Phase 7. An open Culture market may omit an unknowable date; the winner may show the factual date once the event has resolved.
 - Use normalized dark surfaces without internal hairline dividers.
-- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 10 and Search in Phase 12.
+- Build in Phase 7 for reuse on Markets and the existing Home Lobby, before Social in Phase 12 and Search in Phase 15.
 
 ## Player search destination
 
@@ -548,7 +561,7 @@ type PlayerSearchDestinationProps = {
 };
 ```
 
-- Phase 17 player results open this destination instead of a generic market row.
+- Phase 20 player results open this destination instead of a generic market row.
 - Show every currently open prop and all available thresholds for the player.
 - Keep the next matchup and injury or availability status visible even when no prop is playable.
 - Out, unavailable, or game-less states explain why and offer relevant alternatives instead of ending the flow.

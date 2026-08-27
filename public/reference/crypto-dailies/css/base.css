@@ -1,0 +1,139 @@
+/* ============================================================
+   base.css - reset, typography roles, layout shell, primitives
+   ============================================================ */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  font-synthesis: none;
+}
+
+/* Avoid first-paint transition flashes (design.md motion rule) */
+body:not(.is-ready) * { transition: none !important; }
+
+img { display: block; max-width: 100%; }
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Layout shell: 1440 max, 100px gutters, 1240 content ---- */
+.page {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  box-sizing: border-box;
+}
+
+/* Top nav is fixed at 80px; push page content below it (plus geoblock banner) */
+.page-body {
+  padding-top: calc(80px + var(--geo-banner-h, 0px) + var(--space-24));
+  padding-bottom: var(--space-64);
+}
+
+/* ============================================================
+   Typography roles (design.md)
+   ============================================================ */
+.t-heading-lg { font-weight: 600; font-size: 40px; line-height: 48px; letter-spacing: -0.8px; }
+.t-heading-md { font-weight: 600; font-size: 32px; line-height: 40px; letter-spacing: -0.64px; }
+.t-heading-sm { font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: -0.48px; }
+.t-heading-xs { font-weight: 600; font-size: 20px; line-height: 28px; letter-spacing: -0.4px; }
+
+.t-default-lg { font-weight: 400; font-size: 20px; line-height: 28px; }
+.t-default-md { font-weight: 400; font-size: 16px; line-height: 24px; }
+.t-default-sm { font-weight: 400; font-size: 14px; line-height: 20px; }
+.t-default-xs { font-weight: 400; font-size: 12px; line-height: 16px; }
+
+.t-emphasis-md { font-weight: 600; font-size: 16px; line-height: 24px; }
+.t-emphasis-sm { font-weight: 600; font-size: 14px; line-height: 20px; }
+.t-emphasis-xs { font-weight: 600; font-size: 12px; line-height: 16px; }
+
+.t-data-lg { font-weight: 600; font-size: 32px; line-height: 40px; letter-spacing: -0.64px; }
+.t-data-md { font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: -0.48px; }
+.t-data-sm { font-weight: 500; font-size: 16px; line-height: 24px; }
+
+/* Brand display (Steradian) - reserved for contest/hero/reward moments */
+.t-brand-title { font-family: var(--font-brand); font-weight: 700; font-style: italic; font-size: 28px; line-height: 35px; }
+.t-brand-kicker { font-family: var(--font-brand); font-weight: 400; font-style: italic; font-size: 20px; line-height: 28px; }
+.t-brand-value { font-family: var(--font-brand); font-weight: 700; font-size: 36px; line-height: 48px; letter-spacing: -0.72px; }
+.t-brand-display { font-family: var(--font-brand); font-weight: 500; font-size: 40px; line-height: 48px; }
+
+/* ---- Text colour helpers ---- */
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.text-accent { color: var(--text-accent); }
+.text-strong { color: var(--text-primary); }
+
+/* ============================================================
+   Surfaces + button primitives (borderless by default, design.md)
+   ============================================================ */
+.surface-card,
+.surface-panel {
+  background: var(--surface-raised);
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  border-radius: var(--radius-lg);
+}
+
+/* Buttons - pill controls. Borders only where design.md permits. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  height: 44px;
+  padding: 0 var(--space-20);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--motion-micro) var(--ease),
+              color var(--motion-micro) var(--ease);
+}
+.btn-secondary { background: var(--action-secondary-bg); color: var(--action-secondary-text); }
+.btn-secondary:hover { background: var(--action-secondary-hover); }
+.btn-tertiary { background: var(--action-tertiary-bg); color: var(--action-tertiary-text); }
+.btn-tertiary:hover { background: var(--action-tertiary-hover); }
+.btn-primary { background: var(--action-primary-bg); color: var(--action-primary-text); }
+.btn-primary:hover { background: var(--action-primary-hover); }
+.btn-block { width: 100%; }
+
+.btn .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Quiet contextual text link */
+.text-link {
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -0.4px;
+  transition: color var(--motion-micro) var(--ease);
+}
+.text-link:hover { color: var(--text-secondary); }

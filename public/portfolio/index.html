@@ -172,7 +172,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* buttons (pill controls) — DS Button: 36px card actions, 44px panel/sidebar actions (node values) */
 .btn{height:36px;padding:0 16px;border-radius:var(--r-pill);font:600 14px/20px Inter;
-  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .12s}
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background .12s}
 .btn-lg{height:44px}
 .btn .ic{width:16px;height:16px}
 .btn img.ic{display:block}
@@ -434,6 +434,9 @@ html.mobile-preview .mobile-card-details-trigger{display:block}
 .outcome > .tag:first-child{position:static;margin:0;flex-shrink:0}
 .card-tag{display:none}
 @media (max-width:768px){
+  .portfolio-empty p{font-size:14px;line-height:20px}
+  .portfolio-empty__actions{width:min(100%,260px);flex-direction:column;align-items:stretch}
+  .portfolio-empty__actions .btn{width:100%}
   .chead button[onclick^="shareEntry"]{position:static}
   .chead .meta{padding-right:0}
 }
@@ -1521,13 +1524,13 @@ body.panel-open{overflow:hidden}   /* one scrollbar: the panel list */
   /* Same segmented-control contract on mobile; only the segment height grows
      to preserve the 44px touch target. */
   .catbar{width:100%;margin:12px 0 16px;gap:var(--tab-track-gap);border:var(--tab-track-border);padding:var(--tab-track-inset);
-    grid-template-columns:96px repeat(2,minmax(0,1fr))}
-  .catbar::before{width:96px;transform:none;
+    grid-template-columns:80px repeat(2,minmax(0,1fr))}
+  .catbar::before{width:80px;transform:none;
     transition:left var(--motion-tab) cubic-bezier(.4,0,.2,1),width var(--motion-tab) cubic-bezier(.4,0,.2,1)}
-  .catbar[data-cat-index="1"]::before{left:calc(var(--tab-track-inset) + 96px + var(--tab-track-gap));
-    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 96px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
-  .catbar[data-cat-index="2"]::before{left:calc(50% + 48px + var(--tab-track-gap));
-    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 96px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
+  .catbar[data-cat-index="1"]::before{left:calc(var(--tab-track-inset) + 80px + var(--tab-track-gap));
+    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 80px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
+  .catbar[data-cat-index="2"]::before{left:calc(50% + 40px + var(--tab-track-gap));
+    width:calc((100% - var(--tab-track-inset) - var(--tab-track-inset) - 80px - var(--tab-track-gap) - var(--tab-track-gap)) / 2);transform:none}
   .catpill{height:var(--tab-segmented-mobile-height)}
   .mp-actions{flex-direction:column}
   .mp-actions .btn{width:100%}

@@ -1,0 +1,99 @@
+{
+  "phase": 13,
+  "contract": "docs/handoff/phase-13-activity-contract.md",
+  "requiredWidths": [1512, 901, 900, 768, 390],
+  "requiredStates": ["loaded-single", "loaded-combo", "loading", "no-activity", "activity-error", "long-content", "signed-out", "reduced-motion"],
+  "scenarios": [
+    {
+      "id": "P13-CHIP-01",
+      "kind": "comment-chip",
+      "route": "/?phase=13&section=components&component=1&embed=component-review",
+      "states": ["long-content", "reduced-motion"],
+      "assertions": ["24px geometry", "measured overflow", "full accessible name", "normal and reduced motion"]
+    },
+    {
+      "id": "P13-PANEL-CULTURE-01",
+      "kind": "activity-panel",
+      "market": "Culture",
+      "route": "/?phase=13&section=components&component=2&embed=component-review",
+      "states": ["loaded-single"],
+      "assertions": ["canonical panel", "Activity before Chat", "responsive typography", "privacy", "stable panel height"]
+    },
+    {
+      "id": "P13-PANEL-MENTION-01",
+      "kind": "activity-panel",
+      "market": "Mention",
+      "route": "/?phase=13&section=components&component=3&embed=component-review",
+      "states": ["loaded-combo"],
+      "assertions": ["canonical panel", "combo remains grouped", "question-side mapping", "privacy", "stable panel height"]
+    },
+    {
+      "id": "P13-PANEL-RESOLVED-01",
+      "kind": "activity-panel",
+      "market": "Resolved",
+      "route": "/?phase=13&section=components&component=2&componentState=resolved&embed=component-review",
+      "states": ["loaded-single"],
+      "assertions": ["resolved winners", "attributed public winnings", "private stake remains absent", "stable panel height"]
+    },
+    {
+      "id": "P13-STATE-LOADING-01",
+      "kind": "activity-state",
+      "state": "loading",
+      "route": "/?phase=13&section=components&component=2&componentState=loading&embed=component-review",
+      "states": ["loading"],
+      "assertions": ["busy Activity feed", "Chat remains usable"]
+    },
+    {
+      "id": "P13-STATE-EMPTY-01",
+      "kind": "activity-state",
+      "state": "empty",
+      "route": "/?phase=13&section=components&component=2&componentState=empty&embed=component-review",
+      "states": ["no-activity"],
+      "assertions": ["Chat and Resolution rules remain", "Activity absent", "no duplicate heading"]
+    },
+    {
+      "id": "P13-STATE-ERROR-01",
+      "kind": "activity-state",
+      "state": "error",
+      "route": "/?phase=13&section=components&component=2&componentState=error&embed=component-review",
+      "states": ["activity-error"],
+      "assertions": ["contained Retry", "Chat remains usable"]
+    },
+    {
+      "id": "P13-CULTURE-LIVE-01",
+      "kind": "lifecycle-layout",
+      "market": "Culture",
+      "route": "/?phase=13&section=context&marketState=live",
+      "states": ["loaded-single"],
+      "assertions": ["Live status beside metadata", "outcome region absent", "selection controls absent", "Slip absent", "mobile Picks absent"]
+    },
+    {
+      "id": "P13-MENTION-LIVE-01",
+      "kind": "lifecycle-layout",
+      "market": "Mention",
+      "route": "/?phase=13&section=context&callState=live",
+      "states": ["loaded-combo"],
+      "assertions": ["selection controls absent", "live audio retained", "phrase evidence retained"]
+    },
+    {
+      "id": "P13-NO-ENTRY-WIDTH-01",
+      "kind": "lifecycle-layout",
+      "market": "Culture",
+      "route": "/?phase=13&section=context&marketState=live",
+      "states": ["no-activity"],
+      "assertions": ["right rail absent", "main column spans content width", "community panel precedes related markets"]
+    },
+    {
+      "id": "P13-CULTURE-ENTRY-01",
+      "kind": "entry-panel",
+      "market": "Culture",
+      "route": "/?phase=13&section=context&marketState=live&cultureEntry=placed",
+      "states": ["loaded-single"],
+      "assertions": ["selection stated once", "multiplier retained", "stake-to-payout retained", "two-column layout retained"]
+    }
+  ],
+  "manualStateEvidence": {
+    "signed-out": "Public market loaded without an authenticated account",
+    "reduced-motion": "Comment-chip scenario is rerun with prefers-reduced-motion: reduce"
+  }
+}

@@ -1,4 +1,4 @@
-import type { YourUpdateScenario, YourUpdatesFeed, YourUpdatesFeedId, YourUpdatesHomeCoverageRow } from "./model";
+import type { YourUpdateScenario, YourUpdatesFeed, YourUpdatesFeedId } from "./model";
 
 export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
   {
@@ -17,7 +17,7 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     actionLabel: "Make today’s pick",
     destination: "contests",
     artwork: { kind: "asset", src: "/assets/home/featured-contests/badge-survivor-nba.png", alt: "NBA Survivor" },
-    evidence: { kind: "countdown", value: "1h 32m", label: "left to pick", steps: { current: 5, total: 7, label: "Day 5 of 7" } },
+    evidence: { kind: "countdown", value: "1h 32m", label: "left to pick", progress: 78, progressLabel: "Day 5 of 7" },
     trigger: "An alive owned entry has no required pick for the current day.",
     lifetime: "Persists until the pick is submitted, the deadline passes, or the entry is eliminated.",
     supersedes: ["survivor-day-opened"],
@@ -58,19 +58,7 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     actionLabel: "View standings",
     destination: "contests",
     artwork: { kind: "asset", src: "/assets/home/featured-contests/badge-roster-nba.png", alt: "Basketball Daily Roster" },
-    evidence: {
-      kind: "roster",
-      from: "5th",
-      to: "2nd",
-      change: "+3 places",
-      members: [
-        { name: "Shai Gilgeous-Alexander", points: "54.8 pts", state: "live" },
-        { name: "Nikola Jokić", points: "51.2 pts", state: "final" },
-        { name: "Jayson Tatum", points: "44.6 pts", state: "live" },
-        { name: "Devin Booker", points: "38.1 pts", state: "final" },
-        { name: "Jalen Brunson", points: "35.7 pts", state: "final" },
-      ],
-    },
+    evidence: { kind: "delta", from: "5th", to: "2nd", change: "+3 places", direction: "up" },
     trigger: "An owned entry crosses the payout line or makes another meaningful rank move.",
     lifetime: "Replaced by the next meaningful standings change or settlement.",
   },
@@ -93,29 +81,6 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     evidence: { kind: "delta", from: "$67,903", to: "$68,004", change: "+0.15%", direction: "up" },
     trigger: "A live underlying value crosses the user’s reference or moves materially toward the selected direction.",
     lifetime: "Replaced when the position changes side, closes, or settles.",
-  },
-  {
-    id: "moderna-combo-climb",
-    objectId: "moderna-events-combo-entry-26",
-    variant: "live-delta",
-    rankingFamily: "live-change",
-    priority: "high",
-    rank: 89,
-    tone: "positive",
-    status: "Live",
-    timestamp: "",
-    headline: "What Moderna-related events will occur by end of week?",
-    context: "My active entry",
-    supporting: "",
-    actionLabel: "View market",
-    destination: "markets",
-    artwork: { kind: "asset", src: "/assets/markets/moderna-logo.png", alt: "Moderna" },
-    evidence: { kind: "market-combo", items: [
-      { label: "Yes · Will Donald Trump post on Truth/X about Moderna's INTerpath-001 trial?", from: "4%", to: "6%" },
-      { label: "Yes · Will Robert Kennedy Jr post on X about Moderna's INTerpath-001 trial?", from: "7%", to: "9%" },
-    ] },
-    trigger: "Every live leg in an owned Moderna combo moves materially toward the user's selected side.",
-    lifetime: "Replaced by the next material leg change, an early combo result, close, or certified settlement.",
   },
   {
     id: "combo-performance-climb",
@@ -242,21 +207,21 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
   },
   {
     id: "streak-live-next-pick",
-    objectId: "streak-active-2-2026-08-20",
+    objectId: "streak-active-12-2026-08-12",
     variant: "action",
     rankingFamily: "action-due",
     priority: "high",
     rank: 95,
     tone: "live",
-    status: "",
-    timestamp: "2h 14m left to continue",
-    headline: "You’re on a 2-pick streak",
-    context: "",
-    supporting: "",
-    actionLabel: "Make your 3rd pick",
+    status: "Streak live",
+    timestamp: "Next slate closes in 2h 14m",
+    headline: "Your 12-pick streak is still alive",
+    context: "Longshot streaks",
+    supporting: "One open pick keeps the run going toward the 15-pick reward.",
+    actionLabel: "View streak activity",
     destination: "activity",
-    artwork: { kind: "streaks", alt: "Streaks" },
-    evidence: { kind: "streak", current: 2, goal: 5, reward: "$5 reward" },
+    artwork: { kind: "asset", src: "/assets/home/streaks-trophy.svg", alt: "Active streak" },
+    evidence: { kind: "countdown", value: "2h 14m", label: "left to continue", progress: 80, progressLabel: "12 of 15 correct" },
     trigger: "An active streak has advanced since the last visit and its next eligible pick is open.",
     lifetime: "Persists until the next pick is made, the slate closes, or the streak ends.",
     supersedes: ["streak-pick-resolved"],
@@ -280,7 +245,7 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     evidence: { kind: "entries", items: [{ label: "Entry 1", state: "safe" }, { label: "Entry 2", state: "out" }, { label: "Entry 3", state: "safe" }], summary: "2 alive • 1 out" },
     trigger: "A deadline passes without a required pick and the user has not seen the resulting elimination.",
     lifetime: "Shown until seen; suppresses all future action reminders for the eliminated entry.",
-    v1Eligible: false,
+    escalated: true,
   },
   {
     id: "perfect-roster-win",
@@ -330,15 +295,15 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     priority: "medium",
     rank: 80,
     tone: "positive",
-    status: "",
-    timestamp: "",
+    status: "Strong week",
+    timestamp: "Last 7 days",
     headline: "You’re up $570 this week",
     context: "Across 18 settled entries",
     supporting: "Your best result was a $550 roster win. Active exposure is excluded.",
     actionLabel: "See performance",
     destination: "activity",
-    artwork: { kind: "none" },
-    evidence: { kind: "performance", value: "+$570", label: "realized PnL", supporting: "18 settled entries", points: [-42, 18, 75, 61, 204, 375, 570], chartLabel: "Seven-day realized PnL across 18 settled entries rose from minus $42 to plus $570" },
+    artwork: { kind: "asset", src: "/assets/home/streaks-trophy.svg", alt: "Weekly performance" },
+    evidence: { kind: "achievement", value: "+$570", label: "realized PnL", supporting: "18 settled entries" },
     trigger: "A closed reporting period crosses a meaningful positive realized-PnL threshold.",
     lifetime: "Shown once per reporting period; never mixes projected payout with realized performance.",
   },
@@ -404,26 +369,6 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     lifetime: "Shown once and retained as unseen for up to 72 hours.",
   },
   {
-    id: "survivor-field-narrowed",
-    objectId: "survivor-week-30-entry-1",
-    variant: "live-delta",
-    rankingFamily: "live-change",
-    priority: "high",
-    rank: 92,
-    tone: "positive",
-    status: "You advanced",
-    timestamp: "Round resolved 6m ago",
-    headline: "Three other entries were eliminated—you moved into 4th",
-    context: "NBA 7-Day Survivor • Entry 1",
-    supporting: "Your pick advanced and the remaining field narrowed to six entries.",
-    actionLabel: "View remaining field",
-    destination: "contests",
-    artwork: { kind: "asset", src: "/assets/home/featured-contests/badge-survivor-nba.png", alt: "NBA Survivor" },
-    evidence: { kind: "delta", from: "7th", to: "4th", change: "+3 places", direction: "up" },
-    trigger: "Other entrants are eliminated and the user's surviving entry materially improves its position.",
-    lifetime: "Replaced by the next round, a required pick, elimination, or final settlement.",
-  },
-  {
     id: "crypto-position-lost",
     objectId: "btc-window-1030-entry-49",
     variant: "result",
@@ -442,241 +387,100 @@ export const YOUR_UPDATE_SCENARIOS: YourUpdateScenario[] = [
     evidence: { kind: "result", value: "$0", label: "payout", supporting: "$10 stake • final" },
     trigger: "A previously unseen owned position settles as a certified loss.",
     lifetime: "Shown once and retained as unseen for up to 72 hours.",
-    v1Eligible: false,
   },
   {
-    id: "classic-lineup-result",
-    objectId: "nfl-classic-week-7-entry-9",
-    variant: "result",
-    rankingFamily: "result",
-    priority: "high",
-    rank: 83,
-    tone: "positive",
-    status: "Lineup settled",
-    timestamp: "Resolved 41m ago",
-    headline: "Your Classic lineup finished in the money",
-    context: "NFL Classic • Week 7",
-    supporting: "The final stat correction is certified and your payout is complete.",
-    actionLabel: "View lineup result",
-    destination: "contests",
-    artwork: { kind: "asset", src: "/assets/contests/badge-football.png", alt: "NFL Classic lineup" },
-    evidence: { kind: "result", value: "+$32", label: "profit", supporting: "18th of 214 • final" },
-    trigger: "An owned Classic lineup receives a newly certified final placement and payout.",
-    lifetime: "Shown once and retained as unseen for up to 72 hours.",
-  },
-  {
-    id: "crypto-twitter-rank-move",
-    objectId: "x-personality-showdown-entry-6",
+    id: "mention-market-live",
+    objectId: "nebius-earnings-mentions-live",
     variant: "live-delta",
     rankingFamily: "live-change",
     priority: "high",
-    rank: 86,
+    rank: 90,
     tone: "live",
-    status: "Leaderboard move",
-    timestamp: "Updated 2m ago",
-    headline: "Your Crypto Twitter entry moved into 3rd",
-    context: "X Personality Showdown",
-    supporting: "Two tracked accounts remain close with 19 minutes left.",
-    actionLabel: "View live standings",
-    destination: "contests",
-    artwork: { kind: "asset", src: "/assets/contests/badge-x.png", alt: "Crypto Twitter contest" },
-    evidence: { kind: "delta", from: "7th", to: "3rd", change: "+4 places", direction: "up" },
-    trigger: "An owned Crypto Twitter entry makes a meaningful live rank or payout-line move.",
-    lifetime: "Replaced by the next meaningful rank change or certified settlement.",
+    status: "Live market",
+    timestamp: "Updated now",
+    headline: "Nebius Earnings Call",
+    context: "Mentions market",
+    supporting: "The live call is approaching your selected mention threshold.",
+    actionLabel: "View live market",
+    destination: "activity",
+    artwork: { kind: "asset", src: "/assets/markets/nebius-logo.svg", alt: "Nebius" },
+    evidence: { kind: "delta", from: "42%", to: "58%", change: "+16 pts", direction: "up" },
+    trigger: "An owned Mention market changes meaningfully while its source event is live.",
+    lifetime: "Visible only while the source event remains live; replaced by settlement.",
   },
   {
-    id: "crypto-daily-result",
-    objectId: "btc-daily-aug-20-entry-12",
-    variant: "result",
-    rankingFamily: "result",
-    priority: "high",
-    rank: 81,
-    tone: "positive",
-    status: "Contest paid",
-    timestamp: "Resolved today",
-    headline: "Your BTC Daily entry placed 5th",
-    context: "Bitcoin Daily Price • Aug 20",
-    supporting: "The closing reference price is certified and the contest is settled.",
-    actionLabel: "View contest result",
-    destination: "contests",
-    artwork: { kind: "asset", src: "/assets/contests/badge-btc-daily.png", alt: "Bitcoin Daily contest" },
-    evidence: { kind: "result", value: "$24", label: "won", supporting: "5th of 96 • final" },
-    trigger: "An owned Crypto Daily contest entry receives a newly certified placement and payout.",
-    lifetime: "Shown once and retained as unseen for up to 72 hours.",
-  },
-  {
-    id: "sports-prop-near-line",
-    objectId: "kc-buf-allen-yards-entry-31",
-    variant: "boundary",
+    id: "mention-market-combo-live",
+    objectId: "nebius-earnings-mentions-combo-live",
+    variant: "live-delta",
     rankingFamily: "live-change",
+    priority: "high",
+    rank: 90,
+    tone: "live",
+    status: "Live market",
+    timestamp: "Updated now",
+    headline: "Nebius Earnings Call",
+    context: "2 pick combo",
+    supporting: "Both selected terms remain live.",
+    actionLabel: "Follow combo",
+    destination: "activity",
+    artwork: { kind: "asset", src: "/assets/markets/nebius-logo.svg", alt: "Nebius" },
+    evidence: { kind: "delta", from: "7%", to: "9%", change: "+2 pts", direction: "up" },
+    trigger: "A live owned Mentions combo changes meaningfully while its source event is live.",
+    lifetime: "Visible only while the source event remains live; replaced by settlement.",
+  },
+  {
+    id: "culture-market-live",
+    objectId: "moderna-weekly-culture-live",
+    variant: "live-delta",
+    rankingFamily: "live-change",
+    priority: "high",
+    rank: 89,
+    tone: "live",
+    status: "Live market",
+    timestamp: "Updated 2m ago",
+    headline: "Moderna Weekly Events",
+    context: "Culture market",
+    supporting: "One selected outcome gained probability while the market remains open.",
+    actionLabel: "View live market",
+    destination: "activity",
+    artwork: { kind: "asset", src: "/assets/markets/moderna-logo.png", alt: "Moderna market" },
+    evidence: { kind: "delta", from: "31%", to: "44%", change: "+13 pts", direction: "up" },
+    trigger: "An owned Culture market changes meaningfully while live.",
+    lifetime: "Visible only while the market remains live; replaced by settlement.",
+  },
+  {
+    id: "mention-market-starting-soon",
+    objectId: "moderna-weekly-culture-starting-soon",
+    variant: "action",
+    rankingFamily: "action-due",
     priority: "high",
     rank: 88,
-    tone: "live",
-    status: "Prop live",
-    timestamp: "4th quarter • 6:12",
-    headline: "Josh Allen is 18 yards from your line",
-    context: "Buffalo at Kansas City • 250+ passing yards",
-    supporting: "Your single-market entry is still live with one possession underway.",
-    actionLabel: "Follow the matchup",
-    destination: "sports",
-    artwork: { kind: "matchup", gameId: "kc-buf" },
-    evidence: { kind: "boundary", value: "18 yds", label: "to hit", supporting: "232 of 250 yards", direction: "closer" },
-    trigger: "An owned sports single approaches a decisive line late enough to become meaningful.",
-    lifetime: "Replaced by a later decisive change or certified settlement.",
-  },
-  {
-    id: "sports-single-result",
-    objectId: "kc-buf-moneyline-entry-29",
-    variant: "result",
-    rankingFamily: "result",
-    priority: "high",
-    rank: 84,
-    tone: "positive",
-    status: "Sports pick paid",
-    timestamp: "Final 22m ago",
-    headline: "Your Kansas City moneyline pick hit",
-    context: "Buffalo at Kansas City",
-    supporting: "The game is final and the payout has been added to your balance.",
-    actionLabel: "View sports result",
-    destination: "sports",
-    artwork: { kind: "matchup", gameId: "kc-buf" },
-    evidence: { kind: "result", value: "+$9.40", label: "profit", supporting: "$10 stake • final" },
-    trigger: "An owned sports single settles with a certified final outcome.",
-    lifetime: "Shown once and retained as unseen for up to 72 hours.",
-  },
-  {
-    id: "crypto-combo-result",
-    objectId: "crypto-combo-btc-eth-sol-entry-73",
-    variant: "result",
-    rankingFamily: "result",
-    priority: "high",
-    rank: 83,
-    tone: "negative",
-    status: "Combo settled",
-    timestamp: "Resolved 12m ago",
-    headline: "Two of your three Crypto picks hit",
-    context: "BTC + ETH + SOL combo",
-    supporting: "SOL finished outside your selected range, so the combo did not pay.",
-    actionLabel: "Review combo result",
+    tone: "neutral",
+    status: "Starting soon",
+    timestamp: "Starts in 8m",
+    headline: "Moderna Weekly Events",
+    context: "Culture market",
+    supporting: "Your selection is placed and the source event is about to begin.",
+    actionLabel: "View market",
     destination: "activity",
-    artwork: { kind: "asset", src: "/assets/markets/crypto-price-multiasset.png", alt: "Multi-asset Crypto combo" },
-    evidence: { kind: "result", value: "2 of 3", label: "picks hit", supporting: "$12 stake • final" },
-    trigger: "An owned multi-asset Crypto combo receives certified results for every leg.",
-    lifetime: "Shown once and retained as unseen for up to 72 hours.",
-    v1Eligible: false,
+    artwork: { kind: "asset", src: "/assets/markets/moderna-logo.png", alt: "Moderna market" },
+    evidence: { kind: "countdown", value: "8m", label: "until live" },
+    trigger: "An owned eligible market is within the starting-soon window.",
+    lifetime: "Visible until the market becomes live or the starting-soon window ends.",
   },
-  {
-    id: "mention-call-result",
-    objectId: "nebius-q2-cash-entry-18",
-    variant: "result",
-    rankingFamily: "result",
-    priority: "high",
-    rank: 82,
-    tone: "positive",
-    status: "Mention certified",
-    timestamp: "Resolved 8m ago",
-    headline: "“Cash” was mentioned on the Nebius call",
-    context: "Nebius Q2 earnings call",
-    supporting: "The transcript review is complete and your Yes position paid.",
-    actionLabel: "View Mention result",
-    destination: "markets",
-    artwork: { kind: "asset", src: "/assets/markets/mention-tech-unsplash.jpg", alt: "Nebius earnings call Mention market" },
-    evidence: { kind: "result", value: "+$4.50", label: "profit", supporting: "Certified transcript • final" },
-    trigger: "An owned Mention position receives a certified transcript result.",
-    lifetime: "Shown once and retained as unseen for up to 72 hours.",
-  },
-  {
-    id: "culture-binary-result",
-    objectId: "bieber-baby-gender-entry-7",
-    variant: "result",
-    rankingFamily: "result",
-    priority: "high",
-    rank: 80,
-    tone: "positive",
-    status: "Market resolved",
-    timestamp: "Resolved today",
-    headline: "Your Bieber baby-gender pick hit",
-    context: "Culture • Binary market",
-    supporting: "The published outcome is certified and your payout is complete.",
-    actionLabel: "View Culture result",
-    destination: "markets",
-    artwork: { kind: "asset", src: "/assets/markets/culture-thumb-family.jpg", alt: "Culture family market" },
-    evidence: { kind: "result", value: "+$7.40", label: "profit", supporting: "$10 stake • final" },
-    trigger: "An owned binary Culture position receives a newly certified result.",
-    lifetime: "Shown once and retained as unseen for up to 72 hours.",
-  },
-  {
-    id: "culture-multi-result",
-    objectId: "awards-winners-entry-21",
-    variant: "result",
-    rankingFamily: "result",
-    priority: "high",
-    rank: 79,
-    tone: "negative",
-    status: "Selections resolved",
-    timestamp: "Resolved today",
-    headline: "Two of your three awards selections won",
-    context: "Culture • Multi-outcome market",
-    supporting: "North Star and Second City won; Afterlight did not.",
-    actionLabel: "Review selections",
-    destination: "markets",
-    artwork: { kind: "asset", src: "/assets/markets/culture-thumb-awards.jpg", alt: "Culture awards market" },
-    evidence: { kind: "result", value: "2 of 3", label: "selections won", supporting: "All outcomes certified" },
-    trigger: "Every selection in an owned multi-outcome Culture entry receives a certified result.",
-    lifetime: "Shown once and retained as unseen for up to 72 hours.",
-    v1Eligible: false,
-  },
-  {
-    id: "weekly-leaderboard-podium",
-    objectId: "weekly-pnl-leaderboard-2026-08-20",
-    variant: "live-delta",
-    rankingFamily: "live-change",
-    priority: "medium",
-    rank: 72,
-    tone: "live",
-    status: "Leaderboard move",
-    timestamp: "Updated 5m ago",
-    headline: "You moved into the weekly PnL top 3",
-    context: "Weekly leaderboard contest",
-    supporting: "The contest is still live; only realized results count toward your current rank.",
-    actionLabel: "View leaderboard",
-    destination: "leaderboard",
-    artwork: { kind: "asset", src: "/assets/home/streaks-trophy.svg", alt: "Weekly leaderboard" },
-    evidence: { kind: "delta", from: "6th", to: "3rd", change: "+3 places", direction: "up" },
-    trigger: "The user crosses a meaningful weekly leaderboard boundary or podium position.",
-    lifetime: "Replaced by the next meaningful rank change or final leaderboard result.",
-  },
-];
-
-export const YOUR_UPDATES_HOME_COVERAGE: YourUpdatesHomeCoverageRow[] = [
-  { domain: "contest", family: "roster", label: "Roster", scenarioIds: ["roster-tiebreaker-missing", "roster-payout-crossing", "perfect-roster-win"] },
-  { domain: "contest", family: "survivor", label: "Survivor", scenarioIds: ["survivor-pick-due", "survivor-advanced-next-pick", "survivor-field-narrowed", "survivor-result-pending", "survivor-deadline-missed", "survivor-early-win-split"] },
-  { domain: "contest", family: "outcast", label: "Outcast", scenarioIds: ["outcast-boundary", "outcast-multi-entry"] },
-  { domain: "contest", family: "classic-lineups", label: "Classic lineups", scenarioIds: ["classic-lineup-result"] },
-  { domain: "contest", family: "crypto-twitter", label: "Crypto Twitter", scenarioIds: ["crypto-twitter-rank-move"] },
-  { domain: "contest", family: "crypto-dailies", label: "Crypto Dailies", scenarioIds: ["crypto-daily-result"] },
-  { domain: "contest", family: "streaks", label: "Streaks", scenarioIds: ["streak-live-next-pick", "streak-reward-earned"] },
-  { domain: "contest", family: "weekly-leaderboard", label: "Weekly leaderboard", scenarioIds: ["weekly-leaderboard-podium"] },
-  { domain: "market", family: "sports-single", label: "Sports singles", scenarioIds: ["sports-prop-near-line", "sports-single-result", "visited-matchup-reminder"] },
-  { domain: "market", family: "sports-combo", label: "Sports combos", scenarioIds: ["combo-performance-climb"] },
-  { domain: "market", family: "crypto-single", label: "Crypto singles", scenarioIds: ["crypto-position-closer", "crypto-position-moved-away", "crypto-win-paid", "crypto-position-lost"] },
-  { domain: "market", family: "crypto-combo", label: "Crypto combos", scenarioIds: ["crypto-combo-result"] },
-  { domain: "market", family: "mentions", label: "Mentions", scenarioIds: ["mention-call-result"] },
-  { domain: "market", family: "culture-binary", label: "Culture binary", scenarioIds: ["culture-binary-result"] },
-  { domain: "market", family: "culture-multi", label: "Culture multi-outcome", scenarioIds: ["moderna-combo-climb", "culture-multi-result"] },
-  { domain: "performance", family: "realized-pnl", label: "Realized performance", scenarioIds: ["positive-pnl-week"] },
 ];
 
 export const YOUR_UPDATES_FEEDS: YourUpdatesFeed[] = [
-  { id: "mixed", label: "Mixed priority", summary: "The v1 return state: a live owned Culture Market combo change, a Streak action, and a positive achievement.", scenarioIds: ["moderna-combo-climb", "streak-live-next-pick", "positive-pnl-week"] },
-  { id: "one-highlight", label: "One highlight", summary: "One qualifying action renders as a single full-width story; no filler cards are added.", scenarioIds: ["survivor-pick-due"] },
-  { id: "two-highlights", label: "Two highlights", summary: "Two qualifying actions render as two balanced stories; no third card is invented.", scenarioIds: ["survivor-advanced-next-pick", "roster-tiebreaker-missing"] },
-  { id: "contests", label: "Contest coverage", summary: "Every Home contest family has an owned action, live change, result, or achievement path.", scenarioIds: ["roster-tiebreaker-missing", "survivor-advanced-next-pick", "survivor-field-narrowed", "outcast-multi-entry", "classic-lineup-result", "crypto-twitter-rank-move", "crypto-daily-result", "streak-live-next-pick", "weekly-leaderboard-podium"] },
-  { id: "markets", label: "Market coverage", summary: "Sports, Crypto, Mentions, and binary or multi-outcome Culture positions all have a meaningful update path.", scenarioIds: ["sports-prop-near-line", "sports-single-result", "combo-performance-climb", "crypto-position-closer", "crypto-combo-result", "mention-call-result", "culture-binary-result", "culture-multi-result"] },
-  { id: "live", label: "Live changes", summary: "Meaningful positive or adverse movement, boundary risk, and unresolved live performance.", scenarioIds: ["moderna-combo-climb", "survivor-field-narrowed", "outcast-boundary", "sports-prop-near-line", "crypto-twitter-rank-move", "crypto-position-moved-away", "combo-performance-climb", "crypto-position-closer", "survivor-result-pending", "weekly-leaderboard-podium"] },
-  { id: "results", label: "Results", summary: "Newly settled wins, losses, missed deadlines, and certified contest or market outcomes.", scenarioIds: ["survivor-deadline-missed", "survivor-early-win-split", "classic-lineup-result", "crypto-daily-result", "sports-single-result", "crypto-position-lost", "crypto-win-paid", "crypto-combo-result", "mention-call-result", "culture-binary-result", "culture-multi-result"] },
+  { id: "mvp-live-markets", label: "Single selection", summary: "Shows the highest-priority eligible owned live market as a single-position ticker card.", scenarioIds: ["mention-market-live"] },
+  { id: "mvp-combo", label: "Combo", summary: "Shows the owned live Mentions combo with its combined movement and combo destination.", scenarioIds: ["mention-market-combo-live"] },
+  { id: "mvp-starting-soon", label: "Starting soon", summary: "Shows an owned eligible market shortly before its source event begins.", scenarioIds: ["mention-market-starting-soon"] },
+  { id: "mvp-two-markets", label: "Two markets (maximum)", summary: "Shows the hard maximum of two eligible owned market updates.", scenarioIds: ["mention-market-live", "mention-market-starting-soon"] },
+  { id: "mvp-hidden", label: "MVP · Hidden", summary: "No eligible live or starting-soon Sports, Mentions, or Culture market; the section is omitted from Home.", scenarioIds: [] },
+  { id: "mixed", label: "Mixed priority", summary: "The default return state: one highest-priority story and two supporting updates.", scenarioIds: ["survivor-pick-due", "roster-payout-crossing", "positive-pnl-week"] },
+  { id: "live", label: "Live changes", summary: "Meaningful positive or adverse movement, boundary risk, and unresolved live performance.", scenarioIds: ["outcast-boundary", "crypto-position-moved-away", "combo-performance-climb", "crypto-position-closer", "survivor-result-pending"] },
+  { id: "results", label: "Results", summary: "Newly settled wins, losses, missed deadlines, and early contest resolution.", scenarioIds: ["survivor-deadline-missed", "survivor-early-win-split", "crypto-position-lost", "crypto-win-paid"] },
   { id: "celebrations", label: "Celebrations", summary: "Final, earned milestones only—never projected payouts or merely possible streaks.", scenarioIds: ["perfect-roster-win", "streak-reward-earned", "positive-pnl-week"] },
-  { id: "reminders", label: "Actions & reminders", summary: "Required contest and Streaks actions outrank a lower-intent revisit reminder.", scenarioIds: ["survivor-pick-due", "roster-tiebreaker-missing", "survivor-advanced-next-pick", "streak-live-next-pick", "visited-matchup-reminder"] },
+  { id: "reminders", label: "Actions & reminders", summary: "Required contest and Streaks actions outrank a lower-intent revisit reminder.", scenarioIds: ["survivor-pick-due", "streak-live-next-pick", "visited-matchup-reminder"] },
   { id: "multi-entry", label: "Multi-entry", summary: "One contest-level story summarizes the best, risky, and eliminated owned entries.", scenarioIds: ["outcast-multi-entry", "roster-payout-crossing", "survivor-deadline-missed"] },
   { id: "empty", label: "No meaningful change", summary: "The section yields to the rest of Home when no candidate clears the relevance threshold.", scenarioIds: [] },
 ];
@@ -697,47 +501,16 @@ const YOUR_UPDATE_PRIORITY_WEIGHT: Record<YourUpdateScenario["priority"], number
 const YOUR_UPDATE_FAMILY_WEIGHT: Record<YourUpdateScenario["rankingFamily"], number> = {
   "action-due": 5,
   "live-change": 4,
-  achievement: 3,
-  result: 2,
+  result: 3,
+  achievement: 2,
   reminder: 1,
 };
 
-const YOUR_UPDATE_TONE_WEIGHT: Record<YourUpdateScenario["tone"], number> = {
-  positive: 3,
-  live: 2,
-  neutral: 2,
-  urgent: 1,
-  negative: 0,
-};
-
-const YOUR_UPDATE_DOMAIN_BY_SCENARIO_ID = new Map(YOUR_UPDATES_HOME_COVERAGE.flatMap((row) => row.scenarioIds.map((scenarioId) => [scenarioId, row.domain] as const)));
-const YOUR_UPDATE_PRODUCT_FAMILY_BY_SCENARIO_ID = new Map(YOUR_UPDATES_HOME_COVERAGE.flatMap((row) => row.scenarioIds.map((scenarioId) => [scenarioId, row.family] as const)));
-
-function yourUpdateMarketWeight(scenario: YourUpdateScenario): number {
-  return YOUR_UPDATE_DOMAIN_BY_SCENARIO_ID.get(scenario.id) === "market" ? 1 : 0;
-}
-
-function yourUpdateStreakWeight(scenario: YourUpdateScenario): number {
-  return scenario.rankingFamily === "action-due" && YOUR_UPDATE_PRODUCT_FAMILY_BY_SCENARIO_ID.get(scenario.id) === "streaks" ? 1 : 0;
-}
-
-function yourUpdateOwnedLiveMarketLeadWeight(scenario: YourUpdateScenario): number {
-  return scenario.rankingFamily === "live-change" && scenario.tone === "positive" && YOUR_UPDATE_DOMAIN_BY_SCENARIO_ID.get(scenario.id) === "market" ? 1 : 0;
-}
-
 function compareYourUpdates(first: YourUpdateScenario, second: YourUpdateScenario): number {
-  const ownedLiveMarketLeadDelta = yourUpdateOwnedLiveMarketLeadWeight(second) - yourUpdateOwnedLiveMarketLeadWeight(first);
-  if (ownedLiveMarketLeadDelta) return ownedLiveMarketLeadDelta;
+  const escalationDelta = Number(Boolean(second.escalated)) - Number(Boolean(first.escalated));
+  if (escalationDelta) return escalationDelta;
   const familyDelta = YOUR_UPDATE_FAMILY_WEIGHT[second.rankingFamily] - YOUR_UPDATE_FAMILY_WEIGHT[first.rankingFamily];
   if (familyDelta) return familyDelta;
-  const streakDelta = yourUpdateStreakWeight(second) - yourUpdateStreakWeight(first);
-  if (streakDelta) return streakDelta;
-  if (first.rankingFamily === "live-change" && second.rankingFamily === "live-change") {
-    const liveMarketDelta = yourUpdateMarketWeight(second) - yourUpdateMarketWeight(first);
-    if (liveMarketDelta) return liveMarketDelta;
-  }
-  const toneDelta = YOUR_UPDATE_TONE_WEIGHT[second.tone] - YOUR_UPDATE_TONE_WEIGHT[first.tone];
-  if (toneDelta) return toneDelta;
   const priorityDelta = YOUR_UPDATE_PRIORITY_WEIGHT[second.priority] - YOUR_UPDATE_PRIORITY_WEIGHT[first.priority];
   if (priorityDelta) return priorityDelta;
   return second.rank - first.rank || first.id.localeCompare(second.id);
@@ -747,7 +520,7 @@ export function selectYourUpdates(feedId: YourUpdatesFeedId, limit = 3): YourUpd
   const feed = YOUR_UPDATES_FEED_BY_ID.get(feedId) ?? YOUR_UPDATES_FEED_BY_ID.get("mixed")!;
   const candidates = feed.scenarioIds.flatMap((id) => {
     const scenario = YOUR_UPDATE_SCENARIO_BY_ID.get(id);
-    return scenario && scenario.v1Eligible !== false ? [scenario] : [];
+    return scenario ? [scenario] : [];
   });
   const candidateIds = new Set(candidates.map((scenario) => scenario.id));
   const explicitlySuperseded = new Set(candidates.flatMap((scenario) => scenario.supersedes ?? []));
@@ -771,6 +544,7 @@ export function validateYourUpdatesRegistry(): string[] {
     ids.add(scenario.id);
     if (!scenario.actionLabel.trim()) errors.push(`Missing action label: ${scenario.id}`);
     if (scenario.rank < 0 || scenario.rank > 100) errors.push(`Rank must be 0–100: ${scenario.id}`);
+    if (scenario.escalated && (scenario.rankingFamily !== "result" || scenario.priority !== "critical")) errors.push(`Only critical certified results may use escalation: ${scenario.id}`);
     if (scenario.projected && !/project|estimate|expected/i.test(`${scenario.supporting} ${scenario.evidence.kind === "result" || scenario.evidence.kind === "achievement" ? scenario.evidence.supporting ?? "" : ""}`)) {
       errors.push(`Projected scenario is not clearly qualified: ${scenario.id}`);
     }
@@ -782,16 +556,6 @@ export function validateYourUpdatesRegistry(): string[] {
     feed.scenarioIds.forEach((id) => {
       if (!ids.has(id)) errors.push(`Unknown scenario ${id} in feed ${feed.id}`);
     });
-  });
-  const coveredIds = new Set(YOUR_UPDATES_HOME_COVERAGE.flatMap((row) => row.scenarioIds));
-  YOUR_UPDATES_HOME_COVERAGE.forEach((row) => {
-    if (row.scenarioIds.length === 0) errors.push(`Missing Home coverage: ${row.domain}/${row.family}`);
-    row.scenarioIds.forEach((id) => {
-      if (!ids.has(id)) errors.push(`Unknown scenario ${id} in Home coverage ${row.family}`);
-    });
-  });
-  YOUR_UPDATE_SCENARIOS.forEach((scenario) => {
-    if (!coveredIds.has(scenario.id)) errors.push(`Scenario missing from Home coverage: ${scenario.id}`);
   });
   return errors;
 }

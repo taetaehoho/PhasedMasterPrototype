@@ -18,8 +18,8 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Every component card is addressable through its review URL (`phase`, `section=components`, `component`, and `viewport` query values). The Components page offers an explicit desktop canvas, a 768px intermediate-responsive iframe, and a 390px mobile iframe. Each shared link therefore opens the same card at the intended viewport instead of relying on browser zoom or a scaled desktop canvas.
 - Phase 0 exposes `section=slips`, the canonical shared audit page for Sports, Mentions, Culture, and Crypto slip parity. Numbered section 01 is one URL-backed `#slip-workspace` with five outer tabs—Core, Conflicts, Recovery, Eligibility, and Funding—and exactly one visible outer panel. All five panels remain mounted behind native `hidden` states. Their stable anchors are `#slip-scenarios`, `#slip-composition`, `#slip-recovery`, `#slip-eligibility`, and `#slip-funding`; legacy `#slip-states` selects Conflicts. Inside Core, `slipDomain` exposes four accessible domain tabs and exactly one visible `slip-scenarios-panel`; all four domain specimens also remain mounted and retain their in-session controls. Sports, Mentions, and Culture Ready specimens start with one selection, while Crypto restores its source two-window, six-leg, $50 fixture. Each coverage row expands rendered examples for every applicable domain and omits `N/A` domains. It must call the same product renderers as Components and In Context and cover cross-market conflicts in the real slip shell, composition rules, account, stake and eligibility, all sixteen wallet fixtures, provider and data recovery, unknown-result submission certainty, removal, accessibility, desktop, and mobile scenarios. Warnings and domain language are section 02; Coverage is the final section 03.
 - Phase 0 exposes `section=entries`, the canonical shared audit page for submitted Sports, Mentions, Crypto, and Culture entries in event context. One URL-backed `#entries-scenarios` workspace uses `entriesDomain` to expose four accessible tabs and exactly one visible tabpanel, preserving every domain's existing type/result/count query settings as it swaps renderers. It must render `SportsEntriesPanel`, `MentionEntriesPanel`, the integrated Crypto `EntriesList` / `LiveEntryCard`, and Culture's generic `MarketEntriesPanel` / `MarketEntryCard`; distinguish entry result from pick result; cover every documented market/composition, a separate No entries state, any positive submitted-entry count, and omitted/empty behavior; and pair the desktop rail with each domain's mobile My entries tab rather than a Portfolio bottom sheet. See [My entries sidepanel scenario contract](./handoff/entries-scenarios.md).
-- Phase 0 exposes `section=portfolio`, the canonical shared Portfolio audit. One URL-backed `#portfolio-scenarios` workspace uses `portfolioDomain` to expose exactly six accessible evidence tabs—Sports, Mentions, Crypto, Culture, Contests, and Streaks—and one visible panel while preserving the shared viewport, every family’s scenario query, and the Sports/Mentions composition values. The registry contains exactly 86 live scenarios across those six families: the immutable original 68 protected records plus 18 documented additions. Mentions derives reviewer composition from `portfolioMentionsPicks`: one pick is Single and 2–9 are Multiple, while `portfolioMentions` remains the protected lifecycle-fixture selector; invalid and dependent combinations canonicalize before the card/detail pair renders. Crypto keeps protected review keys separate from the actual one-asset/eight-window and three-asset/two-window shipping shapes. Contest uses **1 entry** and **Multiple entries** as complete Entry shapes, not an arbitrary count. Its labelled `portfolioViewport=both|desktop|responsive|mobile` control defaults to **Desktop + mobile**, stacking the full-width desktop card/sidepanel evidence first and the true 390px mobile card/bottom-sheet evidence below; focused desktop, 768px, and 390px modes remain. Category tabs are the proof for shipping terminology, evidence, actions, and provenance. Culture and Contest use explicit Won/Lost entry controls while underlying factual lifecycle may still say Resolved; Culture Void/refund is implemented and Contest Void remains Decision required. A Streak voided pick remains Active and is not an entry-level Void. Coverage is last.
-- Accessibility evidence is maintained in `docs/handoff/accessibility-verification.md`; visual baselines use 1440px desktop, 768px responsive, and 390px mobile, with a targeted 1962px wide-desktop shared-shell baseline, according to `docs/handoff/visual-regression-matrix.md`.
+- Phase 0 exposes `section=portfolio`, the canonical shared Portfolio audit. One URL-backed `#portfolio-scenarios` workspace uses `portfolioDomain` to expose exactly six accessible evidence tabs—Sports, Mentions, Crypto, Culture, Contests, and Streaks—and one visible panel while preserving the shared viewport, every family’s scenario query, and the Sports/Mentions composition values. The actual registry contains exactly 92 live scenarios across those six families: 67 retained originals after approved retirement `PORT-D007` plus 25 documented additions. Mentions derives reviewer composition from `portfolioMentionsPicks`: one pick is Single and 2–9 are Multiple, while `portfolioMentions` remains the protected lifecycle-fixture selector; invalid and dependent combinations canonicalize before the card/detail pair renders. Crypto keeps protected review keys separate from the actual one-asset/eight-window and three-asset/two-window shipping shapes. Contest uses **1 entry** and **Multiple entries** as complete Entry shapes, not an arbitrary count. Its labelled `portfolioViewport=both|desktop|responsive|mobile` control defaults to **Desktop + mobile**, stacking the full-width desktop card/sidepanel evidence first and the true 390px mobile card/bottom-sheet evidence below; focused desktop, 768px, and 390px modes remain. Category tabs are the proof for shipping terminology, evidence, actions, and provenance. Culture and Contest use explicit Won/Lost entry controls while underlying factual lifecycle may still say Resolved; Culture Void/refund is implemented and Contest Void remains Decision required. A Streak voided pick remains Active and is not an entry-level Void. Coverage is last.
+- Accessibility evidence is maintained in `docs/handoff/accessibility-verification.md`; current acceptance baselines use 1512px desktop, 768px responsive, and 390px mobile, with a targeted 1962px wide-desktop shared-shell baseline, according to `docs/handoff/visual-regression-matrix.md`. Older 1400px and 1440px captures are historical evidence only.
 - Framed responsive and mobile previews show product only: review chrome — state controls and the card title — stays on the surrounding page, since the selected tab already names the component. Analytics & metrics keeps its heading, because that card documents the phase instead of previewing a component. Phone-only bottom-sheet treatment is reserved for the 390px mode; the 768px mode exposes tablet and narrow-desktop reflow.
 - Shared event names are reused across league launches; the `league` property distinguishes NFL, NHL, and NBA so adoption can be compared without fragmenting the taxonomy.
 - Analytics must not collect entered settings values, private profile or entry data, raw search queries, names, handles, or other PII.
@@ -125,52 +125,67 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - At 720px and below, the selected transaction type and time range remain visibly labelled in two equal-width triggers; both disclose through the same focus-managed bottom-sheet model.
 - Loaded, loading, filtered-empty, and error/retry states at desktop, responsive, and mobile widths.
 
-### 10 • Social
+### 10 • Completed contest nudge
+
+- Current Contest lobby and contest-detail references, internal Streaks page, and Crypto Dailies page are connected inside one URL-backed Phase 10 shell.
+- Streaks preserves the selected pick through the pre-submit confirmation and the submitted **Your Streaks pick is in** confirmation; the latter exposes **Share your entry** and **Done** and leaves the page locked.
+- The inline **While you wait** cross-sell reuses `FeaturedMarketCard` above `ContestFeaturedCards`; its market metadata uses the generic **Market** label, three visible contracts, and `+2 more`.
+- The master Demo panel exclusively owns Streaks viewport/state/progress, post-pick cross-sell On/Off, and Crypto Dailies Pre/Post/Won/No win states.
+- Desktop dialog, mobile bottom sheet, shared card stacking, keyboard focus, and no-collision review are required. See [Completed contest nudge](./handoff/completed-contest-nudge.md).
+
+### 11 • Your updates MVP — Ready for handoff
+
+- One compact live-market ticker family for eligible owned Sports, Mentions, and Culture markets: one card by default, two maximum, with a visible live dot and no status chip.
+- Explicit **MVP · Live markets** and **MVP · Hidden** states. The section is omitted when no eligible live market exists or when logged out.
+- Live contests, Crypto, generic discovery, and filler content are excluded.
+
+### 12 • Social
 
 - Portfolio profile Follow/Following control for public and owned accounts, including populated, 0 Followers, and 0 Following review states. Do not add a separate both-zero demo control: when live data has both totals at zero, suppress the empty counter pair, retain Follow on a public profile, and omit the empty social row on the owned profile. Review it in the shipping `portfolioViewer` composition above the embedded entry tabs/cards with the performance rail in its production overlay position; an isolated header fragment is not an accepted specimen.
 - Followers/Following dialog with independent registry fixtures, public/owned copy, Follow back, complete tab keyboard behavior, truthful visible/total disclosure, scrolling, dismissal, and focus return. The shipping overlay locks background page scroll; its contained component-stage specimen preserves focus behavior but must not lock the outer documentation page.
-- New-follower account notification using the existing account-notification row. Phase 10 unlocks the Notifications tab, identifies the follower, and routes the row to that person’s public Portfolio; earlier phases retain the intentionally unavailable Notifications tab.
+- New-follower account notification using the canonical Deposit Match account-notification row. Phase 12 unlocks the Notifications tab, identifies the follower, and routes the flat divided row to that person’s public Portfolio while preserving the shared thumbnail, typography, timestamp, and unread treatments; earlier phases retain the intentionally unavailable Notifications tab.
 - Community Pick Sports, Crypto, Mentions, and Culture cards in collapsed, full-entry dialog, copied-to-slip, governed reactions, no-reaction, and deterministic replacement states.
 - Community feed zero-eligible suppression, logged-in/out behavior, reduced motion, public-profile routing, and desktop/768px/390px ownership.
 
-### 11 • Your updates
+### 13 • Culture and Mentions activity
 
-- **MVP:** render the section at the top of Home only when the signed-in user owns a live Sports, Mention, or Culture market. If none are live, omit the entire section with no empty, signed-out, result, contest, reminder, or discovery state.
-- **Fast follow:** expand the same system to contest updates, results, achievements, reminders, multi-entry summaries, logged-out recovery, and broader personalization after the MVP ships.
-- One shared update-card shell with six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement.
-- The Components subpage documents shared anatomy, eligibility, priority, lifetime, deduplication, supersession, and projected-versus-realized financial language.
-- The In Context subpage selects one first-ranked story and at most two supporting stories from the namespaced `YOUR_UPDATE_SCENARIOS` registry. Desktop uses a balanced row rather than a double-height lead card, and status appears once in the metadata line rather than a duplicate top chip.
-- The exact selector order is eligibility → supersession → lifecycle family → tone → priority → numeric rank → object dedupe → one-to-three-story cap. Action due outranks live risk or material delta, followed by result, achievement, and strong-intent reminder. Within a family, the user's positive progress leads comparable live/neutral, urgent, and negative stories; priority and numeric rank follow. The user's own loss or elimination is never escalated into the lead position. One- and two-story states collapse naturally with no filler.
-- One contest, entry set, position, streak, matchup intent, or reporting period produces at most one visible story; a later state replaces earlier events for the same object.
-- The MVP has no logged-out treatment: it is simply absent. Fast follow may add signed-out recovery. When no eligible owned live market exists, the section is omitted so the rest of Home moves up.
-- All canonical triggers, copy, actions, ranking families, and lifetimes are documented in [Your updates scenarios](./handoff/your-updates-scenarios.md) and sourced from `app/updates/registry.ts`.
+- Public market-specific prediction activity and Chat share one support panel on Culture and Mention detail pages. When at least one public entry exists, Activity is the first tab and is selected by default; with no public entries, Activity is removed and Chat is the only view.
+- Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer.
 
-### 12 • Search foundation
+### 14 • Market context
+
+- `MarketContextTakes` is the shared market-detail section placed immediately after outcomes from Phase 14 onward.
+- `MarketContextTweet` renders recognizable X-post anatomy using Longshot dark surfaces, typography, spacing, radii, and focus tokens without card outlines; live X embeds are unsupported.
+- The default specimen has two opposing cards with stance retained as accessible metadata but no colored/all-caps visible headers. The Ox Alpha specimen proves explicit outcome mapping for a multi-outcome market. The exception specimen proves one-post **Current evidence** fallback behavior.
+- `MarketResolutionContext` replaces the open heading with **What happened**, requires an explicit settled side per question, announces each authoritative post as resolution evidence, supports mixed text-only, official image, or captioned-video media, and keeps prior takes inside collapsed **Before resolution** history. Duplicate, contradictory, or incomplete evidence coverage fails closed.
+- Desktop uses two equal columns; 768px and 390px stack without changing authored order. URL-backed in-context states are `marketState=resolved` and `marketState=resolved-multi`; zero takes suppress the open section and invalid resolution evidence suppresses the resolved evidence block.
+
+### 15 • Search foundation
 
 - Search field default, focused, and completed-query states; complete overlay anatomy; four-item recent history; and deduped suggestions.
 - Representative league, game/event, market, contest, and topic rows using the master `SearchOption` renderer.
 - `PhaseTopicChipIconSpecimen` documents the semantic topic-to-icon mapping from the Figma Icon Library. Health and science uses `Atom`; `Star` is restricted to unknown or temporary taxonomy.
 - Open, live, resolved, settled, unavailable, and alias-matched result states. Historical rows are explicitly non-actionable.
 - Functional keyboard navigation and empty-result recovery.
-- `PhaseSearchCoverageSpecimen phase={12}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 13, Phase 14 conserves the same Search inventory, NHL queries join in Phase 15, and NBA queries join in Phase 16.
+- `PhaseSearchCoverageSpecimen phase={15}` is the complete generated Search coverage audit and candidate ledger; the carousel is intentionally representative. Trending destinations join in Phase 16, NHL queries join in Phase 18, and NBA queries join in Phase 19.
 
-### 13 • Trending markets
+### 16 • Trending markets
 
 - One ranked mixed-domain source feeds Home, the Markets lobby, and focused Search.
 - Home and Markets use the shared visual market-card rail; Search uses the same order and destinations in compact result rows.
 - Sports, Crypto, Mentions, and Culture are represented without unavailable or duplicate destinations.
 
-### 14 • Culture and Mentions activity
+### 17 • Your updates fast follow
 
-- Public market-specific prediction activity and Chat share one two-tab panel on Culture and Mention detail pages; Activity is selected first and Chat is the second tab.
-- `UnifiedTabs` owns Activity / Chat, mobile event sections, and Rules / Market context. All tabs follow the mobile equal-flex, full-width underline pattern; phase-local tab styling is unsupported.
-- Each item identifies the public profile and relative time. Singles expose one selected outcome and side; combos expose pick count, derived multiplier, and every selected outcome and side inline without exposing stake, payout, or other private entry details.
-- The Activity specimen is a scrolling history with more than three seeded records and simulated newest-first updates every 12 seconds. Three entries are an approximate viewport, not a maximum; scroll anchoring and a polite live-region announcement cover incoming activity while reading older rows.
-- Newly prepended Activity rows use one restrained fade-and-slide entrance, disabled for reduced motion. Their selection groups span the full row width; avatar alignment applies only to the identity header.
-- In the desktop market rail, the slip is natural-height and `MarketSocialPanel` flexes into the remaining sticky viewport. Unified tabs and the Chat composer remain visible; the active Activity/Chat feed owns the internal scroll and the rail does not crop the card.
-- Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer inside the accessible `MarketSocialPanel` tab contract.
+- One shared update-card shell with six evidence variants: Action, Live delta, Boundary, Multi-entry, Result, and Achievement.
+- The Components subpage documents shared anatomy, eligibility, priority, lifetime, deduplication, supersession, and projected-versus-realized financial language.
+- The In Context subpage selects one primary story and at most two supporting stories from the namespaced `YOUR_UPDATE_SCENARIOS` registry.
+- Certified results explicitly marked `escalated` move first when delaying an unseen elimination or settlement would mislead; otherwise action due outranks live risk or material delta, followed by result, achievement, and strong-intent reminder. Within a family, priority precedes numeric rank.
+- One contest, entry set, position, streak, matchup intent, or reporting period produces at most one visible story; a later state replaces earlier events for the same object.
+- Logged-out users receive an explicit sign-in recovery treatment with no fabricated history. When no signed-in candidate clears the meaningful-change threshold, the section is omitted so the rest of Home moves up.
+- All canonical triggers, copy, actions, ranking families, and lifetimes are documented in [Your updates scenarios](./handoff/your-updates-scenarios.md) and sourced from `app/updates/registry.ts`.
 
-### 15 • NHL differences
+### 18 • NHL differences
 
 - Hockey records and coverage, puck lines and totals, hockey player metrics, and hockey lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, even-strength live play, power play, multiple penalties, empty net, intermission, regular-season overtime, playoff overtime/2OT+, shootout, Final, Final OT, Final SO, and the shared exceptional-event states.
@@ -178,9 +193,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NHL probability history uses asynchronous event-driven jumps, pauses at intermission, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NHL-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NHL live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 16.a exposes them with NHL data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 18.a exposes them with NHL data and terminology for acceptance.
 
-### 16 • NBA differences
+### 19 • NBA differences
 
 - Basketball records and coverage, spreads and totals, basketball player metrics, and basketball lineups/injuries.
 - The shared scoreboard is demonstrated in expanded and collapsed desktop/mobile presentations across pregame, live, one-team bonus, both teams in bonus, end of quarter, end of third, halftime, OT, 2OT, Final, Final OT, Final 2OT, and the shared exceptional-event states.
@@ -188,9 +203,9 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - NBA probability history uses asynchronous frequent small changes with larger late swings, pauses at quarter breaks and halftime, preserves the full path at final, and removes endpoint pulse after play or settlement stops.
 - NBA-compatible slip states: ready, logged out, no stake, cannot combine, unavailable price, changed price, suspended, repricing, and submitted.
 - NBA live-entry and Portfolio lifecycle states: scheduled, active, settlement pending, live, won, lost, void, `1 pick voided` (remaining multiplier recalculated), refunded, rescheduled, and stat-corrected with an explanation.
-- Reuses the Phase 6 sports renderers, but Phase 17.a exposes them with NBA data and terminology for acceptance.
+- Reuses the Phase 6 sports renderers, but Phase 19.a exposes them with NBA data and terminology for acceptance.
 
-### 17 • Advanced search
+### 20 • Advanced search
 
 - Predictive-completion and representative market-concept result states.
 - Profile result and Follow/Following state; dynamic player/team/concept recent-history states.
@@ -199,19 +214,14 @@ This manifest is the parity contract for the prototype’s component pages. The 
 - Player next-matchup and no-upcoming-matchup states.
 - Player props available, selected, out/no-props, and not-yet-open states.
 - Aggregate summary, individual matchup-group, selected, and no-open-market states.
-- `PhaseSearchCoverageSpecimen phase={17}` is the cumulative generated Search coverage audit and proves that Phase 17 additions do not leak into the Phase 12 foundation.
+- `PhaseSearchCoverageSpecimen phase={20}` is the cumulative generated Search coverage audit and proves that Phase 20 additions do not leak into the Phase 15 foundation.
 - No-upcoming-matchup recovery uses the shared `PlayerNoUpcomingMatchup` renderer.
 
-### 18 • Popular players
+### 21 • Popular players
 
 - The popular-player line card, on Home and on the Markets lobby.
 - The hot-streak card, on Home and on the Markets lobby.
 
-### 19 • Final
+### 22 • Final
 
 - No new component inventory. This phase validates responsive behavior, accessibility, motion, lifecycle coverage, and regression checks across the previous phases.
-
-### 20 • Completed contest nudge (Ready for handoff)
-
-- Review-only current-production Contest and Streaks references for surfaces without an up-to-date prototype representation.
-- This appendix is not cumulative, does not propose new components, and is excluded from Phase 19 Final validation.

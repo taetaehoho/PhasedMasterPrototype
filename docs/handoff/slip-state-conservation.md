@@ -17,7 +17,7 @@ Retiring a scenario or approving a new domain-specific exception is a decision f
 Legacy inventories remain in place as characterization snapshots until the documentation-backed registry reports:
 
 - 40/40 scenarios mapped.
-- 16/16 funding fixtures retained.
+- 16/16 baseline funding fixtures retained, plus the Aug 21 first-deposit match fixture exposed in both Eligibility and Funding.
 - Explicit coverage for all four domains.
 - No missing fixtures or documentation anchors.
 - No unexplained domain differences.

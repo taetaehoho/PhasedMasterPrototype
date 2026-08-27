@@ -1,0 +1,9 @@
+/* ============================================================
+   screens.css - per-screen layout (section spacing, grids, tables)
+   ============================================================ */
+
+/* ---- Home (top region only) ---- */
+.home-featured { /* section sits directly under the fixed nav padding */ }
+
+/* ---- Shared page section rhythm ---- */
+.section + .section { margin-top: var(--space-64); }

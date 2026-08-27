@@ -1,0 +1,113 @@
+/* ============================================================
+   tokens.css - design.md token system for the Crypto Dailies prototype
+   Source precedence: design.md (strict) > streaks-prototype nav > Figma file.
+   Brand/accent greens follow the Contests Figma screens the user pointed at;
+   surfaces, text, spacing, radius, and motion follow design.md.
+   ============================================================ */
+
+/* ---- Brand display font (Steradian) — real upright, italic, and bold faces.
+   No synthetic bold/italic; each weight+style maps to its own OTF. */
+@font-face { font-family: "Steradian"; src: url("../assets/fonts/Steradian-Rg.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Steradian"; src: url("../assets/fonts/Steradian-RgIt.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Steradian"; src: url("../assets/fonts/Steradian-Md.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Steradian"; src: url("../assets/fonts/Steradian-MdIt.otf") format("opentype"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Steradian"; src: url("../assets/fonts/Steradian-Bd.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Steradian"; src: url("../assets/fonts/Steradian-BdIt.otf") format("opentype"); font-weight: 700; font-style: italic; font-display: swap; }
+
+:root {
+  /* ---- Surfaces ---- */
+  --surface-canvas: #0c0c0e;
+  --surface-base: #111215;
+  --surface-raised: #16181c;
+  --surface-subtle: #202228;
+  --surface-inset: #2a2d32;
+  --surface-strong: #3a3d41;
+  --surface-overlay: #16181c;
+
+  /* ---- Lines ---- */
+  --divider: #1a1b20;
+  --border-subtle: #2a2d32;
+  --border-strong: #3a3d41;
+  --border-menu: #252830;
+
+  /* ---- Text ---- */
+  --text-primary: #f5f7fa;
+  --text-secondary: #bec7d3;
+  --text-tertiary: #98a1ad;
+  --text-disabled: #71787d;
+  --text-inverse: #0c0c0e;
+  --text-accent: #79f373;
+
+  /* ---- Brand + actions ---- */
+  --brand: #006d59;
+  --brand-hover: #007d67;
+  --brand-pressed: #005e4c;
+  --accent: #79f373; /* screen accent green (highlights) */
+  --accent-on: #0c0c0e;
+
+  --action-primary-bg: #006d59;
+  --action-primary-hover: #00846b;
+  --action-primary-text: #ffffff;
+
+  --action-secondary-bg: #f5f7fa;
+  --action-secondary-hover: #e8ecf2;
+  --action-secondary-text: #0c0c0e;
+
+  --action-tertiary-bg: #202228;
+  --action-tertiary-hover: #2a2d32;
+  --action-tertiary-text: #f5f7fa;
+
+  --action-disabled-bg: #2f3135;
+  --action-disabled-content: #71787d;
+
+  /* ---- Status ---- */
+  --live: #ff4d4d;
+  --warning: #ffb516;
+  --warning-bg: #332509;
+  --error: #e5484d;
+  --avatar: #ff5c39; /* identity colour for the account avatar in this file */
+
+  /* ---- Market ---- */
+  --spark-line: #5b626d; /* muted price sparkline */
+  --market-up: #46ffdd;
+  --market-up-bg: #192a29;
+  --market-down: #ff9641;
+  --market-down-bg: #3a1d19;
+
+  /* ---- Spacing (base-4 scale; 2 is the only allowed off-scale value) ---- */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* ---- Radius ---- */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* ---- Motion ---- */
+  --motion-micro: 150ms;
+  --motion-tab: 200ms;
+  --motion-menu: 150ms;
+  --motion-sheet: 420ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.2, 1.3, 0.4, 1);
+
+  /* ---- Layout ---- */
+  --page-max: 1440px;
+  --gutter: 100px;
+  --content: 1240px;
+
+  /* ---- Type families ---- */
+  --font-ui: "Inter", system-ui, -apple-system, sans-serif;
+  --font-brand: "Steradian", "Inter", system-ui, sans-serif;
+}

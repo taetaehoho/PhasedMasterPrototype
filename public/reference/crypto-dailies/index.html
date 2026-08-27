@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Longshot · Crypto Dailies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1/src/fill/style.css" />
+  <link rel="stylesheet" href="css/tokens.css?v=resp-1781119041" />
+  <link rel="stylesheet" href="css/base.css?v=resp-1781119041" />
+  <link rel="stylesheet" href="css/components.css?v=resp-1781119041" />
+  <link rel="stylesheet" href="css/screens.css?v=resp-1781119041" />
+</head>
+<body data-nav="contests" data-state="pre">
+
+  <main class="page page-body">
+
+    <a class="appendixContest__back" href="#" data-open-contest-lobby style="margin-bottom:var(--space-24)">
+      <span class="libraryIcon" style="-webkit-mask-image:url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4');mask-image:url('/assets/icons/longshot-icon-ArrowRight.svg?v=20260819-4');transform:rotate(180deg)" aria-hidden="true"></span>
+      Back to all contests
+    </a>
+
+    <!-- Contest header band -->
+    <section class="contest-band">
+      <div class="contest-band__left">
+        <img class="contest-band__badge" src="assets/img/btc-badge.png" alt="" />
+        <div>
+          <h1 class="contest-band__q">What will the price of BTC be?</h1>
+          <p class="contest-band__sub">at 12am EST on June 9</p>
+        </div>
+      </div>
+      <div class="contest-band__right">
+        <button class="band-share" type="button" aria-label="Share entry"><i class="ph-fill ph-share-fat"></i><span>Share</span></button>
+        <div class="contest-band__resolves-block">
+          <div class="contest-band__resolves-label">Resolves in</div>
+          <div class="contest-band__resolves"><i class="ph-fill ph-clock-countdown band-clock"></i>12h 12m 30s</div>
+        </div>
+      </div>
+    </section>
+    <a class="contest-rules" href="#">See full rules for details</a>
+
+    <div class="contest-grid">
+
+      <!-- Main column -->
+      <div class="contest-main">
+        <div class="state-title-stack">
+          <h2 class="state-title is-pre">Make your prediction</h2>
+          <h2 class="state-title is-done">Your prediction is in</h2>
+          <h2 class="state-title is-resolved">Contest completed</h2>
+          <button class="title-share" type="button" aria-label="Share entry"><i class="ph-fill ph-share-fat"></i></button>
+        </div>
+        <p class="state-subtitle confirm-only">Your BTC prediction is locked. Check back when the contest resolves to see how close you were.</p>
+
+        <!-- Pre-submit prediction card (compact) -->
+        <div class="predict-card predict-card--compact">
+          <!-- Chart row: realistic price line + current price -->
+          <div class="predict-chart">
+            <div class="predict-chart__spark"><div class="live-chart" data-live-chart="84240"></div></div>
+            <div class="predict-chart__price predict-chart__price--right">
+              <span class="predict-chart__value" data-live-price="84240">$84,240</span>
+              <span class="predict-chart__label">Current price</span>
+            </div>
+          </div>
+
+          <div class="rail rail--inline" data-current="84240" data-value="84240" data-step="10" data-editable="true" data-store="btcPick">
+            <div class="rail__field-group">
+              <span class="predict-input__label">My prediction</span>
+              <label class="rail__field rail__field--pill">
+                <input class="rail__value" type="tel" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="$84,240" aria-label="Your predicted price" />
+              </label>
+            </div>
+            <div class="rail__slider"><div class="rail__track"><div class="rail__knob" aria-label="Predicted price"></div></div></div>
+            <div id="submit-area"></div>
+          </div>
+        </div>
+
+        <!-- Confirmation: prediction summary -->
+        <div class="predict-summary confirm-only">
+          <span class="predict-summary__dash"></span>
+          <div class="predict-summary__chart">
+            <span class="predict-summary__date" id="summary-date">Jun 9 12am</span>
+            <div class="predict-summary__spark"><div class="live-chart" data-live-chart="84240" data-live-chart-mode="day" data-progress="0.9"></div></div>
+          </div>
+          <div class="predict-summary__stats">
+            <div class="predict-summary__stat">
+              <span class="predict-summary__label">My prediction</span>
+              <span class="predict-summary__value"><span id="summary-value">$81,240</span> <span id="summary-pct" class="up">4.2% off</span></span>
+            </div>
+            <div class="predict-summary__stat predict-summary__stat--right">
+              <span class="predict-summary__label" id="summary-current-label">Current price</span>
+              <span class="predict-summary__value" data-live-price="84240">$84,240</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Leaderboard sidebar (tabbed) -->
+      <aside class="leaderboard">
+        <div class="lb-tabs" data-tab-group="lb" data-active-tab="top">
+          <button class="tab lb-tab is-active" data-tab="top" type="button">Predictions <span class="lb-tab__count">• 123</span></button>
+          <button class="tab lb-tab" data-tab="payout" type="button">Prize payout</button>
+        </div>
+        <p class="lb-note"><i class="ph ph-target"></i><span>Closest prediction to the final BTC price takes 1<sup>st</sup> place. Payouts slide down by rank.</span></p>
+        <div class="lb-panel is-active" data-tab-panel="top" data-tab-group="lb" id="lb-top"></div>
+        <div class="lb-panel" data-tab-panel="payout" data-tab-group="lb" id="lb-payout"></div>
+      </aside>
+
+      <!-- While you wait — sibling of main+leaderboard so it can sit below the
+           leaderboard on single-column breakpoints (grid-placed under main on desktop) -->
+      <section class="wait-section confirm-only">
+        <div class="wait-section__head">
+          <h3 class="wait-section__title is-wait">While you wait</h3>
+          <h3 class="wait-section__title is-resolved">More contests</h3>
+        </div>
+        <div id="appendix-crypto-dailies-cross-sell-root"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/chrome.js?v=resp-1781119041"></script>
+  <script src="js/slider.js?v=resp-1781119041"></script>
+  <script src="js/app.js?v=resp-1781119041"></script>
+  <script src="js/predict.js?v=resp-1781119041"></script>
+  <script src="js/ticker.js?v=resp-1781119041"></script>
+  <script src="js/leaderboard.js?v=resp-1781119041"></script>
+  <script src="js/live-chart.js?v=resp-1781119041"></script>
+  <!-- contest.js last: the resolved state drives LivePrice/LiveCharts/Leaderboard -->
+  <script src="js/contest.js?v=resp-1781119041"></script>
+</body>
+</html>

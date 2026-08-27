@@ -1,8 +1,8 @@
 # Topic chip and icon contract
 
-Topic chips become customer-facing in Phase 12, when Search foundation introduces topic discovery. They remain hidden in Phases 4–10 and in a one-card Culture lobby where the collection context already names the category.
+Topic chips become customer-facing in Phase 15, when Search foundation introduces topic discovery. They remain hidden through Phase 14 and in a one-card Culture lobby where the collection context already names the category.
 
-The source library is the [Longshot Figma Icon Library](https://www.figma.com/design/2UNbKSSmp2J1d4LZy6k81g/Icon-Library?node-id=1-6). The Phase 12 Components subpage renders the approved defaults and narrower alternatives in **Topic chips and icons**.
+The source library is the [Longshot Figma Icon Library](https://www.figma.com/design/2UNbKSSmp2J1d4LZy6k81g/Icon-Library?node-id=1-6). The Phase 15 Components subpage renders the approved defaults and narrower alternatives in **Topic chips and icons**.
 
 ## Component contract
 

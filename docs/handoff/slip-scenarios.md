@@ -109,6 +109,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 | Logged out | Preserve selections. Replace submit with a concise sign-up/sign-in action; do not add explanatory duplicate copy. |
 | No stake | Preserve selections and multiplier. Disable submit until the stake is positive. |
 | Cannot combine | Identify the conflicting selections and tell the user what to remove. Do not silently remove a pick. |
+| Correlated picks (Sports) | Preserve the configured entry and show **These picks can’t be quoted together**. Block submission, offer no retry, and re-quote automatically after removal. Highlight provider-returned selection IDs only; without IDs, do not guess. |
 | Price unavailable | Preserve the affected row and show that its price is temporarily unavailable. Disable submission. |
 | Price changed | Animate and identify the changed value in both expanded and collapsed mobile states. Require acknowledgement only when product rules require it. |
 | Repricing | Preserve selection identity, show progress in both expanded and collapsed mobile states, and prevent submission until complete. |
@@ -201,7 +202,8 @@ These four checks render inside the shipping slip and preserve the configured en
 
 | Gate | Required behavior |
 | --- | --- |
-| Insufficient balance | Show available balance and the shortfall. Offer the product-approved funding path without changing the stake automatically. |
+| Insufficient balance | Show available balance and the shortfall. Offer the product-approved funding path without changing the stake automatically. Returning depositors see **Add funds**. |
+| First-deposit match eligible | Preserve the configured slip, omit the warning banner and bonus-credit control, and use the gift-icon **Get a 100% deposit match** primary action for customers who have not made their first deposit. Show subtle secondary text beneath it: **Make a deposit to place this entry**. The action opens the full deposit-match screen. Do not show this offer-led action after first-deposit eligibility ends. |
 | Minimum or maximum stake | Name the allowed value or range next to the stake field and keep focus on the field after correction. |
 | Bonus-credit eligibility | Explain which picks or stake portion are ineligible. Turning credits off must restore an otherwise valid cash submission. |
 
@@ -268,7 +270,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 ## Acceptance checklist
 
 - All 40 baseline Coverage rows are generated from the structured documentation contract and remain mapped one-for-one to stable IDs.
-- All sixteen wallet funding fixtures, five recovery conditions, four eligibility conditions, and documented settlement variants retain a canonical scenario or named variant destination.
+- All sixteen baseline wallet funding fixtures, the Aug 21 first-deposit match funding fixture, five recovery conditions, four baseline eligibility conditions plus first deposit, and documented settlement variants retain a canonical scenario or named variant destination.
 - Every scenario explicitly classifies Sports, Mentions, Culture, and Crypto; missing coverage is an error rather than an implicit N/A.
 - Every policy, conditional, not-applicable, or domain-specific result includes a visible rationale. New exceptions require product-owner approval.
 - Aggregate coverage totals remain in the structured contract and automated checks instead of occupying a public status strip. Each focused desktop/mobile pair still reports its implementation-fixture result.
@@ -295,7 +297,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - Confirmation and settlement language distinguish estimated return, potential return, won amount, refund, and unresolved outcomes.
 - Stale, disconnected, reconnecting, expired-session, and unknown-result recovery preserve the populated draft and prevent duplicate submission.
 - Balance, minimum amount, maximum amount, and bonus-credit checks are independently reviewable with a repair path.
-- All sixteen earlier wallet funding states are selectable, and funding changes affect the calculation, primary action, and submitted receipt rather than acting as a visual-only switch.
+- All sixteen earlier wallet funding states remain selectable, and Funding also exposes **First-deposit match eligible · New Aug 21**. It renders the same gift-icon **Get a 100% deposit match** action and **Make a deposit to place this entry** helper as Eligibility while preserving ordinary **No funds** as the returning-customer **Add funds** state. All funding changes affect the calculation, primary action, and submitted receipt rather than acting as a visual-only switch.
 - A zero credit balance removes the bonus control; toggling available credits off restores cash behavior; mixed funding discloses the credit and cash portions when policy permits it.
 - Keyboard, screen-reader, focus-return, live-announcement, and reduced-motion behavior are verified against [Accessibility verification](./accessibility-verification.md).
 - The rendered scenario matrix and this written contract are updated together whenever a new slip state is added.

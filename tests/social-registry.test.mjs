@@ -23,7 +23,7 @@ import {
 const contract = await readFile(new URL("../docs/handoff/social-scenarios.md", import.meta.url), "utf8");
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
-test("Social registry and Phase 10 contract match one for one", () => {
+test("Social registry and Phase 12 contract match one for one", () => {
   assert.deepEqual(validateSocialRegistry(), []);
 
   const documented = [...contract.matchAll(/^\| \d{2} \| `([^`]+)` \| (sports|crypto|mentions|culture) \| (\d+) \|/gm)]
@@ -49,35 +49,37 @@ test("followed profiles rank first without collapsing mixed-domain discovery", (
 });
 
 test("the visible-feed pipeline applies launch phase, eligibility, retirement, ranking, and domain diversity", () => {
-  const phaseTen = selectVisibleSocialFeed({
+  const phaseTwelve = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,
     following: ["combopapi", "northstar"],
-    phase: 10,
+    phase: 12,
   });
-  assert.deepEqual(phaseTen.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
-  assert.ok(phaseTen.every(({ introducedInPhase }) => introducedInPhase <= 10));
-  assert.ok(!phaseTen.some(({ id }) => ["feed-sga", "feed-jokic", "feed-mcdavid"].includes(id)));
+  assert.deepEqual(phaseTwelve.map(({ domain }) => domain).sort(), ["culture", "mentions", "sports", "sports"]);
+  assert.ok(!phaseTwelve.some(({ domain }) => domain === "crypto"));
+  assert.ok(phaseTwelve.every(({ introducedInPhase }) => introducedInPhase <= 12));
+  assert.ok(!phaseTwelve.some(({ id }) => ["feed-sga", "feed-jokic", "feed-mcdavid"].includes(id)));
 
   const afterRefresh = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,
     following: SOCIAL_DEFAULT_FOLLOWING,
-    phase: 10,
+    phase: 12,
     retiredEntryIds: new Set(["feed-mahomes"]),
   });
-  assert.deepEqual(afterRefresh.map(({ domain }) => domain).sort(), ["crypto", "culture", "mentions", "sports"]);
-  assert.ok(afterRefresh.every(({ introducedInPhase }) => introducedInPhase <= 10));
+  assert.equal(afterRefresh.length, SOCIAL_VISIBLE_FEED_LIMIT, "refresh must replace the retired card rather than shrink the V1 feed");
+  assert.ok(!afterRefresh.some(({ domain }) => domain === "crypto"));
+  assert.ok(afterRefresh.every(({ introducedInPhase }) => introducedInPhase <= 12));
 
-  const phaseSixteen = selectVisibleSocialFeed({
+  const phaseNineteen = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,
     following: ["combopapi"],
-    phase: 16,
+    phase: 19,
   });
-  assert.equal(phaseSixteen[0].id, "feed-sga");
+  assert.equal(phaseNineteen[0].id, "feed-sga");
 
   const failedEligibility = selectVisibleSocialFeed({
     scenarios: SOCIAL_FEED_SCENARIOS,
     following: [],
-    phase: 10,
+    phase: 12,
     isEligible: (entry) => entry.id !== "feed-mentions",
   });
   assert.ok(!failedEligibility.some(({ id }) => id === "feed-mentions"));
@@ -125,7 +127,7 @@ test("Social auth restoration and connection empty states remain truthful", () =
   assert.match(contract, /Relative timestamps are deterministic fixture strings/);
 });
 
-test("Phase 10 timing, announcements, profile route, and modal focus are contracted", () => {
+test("Phase 12 timing, announcements, profile route, and modal focus are contracted", () => {
   assert.equal(SOCIAL_DEMO_REVALIDATION_MS, 10_000);
   assert.match(contract, new RegExp(SOCIAL_REFRESH_START_MESSAGE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(contract, new RegExp(SOCIAL_REFRESH_COMPLETE_MESSAGE));
@@ -143,9 +145,9 @@ test("Phase 10 timing, announcements, profile route, and modal focus are contrac
   assert.match(page, /function rankedCommunityFeed/);
   assert.match(page, /selectVisibleSocialFeed/);
   assert.match(page, /phase,\s*retiredEntryIds,\s*isEligible: communityEntryIsEligible/);
-  assert.match(page, /Picks from profiles you follow rank first/);
+  assert.match(page, /function rankedCommunityFeed[\s\S]*?following,[\s\S]*?phase,[\s\S]*?retiredEntryIds/);
   assert.match(contract, /stable-ranks followed profiles first/);
-  assert.match(contract, /Following or unfollowing a profile reranks the visible feed immediately/);
+  assert.match(contract, /Following or unfollowing updates the card control immediately without removing or reranking cards already visible in the session/);
   assert.match(page, /const entryModalFocus = useBottomSheetFocus<HTMLElement>\(entryModalOpen/);
   assert.match(page, /ref=\{entryModalFocus\.ref\} tabIndex=\{-1\} onKeyDown=\{entryModalFocus\.onKeyDown\} className="winnerEntryModal communityEntryModal"/);
   assert.match(page, /const dialogFocus = useBottomSheetFocus<HTMLElement>\(true, onClose, \{ lockPageScroll \}\)/);
@@ -156,5 +158,5 @@ test("Phase 10 timing, announcements, profile route, and modal focus are contrac
   assert.match(page, /className="socialConnections__panel" role="tabpanel" aria-labelledby=\{tabId\}/);
   assert.match(page, /event\.key === "ArrowRight"[\s\S]*?event\.key === "ArrowLeft"[\s\S]*?event\.key === "Home"[\s\S]*?event\.key === "End"/);
   assert.match(contract, /Production Follow\/Unfollow should optimistically update every mounted surface/);
-  assert.match(contract, /Phase 10 is \*\*Ready for engineering handoff\*\*/);
+  assert.match(contract, /Phase 12 is \*\*Ready for engineering handoff\*\*/);
 });
