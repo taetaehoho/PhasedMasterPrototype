@@ -2588,7 +2588,8 @@ function formatMultiplier(value: number, maxFractionDigits = 2) {
 }
 
 function mobileSlipPayoutCopy(stake: number, multiplier: number) {
-  return `$${stake} pays ~$${(stake * multiplier).toFixed(2)}`;
+  const payout = (stake * multiplier).toFixed(2).replace(/\.00$/, "");
+  return `$${stake} pays ~$${payout}`;
 }
 
 /* ── Alt-market shape classification ──────────────────────────────────────────

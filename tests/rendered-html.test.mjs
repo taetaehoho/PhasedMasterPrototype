@@ -1132,7 +1132,8 @@ test("a collapsed mobile slip reflects price lifecycle changes", async () => {
   assert.match(specimen, /specimenState === "price-changed" \? " mobileSlipBar--priceChanged"/);
   assert.match(specimen, /baseMultiplier \* 0\.94/);
   assert.match(page, /function mobileSlipPayoutCopy\(stake: number, multiplier: number\)/);
-  assert.match(page, /return `\$\$\{stake\} pays ~\$\$\{\(stake \* multiplier\)\.toFixed\(2\)\}`/);
+  assert.match(page, /const payout = \(stake \* multiplier\)\.toFixed\(2\)\.replace\(\/\\\.00\$\/, ""\);/);
+  assert.match(page, /return `\$\$\{stake\} pays ~\$\$\{payout\}`/);
   assert.match(page, /setSlip\(selectionsForPrebuilt\(featuredPrebuiltForLeague\("NFL"\)\)\);\s*setStake\(5\);/);
   assert.doesNotMatch(page, /setSlip\(selectionsForPrebuilt\(featuredPrebuiltForLeague\("NFL"\)\)\);\s*setStake\(0\);/);
   assert.match(page, /Price changed\. Open the slip to accept the updated price\./);
