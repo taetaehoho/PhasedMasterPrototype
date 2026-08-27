@@ -5706,7 +5706,7 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
       </div>
   );
   const ladder = (
-      <div ref={railRef} className={`propMilestoneOptions ${metric.binary ? "propMilestoneOptions--single" : ""} ${milestones.length === 2 ? "propMilestoneOptions--pair" : ""} ${railEdges.left ? "propMilestoneOptions--fade-left" : ""} ${railEdges.right ? "propMilestoneOptions--fade-right" : ""}`} role="group" aria-label={`${selection.detail} milestones`} onScroll={updateRailEdges}>
+      <div ref={railRef} className={`propMilestoneOptions ${milestones.length === 1 ? "propMilestoneOptions--single" : ""} ${milestones.length === 2 ? "propMilestoneOptions--pair" : ""} ${railEdges.left ? "propMilestoneOptions--fade-left" : ""} ${railEdges.right ? "propMilestoneOptions--fade-right" : ""}`} role="group" aria-label={`${selection.detail} milestones`} onScroll={updateRailEdges}>
         {milestones.map((milestone) => {
           const selected = selections.some((item) => item.id === milestone.id);
           const reason = reasonFor(milestone);
@@ -20212,6 +20212,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Event scoreboard header</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page hero, above the mobile section tabs, in every game state (desktop and mobile).</p>
+        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>At 1099px and below, the Sports event page releases the desktop slip rail, gives Winner, Spread, and Total the full content column, and uses the floating slip launcher plus bottom sheet. Phone-only Markets, Info, and Chat tabs still begin at 720px. No market column may be cropped during the 1100px-to-1099px handoff.</p>
         <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} colorPair={nflColorPairReview.key} onColorPairChange={(key) => setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS.find((item) => item.key === key) ?? NFL_COLOR_PAIR_OPTIONS[0])} homeTeam={nflHomeTeamReview} awayTeam={nflAwayTeamReview} onHomeTeamChange={setNflHomeTeamReview} onAwayTeamChange={setNflAwayTeamReview} />
         <small>Review pregame, live, final, delayed, suspended, rescheduled, no contest, postponed, and canceled together. Settlement pending and stat correction remain entry/Portfolio statuses while the event header stays Final.</small>
         <NflColorDifferentiationContract />

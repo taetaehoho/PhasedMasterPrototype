@@ -4154,6 +4154,8 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(page, /const isSingleAnytimeTouchdown = selection\.milestoneMultipliers\.length === 1 && \/ anytime touchdown\$\/i\.test\(selection\.detail\)/);
   assert.match(page, /label: isSingleAnytimeTouchdown \? "Anytime touchdown" : `\$\{index \+ 1\}\+`/);
   assert.match(page, /const hideRepeatedSingleTouchdownLabel = altView !== "twoSided" && milestones\.length === 1 && milestones\[0\]\?\.label === "Anytime touchdown"/);
+  assert.match(page, /milestones\.length === 1 \? "propMilestoneOptions--single"/);
+  assert.doesNotMatch(page, /metric\.binary \? "propMilestoneOptions--single"/);
   assert.match(page, /identityMeta && <small>\{identityMeta\}<\/small>/);
   assert.match(page, /function touchdownUnderUnavailable\(selection: Selection\)[\s\S]*?selection\.milestoneMultipliers\?\.length === 1 && \/ anytime touchdown\$\/i\.test\(selection\.detail\)/);
   assert.match(page, /suspended: Boolean\(selection\.suspended\) \|\| touchdownUnderUnavailable\(selection\)/);
@@ -4165,11 +4167,15 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(css, /\.propMilestoneOptions--pair \.propMilestoneButton \{ min-width: 0; flex: 1 1 0; \}/);
   assert.match(css, /\.propMilestoneOptions--single \.propMilestoneButton \{ min-width: 0; width: 100%; flex: 1 1 100%; padding-inline: 20px; \}/);
   assert.match(css, /\.propMilestoneOptions--single \.propMilestoneButton:first-child \{ margin-left: 0; \}/);
+  assert.match(css, /\.propMilestoneOptions--single \.propMilestoneButton span \{ white-space: nowrap; \}/);
   assert.match(css, /\.propMilestoneOptions--pair \{[^}]*overflow-x: hidden;[^}]*mask-image: none;/);
+  assert.match(css, /@media \(min-width: 901px\) and \(max-width: 1099px\) \{[\s\S]*?\.appShell\[data-event-detail="true"\] \.sportsDetailLayout \{ display: block; \}[\s\S]*?\.appShell\[data-event-detail="true"\] \.sportsDetailSlip \{ display: none; \}[\s\S]*?\.appShell\[data-event-detail="true"\] \.mobileSlipBar \{/);
   assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
   assert.match(detail, /sportsLiveInventoryFor\(eventGame, gameState\)/);
   assert.match(requirements, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes a non-empty \*\*Touchdowns\*\* category/);
   assert.match(acceptance, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes \*\*Touchdowns\*\* after \*\*Receiving\*\* and before \*\*Game props\*\*/);
+  assert.match(requirements, /Sports event responsive handoff[\s\S]{0,500}`1099px` and below[\s\S]{0,500}Winner, Spread, and Total/i);
+  assert.match(acceptance, /Sports event responsive handoff[\s\S]{0,500}`1100px` and above[\s\S]{0,700}no clipping/i);
 });
 
 test("paired NFL identity falls back from visually similar primary colors", async () => {

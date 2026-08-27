@@ -2534,6 +2534,62 @@ h1, h2, h3, p { margin: 0; }
   @keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
 }
 
+/* The global header becomes compact at 1099px, and the Sports event layout
+   follows at the same boundary. Keeping the 340px desktop slip through 901px
+   left the market column too narrow for Winner, Spread, and Total, so the last
+   market was visibly cropped just before the former 900px handoff. This band
+   uses the established responsive one-column event layout and floating slip;
+   phone-only section tabs still begin at 720px. */
+@media (min-width: 901px) and (max-width: 1099px) {
+  .appShell[data-event-detail="true"] .sportsDetailLayout { display: block; }
+  .appShell[data-event-detail="true"] .sportsDetailSlip { display: none; }
+
+  .appShell[data-event-detail="true"] .mobileSlipBar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    z-index: 70;
+    min-height: 64px;
+    padding: 12px 20px 12px 16px;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--radius-control-pill);
+    background: rgba(22, 24, 28, 0.9);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    color: var(--text-primary);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.3);
+    text-align: left;
+    transform-origin: 50% 100%;
+    animation: mobile-slip-bar-reveal 360ms var(--ease-sheet) both;
+  }
+  .appShell[data-event-detail="true"] .mobileSlipBar--footerHidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(16px);
+    animation: none;
+    transition: opacity var(--motion-tab) var(--ease-standard), transform var(--motion-tab) var(--ease-standard);
+  }
+  .appShell[data-event-detail="true"] .mobileSlipCount { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--surface-inset); font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; animation: mobile-slip-count-reveal 420ms var(--ease-sheet) 70ms both; }
+  .appShell[data-event-detail="true"] .mobileSlipBar--ready .mobileSlipCount { background: var(--color-action-secondary-bg); color: var(--color-text-inverse); }
+  .appShell[data-event-detail="true"] .mobileSlipBar > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; animation: mobile-slip-copy-reveal 300ms var(--ease-standard) 90ms both; }
+  .appShell[data-event-detail="true"] .mobileSlipBar strong { font-size: 14px; line-height: 20px; font-weight: 600; }
+  .appShell[data-event-detail="true"] .mobileSlipBar small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+  .appShell[data-event-detail="true"] .mobileSlipArrow { width: 16px; height: 16px; color: var(--color-icon-primary); animation: mobile-slip-copy-reveal 300ms var(--ease-standard) 120ms both; }
+
+  .appShell[data-event-detail="true"] .sheetLayer { display: block; }
+  .appShell[data-event-detail="true"] .sheetScrim { border: 0; }
+  .appShell[data-event-detail="true"] .mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92dvh; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) var(--radius-none) var(--radius-none); background: var(--color-surface-base); box-shadow: none; animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
+  .appShell[data-event-detail="true"] .mobileSheet .slip { min-height: 0; max-height: calc(92dvh - 12px); border-radius: var(--radius-none); background: var(--color-surface-base); padding: 8px 20px max(24px, env(safe-area-inset-bottom)); }
+  .appShell[data-event-detail="true"] .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
+  .appShell[data-event-detail="true"] .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
+  .appShell[data-event-detail="true"] .mobileSheet .slipLegs { max-height: 34dvh; }
+  .appShell[data-event-detail="true"] .mobileSheet .emptySlip { min-height: 300px; }
+}
+
 @media (max-width: 520px) {
   .dialogActions { flex-direction: column-reverse; }
   .dialogActions .primaryButton, .dialogActions .secondaryButton { width: 100%; }

@@ -259,6 +259,9 @@ type PlayerPropRowProps = {
 
 ## Matchup header
 
+- Sports event layout uses an explicit shell breakpoint. At 1100px and above, the event content may share the row with the 320–340px embedded slip. At 1099px and below, the event content owns the full row and the shared floating slip launcher/bottom sheet replaces the embedded rail. This is a layout handoff, not a phone-navigation handoff: sticky event-section tabs still begin at 720px and below.
+- The major-market grid must never be partially hidden by the responsive handoff. Winner, Spread, and Total headings and both team rows remain fully visible; Over/Under controls cannot be cropped or depend on horizontal page overflow.
+
 ```ts
 type MatchupHeaderProps = {
   league: "NFL" | "NHL" | "NBA";
