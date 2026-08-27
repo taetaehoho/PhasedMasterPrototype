@@ -8,6 +8,17 @@ Public Culture and Mention market pages help people understand what others picke
 
 ## Handoff quick reference
 
+### Latest Aug 27 release sequence
+
+These corrections are cumulative and all four are part of the current Phase 13 handoff. Phase 13 **Components → Latest Aug 27 handoff updates** is the visible reviewer index for this table; the shipping **In context** fixtures remain the visual source of truth.
+
+| Release | Update | Boundary | Expected behavior | Explicitly unchanged |
+| --- | --- | --- | --- | --- |
+| 267 | Resolution source anchor | 721px and above | Criteria stay at the top; the complete source row anchors the fixed-height rules body bottom in normal flow | At 720px and below, Info keeps natural source flow |
+| 268 | Culture outcome-row handoff | 1100/1099px and 721/720px | Inline at 1100px+; equal Yes/No selectors move below question/probability from 1099px through 721px | The established compact phone row remains at 720px and below |
+| 269 | Tablet Chat spacing | 721px through 900px | Feed keeps 18px horizontal padding; composer keeps 14px side margins | Page-level Chat keeps one 16px gutter at 720px and below |
+| 270 | Compact market header | 901/900px | Image stays beside question at 901px+ and stacks above the complete copy block at 900px and below with a 14px gap | Heading semantics, metadata order, authored image, and market content do not change |
+
 Phase 13 has two independent responsive boundaries. The **900px boundary changes Activity question typography and panel height**. The **720px boundary changes the In-context composition** from one panel to flat market-level sections. Do not use one boundary as a substitute for the other.
 
 The **900px boundary also changes the market header composition**. At 901px and above, the authored identity image and question/copy block share one row. At 900px and below, the identity image stacks first with the complete question, date/status, and description in one full-width block beneath it. Use a 14px image-to-copy gap; do not leave the compact question beside the image.

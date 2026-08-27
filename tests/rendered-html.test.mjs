@@ -747,6 +747,11 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
+  assert.match(page, /Latest Aug 27 handoff updates/);
+  assert.match(page, /Latest · Aug 27 · Releases 267–270/);
+  assert.match(page, /Phase 13 responsive handoff updates/);
+  assert.match(page, /Required review widths/);
+  assert.match(css, /\.phase13ReleaseLog__grid \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
   const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
   const activityTicker = sliceTopLevelFunction(page, "ActivityQuestionTicker");

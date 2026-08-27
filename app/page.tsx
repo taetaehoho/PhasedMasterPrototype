@@ -20031,6 +20031,36 @@ function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {
 }
 
 type Phase13ContractKind = "comment" | "culture" | "mention" | "analytics";
+
+const PHASE_13_AUG_27_RELEASE_LOG = [
+  { release: "267", title: "Resolution source anchor", boundary: "721px and above", expected: "Keep criteria at the top and anchor the complete Resolution source row to the bottom of the fixed-height tab body in normal flow.", unchanged: "At 720px and below, Info keeps the source in natural document flow." },
+  { release: "268", title: "Culture outcome-row handoff", boundary: "1100/1099px and 721/720px", expected: "Keep the inline row at 1100px+, then place equal Yes/No selectors beneath question and probability from 1099px through 721px.", unchanged: "At 720px and below, the established compact phone row remains." },
+  { release: "269", title: "Tablet Chat spacing", boundary: "721px through 900px", expected: "Preserve 18px horizontal feed padding and 14px composer side margins inside the rounded support panel.", unchanged: "At 720px and below, page-level Chat keeps one 16px outer gutter." },
+  { release: "270", title: "Compact market header", boundary: "901/900px", expected: "Keep image and question inline at 901px+, then stack the image above the complete question/copy block at 900px and below with a 14px gap.", unchanged: "Heading semantics, metadata order, authored image, and market content do not change." },
+] as const;
+
+function Phase13Aug27ReleaseLog() {
+  return <section className="phase13ReleaseLog" aria-labelledby="phase-13-aug-27-release-log">
+    <header className="phase13ReleaseLog__head">
+      <span>Latest · Aug 27 · Releases 267–270</span>
+      <h2 id="phase-13-aug-27-release-log">Phase 13 responsive handoff updates</h2>
+      <p>These four corrections ship together in the current Phase 13 handoff. Review the named boundary and expected behavior; a later item does not replace an earlier one.</p>
+    </header>
+    <div className="phase13ReleaseLog__grid">
+      {PHASE_13_AUG_27_RELEASE_LOG.map((item) => <article key={item.release}>
+        <span>Release {item.release}</span>
+        <h3>{item.title}</h3>
+        <dl>
+          <div><dt>Boundary</dt><dd>{item.boundary}</dd></div>
+          <div><dt>Expected</dt><dd>{item.expected}</dd></div>
+          <div><dt>Unchanged</dt><dd>{item.unchanged}</dd></div>
+        </dl>
+      </article>)}
+    </div>
+    <footer><strong>Required review widths</strong><span>1100px · 1099px · 901px · 900px · 768px · 721px · 720px · 390px</span></footer>
+  </section>;
+}
+
 const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; sections: { heading: string; items: string[] }[] }> = {
   comment: { title: "Comment pick chip contract", sections: [
     { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Keep the position inline with display name and timestamp in wide desktop Chat; wrap it beneath identity at 720px and below. Yes or No is a fixed prefix; only the statement may move."] },
@@ -20370,6 +20400,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
+    {actualCard("Latest Aug 27 handoff updates", <Phase13Aug27ReleaseLog />, "The current release sequence, responsive boundaries, expected behavior, and unchanged behavior in one reviewer-first summary.")}
     {actualCard("Culture prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces loading, zero-activity Chat plus Resolution rules, contained-retry, and public-winners states.", { date: "Aug 27", summary: "Reused the canonical panel and Crypto-style mobile section tabs; stacked the Culture/Mention identity image above the header question at 900px and below; stacked open Culture selectors beneath the question and probability from 1099px through 721px so long questions remain readable beside the retained slip rail; restored the tablet Chat feed and composer insets so rows do not touch the rounded panel edge; anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
     {actualCard("Mention prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 27", summary: "Applied the shared Activity architecture to Mention markets without flattening combos and anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow. Mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
     {actualCard("Comment pick chip · Updated Aug 27", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 27", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}

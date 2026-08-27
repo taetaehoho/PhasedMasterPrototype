@@ -7440,6 +7440,25 @@ h1, h2, h3, p { margin: 0; }
 .phaseComponentUpdateNote { width: 100%; margin-bottom: 20px; padding: 12px 16px; display: grid; gap: 4px; border-left: 2px solid var(--color-border-focus); border-radius: var(--radius-8); background: var(--color-surface-subtle); }
 .phaseComponentUpdateNote > strong { color: var(--color-text-primary); font-size: 13px; line-height: 20px; font-weight: 700; }
 .phaseComponentUpdateNote > p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.phase13ReleaseLog { width: 100%; padding: 24px; display: grid; gap: 20px; border: 1px solid var(--color-border-default); border-radius: var(--radius-16); background: var(--color-surface-base); }
+.phase13ReleaseLog__head { max-width: 84ch; display: grid; gap: 6px; }
+.phase13ReleaseLog__head > span { color: var(--color-live-content); font-size: 11px; font-weight: 750; letter-spacing: .08em; line-height: 16px; text-transform: uppercase; }
+.phase13ReleaseLog__head h2 { margin: 0; color: var(--color-text-primary); font-size: 22px; line-height: 28px; }
+.phase13ReleaseLog__head p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
+.phase13ReleaseLog__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.phase13ReleaseLog__grid article { min-width: 0; padding: 16px; display: grid; align-content: start; gap: 6px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
+.phase13ReleaseLog__grid article > span { color: var(--color-text-tertiary); font-size: 10px; font-weight: 750; letter-spacing: .06em; line-height: 14px; text-transform: uppercase; }
+.phase13ReleaseLog__grid h3 { margin: 0; color: var(--color-text-primary); font-size: 15px; line-height: 20px; }
+.phase13ReleaseLog__grid dl { margin: 4px 0 0; display: grid; gap: 10px; }
+.phase13ReleaseLog__grid dl > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; }
+.phase13ReleaseLog__grid dt { color: var(--color-text-tertiary); font-size: 11px; font-weight: 700; line-height: 18px; }
+.phase13ReleaseLog__grid dd { margin: 0; color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.phase13ReleaseLog > footer { padding-top: 16px; display: flex; flex-wrap: wrap; gap: 6px 12px; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.phase13ReleaseLog > footer strong { color: var(--color-text-primary); }
+@media (max-width: 900px) {
+  .phase13ReleaseLog { padding: 16px; }
+  .phase13ReleaseLog__grid { grid-template-columns: minmax(0, 1fr); }
+}
 .phaseDocumentationUpdate { margin-top: 20px; padding: 12px 16px; display: grid; gap: 4px; border-left: 2px solid var(--color-border-focus); border-radius: var(--radius-8); background: var(--color-surface-subtle); }
 .phaseDocumentationUpdate > strong { color: var(--color-text-primary); font-size: 13px; line-height: 20px; font-weight: 700; }
 .phaseDocumentationUpdate > p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }

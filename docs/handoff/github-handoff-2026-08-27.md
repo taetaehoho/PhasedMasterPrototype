@@ -41,6 +41,17 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 - Culture and Mention tablet Chat now restores the panel-local inset lost to the broader phone flattening rule: 721–900px keeps 18px message-feed padding and 14px composer side margins, while 720px and below retains the existing 16px page gutter.
 - Culture and Mention headers now use the same image-first compact composition: at 900px and below the identity image stacks above the full-width question/copy block with a 14px gap; 901px and above retains the desktop inline header.
 
+#### Latest Phase 13 release sequence
+
+The Phase 13 Components tab now begins with **Latest Aug 27 handoff updates**, a reviewer-first visual log that matches the normative contract below. These releases are cumulative; the later header correction does not replace the earlier resolution, outcome-row, or Chat-spacing corrections.
+
+| Release | Change | Required review boundary |
+| --- | --- | --- |
+| 267 | Resolution source anchors the bottom of the fixed rules body in normal flow | 721px+ versus 720px-and-below Info flow |
+| 268 | Open Culture selectors move below question/probability before the retained slip rail crushes the copy | 1100/1099px and 721/720px |
+| 269 | Tablet Chat restores panel-local feed and composer insets | 900px, 768px, 721px, then 720px |
+| 270 | Culture/Mention identity image stacks above the complete compact header copy | 901/900px, plus 768px and 390px |
+
 ## Contract and prevention updates
 
 - Feature requirements, acceptance criteria, shared-component ownership, the component index, My entries scenarios, phase coverage, publication metadata, Phase 13 activity contract, and WIP phase contracts now describe the August 27 behavior without assigning event states to entry surfaces or vice versa.
