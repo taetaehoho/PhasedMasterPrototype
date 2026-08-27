@@ -387,7 +387,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=248/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=249/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
 });
 
@@ -503,6 +503,7 @@ test("the early flat desktop navigation contract is explicit and phase-safe", ()
   assert.match(docs.acceptance, exactOrder);
   assert.match(docs.routes, /Mentions is absent before Phase 3 and whenever zero Mention markets are open; Culture is absent before Phase 4/);
   assert.match(docs.features, /Phase 0 remains a private component catalogue with no product header/);
+  assert.match(docs.features, /global product slip drawer, collapsed Picks launcher, mobile slip bar, and mobile sheet remain suppressed/);
   assert.match(docs.features, /clamp\(20px, 1\.8vw, 32px\)/);
   assert.match(docs.designNotes, /hairlines sit at half that same gap/);
   assert.match(docs.scope, /Phase 6 replaces the early flat market labels with the Markets parent/);

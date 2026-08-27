@@ -150,6 +150,15 @@ test("global slip pick counts use the restrained Steradian label style", async (
   assert.doesNotMatch(css, /\.tradeTicket header h2 \{/);
 });
 
+test("component catalogue routes suppress the unrelated global slip chrome", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+
+  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && desktopSlipOpen && !sportsDetailGame && \(/);
+  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && !desktopSlipOpen && !sportsDetailGame && \(/);
+  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && !\(sportsDetailGame/);
+  assert.match(page, /\{!isComponentCatalogView && mobileSlipOpen && \(/);
+});
+
 test("desktop slips hug short content without losing long-combo limits", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

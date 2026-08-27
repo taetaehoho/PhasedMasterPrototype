@@ -5419,7 +5419,7 @@ export default function Home() {
 
       {demoPhase >= 1 && demoPhase !== APPENDIX_DEMO_PHASE && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat regionRef={footerRegionRef} /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
 
-      {slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
+      {!isComponentCatalogView && slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
         <aside className="desktopEntryDrawer" aria-label="Slip">
           {!submitted && <button className="desktopEntryClose" aria-label="Minimize slip" onClick={() => setDesktopSlipOpen(false)}><LibraryIcon name="CaretDown" /></button>}
           <Slip
@@ -5442,7 +5442,7 @@ export default function Home() {
         </aside>
       )}
 
-      {slip.length > 0 && !desktopSlipOpen && !sportsDetailGame && (
+      {!isComponentCatalogView && slip.length > 0 && !desktopSlipOpen && !sportsDetailGame && (
         <button type="button" className="slipLauncher" onClick={() => setDesktopSlipOpen(true)} aria-label={`Open slip, ${slipPickCount} ${slipPickCount === 1 ? "pick" : "picks"}`}>
           {/* The badge carries the count; the label clarifies what that count
               represents without adding a stake-dependent payout estimate. */}
@@ -5454,7 +5454,7 @@ export default function Home() {
         </button>
       )}
 
-      {slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className={`mobileSlipBar mobileSlipBar--ready${slipDemoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${slipDemoState === "repricing" ? " mobileSlipBar--repricing" : ""}${mobileSlipHiddenAtFooter ? " mobileSlipBar--footerHidden" : ""}`} onClick={() => setMobileSlipOpen(true)} aria-label={`Open slip, ${slipPickCount} ${slipPickCount === 1 ? "pick" : "picks"}`} aria-expanded={mobileSlipOpen} aria-busy={slipDemoState === "repricing"} aria-hidden={mobileSlipHiddenAtFooter || undefined} tabIndex={mobileSlipHiddenAtFooter ? -1 : undefined}>
+      {!isComponentCatalogView && slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className={`mobileSlipBar mobileSlipBar--ready${slipDemoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${slipDemoState === "repricing" ? " mobileSlipBar--repricing" : ""}${mobileSlipHiddenAtFooter ? " mobileSlipBar--footerHidden" : ""}`} onClick={() => setMobileSlipOpen(true)} aria-label={`Open slip, ${slipPickCount} ${slipPickCount === 1 ? "pick" : "picks"}`} aria-expanded={mobileSlipOpen} aria-busy={slipDemoState === "repricing"} aria-hidden={mobileSlipHiddenAtFooter || undefined} tabIndex={mobileSlipHiddenAtFooter ? -1 : undefined}>
         <span className="mobileSlipCount"><SlipCountTicker count={slipPickCount} /></span>
         {slipDemoState === "repricing"
           ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
@@ -5464,7 +5464,7 @@ export default function Home() {
         {slipDemoState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
       </button>}
 
-      {mobileSlipOpen && (
+      {!isComponentCatalogView && mobileSlipOpen && (
         <div className="sheetLayer" role="presentation">
           <button className="sheetScrim" aria-label="Close slip" onClick={() => setMobileSlipOpen(false)} />
           <div ref={sportsSlipSheet.ref} className="mobileSheet" role="dialog" aria-modal="true" aria-label="Slip" aria-describedby="sports-slip-dialog-description" tabIndex={-1} onKeyDown={sportsSlipSheet.onKeyDown}>
