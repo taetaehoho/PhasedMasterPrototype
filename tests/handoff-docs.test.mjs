@@ -390,8 +390,18 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
   assert.match(docs.readme, /Current published prototype:[^\n]+release=271/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
-  assert.match(docs.componentIndex, /Player prop row and L5[^\n]+locked Under[^\n]+840px component breakpoint/i);
-  assert.match(docs.coverage, /Aug 27 Touchdowns improvement[\s\S]{0,700}840px component breakpoint/i);
+  for (const [name, content] of [
+    ["feature requirements", docs.features],
+    ["acceptance", docs.acceptance],
+    ["component index", docs.componentIndex],
+    ["coverage matrix", docs.coverage],
+    ["shared components", docs.sharedComponents],
+    ["Aug 27 GitHub handoff", docs.githubHandoffAug27],
+    ["rendered component note", docs.page],
+  ]) {
+    assert.match(content, /viewport is wider than 900px[^\n]+(?:prop list|prop-list) is wider than 840px/i, `${name} must require both inline-layout conditions`);
+    assert.match(content, /viewport(?: width)?(?: is| of) (?:900px or below|900px or less)[^\n]+(?:prop list|prop-list)(?: width)?(?: is| of) (?:840px or narrower|840px or less|840px or below)/i, `${name} must document both stacking triggers`);
+  }
   assert.match(docs.sharedComponents, /Phase 6's single-priced anytime-touchdown fixture[\s\S]{0,1800}shared lock treatment/i);
   assert.match(docs.githubHandoffAug27, /Release 258 corrects the missed single-choice class trigger[\s\S]{0,500}does not misstate either later boundary as independently visually signed off/i);
   assert.match(docs.componentIndex, /1100px desktop-rail \/ 1099px single-column handoff/i);

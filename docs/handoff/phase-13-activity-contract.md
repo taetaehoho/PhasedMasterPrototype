@@ -94,11 +94,16 @@ Use these query keys exactly. A missing key means the prototype default, not a s
 
 | Review target | Route contract |
 | --- | --- |
-| Comment position chip | `?phase=13&section=components&component=1&embed=component-review` |
+| Handoff readiness | `?phase=13&section=components&component=0&embed=component-review` |
+| Latest Aug 27 handoff updates | `?phase=13&section=components&component=1&embed=component-review` |
 | Culture panel | `?phase=13&section=components&component=2&embed=component-review` plus optional `componentState=loading|empty|error|resolved` |
 | Mention panel | `?phase=13&section=components&component=3&embed=component-review` |
+| Comment position chip | `?phase=13&section=components&component=4&embed=component-review` |
+| Analytics | `?phase=13&section=components&component=5&embed=component-review` |
 | Culture In context | `?phase=13&section=context&marketState=scheduled|live|resolved&cultureEntry=none|placed` |
 | Mention In context | `?phase=13&section=context&callState=scheduled|live|resolved&mentionEntry=none|placed|multiple` |
+
+The numbered Components order above is normative for release 271. **Handoff readiness** is injected before the phase-authored component cards, so adding or moving a component requires updating this table, every `visualExamples` and `changeVisualExamples` destination in `app/wip-phase-contracts.json`, the component index, and the published handoff links together. A route that loads a valid but different specimen is a handoff failure.
 
 The executable manifest supplies one exact value per route rather than literal pipe-separated values. Signed out remains manual; reduced motion is exercised by the rendered comment-chip scenario with `prefers-reduced-motion: reduce`.
 
