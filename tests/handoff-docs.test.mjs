@@ -87,8 +87,8 @@ test("Phase 0 composer accessory scale is canonical across current handoff docs"
   ]) {
     assert.match(content, /32px(?: GIF\/emoji)? targets?/i, `${name} should preserve the accessory target size`);
     assert.match(content, /8px gap/i, `${name} should preserve the accessory relationship`);
-    assert.match(content, /24×14px/i, `${name} should state the visible GIF wordmark size`);
-    assert.match(content, /20×20px/i, `${name} should state the visible smiley size`);
+    assert.match(content, /22×13px/i, `${name} should state the visible GIF wordmark size`);
+    assert.match(content, /18×18px/i, `${name} should state the visible smiley size`);
   }
   assert.match(docs.readme, /Phase 0 composer accessory refinement — 2026-08-27/);
   assert.match(docs.readme, /Sports, Mentions, Culture, Crypto, signed-out, and appendix composer states all adopt the same perceived scale/);

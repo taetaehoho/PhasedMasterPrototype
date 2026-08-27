@@ -304,13 +304,13 @@
   padding: 0;
 }
 .composerIcon img {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   display: block;
 }
 .composerIcon:first-child img {
-  width: 24px;
-  height: 14px;
+  width: 22px;
+  height: 13px;
 }
 .sendBtn {
   display: flex;

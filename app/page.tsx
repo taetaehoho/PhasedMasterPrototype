@@ -19982,7 +19982,7 @@ function PhaseChatComposerSpecimen() {
 
   return (
     <div className="phaseChatComposerSpecimen">
-      <p className="phaseChatComposerSpecimen__intro"><strong>Updated Aug 27:</strong> GIF and emoji retain 32px targets with an 8px gap, while their marks step down to an approximately 24×14px GIF wordmark and a 20×20px smiley. One visual contract governs every composer: product Chat surfaces reuse <code>ChatComposer</code>, while the Crypto and appendix reference implementations match its accessory scale. The host owns message submission; the shared component owns reply context, picker placement, signed-out gating, and control states.</p>
+      <p className="phaseChatComposerSpecimen__intro"><strong>Updated Aug 27:</strong> GIF and emoji retain 32px targets with an 8px gap, while their marks step down to an approximately 22×13px GIF wordmark and an 18×18px smiley. One visual contract governs every composer: product Chat surfaces reuse <code>ChatComposer</code>, while the Crypto and appendix reference implementations match its accessory scale. The host owns message submission; the shared component owns reply context, picker placement, signed-out gating, and control states.</p>
       <section className="phaseChatComposerSpecimen__state" aria-labelledby="phase-chat-composer-ready">
         <div className="phaseChatComposerSpecimen__label"><strong id="phase-chat-composer-ready">Signed in · reply ready</strong><span>GIF, emoji, Enter, and the filled send action are available.</span></div>
         <ChatComposer

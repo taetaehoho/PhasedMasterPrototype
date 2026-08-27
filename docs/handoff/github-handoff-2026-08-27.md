@@ -6,7 +6,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 
 ### Phase 0 shared foundations
 
-- Universal Chat composers keep 32px GIF and emoji targets with an 8px gap, while the visible marks are reduced to an approximately 24×14px GIF wordmark and 20×20px smiley. Sports, Mentions, Culture, Crypto, signed-out, and appendix composers share the same perceived scale; the 36px send action is unchanged.
+- Universal Chat composers keep 32px GIF and emoji targets with an 8px gap, while the visible marks are reduced to an approximately 22×13px GIF wordmark and 18×18px smiley. Sports, Mentions, Culture, Crypto, signed-out, and appendix composers share the same perceived scale; the 36px send action is unchanged.
 - Footer X and Discord actions use matching mobile target geometry and perceived icon scale. The Discord mark now comes from the dedicated `discord-longshot.svg` asset, with a rendered regression test preventing a return to the mismatched source asset.
 - Collapsed mobile slip launchers use the shared approximate-payout copy `$[stake] pays ~$[estimated payout]`. The Phase 6 review starts with a real $5 stake, whole-dollar estimates omit a trailing `.00`, and meaningful cents remain visible. The named Phase 0 zero-stake scenario remains available for validation.
 - Market detail pages render their page title as the primary `h1`. The description shares the title copy column and full available width rather than retaining an unrelated 720px cap; reusable nested header contexts may still request `h2`.
