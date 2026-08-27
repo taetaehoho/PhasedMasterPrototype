@@ -1042,10 +1042,10 @@ h1, h2, h3, p { margin: 0; }
 .propSpotlight { padding: 4px 0 20px; }
 .propSpotlight__head > div { gap: 12px; }
 .propSpotlight .propGrid { padding: 0 22px; }
-/* The two-column prop row needs ~1000px of track. Whether it has that depends
-   on the column it lands in, not on the viewport: on an event page the content
-   column is 539px at a 1024px viewport, so a viewport query stacked the row far
-   too late and the option rail ran off the page. The list measures itself. */
+/* The row measures its own column rather than the viewport. A desktop event
+   page keeps a 340px slip beside the market column, so a 1000px container
+   cutoff incorrectly stacked rows in a normal 1512px desktop viewport. The
+   compact desktop tracks clear at 840px; tablet/mobile still stack. */
 .propMilestoneList { container-type: inline-size; display: grid; gap: 8px; }
 .propMilestoneList--spotlight { padding: 0 22px; }
 /* Rows share the card's surface inside the spotlight, so their own side
@@ -1055,7 +1055,7 @@ h1, h2, h3, p { margin: 0; }
   min-width: 0;
   padding: 20px;
   display: grid;
-  grid-template-columns: minmax(400px, 0.8fr) minmax(560px, 1.2fr);
+  grid-template-columns: minmax(320px, 0.8fr) minmax(440px, 1.2fr);
   align-items: center;
   /* Wider column gap so the L5 spark bars are not crowded by the first selector;
      the identity column right-aligns its L5 unit against this gap. The track
@@ -1066,7 +1066,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-base);
 }
 .propMilestoneRow--compact { grid-template-columns: minmax(288px, 1fr) minmax(308px, 1fr); }
-@container (max-width: 1000px) {
+@container (max-width: 840px) {
   .propMilestoneRow { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 @container (max-width: 620px) {
