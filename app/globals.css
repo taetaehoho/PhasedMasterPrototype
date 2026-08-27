@@ -4907,6 +4907,20 @@ h1, h2, h3, p { margin: 0; }
 .contractChance { color: var(--color-text-primary); font-size: 18px; text-align: right; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
+/* Compact desktop keeps the Culture slip rail, so the market column no longer
+   has enough room for question, probability, and two selectors side by side.
+   Hand the selectors their own full-width row before the question collapses
+   into a word-by-word column. The phone-specific compact row still owns <=720. */
+@media (min-width: 901px) and (max-width: 1099px) {
+  .contractRow.contractRow--cultureOpen {
+    min-height: 132px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .contractRow--cultureOpen .contractChance { font-size: 16px; }
+  .contractRow--cultureOpen .contractActions { grid-column: 1 / -1; }
+}
+
 /* Live Mention row: no selector, because there is nothing to select once the
    call is running. Unresolved terms retain a probability trend and number;
    confirmed terms retain only the factual Mentioned result. */

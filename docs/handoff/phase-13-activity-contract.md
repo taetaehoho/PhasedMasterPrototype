@@ -10,6 +10,8 @@ Public Culture and Mention market pages help people understand what others picke
 
 Phase 13 has two independent responsive boundaries. The **900px boundary changes Activity question typography and panel height**. The **720px boundary changes the In-context composition** from one panel to flat market-level sections. Do not use one boundary as a substitute for the other.
 
+Open Culture outcomes add one presentation boundary without changing those support-panel rules. At **1100px and above**, question, probability, and Yes/No selectors share one row. From **1099px through 721px**, question and probability form the first row and the equal Yes/No pair spans the row beneath it. At **720px and below**, the existing compact phone row hides probability and places the question beside the fixed binary pair. The 1099px stack is required before a long question can collapse into a word-by-word column beside the retained desktop slip.
+
 | In-context viewport | Support presentation | Panel height | Submitted My entries | Resolution rules |
 | --- | --- | --- | --- | --- |
 | Above 900px | Main-column `MarketSocialPanel` | 440px | Dedicated right rail | Third panel tab |
@@ -96,6 +98,12 @@ Done means the panel's measured outer height is identical before and after switc
 At 721px and above, the embedded Resolution rules view is a full-height column inside the fixed support panel. The heading and criteria remain at the top; the complete Resolution source row uses the remaining vertical space to align with the bottom of the tab body. This is flow-based alignment, not a fixed or sticky overlay: if rule content grows, the source follows the criteria and must never cover or clip them. At 720px and below, rules remain in the flat Info destination and the source keeps its natural document-flow spacing rather than being pushed to the viewport bottom.
 
 Done means the source row forms the bottom visual anchor in both the 440px desktop shell and 520px tablet shell, remains fully visible after switching tabs, and retains ordinary Info flow at 390px.
+
+### Aug 27 Culture outcome-row handoff
+
+For open Culture markets, the three-column desktop row is valid only at 1100px and above. From 1099px through 721px, keep the complete question and probability together on the first grid row and place the equal Yes/No selector pair on a full-width second row. This is a layout change only: question copy, probability, labels, multipliers, selection state, and destinations do not change. At 720px and below, retain the established compact phone anatomy with hidden probability and 44px Yes/No targets beside the question.
+
+Done means the longest authored Culture question remains readable without word-by-word wrapping at 1099px, 1010px, 901px, and 768px; both selectors remain equal width and fully visible; 1100px retains the approved inline desktop row; and 390px retains the approved compact phone row.
 
 | State | Trigger | Required behavior | Done means |
 | --- | --- | --- | --- |
