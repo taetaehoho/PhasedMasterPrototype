@@ -12,6 +12,7 @@ const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import
 const renderedPhaseZeroGate = fs.readFileSync(new URL("./check-phase-zero-rendered.mjs", import.meta.url), "utf8");
 const renderedProductGate = fs.readFileSync(new URL("./check-product-rendered.mjs", import.meta.url), "utf8");
 const renderedPhase13Gate = fs.readFileSync(new URL("./check-phase-13-rendered.mjs", import.meta.url), "utf8");
+const phase13Manifest = JSON.parse(fs.readFileSync(new URL("../app/phase-13-audit-manifest.json", import.meta.url), "utf8"));
 const phase13References = [
   "component-index.md",
   "scope-and-sequencing.md",
@@ -63,10 +64,34 @@ for (const renderedRequirement of ["PRODUCT_AUDIT_URL", "PRODUCT_AUDIT_ROUTES", 
 for (const renderedRequirement of ["phase-13-audit-manifest.json", "requiredWidths", "MarketSocialPanel", "ArrowRight", "reducedMotion", "private financial data"]) {
   if (!renderedPhase13Gate.includes(renderedRequirement)) errors.push(`The rendered Phase 13 gate is missing: ${renderedRequirement}`);
 }
+for (const contractRequirement of ["Handoff quick reference", "900px boundary changes Activity question typography and panel height", "720px boundary changes the In-context composition", "Canonical review routes", "mentionEntry=none|placed|multiple"]) {
+  if (!phase13Doc.includes(contractRequirement)) errors.push(`The canonical Phase 13 handoff contract is missing: ${contractRequirement}`);
+}
+const phase13Evidence = evidence.find((item) => item.phase === 13);
+const phase13EvidenceNotes = phase13Evidence?.verificationNotes?.join(" ") ?? "";
+const phase13ReviewArtifact = phase13Evidence?.viewportReviewArtifact;
+const phase13ReviewArtifactContent = phase13ReviewArtifact && fs.existsSync(new URL(`../${phase13ReviewArtifact}`, import.meta.url))
+  ? fs.readFileSync(new URL(`../${phase13ReviewArtifact}`, import.meta.url), "utf8")
+  : "";
+const renderedAuditSummary = `passes ${phase13Manifest.scenarios.length} canonical scenarios`;
+const phase13EvidenceHasEveryWidth = phase13Manifest.requiredWidths.every((width) => phase13EvidenceNotes.includes(`${width}px`));
+if (!phase13EvidenceNotes.includes(renderedAuditSummary) || !phase13EvidenceHasEveryWidth || /configured Playwright browser binary is unavailable|Rendered browser audit remains pending/i.test(phase13EvidenceNotes)) {
+  errors.push("Phase 13 evidence must record the current rendered audit without retaining the obsolete browser-unavailable blocker.");
+}
+if (Object.values(phase13Evidence?.viewportEvidence ?? {}).every((result) => result === "pass")) {
+  for (const requirement of ["Reviewer: Codex", "1512px", "768px", "390px", "Culture", "Mention", "44px", "No remaining open questions"]) {
+    if (!phase13ReviewArtifactContent.includes(requirement)) errors.push(`Phase 13 passed viewport evidence is missing named review detail: ${requirement}`);
+  }
+}
+const phase13RoutedStates = new Set(phase13Manifest.scenarios.flatMap((scenario) => scenario.states));
+if (!phase13RoutedStates.has("reduced-motion") || phase13Manifest.manualStateEvidence?.["reduced-motion"] || !phase13Manifest.manualStateEvidence?.["signed-out"]) {
+  errors.push("Phase 13 must keep reduced motion automated and signed-out coverage explicitly manual until it has a deterministic route.");
+}
 for (const requirement of ["390px interaction target contract", "Every interactive element rendered at the canonical 390px viewport", "width or height is below 44px", "Color token sheet", "PHASE_ZERO_COLOR_GROUPS", "default, hover, pressed, disabled, focus, positive, negative, warning, and error ramps"]) {
   if (!page.includes(requirement) && !universalComponentsDoc.includes(requirement)) errors.push(`Phase 0 accessibility/token foundation is missing: ${requirement}`);
 }
 if (!styles.includes(".propMilestoneButton") || !styles.includes("height: 44px") || !styles.includes("min-height: 44px")) errors.push("The canonical prop milestone touch target must remain at least 44px.");
+if (!styles.includes(".eventChatAction { min-width: 44px; }")) errors.push("Mobile Chat action targets must preserve the 44px width contract.");
 if (!styles.includes(".marketPredictionActivityRow__identity:hover p strong,\n.marketPredictionActivityRow__identity:focus-visible p strong { color: var(--color-text-secondary); text-decoration: none; }") || !styles.includes(".phaseUniversalLink:hover { color: var(--color-text-primary); text-decoration: none; }")) errors.push("Universal and Activity identity link hover states must use their documented neutral colors without adding an underline.");
 const requiredPhases = Array.from({ length: 10 }, (_, index) => index + 13);
 const requiredFields = ["name", "surfaces", "states", "specificChecks"];
@@ -97,7 +122,7 @@ for (const phase of requiredPhases) {
     if (!['pending', 'pass', 'fail'].includes(saved.viewportEvidence?.[viewport])) errors.push(`Phase ${phase} has an invalid ${viewport} evidence status.`);
   }
   if (phaseLine && phaseLine[1] !== "WIP") {
-    if (!page.includes(`data-handoff-contract-phase={${phase}}`)) errors.push(`Phase ${phase} cannot leave WIP without a phase-specific executable handoff report.`);
+    if (!page.includes(`data-handoff-contract-phase={${phase}}`) && !page.includes("data-handoff-contract-phase={phase}")) errors.push(`Phase ${phase} cannot leave WIP without a phase-specific executable handoff report.`);
     if (viewportKeys.some((viewport) => saved.viewportEvidence[viewport] !== "pass")) errors.push(`Phase ${phase} cannot leave WIP until all three viewport checks pass.`);
     if (!saved.openQuestionsResolved) errors.push(`Phase ${phase} cannot leave WIP with unresolved open questions.`);
     if (phaseLine[1] === "Complete" && (!saved.qaArtifact || !saved.visualBaseline || !saved.accessibilityReview)) {
@@ -191,7 +216,7 @@ if (!page.includes("View example") || !page.includes("processRequirements={WIP_H
 }
 const requiredPositionChipBehavior = [
   "Classification uses rendered width after layout, never character count: short when statement scrollWidth minus viewport clientWidth is 1px or less; long when it is greater than 1px",
-  "At rest, Yes or No is a fixed prefix and short statements remain fully visible within a 220px or 60% row-header cap",
+  "At rest, Yes or No is a fixed prefix: the standalone specimen caps short statements at min(220px, 60% of its row), while wide desktop Chat permits min(720px, 75% of the identity row)",
   "Only the statement scrolls; the Yes or No prefix, profile identity, timestamp, and chat row remain fixed",
   "Overflow is measured after layout and remeasured on resize, pointer hover, and keyboard focus",
   "Overflowing statements scroll far enough to expose the final glyph, pause at both ends, and reset when interaction ends",
@@ -205,7 +230,7 @@ if (!sameSet(requiredPositionChipBehavior, phase13?.behaviorDetails)) {
 if (!phase13?.specificChecks.includes("Activity tab appears before Chat when activity exists") || !phase13?.specificChecks.includes("Hide Activity until at least one public entry exists") || !phase13?.states.includes("No activity → Chat + Resolution rules")) {
   errors.push("Phase 13 must document the zero-activity Chat and Resolution rules behavior.");
 }
-if (!phase13?.specificChecks.includes("Activity, Chat, and Resolution rules always share the same panel height within a viewport: 440px above 900px and 520px at 900px and below") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel {\n  width: 100%;\n  height: 440px;") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel { height: 520px; }") || !phase13Doc.includes("Non-negotiable tab-height invariant")) {
+if (!phase13?.specificChecks.includes("Whenever MarketSocialPanel is rendered, Activity, Chat, and Resolution rules share one fixed outer height: 440px above 900px and 520px at 900px and below") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel {\n  width: 100%;\n  height: 440px;") || !styles.includes(".phaseActualComponent--market-activity > .marketSocialPanel { height: 520px; }") || !phase13Doc.includes("Non-negotiable tab-height invariant")) {
   errors.push("Phase 13 must lock Activity, Chat, and Resolution rules to the same documented panel height at every review viewport.");
 }
 if (!page.includes('const hasActivity = activityReviewState !== "empty"') || !page.includes('{ key: "rules", label: "Resolution rules"') || !page.includes('...(hasActivity ? [{ key: "activity"')) {

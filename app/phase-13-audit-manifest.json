@@ -1,7 +1,7 @@
 {
   "phase": 13,
   "contract": "docs/handoff/phase-13-activity-contract.md",
-  "requiredWidths": [1512, 901, 900, 768, 390],
+  "requiredWidths": [1512, 901, 900, 768, 721, 720, 390],
   "requiredStates": ["loaded-single", "loaded-combo", "loading", "no-activity", "activity-error", "long-content", "signed-out", "reduced-motion"],
   "scenarios": [
     {
@@ -48,7 +48,7 @@
       "kind": "activity-state",
       "state": "empty",
       "route": "/?phase=13&section=components&component=2&componentState=empty&embed=component-review",
-      "states": ["no-activity"],
+      "states": ["loaded-single"],
       "assertions": ["Chat and Resolution rules remain", "Activity absent", "no duplicate heading"]
     },
     {
@@ -71,7 +71,7 @@
       "id": "P13-MENTION-LIVE-01",
       "kind": "lifecycle-layout",
       "market": "Mention",
-      "route": "/?phase=13&section=context&callState=live",
+      "route": "/?phase=13&section=context&callState=live&mentionEntry=none",
       "states": ["loaded-combo"],
       "assertions": ["selection controls absent", "live audio retained", "phrase evidence retained"]
     },
@@ -89,11 +89,10 @@
       "market": "Culture",
       "route": "/?phase=13&section=context&marketState=live&cultureEntry=placed",
       "states": ["loaded-single"],
-      "assertions": ["selection stated once", "multiplier retained", "stake-to-payout retained", "two-column layout retained"]
+      "assertions": ["selection stated once", "multiplier retained", "stake-to-payout retained", "desktop rail retained", "tablet entry remains in main flow", "phone My entries destination retained"]
     }
   ],
   "manualStateEvidence": {
-    "signed-out": "Public market loaded without an authenticated account",
-    "reduced-motion": "Comment-chip scenario is rerun with prefers-reduced-motion: reduce"
+    "signed-out": "Public market loaded without an authenticated account; named viewport evidence is recorded in docs/handoff/phase-13-readiness-evidence-2026-08-26.md"
   }
 }

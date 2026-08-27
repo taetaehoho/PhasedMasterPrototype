@@ -7,7 +7,7 @@ const contract = fs.readFileSync(new URL("../docs/handoff/phase-13-activity-cont
 const wipContracts = JSON.parse(fs.readFileSync(new URL("../app/wip-phase-contracts.json", import.meta.url), "utf8"));
 
 test("Phase 13 audit manifest covers every required state and boundary width", () => {
-  assert.deepEqual(manifest.requiredWidths, [1512, 901, 900, 768, 390]);
+  assert.deepEqual(manifest.requiredWidths, [1512, 901, 900, 768, 721, 720, 390]);
   const routed = new Set(manifest.scenarios.flatMap((scenario) => scenario.states));
   const manual = new Set(Object.keys(manifest.manualStateEvidence));
   for (const state of manifest.requiredStates) assert.ok(routed.has(state) || manual.has(state), `${state} requires routed or named manual evidence`);

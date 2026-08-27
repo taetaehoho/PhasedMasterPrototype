@@ -4,12 +4,12 @@ This is the completeness ledger for the phased prototype. It connects each cumul
 
 Use this matrix with the [component specimen index](./component-index.md) for renderer-level ownership and the [route and state matrix](./route-state-matrix.md) for route gating. A phase is documentation-complete only when all three agree.
 
-## Engineering status · Aug 19, 2026
+## Engineering status · Aug 26, 2026
 
 - **Complete:** Phase 1 · Contest lobby UI refresh; Phase 2 · Referral invite count sidepanel card; Phase 3 · Earnings mentions; Phase 4 · Novel and culture markets; Phase 5 · Home Lobby; Phase 8 · Settings UI refresh.
-- **Ready for handoff:** Phase 6 · NFL market launch; Phase 9 · Transaction history; Phase 10 · Completed contest nudge; Phase 11 · Your updates MVP; Phase 12 · Following profiles and Community Picks.
+- **Ready for handoff:** Phase 6 · NFL market launch; Phase 9 · Transaction history; Phase 10 · Completed contest nudge; Phase 11 · Your updates MVP; Phase 12 · Following profiles and Community Picks; Phase 13 · Culture and Mentions activity.
 - **Ready for handoff:** Phase 7 · Market lobby + Recent winners section. Product scope and implementation contracts are resolved for engineering intake; saved visual and named assistive-technology evidence remain downstream production-release gates and are not claimed complete.
-- **WIP:** Phase 0 · Universal foundations; Phases 13–22.
+- **WIP:** Phase 0 · Universal foundations; Phases 14–22.
 - Every phase now carries an explicit status in the prototype control. No unmarked phase should be interpreted as complete or ready.
 
 ## Evidence standard
@@ -45,7 +45,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 | 10 | Completed contest nudge — Ready for handoff | Post-submission Contest, Streaks, and Crypto Dailies cross-sell reference | Completed-entry confirmation, Streaks submit/share confirmation, and while-you-wait cross-sell | Existing dialog, navigation, card, button, and master demo-control components | Streaks pre-submit confirmation transitions to a locked-pick confirmation with Share your entry; Contest and Crypto Dailies post-submission states; market above contest where specified; all widths |
 | 11 | Your updates MVP — Ready for handoff | Shared live-market update card | Top of Home only during eligible owned live Sports, Mentions, or Culture markets | `mvp-live-markets` and `mvp-hidden` feeds | Signed-in live/hidden states; no contests, Crypto, discovery, or filler; hidden for logged out; deterministic ordering and destinations; keyboard, focus, and all review widths |
 | 12 | Following profiles and Community Picks — Ready for handoff | Profile follow control, Social connections dialog, Community Pick card, and new-follower notification | Mixed Sports/Crypto/Mentions/Culture community feed and public profiles | Shared profile, connection, and account-notification components | Follow/list/dialog/reaction/replacement states; logged in/out, reduced motion, all widths |
-| 13 | Culture and Mentions activity | Shared Activity / Chat support panel | Culture and Mention detail support rail | Public prediction and message fixtures | Activity appears before Chat only when public entries exist; no activity means Chat only, including for new accounts; loaded single/combo, loading, Activity error, long content, signed out, reduced motion; all widths |
+| 13 | Culture and Mentions activity — Ready for handoff | Shared Activity / Chat support experience | Culture and Mention detail main column | Public prediction and message fixtures | Activity appears before Chat only when public entries exist; with no activity, desktop and tablet retain Chat plus rules while phone layouts retain Chat and rules in Info; eight core states plus the additional lifecycle scenarios; all required widths |
 | 14 | Market context | Binary, multi-outcome, one-source fallback, zero-source suppression, loading/failure/long-content, single-question resolved, and multi-question resolved evidence | Canonical market detail after outcomes; mobile Info only; URL-backed `marketState=resolved|resolved-multi` review | Shared `MarketContextTakes`, `MarketResolutionContext`, `MarketContextTweet`, `MarketContextMedia`, phase-owned take/evidence fixtures | Explicit source destinations and fail-closed validation; complete settled-question coverage; text/image/captioned-video; signed out and reduced motion; 1512px, 768px, and 390px; `market-context.md` is normative |
 | 15 | Search foundation | Search input, overlay, recent, result, keyboard and recovery specimens | Global search over launched inventory | Search destination matrix and coverage contract | Default/focused/query, lifecycle, aliases, keyboard, no results; all widths |
 | 16 | Trending markets | Shared ranked mixed-domain market rail | Home, Markets, and focused Search | `TRENDING_MARKETS` | Stable eligible top three; no duplicates or unavailable inventory; all widths |
@@ -146,9 +146,11 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 
 ### Phase 13 — Culture and Mentions activity
 
-- Owns the public Activity / Chat support panel on Culture and Mention market pages. Activity is selected first only when public entries exist; zero public entries remove Activity and leave Chat as the only view.
+**Ready for engineering handoff.** The named pre-handoff review passes for both declared surfaces at 1512px, 768px, and 390px, and the Phase 13 decision audit has no unresolved questions. Engineering-build QA, approved visual evidence, and named accessibility review remain Complete-stage gates.
+
+- Owns the public Activity / Chat support experience on Culture and Mention market pages. Activity is selected first only when public entries exist. Zero public entries remove Activity; desktop and tablet retain Chat and Resolution rules in the shared panel, while phone layouts retain Chat and keep resolution rules in Info.
 - Items identify the person and time. Singles expose one exact outcome/side; combos preserve every authored outcome/side inline without exposing private entry data.
-- Covers loaded single, loaded combo, loading, no activity/new account, Activity error, long content, signed out, and reduced motion. The normative acceptance and destination matrix is [Phase 13 activity contract](./phase-13-activity-contract.md).
+- Covers eight core states: loaded single, loaded combo, loading, no activity/new account, Activity error, long content, signed out, and reduced motion. Resolved winners and the Open / Live / Resolved entry matrix are additional required lifecycle scenarios. The normative acceptance and destination matrix is [Phase 13 activity contract](./phase-13-activity-contract.md).
 - Required evidence covers 1512px, 768px, and 390px. Question copy is 14px / 20px above 900px and 12px / 16px at 900px and below. Comment-chip overflow is measured after layout; >1px activates the documented ticker, while reduced motion uses static expansion.
 - Every product behavior and New / Reuse existing / Unchanged boundary has a direct visual-example link in the Phase 13 readiness report. Missing visual coverage is contract drift, not optional documentation cleanup.
 

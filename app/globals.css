@@ -5036,35 +5036,6 @@ h1, h2, h3, p { margin: 0; }
    while its contents spill into the next one. */
 .detailTradeRail > * { flex: none; }
 .detailTradeRail--activity { gap: 16px; }
-.detailTradeRail--market-chat { gap: 24px; }
-.detailTradeRail--market-chat {
-  height: calc(100vh - var(--nav-height) - 48px);
-  height: calc(100dvh - var(--nav-height) - 48px);
-  overflow: hidden;
-}
-/* The empty/short slip and the social card share one sticky viewport. The slip
-   keeps its natural height; the social card takes the remainder so its tabs and
-   composer never fall below the rail while only the active feed scrolls. */
-.detailTradeRail--market-chat > .marketSocialPanel {
-  min-height: 280px;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-}
-.detailTradeRail--market-chat > .marketSocialPanel > .unifiedTabs { flex: none; }
-.detailTradeRail--market-chat > .marketSocialPanel > .marketSocialPanel__body {
-  min-height: 0;
-  flex: 1 1 auto;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  overflow: hidden;
-}
-.detailTradeRail--market-chat .marketSocialPanel__body > [role="tabpanel"] { min-height: 0; height: 100%; }
-.detailTradeRail--market-chat .marketPredictionActivity,
-.detailTradeRail--market-chat .eventChat,
-.detailTradeRail--market-chat .eventChat__panel { min-height: 0; height: 100%; }
-.detailTradeRail--market-chat .marketPredictionActivity { display: flex; flex-direction: column; }
-.detailTradeRail--market-chat .marketPredictionActivity__list { min-height: 0; max-height: none; flex: 1 1 auto; }
 .marketEventChat { --sports-support-panel-height: 380px; }
 .tradeTicketEmpty { flex: 1; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .tradeTicketEmpty h3 { margin-top: 18px; font-family: var(--font-brand); font-size: 18px; font-weight: 400; }
@@ -9521,8 +9492,6 @@ h1, h2, h3, p { margin: 0; }
   .detailTradeRail { max-height: none; display: none; overflow: visible; }
   .marketSocialPlacement--desktop { display: none; }
   .marketInfoPlacement--mobile { display: contents; }
-  .detailTradeRail--market-chat { position: static; margin-top: 32px; display: flex; }
-  .detailTradeRail--market-chat > .tradeTicket { display: none; }
   /* Scheduled Mentions owns the same chat in the mobile activity flow. Keep
      the desktop pre-call copy out of layout and the accessibility tree. */
   .sportsDetailLayout { display: block; }
@@ -9795,6 +9764,17 @@ h1, h2, h3, p { margin: 0; }
    a third hanging off the edge, which reads as a broken row rather than a
    scrollable one at a width with no thumb to swipe with. */
 @media (min-width: 721px) and (max-width: 900px) {
+  /* Tablet keeps the shared Phase 13 support panel in the document flow. The
+     phone-only market section tabs do not start until 720px, so hiding this
+     placement across the full <=900px range removed Activity and Chat at the
+     required 768px review width. */
+  .marketSocialPlacement--desktop { display: block; }
+  .marketSocialPlacement--desktop > .marketSocialPanel { height: 520px; }
+  .marketInfoPlacement--mobile { display: none; }
+  /* Tablet drops the narrow desktop rail but must not drop a submitted entry
+     with it. Keep My entries in the main flow before the support panel; phones
+     continue to use the market-level My entries destination. */
+  .genericMarketDetail > .marketEventSection--mobile[data-section="entries"] { display: contents; }
   .compactGameList,
   .sportsHero--matchupsOnly .compactGameList {
     margin: 0;
@@ -14228,8 +14208,6 @@ h1, h2, h3, p { margin: 0; }
   }
   /* The Culture desktop rail is intentionally restored between 721 and 900px;
      at phone width Chat has its own tab and must not render a second copy. */
-  .genericMarketDetail + .detailTradeRail--market-chat { display: none; }
-
   /* Only here does the 620px table floor exceed the card, so only here is
      there a clipped column to feather. At tablet width the row fits and the
      mask just dimmed the right edge of Total. */
@@ -14508,6 +14486,7 @@ h1, h2, h3, p { margin: 0; }
   /* Chat controls and the footer social link sat between 24px and 40px. */
   .eventChatReaction,
   .eventChatAction { min-height: 44px; }
+  .eventChatAction { min-width: 44px; }
   /* Keep the reaction's 44px touch target, but paint the compact 30px chip in
      its centre. Otherwise the desktop pill stretches vertically on phones. */
   .eventChatReaction {

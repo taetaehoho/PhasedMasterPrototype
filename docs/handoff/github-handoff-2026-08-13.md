@@ -1,5 +1,7 @@
 # Thursday GitHub handoff — 2026-08-13
 
+> Historical snapshot: counts, phase ownership, and verification results in this file describe the repository state reviewed on August 13. Use the current phase contracts, audit manifests, and evidence ledgers for present requirements and status.
+
 ## Candidate status
 
 The last published private candidate remains version **371** on the owner-only Sites project at <https://longshot-sports-markets.kia1400.chatgpt.site/>, anchored historically at `3320e08` (`Complete mentions and culture entry coverage`). The current local GitHub candidate is a later cumulative successor based on `2a4ebb7` (`Cap featured topics on markets lobby`) plus the Social/navigation/Search reconciliation documented below. It has not been republished.

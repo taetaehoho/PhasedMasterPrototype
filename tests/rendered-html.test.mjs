@@ -97,7 +97,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [10, "Ready for handoff"],
       [11, "Ready for handoff"],
       [12, "Ready for handoff"],
-      [13, "WIP"],
+      [13, "Ready for handoff"],
       [14, "WIP"],
       [15, "WIP"],
       [16, "WIP"],
@@ -626,10 +626,16 @@ test("Phase 13 exposes Culture and Mention lifecycle by entry-presence matrix", 
   const controls = sliceBetween(page, "function SportsDemoControls", "function DemoPhaseSpecimen");
   const detailState = sliceBetween(page, "const detailMarket = DETAIL_MARKETS", "const tradeMultiplier");
   const contract = await readFile(new URL("../docs/handoff/phase-13-activity-contract.md", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(page, /type MoreDemoMarketState = "scheduled" \| "live" \| "resolved" \| "resolved-multi"/);
   assert.match(detailState, /moreDemoMarketState === "scheduled" \? "scheduled" : moreDemoMarketState === "live" \? "live" : "resolved"/);
   assert.match(detailState, /detailMarket\?\.category === "Mention" && demoPhase >= 3/);
+  assert.match(page, /get\("cultureEntry"\) === "placed" \? "placed" : "none"/, "the routed Culture entry-present audit scenario must initialize the shipping review state");
+  assert.match(page, /get\("callState"\)[\s\S]{0,160}state === "live"/, "the routed Mention lifecycle audit scenario must initialize the shipping review state");
+  assert.match(page, /get\("mentionEntry"\)[\s\S]{0,180}state === "none" \|\| state === "placed" \|\| state === "multiple"/, "the routed Mention lifecycle audit scenario must state its entry fixture explicitly");
+  assert.match(page, /reviewParams\?\.has\("callState"\) \? "Mention" : "More"/, "the Mention lifecycle audit route must open a Mention market rather than the default Culture market");
+  assert.match(css, /@media \(min-width: 721px\) and \(max-width: 900px\)[\s\S]{0,900}\.genericMarketDetail > \.marketEventSection--mobile\[data-section="entries"\] \{ display: contents; \}/, "tablet layouts must retain My entries after the desktop rail collapses");
   assert.match(controls, /phase === 3 \|\| phase === 13[\s\S]*?\["scheduled", "live", "resolved"\]/, "Phase 13 Mention controls should expose Open, Live, and Resolved");
   assert.match(controls, /phase === 13 \? \["scheduled", "live", "resolved"\][\s\S]*?as MoreDemoMarketState\[\]/, "Phase 13 Culture controls should expose Open, Live, and Resolved");
   assert.match(controls, /mentionCallState === "resolved" \? "Settled entry" : "Active entry"/);
@@ -642,10 +648,10 @@ test("Phase 13 exposes Culture and Mention lifecycle by entry-presence matrix", 
 test("mobile Mentions and Culture tabs do not repeat their section header block", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
+  const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
 
   assert.match(detail, /label: market\.lifecycle === "closed" \|\| market\.lifecycle === "resolved" \? "Results" : isMentionMarket \? "Mentions" : isCultureMarket \? "Picks"/);
-  assert.match(detail, /<div className="marketEventSection" data-section="markets">[\s\S]{0,420}<div className="marketListHead">/);
+  assert.match(detail, /<div className="marketEventSection" data-section="markets">[\s\S]*?<div className="marketListHead">/);
   assert.match(css, /\.genericMarketDetail \.marketEventSection\[data-section="markets"\] \.contractSection > \.marketListHead \{[\s\S]{0,260}position: absolute;[\s\S]{0,260}width: 1px;/);
   assert.doesNotMatch(css, /\.genericMarketDetail \.marketEventSection\[data-section="markets"\][^{]*\.marketListHead \{[^}]*display: none;/, "the heading should remain available as the section's accessible description");
 });
@@ -701,7 +707,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
-  const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
+  const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
   const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
   const activityTicker = sliceTopLevelFunction(page, "ActivityQuestionTicker");
   const socialPanel = sliceTopLevelFunction(page, "MarketSocialPanel");
@@ -715,10 +721,10 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(detail, /hasPredictionActivity && <div className="marketEventSection marketEventSection--mobile" data-section="activity"><MarketPredictionActivity/, "mobile Activity must be a peer market-level section");
   assert.match(detail, /data-section="chat"><EventChat/, "mobile Chat must render directly without a nested social tablist");
   assert.doesNotMatch(detail, /idSuffix="mobile"/, "mobile must not render the nested Activity and Chat panel");
-  assert.match(detail, /showMarketChat && \(showPredictionActivity[\s\S]{0,180}<MarketSocialPanel market=\{market\}[\s\S]{0,220}idSuffix="trade-rail"/, "desktop Culture must use the shared Activity and Chat panel");
-  assert.match(socialPanel, /useState<MarketSocialTab>\("activity"\)/, "Activity must be the default tab");
-  assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market community"/, "Activity and Chat must use the same shared tablist as mobile event sections");
-  assert.match(socialPanel, /key: "activity", label: "Activity"[\s\S]*key: "chat", label: "Chat"/);
+  assert.match(detail, /<div className="marketSocialPlacement marketSocialPlacement--desktop">[\s\S]{0,220}<MarketSocialPanel market=\{market\}/, "desktop and tablet Culture must use the shared main-column panel");
+  assert.match(socialPanel, /useState<MarketSocialTab>\(\(\) => hasActivity \? "activity" : "chat"\)/, "Activity must be the default tab only when public activity exists");
+  assert.match(socialPanel, /<UnifiedTabs items=\{socialTabs\} activeKey=\{activeTab\} onChange=\{setActiveTab\} ariaLabel="Market details"/, "Activity, Chat, and Resolution rules must use the shared tablist");
+  assert.match(socialPanel, /key: "activity" as const, label: "Activity"[\s\S]*key: "chat", label: "Chat"[\s\S]*key: "rules", label: "Resolution rules"/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "activity"\}[\s\S]*?activeTab === "activity"[\s\S]*?<MarketPredictionActivity market=\{market\} hideHeading onOpenProfile=\{onOpenProfile\} reviewState=\{activityReviewState\} \/>/);
   assert.match(socialPanel, /role="tabpanel"[\s\S]*?hidden=\{activeTab !== "chat"\}[\s\S]*?activeTab === "chat"[\s\S]*?<EventChat[\s\S]*?hideHeading/);
   assert.match(unifiedTabs, /\["ArrowLeft", "ArrowRight", "Home", "End"\]/, "the shared tabs must support keyboard navigation");
@@ -785,33 +791,35 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(cultureMessages, /position: marketChatPositionForHandle\(market, "bobcombos", 1, "no"\)/, "Culture chat should support both Yes and No positions");
   assert.match(page, /placedEntry\?\.selections\.length/, "chat combo counts must come from the user's placed entry");
   assert.match(eventChat, /eventChatPosition__additional[\s\S]*?\+\{position\.additionalPicks\}/, "combo position chips must show the additional-pick count");
-  assert.match(eventChatFeed, /<p className="eventChatRow__head">[\s\S]*?<strong>\{person\.handle\}<\/strong>[\s\S]*?<time>\{message\.when\}<\/time>[\s\S]*?<\/p>\s*\{message\.position && <div className="eventChatRow__position"><EventChatPositionChip position=\{message\.position\} \/><\/div>\}/, "Chat positions must stack beneath the identity and timestamp row");
-  assert.match(css, /\.eventChatRow__position \{[^}]*display: flex;[\s\S]*?\.eventChatRow__position \.eventChatPosition \{ max-width: min\(100%, 420px\); \}/, "stacked positions must use the message width instead of competing with identity");
+  assert.match(eventChatFeed, /<p className="eventChatRow__head">[\s\S]*?<strong>\{person\.handle\}<\/strong>[\s\S]*?\{message\.position && <EventChatPositionChip position=\{message\.position\} \/>\}[\s\S]*?<time>\{message\.when\}<\/time>/, "wide Chat positions must remain inline between identity and timestamp");
+  assert.match(css, /\.eventChatRow__head \.eventChatPosition \{ max-width: min\(720px, 75%\); \}/, "wide Chat positions must use the main-column allowance without displacing identity or time");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.eventChatRow__head \{ flex-wrap: wrap; overflow: visible; \}[\s\S]*?\.eventChatRow__head \.eventChatPosition \{ max-width: 100%; order: 3;/, "phone Chat positions must wrap beneath identity");
   assert.match(css, /\.eventChatPosition__viewport \{ color: inherit; \}[\s\S]*?\.eventChatPosition__additional \{[^}]*color: inherit;/, "the statement and combo count must inherit the Yes or No direction token");
   assert.match(eventChat, /className=\{`eventChatPosition eventChatPosition--\$\{position\.side\}\$\{ticker\.overflow \? " eventChatPosition--overflowing" : ""\}\$\{tickerActive \? " eventChatPosition--tickerActive" : ""\}`\}/);
   assert.match(eventChat, /aria-label=\{`\$\{sideLabel\} position on \$\{position\.label\}/, "truncated position chips must retain the full accessible contract label");
   assert.match(css, /\.eventChatPosition \{[^}]*max-width: min\(220px, 60%\);[^}]*overflow: hidden;[\s\S]*?\.eventChatPosition__viewport \{[^}]*overflow: hidden;[^}]*white-space: nowrap;/, "position chips must constrain long statements inside their measured ticker viewport");
-  assert.match(css, /\.detailTradeRail--market-chat \{[^}]*height: calc\(100dvh - var\(--nav-height\) - 48px\);[^}]*overflow: hidden;/, "the desktop social rail must keep one stable viewport-relative height across tabs");
-  assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel \{[^}]*min-height: 280px;[^}]*flex: 1 1 auto;[^}]*display: flex;/, "the social panel must fill the rail space left by the slip");
-  assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);
-  assert.match(css, /\.detailTradeRail--market-chat > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*grid-template-rows: minmax\(0, 1fr\);[^}]*overflow: hidden;/);
+  assert.match(css, /\.marketSocialPlacement--desktop > \.marketSocialPanel \{[^}]*width: 100%;[^}]*height: 440px;[^}]*display: flex;/, "the desktop main-column social panel must keep its fixed height");
+  assert.match(css, /\.marketSocialPlacement--desktop > \.marketSocialPanel > \.unifiedTabs \{ flex: none; \}/);
+  assert.match(css, /\.marketSocialPlacement--desktop > \.marketSocialPanel > \.marketSocialPanel__body \{[^}]*min-height: 0;[^}]*flex: 1 1 auto;[^}]*display: grid;/);
+  assert.match(css, /@media \(min-width: 721px\) and \(max-width: 900px\) \{[\s\S]*?\.marketSocialPlacement--desktop \{ display: block; \}[\s\S]*?\.marketSocialPlacement--desktop > \.marketSocialPanel \{ height: 520px; \}/, "tablet must retain the complete shared panel at the 768px review width");
   assert.doesNotMatch(css, /marketSocialTabIn|marketSocialPanel__transition/, "Activity and Chat content must not slide or fade during tab changes");
   assert.match(css, /\.unifiedTabs__indicator \{[^}]*transform: translateX\(calc\(var\(--unified-tab-index\) \* 100%\)\);[^}]*transition: transform var\(--motion-tab\)/, "only the shared tab underline should slide between selections");
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.unifiedTabs__indicator \{ transition: none; \}/, "tab underline motion must respect reduced-motion preferences");
-  assert.match(css, /\.detailTradeRail--market-chat \.eventChat__panel \{ min-height: 0; height: 100%; \}/, "the chat panel must constrain its message feed above the composer");
+  assert.match(css, /\.marketSocialPlacement--desktop \.eventChat,[\s\S]*?\.marketSocialPlacement--desktop \.eventChat__panel \{ min-height: 0; height: 100%; \}/, "the chat panel must constrain its message feed above the composer");
   assert.doesNotMatch(css, /\.marketSocialPanel__tabs\s*\{|\.rulesTab(?:--|\s*\{)|\.eventSectionTab(?:--|__|\s*\{)/, "market tabs must not retain separate visual implementations");
 });
 
 test("resolved market activity becomes a winner feed", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const activity = sliceTopLevelFunction(page, "MarketPredictionActivity");
+  const visibleActivity = sliceTopLevelFunction(page, "visibleMarketPredictionActivityFor");
   const socialPanel = sliceTopLevelFunction(page, "MarketSocialPanel");
   assert.match(page, /function marketPredictionWon\(item: MarketPredictionActivityItem\)/);
   assert.match(activity, /const isResolved = market\.lifecycle === "resolved"/);
-  assert.match(activity, /activity\.filter\(marketPredictionWon\)/);
-  assert.match(activity, /if \(isResolved\) return;/);
+  assert.match(visibleActivity, /market\.lifecycle === "resolved" \? activity\.filter\(marketPredictionWon\) : activity/);
+  assert.match(activity, /if \(isResolved \|\| feedUpdatesPaused\) return;/);
   assert.match(activity, /won <span className="marketPredictionActivityRow__won">\{formatWinnerCurrency\(payout\)\}<\/span>/);
-  assert.match(socialPanel, /key: "activity", label: "Activity"/);
+  assert.match(socialPanel, /key: "activity" as const, label: "Activity"/);
 });
 
 test("completed Mention headers collapse to factual call date and duration", async () => {
@@ -7030,6 +7038,7 @@ test("mobile Mention and Culture event pages share the sports-style section tabs
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?position: fixed;[\s\S]*?bottom: 0;[\s\S]*?background: transparent;/, "every mobile event chat should keep its composer reachable at the viewport edge without painting a solid bar behind it");
   assert.match(css, /\.eventChatRow__actions--visible,[\s\S]*?max-height: 44px;/, "visible mobile reaction controls must not be clipped to the desktop chip height");
   assert.match(css, /\.eventChatReaction \{[\s\S]*?height: 44px;[\s\S]*?background: transparent;[\s\S]*?\.eventChatReaction::before \{[\s\S]*?inset: 7px 0;[\s\S]*?background: var\(--color-surface-subtle\);/, "mobile reactions should keep a 44px target while painting a compact 30px pill");
+  assert.match(css, /\.eventChatAction \{ min-width: 44px; \}/, "mobile Chat reaction and reply controls must expose a 44px minimum target in both dimensions");
   assert.match(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__feed \{ max-height: none; \}/, "generic market chat feeds should use the available event viewport above the fixed composer");
   assert.doesNotMatch(css, /\.genericMarketDetail\[data-event-section="chat"\] \.eventChat__composerWrap/, "generic market chat must not override the shared Sports composer position");
   assert.match(page, /data-event-detail=\{sportsDetailGame \|\| displayedDetailMarket \? "true" : undefined\}/, "the mobile footer guard must recognize Sports, Mention, and Culture detail pages");

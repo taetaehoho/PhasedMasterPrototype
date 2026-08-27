@@ -17,7 +17,8 @@ for (const scenario of manifest.scenarios) {
   for (const width of manifest.requiredWidths) {
     const page = await browser.newPage({ viewport: { width, height: 1100 } });
     await page.goto(new URL(scenario.route, baseUrl).href, { waitUntil: "domcontentloaded" });
-    await page.locator(".phaseActualComponent").first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => undefined);
+    const readySelector = scenario.route.includes("section=components") ? ".phaseActualComponent" : ".genericMarketDetail";
+    await page.locator(readySelector).first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => undefined);
     await page.evaluate(async () => { await document.fonts?.ready; await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
 
     if (scenario.kind === "activity-panel") {
@@ -32,7 +33,7 @@ for (const scenario of manifest.scenarios) {
       if (Math.abs(panelHeight - expectedHeight) > .5) fail(scenario, width, `panel is ${panelHeight.toFixed(1)}px high; expected ${expectedHeight}px.`);
       const tabs = panel.locator('[role="tab"]:visible');
       const labels = await tabs.allTextContents();
-      if (labels.join("|") !== "Activity|Chat") fail(scenario, width, `expected Activity|Chat tab order, found ${labels.join("|") || "none"}.`);
+      if (labels.join("|") !== "Activity|Chat|Resolution rules") fail(scenario, width, `expected Activity|Chat|Resolution rules tab order, found ${labels.join("|") || "none"}.`);
       const tabHeights = await tabs.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
       if (tabHeights.some((height) => height + .01 < 44) || Math.max(...tabHeights) - Math.min(...tabHeights) > .5) fail(scenario, width, `tabs must be equal 44px targets; found ${tabHeights.map((height) => height.toFixed(1)).join(", ")}.`);
       const visiblePanels = await panel.locator('[role="tabpanel"]:visible').count();
@@ -92,6 +93,9 @@ for (const scenario of manifest.scenarios) {
         await tabs.nth(1).click();
         const afterHeight = await panel.evaluate((node) => node.getBoundingClientRect().height);
         if (Math.abs(afterHeight - panelHeight) > .5) fail(scenario, width, "Activity → Chat changed the outer panel height.");
+        await tabs.nth(2).click();
+        const rulesHeight = await panel.evaluate((node) => node.getBoundingClientRect().height);
+        if (Math.abs(rulesHeight - panelHeight) > .5) fail(scenario, width, "Chat → Resolution rules changed the outer panel height.");
       }
     }
 
@@ -99,12 +103,15 @@ for (const scenario of manifest.scenarios) {
       const panel = page.locator(".marketSocialPanel:visible").first();
       if (!await panel.count()) fail(scenario, width, "canonical MarketSocialPanel did not render.");
       else if (scenario.state === "empty") {
-        if (await panel.locator('[role="tab"]:visible').count()) fail(scenario, width, "empty Activity must render Chat only without a tab row.");
+        const tabs = panel.locator('[role="tab"]:visible');
+        if ((await tabs.allTextContents()).join("|") !== "Chat|Resolution rules") fail(scenario, width, "empty Activity must retain Chat and Resolution rules without an Activity tab.");
         if (!await panel.locator(".eventChat:visible").count()) fail(scenario, width, "empty Activity did not preserve Chat.");
-        if (await panel.locator(".eventChat > .marketListHead:not(.srOnly):visible").count()) fail(scenario, width, "Chat-only state introduced a duplicate visible heading.");
+        if (await panel.locator(".eventChat > .marketListHead:not(.srOnly):visible").count()) fail(scenario, width, "zero-activity state introduced a duplicate visible Chat heading.");
+        await tabs.nth(1).click();
+        if (!await panel.locator(".rulesSection--embedded:visible").count()) fail(scenario, width, "empty Activity did not preserve Resolution rules.");
       } else {
         const tabs = panel.locator('[role="tab"]:visible');
-        if ((await tabs.allTextContents()).join("|") !== "Activity|Chat") fail(scenario, width, `${scenario.state} must preserve Activity and Chat tabs.`);
+        if ((await tabs.allTextContents()).join("|") !== "Activity|Chat|Resolution rules") fail(scenario, width, `${scenario.state} must preserve Activity, Chat, and Resolution rules tabs.`);
         if (scenario.state === "loading" && await panel.locator('[aria-busy="true"]:visible').count() !== 1) fail(scenario, width, "loading state does not expose one busy Activity feed.");
         if (scenario.state === "error") {
           const retry = panel.getByRole("button", { name: "Retry" });
@@ -113,6 +120,110 @@ for (const scenario of manifest.scenarios) {
         }
         await tabs.nth(1).click();
         if (!await panel.locator(".eventChat:visible").count()) fail(scenario, width, `${scenario.state} blocks Chat.`);
+      }
+    }
+
+    if (scenario.kind === "lifecycle-layout" || scenario.kind === "entry-panel") {
+      const detail = page.locator(".genericMarketDetail:visible").first();
+      if (!await detail.count()) {
+        fail(scenario, width, "canonical In-context market detail did not render.");
+        await page.close();
+        continue;
+      }
+
+      const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (horizontalOverflow > 1) fail(scenario, width, `page overflows horizontally by ${horizontalOverflow}px.`);
+
+      if (width >= 721) {
+        const panel = detail.locator(".marketSocialPlacement--desktop .marketSocialPanel:visible").first();
+        if (!await panel.count()) fail(scenario, width, "desktop/tablet main-column MarketSocialPanel did not render.");
+        else {
+          const panelHeight = await panel.evaluate((node) => node.getBoundingClientRect().height);
+          const expectedHeight = width > 900 ? 440 : 520;
+          if (Math.abs(panelHeight - expectedHeight) > .5) fail(scenario, width, `In-context panel is ${panelHeight.toFixed(1)}px high; expected ${expectedHeight}px.`);
+          const tabs = panel.locator('[role="tab"]:visible');
+          const labels = await tabs.allTextContents();
+          if (labels.join("|") !== "Activity|Chat|Resolution rules") fail(scenario, width, `expected Activity|Chat|Resolution rules tab order, found ${labels.join("|") || "none"}.`);
+          for (let index = 1; index < 3; index += 1) {
+            await tabs.nth(index).click();
+            const switchedHeight = await panel.evaluate((node) => node.getBoundingClientRect().height);
+            if (Math.abs(switchedHeight - panelHeight) > .5) fail(scenario, width, `${labels[index]} changed the outer panel height.`);
+          }
+          const placementOrder = await detail.evaluate((node) => {
+            const social = node.querySelector(".marketSocialPlacement--desktop");
+            const related = node.querySelector(".relatedMarkets");
+            if (!social || !related) return "missing";
+            return social.compareDocumentPosition(related) & Node.DOCUMENT_POSITION_FOLLOWING ? "before" : "after";
+          });
+          if (placementOrder !== "before") fail(scenario, width, "community panel does not precede related markets in the main column.");
+        }
+      } else {
+        if (await detail.locator(".marketSocialPanel:visible").count()) fail(scenario, width, "phone In-context layout rendered the desktop/tablet panel shell.");
+        const sectionTabs = detail.locator(".marketEventSectionTabs:visible [role=tab]");
+        const labels = (await sectionTabs.allTextContents()).map((label) => label.replace(/\d+$/, "").trim());
+        const expectedLabels = scenario.market === "Mention"
+          ? "Mentions|Info|Chat|Activity"
+          : scenario.kind === "entry-panel"
+            ? "My entries|Info|Chat|Activity"
+            : "Info|Chat|Activity";
+        if (labels.join("|") !== expectedLabels) fail(scenario, width, `expected phone sections ${expectedLabels}, found ${labels.join("|") || "none"}.`);
+        const tabHeights = await sectionTabs.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+        if (tabHeights.some((height) => height + .01 < 44) || Math.max(...tabHeights) - Math.min(...tabHeights) > .5) fail(scenario, width, `phone section tabs must be equal 44px targets; found ${tabHeights.map((height) => height.toFixed(1)).join(", ")}.`);
+        const chatTab = detail.getByRole("tab", { name: "Chat", exact: true });
+        if (!await chatTab.count()) fail(scenario, width, "phone Chat destination is absent.");
+        else {
+          await chatTab.click();
+          if (!await detail.locator('.marketEventSection[data-section="chat"] .eventChat:visible').count()) fail(scenario, width, "phone Chat section did not render the shared EventChat content.");
+        }
+        const activityTab = detail.getByRole("tab", { name: "Activity", exact: true });
+        if (!await activityTab.count()) fail(scenario, width, "phone Activity destination is absent despite qualifying public entries.");
+        else {
+          await activityTab.click();
+          const activitySection = detail.locator('.marketEventSection[data-section="activity"]:visible');
+          if (!await activitySection.locator(".marketPredictionActivity:visible").count()) fail(scenario, width, "phone Activity section did not render the shared activity content.");
+          if (await activitySection.locator('[role="tablist"]').count()) fail(scenario, width, "phone Activity contains a nested support tablist.");
+        }
+      }
+
+      if (scenario.id === "P13-CULTURE-LIVE-01") {
+        if (!await detail.locator(".detailLiveStatus--metadata:visible").count()) fail(scenario, width, "Culture Live status is not inline with market metadata.");
+        if (await detail.locator(".contractRows:visible").count()) fail(scenario, width, "Culture Live still renders the outcome region.");
+        if (await page.locator(".tradeTicket:visible").count()) fail(scenario, width, "Culture Live still renders a Slip.");
+        if ((await detail.locator(".marketEventSectionTabs:visible [role=tab]").allTextContents()).includes("Picks")) fail(scenario, width, "Culture Live still exposes the mobile Picks destination.");
+      }
+
+      if (scenario.id === "P13-MENTION-LIVE-01") {
+        if (!await detail.locator(".mentionLiveAudio:visible").count()) fail(scenario, width, "Mention Live audio is absent.");
+        if (!await detail.locator(".contractRow--mentionLive").count()) fail(scenario, width, "Mention Live phrase evidence is absent.");
+        if (await detail.locator(".contractAction:visible").count()) fail(scenario, width, "Mention Live still renders selection controls.");
+      }
+
+      if (scenario.id === "P13-NO-ENTRY-WIDTH-01" && width >= 721) {
+        const layout = page.locator(".detailLayout:visible").first();
+        if (!await layout.evaluate((node) => node.classList.contains("detailLayout--singleColumn"))) fail(scenario, width, "no-entry Live layout did not expand to one column.");
+        if (await layout.locator(":scope > .detailTradeRail:visible").count()) fail(scenario, width, "no-entry Live layout retained an empty right rail.");
+      }
+
+      if (scenario.id === "P13-CULTURE-ENTRY-01") {
+        if (width <= 720) {
+          const entriesTab = detail.getByRole("tab", { name: /^My entries/ });
+          if (!await entriesTab.count()) fail(scenario, width, "entry-present phone layout has no My entries destination.");
+          else await entriesTab.click();
+        }
+        const entryPanel = page.locator('.entriesPanel[data-entry-domain="culture"]:visible').first();
+        if (!await entryPanel.count()) fail(scenario, width, "Culture entry panel is absent.");
+        else {
+          if (await entryPanel.locator(".entryCard__legs").count()) fail(scenario, width, "single Culture entry repeats its selection as a leg list.");
+          if (!await entryPanel.locator(".entryCard__statLine strong").count()) fail(scenario, width, "single Culture entry does not show its multiplier.");
+          if (!await entryPanel.locator(".entryCard__payout").count() || !/→/.test(await entryPanel.locator(".entryCard__payout").innerText())) fail(scenario, width, "single Culture entry does not show stake-to-payout anatomy.");
+        }
+        if (width > 900) {
+          const layout = page.locator(".detailLayout:visible").first();
+          if (await layout.evaluate((node) => node.classList.contains("detailLayout--singleColumn"))) fail(scenario, width, "entry-present Live layout incorrectly collapsed to one column.");
+          if (!await layout.locator(":scope > .detailTradeRail:visible").count()) fail(scenario, width, "entry-present Live layout lost its right rail.");
+        } else if (width >= 721 && await page.locator(".detailTradeRail:visible").count()) {
+          fail(scenario, width, "tablet entry layout retained the narrow desktop right rail instead of stacking My entries in the main flow.");
+        }
       }
     }
 

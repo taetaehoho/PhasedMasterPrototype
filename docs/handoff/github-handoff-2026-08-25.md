@@ -1,5 +1,7 @@
 # Foundations, Community Picks, and Activity GitHub preparation — 2026-08-25
 
+> Historical snapshot: counts and verification results in this file describe the repository state reviewed on August 25. For current Phase 13 requirements and status, use the normative [Phase 13 activity contract](./phase-13-activity-contract.md), `app/phase-13-audit-manifest.json`, and `app/wip-phase-evidence.json`.
+
 This record packages the August 25 prototype, documentation, and prevention-gate work for GitHub review. It describes the prepared local branch, the latest private Sites publication, and the remaining product-wide gate failures that must be triaged before a clean handoff claim. It does not claim that a GitHub push or pull request has been created.
 
 ## Published boundary

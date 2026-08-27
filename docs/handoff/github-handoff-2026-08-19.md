@@ -1,6 +1,8 @@
 # GitHub handoff — 2026-08-19
 
-This is the current GitHub-preparation record for `codex/transaction-history-review-20260816`. Earlier dated handoffs remain historical evidence for their own revisions.
+> Historical snapshot: counts, phase ownership, and verification results in this file describe the repository state reviewed on August 19. Use the current phase contracts, audit manifests, and evidence ledgers for present requirements and status.
+
+This is the GitHub-preparation record for `codex/transaction-history-review-20260816`. Earlier dated handoffs remain historical evidence for their own revisions.
 
 ## Candidate boundary
 

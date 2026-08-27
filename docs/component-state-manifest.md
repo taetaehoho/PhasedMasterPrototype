@@ -149,7 +149,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 13 • Culture and Mentions activity
 
-- Public market-specific prediction activity and Chat share one support panel on Culture and Mention detail pages. When at least one public entry exists, Activity is the first tab and is selected by default; with no public entries, Activity is removed and Chat is the only view.
+- Public market-specific prediction activity and Chat share one support experience on Culture and Mention detail pages. When at least one public entry exists, Activity is first and selected by default. With no public entries, Activity is removed: desktop and tablet retain Chat and Resolution rules in the shared panel, while phone layouts retain Chat and keep resolution rules in Info.
 - Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer.
 
 ### 14 • Market context

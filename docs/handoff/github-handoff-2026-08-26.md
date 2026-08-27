@@ -2,6 +2,8 @@
 
 This follow-up reconciles the August 26 Phase 13 QA review and the subsequent Home, universal-foundation, settings, social, and responsive changes with the shipping prototype, normative contracts, component documentation, and rendered prevention gates.
 
+> Historical snapshot: counts and verification results in this file describe the repository state reviewed on August 26. For current requirements and status, use the normative [Phase 13 activity contract](./phase-13-activity-contract.md), `app/phase-13-audit-manifest.json`, and `app/wip-phase-evidence.json`.
+
 ## Published boundary
 
 - Private Sites release: **230**.

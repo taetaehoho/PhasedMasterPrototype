@@ -295,7 +295,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 10, name: "Completed contest nudge", summary: "Handoff-ready Streaks submission confirmation plus post-submission Contest, Streaks, and Crypto Dailies cross-sell patterns.", status: "Ready for handoff" },
   { id: 11, name: "Home: Your Updates", summary: "Latest updates appears on signed-in Home directly below the top navigation and before the standard discovery sections when an owned Sports, Mentions, or Culture market is live or starting soon; otherwise it is hidden. One card is the default and two is the hard maximum.", status: "Ready for handoff" },
   { id: 12, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff" },
-  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat.", status: "WIP" },
+  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat, with reviewed responsive, signed-out, lifecycle, privacy, and reduced-motion behavior.", status: "Ready for handoff" },
   { id: 14, name: "Market context", summary: "As a follow-up to activity, market pages add two opposing, market-specific X takes rendered in Longshot’s dark design system, with a one-take exception fallback.", status: "WIP" },
   { id: 15, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP" },
   { id: 16, name: "Trending markets", summary: "A shared mixed-domain Trending markets module across Home, Markets, and Search.", status: "WIP" },
@@ -3631,14 +3631,25 @@ export default function Home() {
   const [slipDemoState, setSlipDemoState] = useState<SlipDemoState>("normal");
   const [phaseFiveMentionState, setPhaseFiveMentionState] = useState<PhaseFiveMentionState>("overflow");
   const [cultureMarketCount, setCultureMarketCount] = useState<CultureMarketCount>(5);
-  const [mentionDemoCallState, setMentionDemoCallState] = useState<MentionDemoCallState>("scheduled");
-  const [mentionEntryDemoState, setMentionEntryDemoState] = useState<SportsDemoEntryState>("placed");
+  const [mentionDemoCallState, setMentionDemoCallState] = useState<MentionDemoCallState>(() => {
+    if (typeof window === "undefined") return "scheduled";
+    const state = new URLSearchParams(window.location.search).get("callState");
+    return state === "live" || state === "closed" || state === "resolved" ? state : "scheduled";
+  });
+  const [mentionEntryDemoState, setMentionEntryDemoState] = useState<SportsDemoEntryState>(() => {
+    if (typeof window === "undefined") return "placed";
+    const state = new URLSearchParams(window.location.search).get("mentionEntry");
+    return state === "none" || state === "placed" || state === "multiple" ? state : "placed";
+  });
   const [moreDemoMarketState, setMoreDemoMarketState] = useState<MoreDemoMarketState>(() => {
     if (typeof window === "undefined") return "scheduled";
     const state = new URLSearchParams(window.location.search).get("marketState");
     return state === "live" || state === "resolved" || state === "resolved-multi" ? state : "scheduled";
   });
-  const [cultureEntryDemoState, setCultureEntryDemoState] = useState<CultureDemoEntryState>("none");
+  const [cultureEntryDemoState, setCultureEntryDemoState] = useState<CultureDemoEntryState>(() => {
+    if (typeof window === "undefined") return "none";
+    return new URLSearchParams(window.location.search).get("cultureEntry") === "placed" ? "placed" : "none";
+  });
   const [cultureSelectionArtwork, setCultureSelectionArtwork] = useState<CultureSelectionArtwork>("with-images");
   const [xLinkState, setXLinkState] = useState<XLinkState>("linked");
   const [pushDemoState, setPushDemoState] = useState<NotificationDemoState>("default");
@@ -4737,9 +4748,11 @@ export default function Home() {
     clearEntry();
 
     if (nextPhase === 13) {
-      const activityMarket = DETAIL_MARKETS.find((item) => item.category === "More" && marketAvailable(item, nextPhase));
+      const reviewParams = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
+      const reviewCategory = reviewParams?.has("callState") ? "Mention" : "More";
+      const activityMarket = DETAIL_MARKETS.find((item) => item.category === reviewCategory && marketAvailable(item, nextPhase));
       setActivePage("Markets");
-      setMarketSection("more");
+      setMarketSection(reviewCategory === "Mention" ? "mentions" : "more");
       setDetailMarketId(activityMarket?.id ?? null);
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
@@ -12705,6 +12718,9 @@ function MarketSocialPanel({ market, authState, onAuth, onOpenProfile, messages,
   const panelId = `market-social-${market.id}-${idSuffix}`;
   const hasActivity = activityReviewState !== "empty" && (activityReviewState !== "loaded" || visibleMarketPredictionActivityFor(market).length > 0);
   const [activeTab, setActiveTab] = useState<MarketSocialTab>(() => hasActivity ? "activity" : "chat");
+  useEffect(() => {
+    setActiveTab(hasActivity ? "activity" : "chat");
+  }, [activityReviewState, hasActivity, market.id]);
   const socialTabs: readonly UnifiedTabItem<MarketSocialTab>[] = [
     ...(hasActivity ? [{ key: "activity" as const, label: "Activity", panelId: `${panelId}-activity-panel` }] : []),
     { key: "chat", label: "Chat", panelId: `${panelId}-chat-panel` },
@@ -18794,7 +18810,7 @@ function PhaseMarketPredictionActivitySpecimen({ category, reviewState = "loaded
 const COMMENT_PICK_CHIP_SPEC = [
   ["Height", "24px", "24px"],
   ["Horizontal padding", "10px", "10px"],
-  ["Maximum width", "min(220px, 60% of row header)", "min(220px, 60% of row header)"],
+  ["Maximum width", "Standalone: min(220px, 60%); inline Chat: min(720px, 75% of identity row)", "Standalone: min(220px, 60%); Chat: full row beneath identity"],
   ["Type", "12px / 16px", "12px / 16px"],
   ["Side label", "700 weight; fixed", "700 weight; fixed"],
   ["Statement", "Single line; scroll only on measured overflow", "Single line; scroll only on measured overflow"],
@@ -18816,7 +18832,7 @@ function PhaseCommentPickChipSpecimen() {
       <div><dt>Trigger</dt><dd>Pointer hover or keyboard focus, after overflow is measured</dd></div>
       <div><dt>Travel</dt><dd>Full overflow distance plus 2px so the final glyph is visible</dd></div>
       <div><dt>Reset</dt><dd>Returns to the beginning when hover or focus ends</dd></div>
-      <div><dt>Reduced motion</dt><dd>No animation; expands statically up to min(420px, 72vw)</dd></div>
+      <div><dt>Reduced motion</dt><dd>No animation; expands statically up to min(720px, 80vw) on desktop and the full available row width on mobile</dd></div>
     </dl></section>
     <p className="commentPickChipSpec__accessibility"><strong>Accessibility</strong> The complete side and statement are exposed in the accessible name. Overflowing chips enter the tab order. No browser title tooltip is used.</p>
   </div>;
@@ -19231,10 +19247,12 @@ type WipPhaseContract = {
 type WipPhaseEvidence = {
   phase: number;
   viewportEvidence: { desktop1512: "pending" | "pass" | "fail"; responsive768: "pending" | "pass" | "fail"; mobile390: "pending" | "pass" | "fail" };
+  viewportReviewArtifact?: string;
   qaArtifact: string | null;
   visualBaseline: string | null;
   accessibilityReview: string | null;
   openQuestionsResolved: boolean;
+  verificationNotes?: string[];
   coveredSurfaces: string[];
   coveredStates: string[];
 };
@@ -19281,11 +19299,12 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
   const source = (wipPhaseContracts as WipPhaseContract[]).find((item) => item.phase === phase);
   const evidence = (wipPhaseEvidence as WipPhaseEvidence[]).find((item) => item.phase === phase);
   if (!source || !evidence) return null;
+  const handoffReady = Object.values(evidence.viewportEvidence).every((result) => result === "pass") && evidence.openQuestionsResolved;
   const contract: ComponentContractDefinition = {
     id: `phase-${phase}-wip-readiness`,
     version: "0.1",
     phase,
-    status: "WIP · handoff blocked",
+    status: handoffReady ? "Ready for handoff" : "WIP · handoff blocked",
     surfaces: source.surfaces,
     anatomy: ["Shipping renderer", "Component breakdown", "Responsive fixtures", "Executable checks", "QA evidence"],
     states: source.states,
@@ -19295,7 +19314,7 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
   const sameSet = (expected: string[], actual: string[]) => expected.length === actual.length && expected.every((item) => actual.includes(item));
   const viewportResult = (label: string, key: keyof WipPhaseEvidence["viewportEvidence"], expected: string): ComponentContractResult => ({
     label,
-    source: "Saved viewport evidence",
+    source: evidence.viewportReviewArtifact ?? "Saved viewport evidence",
     expected,
     actual: evidence.viewportEvidence[key],
     pass: evidence.viewportEvidence[key] === "pass",
@@ -19309,12 +19328,12 @@ function WipPhaseContractReport({ phase }: { phase: number }) {
     { label: "State coverage", source: "Structured coverage map", expected: `${source.states.length}/${source.states.length} states`, actual: `${evidence.coveredStates.filter((item) => source.states.includes(item)).length}/${source.states.length} states`, pass: sameSet(source.states, evidence.coveredStates) },
     { label: "Open questions", source: "Pre-handoff decision gate", expected: "Resolved or ticketed", actual: evidence.openQuestionsResolved ? "Resolved or ticketed" : "Pending", pass: evidence.openQuestionsResolved, status: evidence.openQuestionsResolved ? "pass" : "pending" },
   ];
-  return <div data-wip-contract-phase={phase}>
+  return <div data-wip-contract-phase={phase} data-handoff-contract-phase={phase}>
     <ComponentContractPanel
       contract={contract}
       title={`${source.name} readiness`}
       titleId={`phase-${phase}-wip-contract-title`}
-      description="This is the design handoff checklist. Finish the prototype at all three review widths and resolve or ticket open questions before changing the phase to Ready for handoff. Engineering-build QA happens later, before Complete."
+      description={handoffReady ? "The named pre-handoff review passes at all three required widths and open questions are closed. Engineering-build QA, approved visual evidence, and named accessibility review remain later Complete-stage gates." : "This is the design handoff checklist. Finish the prototype at all three review widths and resolve or ticket open questions before changing the phase to Ready for handoff. Engineering-build QA happens later, before Complete."}
       results={results}
       requirementLinks={Object.fromEntries((source.visualExamples ?? []).map((item) => [item.requirement, item.destination]))}
       processRequirements={WIP_HANDOFF_GATES.map(([, requirement]) => requirement)}
@@ -19711,35 +19730,35 @@ function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {
 type Phase13ContractKind = "comment" | "culture" | "mention" | "analytics";
 const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; sections: { heading: string; items: string[] }[] }> = {
   comment: { title: "Comment pick chip contract", sections: [
-    { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Stack the position beneath the display-name and timestamp row so identity never competes with selection copy. Yes or No is a fixed prefix; only the statement may move."] },
+    { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Keep the position inline with display name and timestamp in wide desktop Chat; wrap it beneath identity at 720px and below. Yes or No is a fixed prefix; only the statement may move."] },
     { heading: "States", items: ["Show fit-at-rest, measured overflow, pointer hover, keyboard focus, interaction reset, and reduced motion.", "Short means rendered overflow is 1px or less; long means rendered overflow is greater than 1px."] },
-    { heading: "Responsive values", items: ["Chip height 24px, horizontal padding 10px, type 12px / 16px.", "Desktop cap is min(220px, 60% of the row header). Reduced motion may expand statically to min(420px, 72vw)."] },
+    { heading: "Responsive values", items: ["Chip height 24px, horizontal padding 10px, type 12px / 16px.", "The standalone cap is min(220px, 60%). Wide desktop Chat may use min(720px, 75% of the identity row); at 720px and below the chip may use the full row beneath identity. Reduced motion may expand statically to min(720px, 80vw) on desktop and the full available row width on mobile."] },
     { heading: "Motion and interaction", items: ["Remeasure after layout, resize, pointer hover, and keyboard focus. Pointer entry starts motion without a click. Move at 24px per second with a 3.5-second minimum leg and a 12% pause at each end.", "Use a normal arrow cursor. Show a trailing feather whenever overflow exists and feathers at both edges during travel. Reveal the final glyph, keep the row fixed, and reset to the beginning when hover or focus ends."] },
     { heading: "Accessibility", items: ["The accessible name contains the complete side and statement. Only overflowing chips enter the tab order.", "Do not use a browser title tooltip. Reduced motion disables animation."] },
     { heading: "Done means", items: ["Short text is fully visible at rest; long text reveals every glyph on hover and focus without clipping or moving identity and time."] },
   ] },
   culture: { title: "Culture Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
-    { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself. An Activity error keeps Activity visible with Retry."] },
-    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. On mobile, Activity and Chat are peer market-level tabs and render directly without a nested tablist. The selected Activity feed is flat on the page: transparent, square, full-width inside the 16px page gutter, and document-scrolling rather than inset in another card.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
-    { heading: "Layout and interaction", items: ["Desktop Activity appears before Chat inside the support panel. Mobile reuses the established Crypto section pattern: Picks, optional My entries, Info, Chat, then Activity; with no public entries, omit Activity but keep Chat. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed. Overflow tickers retain the default cursor because they are passive motion, not draggable or resizable controls.", "While an overflowing question ticker is pointer-hovered or keyboard-focused, pause incoming feed entries so the row being read cannot be displaced. Resume only after both pointer and focus leave, restarting the full 12-second update interval rather than inserting a queued entry immediately.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
-    { heading: "Destinations and privacy", items: ["Desktop Activity and Chat switch views in place; mobile selects them from the market-level section row. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
-    { heading: "Done means", items: ["Tab order, equal-height Activity and Chat panels, empty behavior, type breakpoint, destinations, privacy, and every required state match the In context Culture fixture."] },
+    { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity. Desktop and tablet retain Chat plus Resolution rules; mobile retains Chat and keeps resolution rules in Info. An Activity error keeps Activity visible with Retry."] },
+    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop and tablet Activity, Chat, and Resolution rules share one fixed panel height: 440px above 900px and 520px from 721px through 900px. At 720px and below, Activity and Chat are peer market-level tabs and render directly without a nested tablist; resolution rules remain in Info. The selected Activity feed is flat on the page: transparent, square, full-width inside the 16px page gutter, and document-scrolling rather than inset in another card.", "Verify at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
+    { heading: "Layout and interaction", items: ["Desktop and tablet place Activity before Chat and Resolution rules inside the support panel. Mobile reuses the established Crypto section pattern: Picks, optional My entries, Info, Chat, then Activity; with no public entries, omit Activity but keep Chat and rules in Info. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed. Overflow tickers retain the default cursor because they are passive motion, not draggable or resizable controls.", "While an overflowing question ticker is pointer-hovered or keyboard-focused, pause incoming feed entries so the row being read cannot be displaced. Resume only after both pointer and focus leave, restarting the full 12-second update interval rather than inserting a queued entry immediately.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
+    { heading: "Destinations and privacy", items: ["At 721px and above, Activity and Chat switch views in place; at 720px and below, the market-level section row selects them. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses the shared Chat flow.", "Never expose stake, payout, private slip data, or private account fields."] },
+    { heading: "Done means", items: ["Tab order, equal-height Activity / Chat / Resolution rules views, empty behavior, type breakpoint, destinations, privacy, and every required state match the In context Culture fixture."] },
   ] },
   mention: { title: "Mention Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Reuse the same canonical MarketSocialPanel as the Mention In context page.", "Do not fork Culture and Mention panel geometry or interaction behavior."] },
-    { heading: "Required states", items: ["Loaded combo, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity and show Chat by itself."] },
+    { heading: "Required states", items: ["Loaded combo, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity. Desktop and tablet retain Chat plus Resolution rules; mobile retains Chat and keeps resolution rules in Info."] },
     { heading: "Combo anatomy", items: ["Keep one authored combo as one activity entry with its pick count, multiplier, and every leg.", "Keep combo identity and timestamp top-aligned for the multi-line summary; only single-pick identity headers vertically center their contents. Never flatten a combo into unrelated single-pick activity rows."] },
-    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop Activity and Chat share one fixed panel height: 440px above 900px; 520px at 900px and below. Mobile promotes Activity and Chat into the market-level section row and renders each directly, with no nested tablist.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
+    { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop and tablet Activity, Chat, and Resolution rules share one fixed panel height: 440px above 900px and 520px from 721px through 900px. At 720px and below, Activity and Chat move into the market-level section row and render directly without a nested tablist; rules remain in Info.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
     { heading: "Reading stability", items: ["Pointer hover and keyboard focus on an overflowing question pause incoming Activity entries across the panel.", "Resume after both pointer and focus leave; restart the full 12-second interval so an entry does not appear immediately after the reader disengages."] },
-    { heading: "Destinations and privacy", items: ["Desktop Activity and Chat switch views in place; mobile selects them from the market-level section row. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses shared Chat.", "Public identity and authored selections are allowed; stake, payout, and private entry data are not."] },
-    { heading: "Done means", items: ["Combo grouping, all legs, equal-height Activity and Chat panels, destinations, empty/error behavior, responsive type, and privacy match the canonical Mention fixture."] },
+    { heading: "Destinations and privacy", items: ["At 721px and above, Activity and Chat switch views in place; at 720px and below, the market-level section row selects them. Avatar or name opens the public Portfolio. Retry reloads Activity only. Send uses shared Chat.", "Public identity and authored selections are allowed; stake, payout, and private entry data are not."] },
+    { heading: "Done means", items: ["Combo grouping, all legs, equal-height Activity / Chat / Resolution rules views, destinations, empty/error behavior, responsive type, and privacy match the canonical Mention fixture."] },
   ] },
   analytics: { title: "Analytics and metrics contract", sections: [
     { heading: "Purpose", items: ["Use the recommended events below to measure discovery and use of Activity without changing the product UI.", "Instrumentation follows the same Culture and Mention state rules documented on the adjacent tabs."] },
     { heading: "Event quality", items: ["Fire once for the named trigger; do not double-count rerenders, responsive changes, or tab restoration.", "Include market category and public entry shape only when the event definition needs them."] },
     { heading: "Privacy", items: ["Do not send stake, payout, private slip contents, chat text, or other private account data.", "Use the approved analytics identifier for public profiles; do not scrape visible copy."] },
-    { heading: "States to verify", items: ["Verify loaded single, loaded combo, Chat-only, error/retry, signed-out, and reduced-motion sessions.", "Hidden Activity must not generate an Activity impression."] },
+    { heading: "States to verify", items: ["Verify loaded single, loaded combo, zero activity, error/retry, signed-out, and reduced-motion sessions.", "Hidden Activity must not generate an Activity impression; retained Chat or Resolution rules views are not Activity impressions."] },
     { heading: "QA evidence", items: ["Record event name, trigger, required properties, excluded private fields, and duplicate-prevention result.", "Check desktop, responsive, and mobile without treating viewport changes as new engagement."] },
     { heading: "Done means", items: ["Every recommended event fires exactly when described, no private data is present, and every success metric can be calculated."] },
   ] },
@@ -20030,7 +20049,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
     {actualCard("Comment pick chip · Updated Aug 26", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 26", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}
-    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces the request, Chat-only, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
+    {actualCard("Culture Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces loading, zero-activity Chat plus Resolution rules, contained-retry, and public-winners states.", { date: "Aug 26", summary: "Reused the canonical panel and Crypto-style mobile section tabs; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
     {actualCard("Mention Activity + Chat panel · Updated Aug 26", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 26", summary: "Applied the shared Activity architecture to Mention markets without flattening combos: mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls now expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
@@ -20100,8 +20119,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
 
   const analyticsRecommendation = PHASE_ANALYTICS[phase];
   const componentCards = [
-    ...(current.status === "WIP" && phase >= 13
-      ? [actualCard("Handoff readiness", <WipPhaseContractReport phase={phase} />, "Pre-handoff design checks stay visible while the phase is in progress. Engineering-build QA is recorded later and gates Complete, not Ready for handoff.")]
+    ...(phase >= 13
+      ? [actualCard("Handoff readiness", <WipPhaseContractReport phase={phase} />, "Pre-handoff evidence remains visible after readiness is achieved. Engineering-build QA is recorded later and gates Complete, not Ready for handoff.")]
       : []),
     ...flattenPhaseComponentNodes(content),
     ...(analyticsRecommendation ? [<PhaseAnalyticsCard key={`phase-${phase}-analytics`} recommendation={analyticsRecommendation} phase={phase} />] : []),
