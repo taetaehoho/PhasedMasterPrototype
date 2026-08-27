@@ -4163,6 +4163,8 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(css, /\.propMilestoneRow \{[\s\S]*?grid-template-columns: minmax\(320px, 0\.8fr\) minmax\(440px, 1\.2fr\);/);
   assert.match(css, /@container \(max-width: 840px\) \{\s*\.propMilestoneRow \{ grid-template-columns: minmax\(0, 1fr\); gap: 12px; \}/);
   assert.match(css, /\.propMilestoneOptions--pair \.propMilestoneButton \{ min-width: 0; flex: 1 1 0; \}/);
+  assert.match(css, /\.propMilestoneOptions--single \.propMilestoneButton \{ min-width: 0; width: 100%; flex: 1 1 100%; padding-inline: 20px; \}/);
+  assert.match(css, /\.propMilestoneOptions--single \.propMilestoneButton:first-child \{ margin-left: 0; \}/);
   assert.match(css, /\.propMilestoneOptions--pair \{[^}]*overflow-x: hidden;[^}]*mask-image: none;/);
   assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
   assert.match(detail, /sportsLiveInventoryFor\(eventGame, gameState\)/);

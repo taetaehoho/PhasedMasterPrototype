@@ -251,9 +251,11 @@ type PlayerPropRowProps = {
 ```
 
 - Player name is the primary line.
-- Subtitle format is `POSITION • STAT`. The jersey number is opt-in: `POSITION • #JERSEY • STAT` renders only while the Jersey numbers demo control is set to Show, which is not the default.
+- Subtitle format is normally `POSITION • STAT`. The jersey number is opt-in: `POSITION • #JERSEY • STAT` renders only while the Jersey numbers demo control is set to Show, which is not the default. Phase 6's single-priced anytime-touchdown fixture deduplicates its Milestones label because the button itself says **Anytime touchdown**, leaving `POSITION` or `POSITION • #JERSEY`; O/U restores the stat descriptor because its buttons say Over and Under. Multi-choice touchdown rows always retain the descriptor.
 - The primary list contains one prop per player.
-- Milestones are horizontally scrollable with sufficiently wide left/right feathering when clipped.
+- Milestones are horizontally scrollable with sufficiently wide left/right feathering when clipped. A two-choice ladder is not treated as a rail: its buttons flex to equal widths with no trailing feather. A single-choice **Anytime touchdown** selector fills the entire selector column instead of hugging its text.
+- Above an 840px component width, identity, L5, and selectors share one row even when the desktop event slip is visible. At 840px and below, selectors stack beneath identity.
+- Availability is per side. Phase 6's single-priced touchdown fixture keeps Under present but disabled with the shared lock treatment and **Market temporarily unavailable** accessible reason at every stepped line; adjacent multi-choice touchdown rows retain priced Unders. Consumers must not remove an unavailable side and silently recenter the remaining button.
 
 ## Matchup header
 

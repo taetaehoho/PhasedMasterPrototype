@@ -1216,9 +1216,10 @@ h1, h2, h3, p { margin: 0; }
   flex: 0 0 max(104px, calc((100% - 72px) / 3));
   scroll-snap-align: start;
 }
-/* A native binary market has one option, not a ladder rung, so it sizes to its
-   label instead of taking a rung's fixed basis and wrapping onto two lines. */
-.propMilestoneOptions--single .propMilestoneButton { flex: 0 0 auto; padding-inline: 20px; }
+/* A native binary market has one option, not a narrow ladder rung. It fills the
+   selector column so a single Anytime touchdown choice carries the same visual
+   weight as the neighbouring 1+/2+ group. */
+.propMilestoneOptions--single .propMilestoneButton { min-width: 0; width: 100%; flex: 1 1 100%; padding-inline: 20px; }
 .propMilestoneOptions--single .propMilestoneButton span { white-space: nowrap; }
 .propMilestoneOptions--pair {
   overflow-x: hidden;
@@ -1229,6 +1230,7 @@ h1, h2, h3, p { margin: 0; }
 .propMilestoneOptions--pair .propMilestoneButton { min-width: 0; flex: 1 1 0; }
 .propMilestoneOptions--pair .propMilestoneButton:first-child { margin-left: 0; }
 .propMilestoneButton:first-child { margin-left: auto; }
+.propMilestoneOptions--single .propMilestoneButton:first-child { margin-left: 0; }
 /* Selected market states are inverse, not green — green stays reserved for
    primary CTAs per the token gating rules. */
 .propMilestoneButton--selected { background: var(--color-text-primary); }

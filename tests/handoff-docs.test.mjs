@@ -37,6 +37,7 @@ const docs = {
   githubHandoffSunday: read("docs/handoff/github-handoff-2026-08-16.md"),
   githubHandoffMarketContext: read("docs/handoff/github-handoff-2026-08-23.md"),
   githubHandoffCurrent: read("docs/handoff/github-handoff-2026-08-24.md"),
+  githubHandoffAug27: read("docs/handoff/github-handoff-2026-08-27.md"),
   manifest: read("docs/component-state-manifest.md"),
   marketContext: read("docs/handoff/market-context.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
@@ -387,8 +388,12 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=255/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=256/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
+  assert.match(docs.componentIndex, /Player prop row and L5[^\n]+locked Under[^\n]+840px component breakpoint/i);
+  assert.match(docs.coverage, /Aug 27 Touchdowns improvement[\s\S]{0,700}840px component breakpoint/i);
+  assert.match(docs.sharedComponents, /Phase 6's single-priced anytime-touchdown fixture[\s\S]{0,1400}shared lock treatment/i);
+  assert.match(docs.githubHandoffAug27, /release-255 touchdown refinements[\s\S]{0,500}does not misstate them as independently visually signed off/i);
 });
 
 test("canonical Phase 9–22 sequence stays aligned across current contracts", () => {
