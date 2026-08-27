@@ -29,7 +29,7 @@ Component specimens intentionally keep `MarketSocialPanel` visible at every revi
 - Lifecycle-specific Culture and Mention Live presentation.
 - Full-width Live/Resolved layout when no right-rail entry exists.
 - Non-redundant Culture single-entry financial anatomy.
-- Wider desktop Chat position-chip allowance.
+- Compact desktop Chat position-chip allowance.
 
 ### Reuse existing
 
@@ -139,7 +139,7 @@ Above 900px, Live and Resolved with no submitted entries collapse the empty righ
 The dedicated Components specimen is the geometry and motion reference for desktop and mobile.
 
 - Height: 24px. Horizontal padding: 10px. Type: 12px / 16px.
-- Standalone specimen maximum width: `min(220px, 60% of its review row)`. At 721px and above, the inline Chat identity-row position chip may use `min(720px, 75% of the row)` before measured overflow begins, taking advantage of the wider main-column placement without displacing the timestamp. At 720px and below it wraps to its own line and may use the full row width.
+- Standalone specimen maximum width: `min(220px, 60% of its review row)`. At 721px and above, the inline Chat identity-row position chip caps its resting width at `min(360px, 45% of the row)` before measured overflow begins. This keeps the authored message visually primary while preserving the fixed display name and timestamp. At 720px and below it wraps to its own line and may use the full row width.
 - “Short” and “long” are measured after layout, never inferred from character count. A statement is short when `statement.scrollWidth - viewport.clientWidth ≤ 1px`; it is long when that difference is greater than 1px. Only the long case receives ticker behavior.
 - Yes or No is fixed at 700 weight. Only the statement may move.
 - The fixed Yes or No prefix, market statement, and optional `+N` combo count all use the same market-direction content token: turquoise throughout for Yes and orange throughout for No. Components and In context must not introduce a neutral or primary text override inside the chip.

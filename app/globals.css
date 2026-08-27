@@ -4279,9 +4279,9 @@ h1, h2, h3, p { margin: 0; }
   gap: 18px;
 }
 
-.detailHeader > div { min-width: 0; }
-.detailHeader h2 { font-family: var(--font-brand); font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.1; letter-spacing: -1px; }
-.detailHeader p { margin-top: 10px; max-width: 720px; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
+.detailHeader__copy { min-width: 0; flex: 1 1 auto; }
+.detailHeader :is(h1, h2) { font-family: var(--font-brand); font-size: clamp(30px, 4vw, 44px); font-weight: 500; line-height: 1.1; letter-spacing: -1px; }
+.detailHeader__copy > p { width: 100%; margin-top: 10px; color: var(--color-text-secondary); font-size: 14px; line-height: 21px; }
 .marketLifecycle { width: fit-content; margin-top: 12px; padding: 5px 9px; display: inline-flex; border-radius: var(--radius-control-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; font-style: normal; font-weight: 600; text-transform: capitalize; }
 .marketLifecycle--live { color: var(--color-live-content); }
 .marketLifecycle--resolved { color: var(--color-market-up-content); }
@@ -4641,7 +4641,7 @@ h1, h2, h3, p { margin: 0; }
 .eventChatRow__head { min-width: 0; min-height: 28px; display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .eventChatRow__head strong { flex: none; overflow: hidden; color: var(--color-text-primary); font-size: 14px; line-height: 20px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .eventChatRow__head time { flex: none; margin-left: auto; color: var(--color-text-tertiary); font-size: 12px; line-height: 16px; }
-.eventChatRow__head .eventChatPosition { max-width: min(720px, 75%); }
+.eventChatRow__head .eventChatPosition { max-width: min(360px, 45%); }
 .eventChatPosition { min-width: 0; max-width: min(220px, 60%); height: 24px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; overflow: hidden; contain: paint; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; cursor: default; }
 .eventChatPosition * { cursor: inherit; }
 .eventChatPosition b { flex: none; font-weight: 700; }
@@ -4746,11 +4746,11 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__tools > button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 0; background: transparent; color: var(--color-icon-secondary); box-shadow: none; cursor: pointer; }
 .eventChat__tools > button:hover,
 .eventChat__tools > button.is-active { background: transparent; color: var(--color-text-primary); }
-/* Both accessories share a 32px target and an 8px relationship. Their marks
-   stay optically tuned rather than literally equal: the GIF wordmark is wider,
-   while the circular smiley gets slightly more height. */
-.eventChat__tools > button .libraryIcon { width: 22px; height: 22px; }
-.eventChat__tools > button:first-child .libraryIcon { width: 32px; height: 32px; }
+/* Both accessories keep a 32px target and an 8px relationship. Their marks are
+   intentionally quieter than the send action: the padded GIF export uses a
+   28px mask slot (about a 24×14px visible wordmark), while smiley is 20px. */
+.eventChat__tools > button .libraryIcon { width: 20px; height: 20px; }
+.eventChat__tools > button:first-child .libraryIcon { width: 28px; height: 28px; }
 .eventChat__tools > .eventChat__send { width: 36px; height: 36px; border: 0; border-radius: var(--radius-pill); background: var(--color-action-primary-bg); color: var(--color-action-primary-text); box-shadow: none; transition: background-color var(--motion-micro) var(--ease-standard); }
 .eventChat__tools > .eventChat__send:hover:not(:disabled) { background: var(--color-action-primary-bg); }
 .eventChat__tools > .eventChat__send:disabled { background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); cursor: not-allowed; }
@@ -4769,8 +4769,8 @@ h1, h2, h3, p { margin: 0; }
 .eventChat__loginPrompt .libraryIcon { width: 16px; height: 16px; }
 .eventChat__tools--loggedOut { color: var(--color-icon-secondary); }
 .eventChat__tools--loggedOut > span { width: 32px; height: 32px; display: grid; place-items: center; }
-.eventChat__tools--loggedOut > span .libraryIcon { width: 22px; height: 22px; }
-.eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 32px; height: 32px; }
+.eventChat__tools--loggedOut > span .libraryIcon { width: 20px; height: 20px; }
+.eventChat__tools--loggedOut > span:first-child .libraryIcon { width: 28px; height: 28px; }
 .eventChat__tools--loggedOut > .eventChat__send { width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-action-disabled-content); }
 .eventChat__tools--loggedOut > .eventChat__send .libraryIcon { width: 18px; height: 18px; }
 .phaseChatComposerSpecimen { width: min(100%, 760px); display: grid; gap: 20px; }
@@ -9313,18 +9313,6 @@ h1, h2, h3, p { margin: 0; }
   opacity: .72;
   transition: opacity var(--motion-micro) var(--ease-standard);
 }
-.lobbyFooter__social--discord {
-  width: 40px;
-  height: 40px;
-  padding: 8px;
-  border-radius: var(--radius-8);
-  background: #1a1b20;
-}
-.lobbyFooter__social--discord img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
 .lobbyFooter__social:hover { color: var(--color-text-primary); }
 .lobbyFooter__social:hover img { opacity: 1; }
 .lobbyFooter__social:active { color: var(--color-text-secondary); }
@@ -9502,8 +9490,8 @@ h1, h2, h3, p { margin: 0; }
   .detailMain { gap: 32px; }
   .matchupDetail { gap: 24px; }
   .detailHeader { gap: 14px; }
-  .detailHeader h2 { font-size: 24px; line-height: 32px; letter-spacing: -.48px; }
-  .detailHeader--mention h2 { font-size: 24px; line-height: 30px; letter-spacing: -.48px; }
+  .detailHeader :is(h1, h2) { font-size: 24px; line-height: 32px; letter-spacing: -.48px; }
+  .detailHeader--mention :is(h1, h2) { font-size: 24px; line-height: 30px; letter-spacing: -.48px; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
   /* On a phone the odds history is part of the market detail flow, not a
      nested card: it keeps the page canvas and uses the full content width. */
@@ -15408,8 +15396,9 @@ h1, h2, h3, p { margin: 0; }
 .appendixChat__empty strong { color: var(--color-text-primary); font: var(--type-desktop-emphasis-md-font-style) var(--type-desktop-emphasis-md-font-weight) var(--type-desktop-emphasis-md-font-size)/var(--type-desktop-emphasis-md-line-height) var(--type-desktop-emphasis-md-font-family); letter-spacing: var(--type-desktop-emphasis-md-letter-spacing); }
 .appendixChat__empty p { font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
 .appendixChat__composer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); height: 48px; padding: 0 var(--space-12) 0 var(--space-20); border-radius: var(--radius-pill); background: var(--color-surface-raised); color: var(--color-text-tertiary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
-.appendixChat__accessories { display: inline-flex; align-items: center; gap: var(--space-12); }
-.appendixChat__accessories i { font-style: normal; font-size: var(--type-micro-font-size); font-weight: 700; line-height: var(--type-desktop-default-xs-line-height); letter-spacing: .04em; }
+.appendixChat__accessories { display: inline-flex; align-items: center; gap: var(--space-8); }
+.appendixChat__accessories > .libraryIcon { width: 20px; height: 20px; }
+.appendixChat__accessories > .libraryIcon:first-child { width: 28px; height: 28px; }
 .appendixChat__send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--color-action-disabled-bg); color: var(--color-icon-primary); font-size: var(--type-desktop-default-md-font-size); }
 
 .appendixTimeline { padding: var(--space-24); }

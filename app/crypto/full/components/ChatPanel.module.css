@@ -290,23 +290,27 @@
 .composerActions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
 }
 .composerIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   border: none;
   background: none;
   cursor: pointer;
   padding: 0;
 }
 .composerIcon img {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   display: block;
+}
+.composerIcon:first-child img {
+  width: 24px;
+  height: 14px;
 }
 .sendBtn {
   display: flex;

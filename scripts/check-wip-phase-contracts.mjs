@@ -216,7 +216,7 @@ if (!page.includes("View example") || !page.includes("processRequirements={WIP_H
 }
 const requiredPositionChipBehavior = [
   "Classification uses rendered width after layout, never character count: short when statement scrollWidth minus viewport clientWidth is 1px or less; long when it is greater than 1px",
-  "At rest, Yes or No is a fixed prefix: the standalone specimen caps short statements at min(220px, 60% of its row), while wide desktop Chat permits min(720px, 75% of the identity row)",
+  "At rest, Yes or No is a fixed prefix: the standalone specimen caps short statements at min(220px, 60% of its row), while inline Chat at 721px and above caps the chip at min(360px, 45% of the identity row)",
   "Only the statement scrolls; the Yes or No prefix, profile identity, timestamp, and chat row remain fixed",
   "Overflow is measured after layout and remeasured on resize, pointer hover, and keyboard focus",
   "Overflowing statements scroll far enough to expose the final glyph, pause at both ends, and reset when interaction ends",
@@ -250,6 +250,9 @@ if (!phase13?.specificChecks.includes("Activity questions remain one line; measu
 }
 if (!phase13?.specificChecks.includes("Ticker content stays clipped within its chip without shifting the chat row") || !styles.includes("overflow: hidden; contain: paint; border-radius: var(--radius-pill)")) {
   errors.push("Phase 13 ticker content must remain contained inside its position chip.");
+}
+if (!phase13?.specificChecks.includes("At 721px and above, Chat position chips cap their resting width at min(360px, 45% of the identity row)") || !styles.includes(".eventChatRow__head .eventChatPosition { max-width: min(360px, 45%); }")) {
+  errors.push("Phase 13 desktop and tablet Chat position chips must keep the documented compact resting width.");
 }
 if (!phase13?.specificChecks.includes("Short means the rendered statement fits within the measured chip viewport; long means it overflows that viewport by more than 1px and uses the ticker") || !styles.includes("max-width: min(220px, 60%)") || !page.includes("const rawDistance = text.scrollWidth - viewport.clientWidth;") || !page.includes("const distance = rawDistance > 1 ? rawDistance + 2 : 0;")) {
   errors.push("Phase 13 must define and enforce short versus long position statements by measured overflow, not character count.");

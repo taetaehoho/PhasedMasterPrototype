@@ -800,8 +800,10 @@ type Team = {
   name: string;
   record: string;
   color: string;
+  secondaryColor?: string;
   chartColor: string;
   ink: string;
+  secondaryInk?: string;
 };
 
 type Selection = {
@@ -816,6 +818,7 @@ type Selection = {
   feed?: { domain: "crypto" | "mention" | "culture"; mark: string; context?: string; windowMinutes?: number; artwork?: string; assets?: { mark: string; artwork: string; direction?: "up" | "down" }[] };
   suspended?: boolean;
   blockedWith?: string[];
+  milestoneMultipliers?: number[];
 };
 
 type Game = {
@@ -1732,36 +1735,36 @@ const FEATURED_TECH_MARKET_IDS = ["earnings-datadog-terms", "more-ai-model-relea
 const TEAM_SOURCE: Record<string, Omit<Team, "key">> = {
   // Team palette values are identity imagery, matching the tricode-chip treatment
   // in the Survivor prototypes. They are not reusable Longshot UI state colors.
-  KC: { abbr: "KC", city: "Kansas City", name: "Chiefs", record: "11-3", color: "#e31837", chartColor: "#ff536b", ink: "#ffffff" },
-  BUF: { abbr: "BUF", city: "Buffalo", name: "Bills", record: "10-4", color: "#00338d", chartColor: "#4d8dff", ink: "#ffffff" },
-  NYG: { abbr: "NYG", city: "New York", name: "Giants", record: "6-8", color: "#0b2265", chartColor: "#5b7fd6", ink: "#ffffff" },
-  BAL: { abbr: "BAL", city: "Baltimore", name: "Ravens", record: "10-4", color: "#241773", chartColor: "#7a6bd6", ink: "#ffffff" },
-  CIN: { abbr: "CIN", city: "Cincinnati", name: "Bengals", record: "8-6", color: "#fb4f14", chartColor: "#ff7a45", ink: "#111215" },
-  MIA: { abbr: "MIA", city: "Miami", name: "Dolphins", record: "7-7", color: "#008e97", chartColor: "#3fc4cc", ink: "#111215" },
-  NE: { abbr: "NE", city: "New England", name: "Patriots", record: "5-9", color: "#002244", chartColor: "#4d7fd6", ink: "#ffffff" },
-  HOU: { abbr: "HOU", city: "Houston", name: "Texans", record: "9-5", color: "#03202f", chartColor: "#3f8fbf", ink: "#ffffff" },
-  IND: { abbr: "IND", city: "Indianapolis", name: "Colts", record: "7-7", color: "#002c5f", chartColor: "#4d8fd6", ink: "#ffffff" },
-  JAX: { abbr: "JAX", city: "Jacksonville", name: "Jaguars", record: "5-9", color: "#006778", chartColor: "#2fa8bf", ink: "#ffffff" },
-  TEN: { abbr: "TEN", city: "Tennessee", name: "Titans", record: "4-10", color: "#0c2340", chartColor: "#4d8fd6", ink: "#ffffff" },
-  CLE: { abbr: "CLE", city: "Cleveland", name: "Browns", record: "6-8", color: "#311d00", chartColor: "#a3703f", ink: "#ffffff" },
-  PIT: { abbr: "PIT", city: "Pittsburgh", name: "Steelers", record: "9-5", color: "#101820", chartColor: "#c8a94f", ink: "#ffffff" },
-  MIN: { abbr: "MIN", city: "Minnesota", name: "Vikings", record: "10-4", color: "#4f2683", chartColor: "#8f6bd6", ink: "#ffffff" },
-  CHI: { abbr: "CHI", city: "Chicago", name: "Bears", record: "6-8", color: "#0b162a", chartColor: "#c8622f", ink: "#ffffff" },
-  TB: { abbr: "TB", city: "Tampa Bay", name: "Buccaneers", record: "8-6", color: "#d50a0a", chartColor: "#ff5b5b", ink: "#ffffff" },
-  NO: { abbr: "NO", city: "New Orleans", name: "Saints", record: "6-8", color: "#d3bc8d", chartColor: "#e3d3b0", ink: "#111215" },
-  ATL: { abbr: "ATL", city: "Atlanta", name: "Falcons", record: "7-7", color: "#a71930", chartColor: "#ff5b6b", ink: "#ffffff" },
-  CAR: { abbr: "CAR", city: "Carolina", name: "Panthers", record: "4-10", color: "#0085ca", chartColor: "#4fb8e8", ink: "#111215" },
-  LAR: { abbr: "LAR", city: "Los Angeles", name: "Rams", record: "9-5", color: "#003594", chartColor: "#4d8fd6", ink: "#ffffff" },
-  SEA: { abbr: "SEA", city: "Seattle", name: "Seahawks", record: "8-6", color: "#002244", chartColor: "#4dbf8f", ink: "#ffffff" },
-  LV: { abbr: "LV", city: "Las Vegas", name: "Raiders", record: "5-9", color: "#101820", chartColor: "#b8bfc8", ink: "#ffffff" },
-  LAC: { abbr: "LAC", city: "Los Angeles", name: "Chargers", record: "9-5", color: "#0080c6", chartColor: "#4fb8e8", ink: "#000000" },
-  NYJ: { abbr: "NYJ", city: "New York", name: "Jets", record: "4-10", color: "#125740", chartColor: "#3fbf8f", ink: "#ffffff" },
-  WAS: { abbr: "WAS", city: "Washington", name: "Commanders", record: "8-6", color: "#5a1414", chartColor: "#c8623f", ink: "#ffffff" },
-  ARI: { abbr: "ARI", city: "Arizona", name: "Cardinals", record: "6-8", color: "#97233f", chartColor: "#e8607f", ink: "#ffffff" },
-  SF: { abbr: "SF", city: "San Francisco", name: "49ers", record: "9-5", color: "#aa0000", chartColor: "#ff5b5b", ink: "#ffffff" },
-  PHI: { abbr: "PHI", city: "Philadelphia", name: "Eagles", record: "11-3", color: "#004c54", chartColor: "#38b8c2", ink: "#ffffff" },
-  GB: { abbr: "GB", city: "Green Bay", name: "Packers", record: "8-6", color: "#203731", chartColor: "#61ad87", ink: "#ffb612" },
-  DET: { abbr: "DET", city: "Detroit", name: "Lions", record: "10-4", color: "#0076b6", chartColor: "#36a9e8", ink: "#ffffff" },
+  KC: { abbr: "KC", city: "Kansas City", name: "Chiefs", record: "11-3", color: "#e31837", secondaryColor: "#ffb81c", chartColor: "#ff536b", ink: "#ffffff", secondaryInk: "#111215" },
+  BUF: { abbr: "BUF", city: "Buffalo", name: "Bills", record: "10-4", color: "#00338d", secondaryColor: "#c60c30", chartColor: "#4d8dff", ink: "#ffffff", secondaryInk: "#ffffff" },
+  NYG: { abbr: "NYG", city: "New York", name: "Giants", record: "6-8", color: "#0b2265", secondaryColor: "#a71930", chartColor: "#5b7fd6", ink: "#ffffff", secondaryInk: "#ffffff" },
+  BAL: { abbr: "BAL", city: "Baltimore", name: "Ravens", record: "10-4", color: "#241773", secondaryColor: "#9e7c0c", chartColor: "#7a6bd6", ink: "#ffffff", secondaryInk: "#111215" },
+  CIN: { abbr: "CIN", city: "Cincinnati", name: "Bengals", record: "8-6", color: "#fb4f14", secondaryColor: "#000000", chartColor: "#ff7a45", ink: "#111215", secondaryInk: "#ffffff" },
+  MIA: { abbr: "MIA", city: "Miami", name: "Dolphins", record: "7-7", color: "#008e97", secondaryColor: "#fc4c02", chartColor: "#3fc4cc", ink: "#111215", secondaryInk: "#111215" },
+  NE: { abbr: "NE", city: "New England", name: "Patriots", record: "5-9", color: "#002244", secondaryColor: "#c60c30", chartColor: "#4d7fd6", ink: "#ffffff", secondaryInk: "#ffffff" },
+  HOU: { abbr: "HOU", city: "Houston", name: "Texans", record: "9-5", color: "#03202f", secondaryColor: "#a71930", chartColor: "#3f8fbf", ink: "#ffffff", secondaryInk: "#ffffff" },
+  IND: { abbr: "IND", city: "Indianapolis", name: "Colts", record: "7-7", color: "#002c5f", secondaryColor: "#a2aaad", chartColor: "#4d8fd6", ink: "#ffffff", secondaryInk: "#111215" },
+  JAX: { abbr: "JAX", city: "Jacksonville", name: "Jaguars", record: "5-9", color: "#006778", secondaryColor: "#d7a22a", chartColor: "#2fa8bf", ink: "#ffffff", secondaryInk: "#111215" },
+  TEN: { abbr: "TEN", city: "Tennessee", name: "Titans", record: "4-10", color: "#0c2340", secondaryColor: "#4b92db", chartColor: "#4d8fd6", ink: "#ffffff", secondaryInk: "#111215" },
+  CLE: { abbr: "CLE", city: "Cleveland", name: "Browns", record: "6-8", color: "#311d00", secondaryColor: "#ff3c00", chartColor: "#a3703f", ink: "#ffffff", secondaryInk: "#111215" },
+  PIT: { abbr: "PIT", city: "Pittsburgh", name: "Steelers", record: "9-5", color: "#101820", secondaryColor: "#ffb612", chartColor: "#c8a94f", ink: "#ffffff", secondaryInk: "#111215" },
+  MIN: { abbr: "MIN", city: "Minnesota", name: "Vikings", record: "10-4", color: "#4f2683", secondaryColor: "#ffc62f", chartColor: "#8f6bd6", ink: "#ffffff", secondaryInk: "#111215" },
+  CHI: { abbr: "CHI", city: "Chicago", name: "Bears", record: "6-8", color: "#0b162a", secondaryColor: "#c83803", chartColor: "#c8622f", ink: "#ffffff", secondaryInk: "#ffffff" },
+  TB: { abbr: "TB", city: "Tampa Bay", name: "Buccaneers", record: "8-6", color: "#d50a0a", secondaryColor: "#ff7900", chartColor: "#ff5b5b", ink: "#ffffff", secondaryInk: "#111215" },
+  NO: { abbr: "NO", city: "New Orleans", name: "Saints", record: "6-8", color: "#d3bc8d", secondaryColor: "#101820", chartColor: "#e3d3b0", ink: "#111215", secondaryInk: "#ffffff" },
+  ATL: { abbr: "ATL", city: "Atlanta", name: "Falcons", record: "7-7", color: "#a71930", secondaryColor: "#000000", chartColor: "#ff5b6b", ink: "#ffffff", secondaryInk: "#ffffff" },
+  CAR: { abbr: "CAR", city: "Carolina", name: "Panthers", record: "4-10", color: "#0085ca", secondaryColor: "#101820", chartColor: "#4fb8e8", ink: "#111215", secondaryInk: "#ffffff" },
+  LAR: { abbr: "LAR", city: "Los Angeles", name: "Rams", record: "9-5", color: "#003594", secondaryColor: "#ffd100", chartColor: "#4d8fd6", ink: "#ffffff", secondaryInk: "#111215" },
+  SEA: { abbr: "SEA", city: "Seattle", name: "Seahawks", record: "8-6", color: "#002244", secondaryColor: "#69be28", chartColor: "#4dbf8f", ink: "#ffffff", secondaryInk: "#111215" },
+  LV: { abbr: "LV", city: "Las Vegas", name: "Raiders", record: "5-9", color: "#101820", secondaryColor: "#a5acaf", chartColor: "#b8bfc8", ink: "#ffffff", secondaryInk: "#111215" },
+  LAC: { abbr: "LAC", city: "Los Angeles", name: "Chargers", record: "9-5", color: "#0080c6", secondaryColor: "#ffc20e", chartColor: "#4fb8e8", ink: "#000000", secondaryInk: "#111215" },
+  NYJ: { abbr: "NYJ", city: "New York", name: "Jets", record: "4-10", color: "#125740", secondaryColor: "#000000", chartColor: "#3fbf8f", ink: "#ffffff", secondaryInk: "#ffffff" },
+  WAS: { abbr: "WAS", city: "Washington", name: "Commanders", record: "8-6", color: "#5a1414", secondaryColor: "#ffb612", chartColor: "#c8623f", ink: "#ffffff", secondaryInk: "#111215" },
+  ARI: { abbr: "ARI", city: "Arizona", name: "Cardinals", record: "6-8", color: "#97233f", secondaryColor: "#000000", chartColor: "#e8607f", ink: "#ffffff", secondaryInk: "#ffffff" },
+  SF: { abbr: "SF", city: "San Francisco", name: "49ers", record: "9-5", color: "#aa0000", secondaryColor: "#b3995d", chartColor: "#ff5b5b", ink: "#ffffff", secondaryInk: "#111215" },
+  PHI: { abbr: "PHI", city: "Philadelphia", name: "Eagles", record: "11-3", color: "#004c54", secondaryColor: "#a5acaf", chartColor: "#38b8c2", ink: "#ffffff", secondaryInk: "#111215" },
+  GB: { abbr: "GB", city: "Green Bay", name: "Packers", record: "8-6", color: "#203731", secondaryColor: "#ffb612", chartColor: "#61ad87", ink: "#ffb612", secondaryInk: "#111215" },
+  DET: { abbr: "DET", city: "Detroit", name: "Lions", record: "10-4", color: "#0076b6", secondaryColor: "#b0b7bc", chartColor: "#36a9e8", ink: "#ffffff", secondaryInk: "#111215" },
   OKC: { abbr: "OKC", city: "Oklahoma City", name: "Thunder", record: "45-11", color: "#007ac1", chartColor: "#43b4f0", ink: "#ffffff" },
   BOS: { abbr: "BOS", city: "Boston", name: "Celtics", record: "42-14", color: "#007a33", chartColor: "#42b86d", ink: "#ffffff" },
   LAL: { abbr: "LAL", city: "Los Angeles", name: "Lakers", record: "34-22", color: "#552583", chartColor: "#b693ef", ink: "#fdb927" },
@@ -1776,14 +1779,69 @@ const TEAM_SOURCE: Record<string, Omit<Team, "key">> = {
   /* Keyed DALF/DENF because DAL and DEN already belong to the Stars and the
      Nuggets. The display abbreviation stays DAL/DEN; only the registry key
      differs, which is what Team.key exists for. */
-  DALF: { abbr: "DAL", city: "Dallas", name: "Cowboys", record: "8-6", color: "#041e42", chartColor: "#7f9ac4", ink: "#ffffff" },
-  DENF: { abbr: "DEN", city: "Denver", name: "Broncos", record: "9-5", color: "#fb4f14", chartColor: "#ff9060", ink: "#002244" },
+  DALF: { abbr: "DAL", city: "Dallas", name: "Cowboys", record: "8-6", color: "#041e42", secondaryColor: "#869397", chartColor: "#7f9ac4", ink: "#ffffff", secondaryInk: "#111215" },
+  DENF: { abbr: "DEN", city: "Denver", name: "Broncos", record: "9-5", color: "#fb4f14", secondaryColor: "#002244", chartColor: "#ff9060", ink: "#002244", secondaryInk: "#ffffff" },
   DAL: { abbr: "DAL", city: "Dallas", name: "Stars", record: "37-15-4", color: "#006847", chartColor: "#3ead82", ink: "#ffffff" },
 };
 
 const TEAM: Record<string, Team> = Object.fromEntries(
   Object.entries(TEAM_SOURCE).map(([key, team]) => [key, { ...team, key }]),
 );
+
+const NFL_MATCHUP_COLOR_MIN_DISTANCE = 0.08;
+
+function oklabFromHex(hex: string) {
+  const value = hex.replace("#", "");
+  const channel = (offset: number) => {
+    const srgb = Number.parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  const red = channel(0);
+  const green = channel(2);
+  const blue = channel(4);
+  const lightness = Math.cbrt(0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue);
+  const medium = Math.cbrt(0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue);
+  const short = Math.cbrt(0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue);
+  return [
+    0.2104542553 * lightness + 0.793617785 * medium - 0.0040720468 * short,
+    1.9779984951 * lightness - 2.428592205 * medium + 0.4505937099 * short,
+    0.0259040371 * lightness + 0.7827717662 * medium - 0.808675766 * short,
+  ] as const;
+}
+
+function perceptualColorDistance(first: string, second: string) {
+  const a = oklabFromHex(first);
+  const b = oklabFromHex(second);
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function secondaryTeamIdentity(team: Team) {
+  return team.secondaryColor
+    ? { ...team, color: team.secondaryColor, ink: team.secondaryInk ?? team.ink }
+    : team;
+}
+
+function nflMatchupDisplayTeams(game: Game) {
+  const primaryDistance = perceptualColorDistance(game.home.color, game.away.color);
+  if (game.league !== "NFL" || primaryDistance >= NFL_MATCHUP_COLOR_MIN_DISTANCE) {
+    return { home: game.home, away: game.away, fallback: null as "home" | "away" | null };
+  }
+
+  const away = secondaryTeamIdentity(game.away);
+  const home = secondaryTeamIdentity(game.home);
+  const awayDistance = perceptualColorDistance(game.home.color, away.color);
+  const homeDistance = perceptualColorDistance(home.color, game.away.color);
+  // Preserve the home team's primary when the away secondary clears the
+  // threshold, mirroring uniform differentiation. If it does not, use the
+  // pairing with the greatest perceptual separation instead of a matchup hack.
+  if (away !== game.away && awayDistance >= NFL_MATCHUP_COLOR_MIN_DISTANCE) {
+    return { home: game.home, away, fallback: "away" as const };
+  }
+  if (home !== game.home && (homeDistance >= NFL_MATCHUP_COLOR_MIN_DISTANCE || homeDistance > awayDistance)) {
+    return { home, away: game.away, fallback: "home" as const };
+  }
+  return { home: game.home, away, fallback: away !== game.away ? "away" as const : null };
+}
 
 const s = (
   id: string,
@@ -2529,6 +2587,10 @@ function formatMultiplier(value: number, maxFractionDigits = 2) {
   return `${rounded.toFixed(maxFractionDigits).replace(/\.?0+$/, "")}x`;
 }
 
+function mobileSlipPayoutCopy(stake: number, multiplier: number) {
+  return `$${stake} pays ~$${(stake * multiplier).toFixed(2)}`;
+}
+
 /* ── Alt-market shape classification ──────────────────────────────────────────
  * Implements the Default-Surface Treatment brief. Every alt market is
  * classified by the shape of its outcome distribution:
@@ -2696,8 +2758,18 @@ function propLineStep(selection: Selection) {
 }
 
 function propMilestones(selection: Selection) {
-  // A market with no numeric line has no ladder. Anytime touchdown is one
-  // outcome, not the first rung of 1+/2+/3+/4+/5+.
+  if (selection.milestoneMultipliers?.length) {
+    const milestoneIds = selection.milestoneMultipliers.map((_, index) => index === 0 ? selection.id : `${selection.id}-milestone-${index}`);
+    return selection.milestoneMultipliers.map((multiplier, index) => ({
+      ...selection,
+      id: milestoneIds[index],
+      label: `${index + 1}+`,
+      multiplier,
+      blockedWith: [...(selection.blockedWith ?? []), ...milestoneIds.filter((id) => id !== milestoneIds[index])],
+    }));
+  }
+  // A native market with no numeric line has no inferred ladder. Explicitly
+  // priced anytime-touchdown fixtures can opt into the 1+/2+ ladder above.
   if (playerMetric(selection).binary) return [selection];
   const rawThreshold = Number(selection.label.match(/\d+(?:\.\d+)?/)?.[0] ?? 1);
   const step = propLineStep(selection);
@@ -3058,7 +3130,7 @@ function playerMetric(selection: Selection): PlayerMetric {
   ];
   const matched = metricPatterns.find(([pattern]) => pattern.test(detail));
   const thresholdMatch = selection.label.match(/\d+(?:\.\d+)?/);
-  const binary = /anytime|triple-double/i.test(selection.label) || / anytime (touchdown|goal)$| triple-double$/i.test(detail);
+  const binary = /anytime|triple-double/i.test(selection.label) || (!thresholdMatch && / anytime (touchdown|goal)$| triple-double$/i.test(detail));
   const threshold = binary ? 1 : Number(thresholdMatch?.[0] ?? 1);
   const pattern = matched?.[0];
   return {
@@ -3078,6 +3150,42 @@ function onePropPerPlayer(selections: Selection[]) {
     seen.add(player);
     return true;
   });
+}
+
+function nflAnytimeTouchdownPropsFor(game: Game) {
+  if (game.league !== "NFL") return [];
+  const existing = game.props.filter((selection) => propCategoryFor(selection, game.league) === "Touchdowns");
+  const skillPositionProps = game.props.filter((selection) => {
+    const position = PLAYER_PROFILES[playerMetric(selection).player]?.position;
+    return position === "RB" || position === "WR" || position === "TE";
+  });
+  const candidates = onePropPerPlayer([...existing, ...skillPositionProps]).slice(0, 4);
+
+  return candidates.map((source, index) => {
+    const player = playerMetric(source).player;
+    const seed = stableHash(`${game.id}:${player}:anytime-touchdown`);
+    const firstMultiplier = propCategoryFor(source, game.league) === "Touchdowns"
+      ? source.multiplier
+      : Number((1.65 + (seed % 180) / 100).toFixed(2));
+    const secondMultiplier = Number((firstMultiplier * (4.2 + ((seed >>> 5) % 180) / 100)).toFixed(2));
+    return {
+      ...source,
+      id: `${source.id}-anytime-touchdown`,
+      group: `${player} anytime touchdown`,
+      label: "1+ touchdowns",
+      detail: `${player} anytime touchdown`,
+      multiplier: firstMultiplier,
+      milestoneMultipliers: index === 1 ? [firstMultiplier] : [firstMultiplier, secondMultiplier],
+      suspended: false,
+      blockedWith: [],
+    };
+  });
+}
+
+function withNflAnytimeTouchdowns(game: Game): Game {
+  if (game.league !== "NFL") return game;
+  const nonTouchdownProps = game.props.filter((selection) => propCategoryFor(selection, game.league) !== "Touchdowns");
+  return { ...game, props: [...nonTouchdownProps, ...nflAnytimeTouchdownPropsFor(game)] };
 }
 
 function playerLastFive(selection: Selection) {
@@ -3323,10 +3431,11 @@ function PlayerLastFive({ selection }: { selection: Selection }) {
 }
 
 function MatchupVisual({ game }: { game: Game }) {
+  const displayTeams = nflMatchupDisplayTeams(game);
   return (
     <span className="matchupVisual" aria-hidden="true">
-      <TeamChip team={game.home} size="sm" />
-      <TeamChip team={game.away} size="sm" />
+      <TeamChip team={displayTeams.home} size="sm" />
+      <TeamChip team={displayTeams.away} size="sm" />
     </span>
   );
 }
@@ -4768,7 +4877,7 @@ export default function Home() {
         setSportsDetailGameId(null);
         if (nextPhase === 6) {
           setSlip(selectionsForPrebuilt(featuredPrebuiltForLeague("NFL")));
-          setStake(0);
+          setStake(5);
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -5129,7 +5238,7 @@ export default function Home() {
           onSpecimenStateChange={setTransactionDemoState}
         />
         ) : <>
-        {!playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
+        {!detailMarket && !playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">{marketSection === "all" ? "Markets" : marketSection === "more" ? "Culture markets" : `${marketSection.slice(0, 1).toUpperCase()}${marketSection.slice(1)} markets`}</h1>}
         {/* The standalone topic switcher remains mounted for its shared logic,
             but post-Phase-6 product navigation hides it at every breakpoint.
             Desktop uses the one-line Markets group; compact layouts use the menu. */}
@@ -5336,7 +5445,7 @@ export default function Home() {
         <span className="mobileSlipCount"><SlipCountTicker count={slipPickCount} /></span>
         {slipDemoState === "repricing"
           ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
-          : <span><strong>{slipPickCount === 1 ? "Pick" : "Picks"}</strong><small>{`$${stake} pays $${displayedPayout.toFixed(2)}`}</small></span>}
+          : <span><strong>{slipPickCount === 1 ? "Pick" : "Picks"}</strong><small>{mobileSlipPayoutCopy(stake, displayedSlipMultiplier)}</small></span>}
         <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
         {slipDemoState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
         {slipDemoState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
@@ -5391,7 +5500,7 @@ export default function Home() {
       {detailMarket && detailTradeLegs.length > 0 && displayedMarketAcceptsTrades && (
         <button className="mobileSlipBar mobileSlipBar--ready" onClick={() => setMobileTradeOpen(true)} aria-label="Open slip" aria-expanded={mobileTradeOpen}>
           <span className="mobileSlipCount"><SlipCountTicker count={detailTradeLegs.length} /></span>
-          <span><strong>{detailTradeLegs.length === 1 ? "Pick" : "Picks"}</strong><small>{`$${tradeStake} pays $${(tradeStake * tradeMultiplier).toFixed(2)}`}</small></span>
+          <span><strong>{detailTradeLegs.length === 1 ? "Pick" : "Picks"}</strong><small>{mobileSlipPayoutCopy(tradeStake, tradeMultiplier)}</small></span>
           <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
         </button>
       )}
@@ -5425,9 +5534,10 @@ function GameCard({
   lockedReason: (selection: Selection) => string;
   onOpenGame: () => void;
 }) {
+  const displayTeams = nflMatchupDisplayTeams(game);
   const cells = (group: string) => game.selections.filter((selection) => selection.group === group);
   const groups = ["moneyline", "spread", "total"];
-  const rows = [game.home, game.away];
+  const rows = [displayTeams.home, displayTeams.away];
   return (
     <article className="gameCard" data-token-inspector-label="Sports matchup card" data-token-inspector="Surface: --color-surface-base; Radius: --radius-24; Exterior border/shadow: none">
       <div className="marketTableWrap">
@@ -5705,17 +5815,18 @@ function playerSearchRecommendations(target: { name: string; team: string }, gam
 }
 
 function CompactMatchupHeader({ game }: { game: Game }) {
+  const displayTeams = nflMatchupDisplayTeams(game);
   return (
     <header className="compactMatchupHeader">
       <div className="compactMatchupHeader__h2h">
         <div className="compactMatchupHeader__side">
-          <TeamChip team={game.home} size="sm" />
+          <TeamChip team={displayTeams.home} size="sm" />
           <span className="compactMatchupHeader__teamCopy"><strong>{game.home.name}</strong><small>{game.home.record}</small></span>
         </div>
         <span className="compactMatchupHeader__time">{shortTime(game.time)}<small>{shortDay(game.day)}</small></span>
         <div className="compactMatchupHeader__side compactMatchupHeader__side--away">
           <span className="compactMatchupHeader__teamCopy"><strong>{game.away.name}</strong><small>{game.away.record}</small></span>
-          <TeamChip team={game.away} size="sm" />
+          <TeamChip team={displayTeams.away} size="sm" />
         </div>
       </div>
     </header>
@@ -10521,7 +10632,7 @@ function MultiOddsLineChart({ marketId, contracts, highlightId = null, pulseEndp
   );
 }
 
-function MarketDetailHeader({ market }: { market: DetailMarket; demoPhase?: number }) {
+function MarketDetailHeader({ market, headingLevel = "h2" }: { market: DetailMarket; demoPhase?: number; headingLevel?: "h1" | "h2" }) {
   const lifecycle = market.lifecycle ?? "scheduled";
   const marketStatusLabel = lifecycle[0].toUpperCase() + lifecycle.slice(1);
   const isLiveMention = market.category === "Mention" && lifecycle === "live";
@@ -10541,7 +10652,8 @@ function MarketDetailHeader({ market }: { market: DetailMarket; demoPhase?: numb
       : "Resolved"
     : market.closes;
   const metadata = market.category === "Mention" ? mentionMetadata : marketMetadata;
-  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div><h2>{market.title}</h2>{!isLiveMention && <>{(metadata || lifecycle === "live") && <p className="detailDeadline detailDeadline--status">{metadata && <span>{metadata}</span>}{lifecycle === "live" && <span className="detailLiveStatus detailLiveStatus--metadata"><i aria-hidden="true" />Live</span>}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{showMarketLifecycleTag && lifecycle !== "live" && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>}</div></header>;
+  const Heading = headingLevel;
+  return <header className={`detailHeader${market.category === "Mention" ? " detailHeader--mention" : ""}`}><DetailIdentity market={market} /><div className="detailHeader__copy"><Heading>{market.title}</Heading>{!isLiveMention && <>{(metadata || lifecycle === "live") && <p className="detailDeadline detailDeadline--status">{metadata && <span>{metadata}</span>}{lifecycle === "live" && <span className="detailLiveStatus detailLiveStatus--metadata"><i aria-hidden="true" />Live</span>}</p>}{!isCompletedMention && !isResolvedMarket && <p>{market.description}</p>}</>}{showMarketLifecycleTag && lifecycle !== "live" && <em className={`marketLifecycle marketLifecycle--${lifecycle}`}>{marketStatusLabel}</em>}</div></header>;
 }
 
 // Speech is not a sine wave. Each bar gets its own duration and offset, chosen
@@ -11193,7 +11305,7 @@ function GenericMarketDetail({ market, selections, entries, stake, setStake, tic
         <SharePageMenu className="matchupShare" title={market.title} />
       </div>
       <div className="detailMain genericMarketDetail" data-event-section={activeMobileSection} data-tabs-stuck={marketEventTabsStuck ? "true" : undefined}>
-        <MarketDetailHeader market={market} demoPhase={demoPhase} />
+        <MarketDetailHeader market={market} demoPhase={demoPhase} headingLevel="h1" />
 
         {isLiveMention
           ? <MentionLiveAudio />
@@ -12034,6 +12146,7 @@ function NhlPowerPlayBadge() {
 }
 
 function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game; gameState: SportsDemoGameState; scores?: DemoGameScores; postseason?: SportsPostseasonContext }) {
+  const displayTeams = nflMatchupDisplayTeams(game);
   const isSuspended = gameState === "suspended";
   const hasLiveScore = sportsStateHasLiveScore(gameState);
   const hasFinalScore = sportsStateHasFinalScore(gameState);
@@ -12071,7 +12184,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
         <span>{postseason.detail}</span>
       </div>}
       <div className="scoreboardTeam scoreboardTeam--away">
-        <TeamChip team={game.home} size="lg" />
+        <TeamChip team={displayTeams.home} size="lg" />
         <span className="scoreboardTeam__copy">
           <span className="scoreboardTeam__name"><strong>{game.home.name}</strong>{powerPlay?.team === game.home.abbr && <NhlPowerPlayBadge />}{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.home} live={live} />}</span>
           {showsPregameContext && <em>{game.home.record}</em>}
@@ -12093,7 +12206,7 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
         {showsPregameContext && <MatchupFormStats game={game} variant="detail" />}
       </div>
       <div className="scoreboardTeam scoreboardTeam--home">
-        <TeamChip team={game.away} size="lg" />
+        <TeamChip team={displayTeams.away} size="lg" />
         <span className="scoreboardTeam__copy">
           <span className="scoreboardTeam__name"><strong>{game.away.name}</strong>{powerPlay?.team === game.away.abbr && <NhlPowerPlayBadge />}{hasLiveScore && !isSuspended && <PossessionMark game={game} team={game.away} live={live} />}</span>
           {showsPregameContext && <em>{game.away.record}</em>}
@@ -12135,6 +12248,8 @@ function sportsLiveInventoryFor(game: Game, gameState: SportsDemoGameState) {
 }
 
 function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, authState, onAuth, gameState, showEntry, placedEntry, altTreatment = false, chatInAside = false, entryState = "none", showProbabilityCharts = false }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; authState: SportsDemoAuthState; onAuth: () => void; gameState: SportsDemoGameState; showEntry: boolean; placedEntry: PlacedSportsEntry | null; altTreatment?: boolean; chatInAside?: boolean; entryState?: SportsDemoEntryState; showProbabilityCharts?: boolean }) {
+  const eventGame = withNflAnytimeTouchdowns(game);
+  const displayTeams = nflMatchupDisplayTeams(game);
   const isFinal = sportsStateHasFinalScore(gameState);
   const hideProbability = !showProbabilityCharts || sportsStateHidesProbability(gameState);
   const demoScores = useDemoGameScores(game, gameState);
@@ -12145,11 +12260,11 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   // event state. This shared detail renderer applies the rule to NFL, NHL,
   // and NBA; only genuinely open pregame or live markets render.
   const marketsVisible = marketMode === "pregame-open" || marketMode === "live-open";
-  const liveInventory = sportsLiveInventoryFor(game, gameState);
+  const liveInventory = sportsLiveInventoryFor(eventGame, gameState);
   const usesLiveInventory = sportsStateHasLiveScore(gameState);
-  const marketSelections = usesLiveInventory ? liveInventory.selections : game.selections;
-  const marketProps = usesLiveInventory ? liveInventory.props : game.props;
-  const marketGame: Game = { ...game, selections: marketSelections, props: marketProps };
+  const marketSelections = usesLiveInventory ? liveInventory.selections : eventGame.selections;
+  const marketProps = usesLiveInventory ? liveInventory.props : eventGame.props;
+  const marketGame: Game = { ...eventGame, selections: marketSelections, props: marketProps };
   // One surface mode for both prop sections on the event page.
   const [altView, setAltView] = useState<AltView>("milestones");
   const [mobileSection, setMobileSection] = useState("markets");
@@ -12245,7 +12360,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   const filteredProps = onePropPerPlayer(activeCategory === "Featured" ? nonTouchdownProps : marketProps.filter((selection) => propCategoryFor(selection, game.league) === activeCategory));
   const cells = (group: string) => marketSelections.filter((selection) => selection.group === group);
   const groups = ["moneyline", "spread", "total"];
-  const rows = [game.home, game.away];
+  const rows = [displayTeams.home, displayTeams.away];
   const favorite = cells("moneyline").reduce<Selection | null>((best, selection) => !best || selection.multiplier < best.multiplier ? selection : best, null);
   const altModel = altLinesModelFor(game);
   const { baseTotal, spreadLines, totalLines, formatLine } = altModel;
@@ -12323,7 +12438,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
   return (
     <div ref={detailRef} className="matchupDetail" data-event-section={activeEventSection} data-prop-category={activeCategory} data-hero-stuck={heroStuck ? "true" : undefined} data-tabs-stuck={tabsStuck ? "true" : undefined}>
       <div ref={heroProbeRef} className="matchupHeroProbe" aria-hidden="true" />
-      <header ref={heroRef} className={hideProbability ? "matchupDetailHero matchupDetailHero--scoreboardOnly" : "matchupDetailHero"} style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
+      <header ref={heroRef} className={hideProbability ? "matchupDetailHero matchupDetailHero--scoreboardOnly" : "matchupDetailHero"} style={{ "--home-tint": displayTeams.home.color, "--away-tint": displayTeams.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={game} gameState={gameState} scores={demoScores} />
         {!hideProbability && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
       </header>
@@ -12340,7 +12455,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
           white at 3.1:1 and fails, which is exactly why the chip pairs that
           orange with near-black. Matching the bubble means matching both halves
           of the pair, not just the fill. */}
-      {marketsVisible && <div className="matchupWinnerPair" role="group" aria-label="Winner" style={{ "--winner-home": game.home.color, "--winner-away": game.away.color, "--winner-home-ink": game.home.ink, "--winner-away-ink": game.away.ink } as CSSProperties}>
+      {marketsVisible && <div className="matchupWinnerPair" role="group" aria-label="Winner" style={{ "--winner-home": displayTeams.home.color, "--winner-away": displayTeams.away.color, "--winner-home-ink": displayTeams.home.ink, "--winner-away-ink": displayTeams.away.ink } as CSSProperties}>
         {homeFirstMoneylines(marketGame).map((selection) => <MarketButton key={selection.id} selection={selection} selected={selectedFor(selection)} reason={reasonFor(selection)} onSelect={onSelect} />)}
       </div>}
 
@@ -13939,7 +14054,7 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
                   <div className="appendixChat__composer">
                     <span>Say something...</span>
                     <div className="appendixChat__accessories">
-                      <i aria-hidden="true">GIF</i>
+                      <LibraryIcon name="Gif" />
                       <LibraryIcon name="Smiley" />
                       <span className="appendixChat__send"><LibraryIcon name="PaperPlaneRightFill" /></span>
                     </div>
@@ -14601,18 +14716,31 @@ function PhaseTabFoundation() {
   );
 }
 
-function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string }) {
+type NflColorPairReview = "fixture" | "collision";
+const NFL_COLOR_PAIR_OPTIONS: Array<{ key: NflColorPairReview; label: string }> = [
+  { key: "fixture", label: "Fixture colors" },
+  { key: "collision", label: "Similar primaries" },
+];
+
+function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation, colorPair: controlledColorPair, onColorPairChange }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string; colorPair?: NflColorPairReview; onColorPairChange?: (colorPair: NflColorPairReview) => void }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
   const [postseason, setPostseason] = useState(false);
+  const [localColorPair, setLocalColorPair] = useState<NflColorPairReview>("fixture");
+  const colorPair = controlledColorPair ?? localColorPair;
+  const setColorPair = onColorPairChange ?? setLocalColorPair;
+  const reviewGame = game.league === "NFL" && colorPair === "collision"
+    ? { ...game, home: TEAM.NE, away: TEAM.SEA }
+    : game;
+  const displayTeams = nflMatchupDisplayTeams(reviewGame);
   // The product collapses this header automatically when it sticks on mobile;
   // it is not a user-selectable scoreboard mode. Keep the review specimen
   // expanded unless a framed regression fixture explicitly requests collapsed.
   const presentation = reviewPresentation === "collapsed" ? "collapsed" : "expanded";
-  const availableStates = sportsDemoStatesForLeague(game.league);
+  const availableStates = sportsDemoStatesForLeague(reviewGame.league);
   const requestedState = state ?? localGameState;
   const gameState = availableStates.some((item) => item.id === requestedState) ? requestedState : "pregame";
   const setGameState = onStateChange ?? setLocalGameState;
-  const demoScores = useDemoGameScores(game, gameState);
+  const demoScores = useDemoGameScores(reviewGame, gameState);
   return (
     <div className="phaseActualComponent">
       <div className="phaseStateTabs" role="tablist" aria-label="Scoreboard state">
@@ -14626,9 +14754,13 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
         <button type="button" role="tab" aria-selected={!postseason} onClick={() => setPostseason(false)}>Regular season</button>
         <button type="button" role="tab" aria-selected={postseason} onClick={() => setPostseason(true)}>Postseason</button>
       </div>
-      <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": game.home.color, "--away-tint": game.away.color, "--home-glow": game.home.chartColor, "--away-glow": game.away.chartColor } as CSSProperties}>
-        <SportsScoreboard game={game} gameState={gameState} scores={demoScores} postseason={postseason ? sportsPostseasonContext(game) : undefined} />
-        {presentation === "expanded" && !sportsStateHidesProbability(gameState) && <SportsProbabilityChart game={game} gameState={gameState} scores={demoScores} />}
+      {game.league === "NFL" && <div className="phaseStateTabs" role="tablist" aria-label="NFL color differentiation">
+        <button type="button" role="tab" aria-selected={colorPair === "fixture"} onClick={() => setColorPair("fixture")}>Fixture colors</button>
+        <button type="button" role="tab" aria-selected={colorPair === "collision"} onClick={() => setColorPair("collision")}>Similar primaries</button>
+      </div>}
+      <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": displayTeams.home.color, "--away-tint": displayTeams.away.color, "--home-glow": reviewGame.home.chartColor, "--away-glow": reviewGame.away.chartColor } as CSSProperties}>
+        <SportsScoreboard game={reviewGame} gameState={gameState} scores={demoScores} postseason={postseason ? sportsPostseasonContext(reviewGame) : undefined} />
+        {presentation === "expanded" && !sportsStateHidesProbability(gameState) && <SportsProbabilityChart game={reviewGame} gameState={gameState} scores={demoScores} />}
       </header>
     </div>
   );
@@ -14995,7 +15127,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
     return <Slip selections={shownSelections} game={game} stake={shownStake} setStake={setStake} onRemove={(id) => setSelections(shownSelections.filter((selection) => selection.id !== id))} onClear={() => chooseState("empty")} multiplier={shownMultiplier} payout={shownStake * shownMultiplier} submitted={specimenState === "success"} authState={specimenState === "logged-out" ? "logged-out" : "logged-in"} demoState={demoState} onAuth={() => {}} onSubmit={() => setLocalSpecimenState("success")} floating={floating} forceSubmitting={specimenState === "submitting"} interruption={interruption} funding={funding} />;
   };
   if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">
-    {mobileSheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Sports slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : <button type="button" className="mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar" aria-label="Open sports slip" aria-expanded="false" onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={shownSelections.length} /></span><span><strong>{shownSelections.length === 1 ? "Pick" : "Picks"}</strong><small>{shownSelections.length ? `$${shownStake} pays $${(shownStake * shownMultiplier).toFixed(2)}` : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>}
+    {mobileSheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Sports slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : <button type="button" className="mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar" aria-label="Open sports slip" aria-expanded="false" onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={shownSelections.length} /></span><span><strong>{shownSelections.length === 1 ? "Pick" : "Picks"}</strong><small>{shownSelections.length ? mobileSlipPayoutCopy(shownStake, shownMultiplier) : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>}
   </div>;
   if (focused) return <div className="phaseActualComponent phaseActualComponent--slip slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
@@ -15031,7 +15163,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
                 <span className="mobileSlipCount"><SlipCountTicker count={shownSelections.length} /></span>
                 {specimenState === "repricing"
                   ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
-                  : <span><strong>{shownSelections.length ? (shownSelections.length === 1 ? "Pick" : "Picks") : "No picks"}</strong><small>{shownSelections.length ? `$${shownStake} pays $${(shownStake * shownMultiplier).toFixed(2)}` : "Add a selection to begin"}</small></span>}
+                  : <span><strong>{shownSelections.length ? (shownSelections.length === 1 ? "Pick" : "Picks") : "No picks"}</strong><small>{shownSelections.length ? mobileSlipPayoutCopy(shownStake, shownMultiplier) : "Add a selection to begin"}</small></span>}
                 <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
                 {specimenState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
                 {specimenState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
@@ -17022,7 +17154,7 @@ function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1
     <span className="mobileSlipCount"><SlipCountTicker count={selections.length} /></span>
     {scenarioState === "repricing"
       ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your prediction</small></span>
-      : <span><strong>{selections.length === 1 ? "Pick" : "Picks"}</strong><small>{selections.length ? `$${stake} pays $${(stake * multiplier).toFixed(2)}` : "Add a selection to begin"}</small></span>}
+      : <span><strong>{selections.length === 1 ? "Pick" : "Picks"}</strong><small>{selections.length ? mobileSlipPayoutCopy(stake, multiplier) : "Add a selection to begin"}</small></span>}
     <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
     {scenarioState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
     {scenarioState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated prediction price.</span>}
@@ -17094,7 +17226,7 @@ function CultureSlipScenarioSpecimen({ initialState = "ready", initialCount = 1,
   }, 1);
   const sheetExpanded = mobileExpanded || scenarioState === "submitting";
   const renderSlip = () => <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={scenarioState === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseCount(0)} onRemove={remove} onSubmit={() => setScenarioState("success")} interruption={interruption} />;
-  const launcher = <button type="button" className={`mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar${scenarioState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${scenarioState === "repricing" ? " mobileSlipBar--repricing" : ""}`} aria-label="Open culture slip" aria-expanded={sheetExpanded} aria-busy={scenarioState === "repricing"} onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={selections.length} /></span><span><strong>{selections.length === 1 ? "Pick" : "Picks"}</strong><small>{selections.length ? `$${stake} pays $${(stake * multiplier).toFixed(2)}` : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>;
+  const launcher = <button type="button" className={`mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar${scenarioState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${scenarioState === "repricing" ? " mobileSlipBar--repricing" : ""}`} aria-label="Open culture slip" aria-expanded={sheetExpanded} aria-busy={scenarioState === "repricing"} onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={selections.length} /></span><span><strong>{selections.length === 1 ? "Pick" : "Picks"}</strong><small>{selections.length ? mobileSlipPayoutCopy(stake, multiplier) : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>;
   if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">{sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Culture slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : launcher}</div>;
   if (focused) return <div className="phaseActualComponent phaseActualComponent--trade-ticket slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return <div className="phaseSlipComparison phaseCultureScenario">
@@ -18810,7 +18942,7 @@ function PhaseMarketPredictionActivitySpecimen({ category, reviewState = "loaded
 const COMMENT_PICK_CHIP_SPEC = [
   ["Height", "24px", "24px"],
   ["Horizontal padding", "10px", "10px"],
-  ["Maximum width", "Standalone: min(220px, 60%); inline Chat: min(720px, 75% of identity row)", "Standalone: min(220px, 60%); Chat: full row beneath identity"],
+  ["Maximum width", "Standalone: min(220px, 60%); inline Chat: min(360px, 45% of identity row)", "Standalone: min(220px, 60%); Chat: full row beneath identity"],
   ["Type", "12px / 16px", "12px / 16px"],
   ["Side label", "700 weight; fixed", "700 weight; fixed"],
   ["Statement", "Single line; scroll only on measured overflow", "Single line; scroll only on measured overflow"],
@@ -19680,7 +19812,7 @@ function PhaseChatComposerSpecimen() {
 
   return (
     <div className="phaseChatComposerSpecimen">
-      <p className="phaseChatComposerSpecimen__intro"><strong>Updated Aug 26:</strong> GIF and emoji now share 32px targets with an 8px gap; their marks remain optically tuned at 28×18px and 22×22px. One composer serves every Chat surface. The host owns message submission; the component owns reply context, picker placement, signed-out gating, and control states.</p>
+      <p className="phaseChatComposerSpecimen__intro"><strong>Updated Aug 27:</strong> GIF and emoji retain 32px targets with an 8px gap, while their marks step down to an approximately 24×14px GIF wordmark and a 20×20px smiley. One visual contract governs every composer: product Chat surfaces reuse <code>ChatComposer</code>, while the Crypto and appendix reference implementations match its accessory scale. The host owns message submission; the shared component owns reply context, picker placement, signed-out gating, and control states.</p>
       <section className="phaseChatComposerSpecimen__state" aria-labelledby="phase-chat-composer-ready">
         <div className="phaseChatComposerSpecimen__label"><strong id="phase-chat-composer-ready">Signed in · reply ready</strong><span>GIF, emoji, Enter, and the filled send action are available.</span></div>
         <ChatComposer
@@ -19732,7 +19864,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
   comment: { title: "Comment pick chip contract", sections: [
     { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Keep the position inline with display name and timestamp in wide desktop Chat; wrap it beneath identity at 720px and below. Yes or No is a fixed prefix; only the statement may move."] },
     { heading: "States", items: ["Show fit-at-rest, measured overflow, pointer hover, keyboard focus, interaction reset, and reduced motion.", "Short means rendered overflow is 1px or less; long means rendered overflow is greater than 1px."] },
-    { heading: "Responsive values", items: ["Chip height 24px, horizontal padding 10px, type 12px / 16px.", "The standalone cap is min(220px, 60%). Wide desktop Chat may use min(720px, 75% of the identity row); at 720px and below the chip may use the full row beneath identity. Reduced motion may expand statically to min(720px, 80vw) on desktop and the full available row width on mobile."] },
+    { heading: "Responsive values", items: ["Chip height 24px, horizontal padding 10px, type 12px / 16px.", "The standalone cap is min(220px, 60%). At 721px and above, inline Chat caps the resting chip at min(360px, 45% of the identity row), keeping the message visually primary; at 720px and below the chip may use the full row beneath identity. Reduced motion may expand statically to min(720px, 80vw) on desktop and the full available row width on mobile."] },
     { heading: "Motion and interaction", items: ["Remeasure after layout, resize, pointer hover, and keyboard focus. Pointer entry starts motion without a click. Move at 24px per second with a 3.5-second minimum leg and a 12% pause at each end.", "Use a normal arrow cursor. Show a trailing feather whenever overflow exists and feathers at both edges during travel. Reveal the final glyph, keep the row fixed, and reset to the beginning when hover or focus ends."] },
     { heading: "Accessibility", items: ["The accessible name contains the complete side and statement. Only overflowing chips enter the tab order.", "Do not use a browser title tooltip. Reduced motion disables animation."] },
     { heading: "Done means", items: ["Short text is fully visible at rest; long text reveals every glyph on hover and focus without clipping or moving identity and time."] },
@@ -19847,6 +19979,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
      the address bar into the iframe src. */
   const [portfolioCardReview, setPortfolioCardReview] = useSpecimenUrlState("portfolioCard", PORTFOLIO_ENTRY_STATES);
   const [portfolioPanelReview, setPortfolioPanelReview] = useSpecimenUrlState("portfolioPanel", PORTFOLIO_ENTRY_STATES);
+  const [nflColorPairReview, setNflColorPairReview] = useSpecimenUrlState("nflColorPair", NFL_COLOR_PAIR_OPTIONS);
   const [comboSizeReview, setComboSizeReview] = useSpecimenUrlState("comboSize", COMBO_SIZE_OPTIONS);
   const [slipPicksReview, setSlipPicksReview] = useSpecimenUrlState("slipPicks", SLIP_PICK_COUNT_OPTIONS);
   const [entryShapeReview, setEntryShapeReview] = useSpecimenUrlState("entryMarket", ENTRY_SHAPE_OPTIONS);
@@ -19895,7 +20028,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Event scoreboard header</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page hero, above the mobile section tabs, in every game state (desktop and mobile).</p>
-        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
+        <SportsScoreboardSpecimen game={specimenGame} state={scoreboardReviewState} onStateChange={setScoreboardReviewState} reviewPresentation={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} colorPair={nflColorPairReview.key} onColorPairChange={(key) => setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS.find((item) => item.key === key) ?? NFL_COLOR_PAIR_OPTIONS[0])} />
         <small>Review ordinary and exceptional event states together: delayed, suspended, rescheduled, settlement pending, stat correction, no contest, postponed, and canceled. Each state preserves or suppresses score and probability anatomy according to its real lifecycle consequence.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
@@ -20386,6 +20519,12 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 </button>
               ))}
             </>}
+            {isFramedComponentReview(reviewViewport) && isScoreboardReview && phase === 6 && <>
+              <span className="phaseComponentReviewStateLabel">NFL colors</span>
+              {NFL_COLOR_PAIR_OPTIONS.map((option) => (
+                <button key={option.key} type="button" aria-pressed={nflColorPairReview.key === option.key} onClick={() => setNflColorPairReview(option)}>{option.label}</button>
+              ))}
+            </>}
             {isFramedComponentReview(reviewViewport) && isHeroBlockReview && <>
               <span className="phaseComponentReviewStateLabel">Block variant</span>
               {([[
@@ -20649,7 +20788,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             aria-labelledby={`phase-${phase}-component-tab-${selectedComponentIndex}`}
           >
             <iframe
-              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}-${transactionRowReview.key}-${transactionDetailReview.key}`}
+              key={`${reviewViewport}-${phase}-${selectedComponentIndex}-${streaksReviewAuth ?? "default"}-${isScoreboardReview ? scoreboardReviewState : "default"}-${isHeroBlockReview ? heroReviewVariant : "default"}-${isFeaturedContestCardReview ? contestCardReviewView : "default"}-${isFeaturedContestCardReview ? contestCardReviewVariant : "default"}-${phaseThreeStateForReview ?? "default"}-${nflColorPairReview.key}-${portfolioCardReview.key}-${portfolioPanelReview.key}-${comboSizeReview.key}-${entryShapeReview.key}-${entryCountReview.key}-${slipPicksReview.key}-${winnerCardFamilyReview.key}-${winnerCategoryReview.key}-${winnerEntryTypeReview.key}-${winnerCryptoAssetReview.key}-${winnerCultureFormatReview.key}-${winnerContestReview.key}-${winnerSurvivorFormatReview.key}-${communityTopicReview.key}-${cryptoEntryReview.key}-${transactionRowReview.key}-${transactionDetailReview.key}`}
               src={reviewFrameUrl()}
               title={`${componentLabels[selectedComponentIndex]} ${reviewViewport} review`}
               onLoad={syncComponentFrameHeight}
@@ -21189,7 +21328,7 @@ function LobbyFooter({ demoPhase, mentionMarketsAvailable, cultureMarketsAvailab
             <div className="lobbyFooter__brandIntro"><span className="lobbyFooter__wordmark" aria-label="Longshot">longshot</span><p>Some shots are worth taking.</p></div>
             <div className="lobbyFooter__socials">
               <a className="lobbyFooter__social" href="https://x.com/longshot" target="_blank" rel="noreferrer" aria-label="Longshot on X"><img src="/assets/icons/x-longshot.svg" alt="" /></a>
-              <a className="lobbyFooter__social lobbyFooter__social--discord" href="https://discord.gg/natExKXH" target="_blank" rel="noreferrer" aria-label="Join Longshot on Discord"><img src="/assets/icons/discord.svg" alt="" /></a>
+              <a className="lobbyFooter__social" href="https://discord.gg/natExKXH" target="_blank" rel="noreferrer" aria-label="Join Longshot on Discord"><img src="/assets/icons/discord-longshot.svg" alt="" /></a>
             </div>
           </div>
           <div className="lobbyFooter__columns">

@@ -536,6 +536,7 @@ test("desktop event chat keeps its composer visible below a scrolling feed", asy
 test("event chat uses the universal Phase 0 composer for signed-in and signed-out states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const cryptoComposerCss = await readFile(new URL("../app/crypto/full/components/ChatPanel.module.css", import.meta.url), "utf8");
   const sendIcon = await readFile(new URL("../public/assets/icons/longshot-icon-PaperPlaneRightFill.svg", import.meta.url), "utf8");
   const composer = sliceBetween(page, "function ChatComposer", "function EventChat");
   const chat = sliceBetween(page, "function EventChat({", "type LiveLegProgress");
@@ -558,13 +559,22 @@ test("event chat uses the universal Phase 0 composer for signed-in and signed-ou
   assert.match(css, /\.eventChat__tools--loggedOut \{ color: var\(--color-icon-secondary\); \}/, "logged-out accessory icons should use the same neutral color as signed-in tools");
   assert.match(css, /\.eventChat__tools \{[^}]*gap: 8px;/, "GIF and emoji controls should use the balanced 8px relationship");
   assert.match(css, /\.eventChat__tools > button \{ width: 32px; height: 32px;/, "signed-in GIF and emoji controls should share 32px targets");
-  assert.match(css, /\.eventChat__tools > button \.libraryIcon \{ width: 22px; height: 22px; \}/, "the emoji mark should use its optically balanced size");
-  assert.match(css, /\.eventChat__tools > button:first-child \.libraryIcon \{ width: 28px; height: 18px; \}/, "the GIF mark should use its optically balanced size");
+  assert.match(css, /\.eventChat__tools > button \.libraryIcon \{ width: 20px; height: 20px; \}/, "the smiley mark should use the refined optical size");
+  assert.match(css, /\.eventChat__tools > button:first-child \.libraryIcon \{ width: 28px; height: 28px; \}/, "the padded canonical GIF asset should use the slot that renders an approximately 24×14px wordmark");
   assert.match(css, /\.eventChat__tools--loggedOut > span \{ width: 32px; height: 32px;/, "signed-out orientation tools should retain the same 32px geometry");
-  assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 28px; height: 18px; \}/, "the signed-out GIF mark should retain the signed-in optical size");
+  assert.match(css, /\.eventChat__tools--loggedOut > span \.libraryIcon \{ width: 20px; height: 20px; \}/, "the signed-out smiley should retain the signed-in optical size");
+  assert.match(css, /\.eventChat__tools--loggedOut > span:first-child \.libraryIcon \{ width: 28px; height: 28px; \}/, "the signed-out GIF wordmark should retain the signed-in optical size");
   assert.match(css, /:is\(\.matchupDetail, \.genericMarketDetail\) \.eventChat__composerWrap \{[\s\S]*?padding: 0 16px max\(4px, calc\(env\(safe-area-inset-bottom\) - 12px\)\);/, "every mobile market composer should retain the universal 16px edge gutter");
   assert.match(css, /\.eventChat__tools--loggedOut > \.eventChat__send \{ width: 36px; height: 36px;[^}]*color: var\(--color-action-disabled-content\); \}/);
   assert.match(css, /\.eventChat__tools > \.eventChat__send \{[^}]*border: 0;[^}]*background: var\(--color-action-primary-bg\);[^}]*box-shadow: none;/, "the send disc should be a solid primary action without an outline or shadow");
+  assert.match(cryptoComposerCss, /\.composerActions \{[^}]*gap: 8px;/, "Crypto should use the same accessory relationship");
+  assert.match(cryptoComposerCss, /\.composerIcon \{[\s\S]*?width: 32px;[\s\S]*?height: 32px;/, "Crypto should retain the shared accessory target size");
+  assert.match(cryptoComposerCss, /\.composerIcon img \{\s*width: 20px;\s*height: 20px;/, "Crypto should use the shared smiley size");
+  assert.match(cryptoComposerCss, /\.composerIcon:first-child img \{\s*width: 24px;\s*height: 14px;/, "Crypto's unpadded GIF source should render at the shared visible wordmark size");
+  assert.match(page, /className="appendixChat__accessories">\s*<LibraryIcon name="Gif" \/>\s*<LibraryIcon name="Smiley" \/>/, "the appendix specimen should use canonical library assets rather than a text GIF surrogate");
+  assert.match(css, /\.appendixChat__accessories \{[^}]*gap: var\(--space-8\);/);
+  assert.match(css, /\.appendixChat__accessories > \.libraryIcon \{ width: 20px; height: 20px; \}/);
+  assert.match(css, /\.appendixChat__accessories > \.libraryIcon:first-child \{ width: 28px; height: 28px; \}/);
   assert.match(sendIcon, /viewBox="0 0 24\.994 27\.9944"/, "the composer should use the exact filled PaperPlaneRight export from Icon Library node 1:541");
   assert.match(sendIcon, /M24\.994 13\.9807C24\.9949 14\.337/, "the composer send glyph must not regress to the older triangular silhouette");
 });
@@ -576,6 +586,27 @@ test("desktop event breadcrumbs keep the shared 24px content gap", async () => {
   assert.match(css, /\.matchupBreadcrumb \{[^}]*margin: 0 0 20px;/, "responsive event pages should retain their existing compact gap");
   assert.match(css, /@media \(min-width: 901px\) \{\s*\.matchupBreadcrumb \{ margin-bottom: 24px; \}\s*\}/, "every shared desktop event breadcrumb should use 24px below it");
   assert.match(sharedComponents, /Desktop detail breadcrumbs use 24px below the breadcrumb before event content/);
+});
+
+test("generic market detail uses a page-level h1 and aligns its supporting copy", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const sharedComponents = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
+  const header = sliceBetween(page, "function MarketDetailHeader", "const WAVEFORM_BAR_DURATIONS");
+  const detail = sliceTopLevelFunction(page, "GenericMarketDetail");
+  const specimen = sliceBetween(page, "function PhaseMarketHeaderSpecimen", "function PhaseMentionLiveAudioSpecimen");
+
+  assert.match(header, /headingLevel = "h2"/, "the reusable header should default to section rank when embedded");
+  assert.match(header, /const Heading = headingLevel/);
+  assert.match(header, /<div className="detailHeader__copy"><Heading>\{market\.title\}<\/Heading>/);
+  assert.match(detail, /<MarketDetailHeader market=\{market\} demoPhase=\{demoPhase\} headingLevel="h1" \/>/, "the actual detail page should promote its market question to the page h1");
+  assert.match(page, /!detailMarket && !playerSearchTarget && !activeAggregateSearch && <h1 className="srOnly">/, "the lobby h1 must leave the accessibility tree while a market detail owns the page heading");
+  assert.match(specimen, /<MarketDetailHeader market=\{market\} demoPhase=\{SECTION_LAUNCH_PHASE\[section\]\} \/>/, "the component catalogue should retain the embedded h2 default");
+  assert.match(css, /\.detailHeader__copy \{ min-width: 0; flex: 1 1 auto; \}/);
+  assert.match(css, /\.detailHeader__copy > p \{ width: 100%;/);
+  assert.doesNotMatch(css, /\.detailHeader(?:__copy)? p \{[^}]*max-width:/, "supporting copy must not keep an independent narrower width cap");
+  assert.match(sharedComponents, /market question as their single page-level `h1`/);
+  assert.match(sharedComponents, /supporting description occupies the complete title-copy column/);
 });
 
 test("Phase 4 Novel and Culture markets expose a complete resolved event state", async () => {
@@ -792,7 +823,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(page, /placedEntry\?\.selections\.length/, "chat combo counts must come from the user's placed entry");
   assert.match(eventChat, /eventChatPosition__additional[\s\S]*?\+\{position\.additionalPicks\}/, "combo position chips must show the additional-pick count");
   assert.match(eventChatFeed, /<p className="eventChatRow__head">[\s\S]*?<strong>\{person\.handle\}<\/strong>[\s\S]*?\{message\.position && <EventChatPositionChip position=\{message\.position\} \/>\}[\s\S]*?<time>\{message\.when\}<\/time>/, "wide Chat positions must remain inline between identity and timestamp");
-  assert.match(css, /\.eventChatRow__head \.eventChatPosition \{ max-width: min\(720px, 75%\); \}/, "wide Chat positions must use the main-column allowance without displacing identity or time");
+  assert.match(css, /\.eventChatRow__head \.eventChatPosition \{ max-width: min\(360px, 45%\); \}/, "desktop and tablet Chat positions must keep a compact resting width without displacing identity or time");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.eventChatRow__head \{ flex-wrap: wrap; overflow: visible; \}[\s\S]*?\.eventChatRow__head \.eventChatPosition \{ max-width: 100%; order: 3;/, "phone Chat positions must wrap beneath identity");
   assert.match(css, /\.eventChatPosition__viewport \{ color: inherit; \}[\s\S]*?\.eventChatPosition__additional \{[^}]*color: inherit;/, "the statement and combo count must inherit the Yes or No direction token");
   assert.match(eventChat, /className=\{`eventChatPosition eventChatPosition--\$\{position\.side\}\$\{ticker\.overflow \? " eventChatPosition--overflowing" : ""\}\$\{tickerActive \? " eventChatPosition--tickerActive" : ""\}`\}/);
@@ -1100,6 +1131,10 @@ test("a collapsed mobile slip reflects price lifecycle changes", async () => {
   assert.match(page, /slipDemoState === "price-changed" \? " mobileSlipBar--priceChanged"/);
   assert.match(specimen, /specimenState === "price-changed" \? " mobileSlipBar--priceChanged"/);
   assert.match(specimen, /baseMultiplier \* 0\.94/);
+  assert.match(page, /function mobileSlipPayoutCopy\(stake: number, multiplier: number\)/);
+  assert.match(page, /return `\$\$\{stake\} pays ~\$\$\{\(stake \* multiplier\)\.toFixed\(2\)\}`/);
+  assert.match(page, /setSlip\(selectionsForPrebuilt\(featuredPrebuiltForLeague\("NFL"\)\)\);\s*setStake\(5\);/);
+  assert.doesNotMatch(page, /setSlip\(selectionsForPrebuilt\(featuredPrebuiltForLeague\("NFL"\)\)\);\s*setStake\(0\);/);
   assert.match(page, /Price changed\. Open the slip to accept the updated price\./);
   assert.match(css, /\.mobileSlipBar--priceChanged \{ animation: mobileSlipPriceChanged 720ms/);
   assert.match(css, /@keyframes mobileSlipPriceChanged/);
@@ -2950,7 +2985,8 @@ test("Home uses one canonical primary-section order at every width", async () =>
 test("logged-out product surfaces never expose account-owned entries or destinations", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  const discordIcon = await readFile(new URL("../public/assets/icons/discord.svg", import.meta.url), "utf8");
+  const discordIcon = await readFile(new URL("../public/assets/icons/discord-longshot.svg", import.meta.url), "utf8");
+  const xIcon = await readFile(new URL("../public/assets/icons/x-longshot.svg", import.meta.url), "utf8");
   assert.match(page, /Get up to 10 credits with your next deposit\./, "The deposit offer should use the customer-facing Credits terminology");
   const logout = sliceBetween(page, "const selectSportsDemoAuthState", "const toggleLeague");
   const detail = sliceBetween(page, "function GenericMarketDetail", "function MarketEventRail");
@@ -2977,11 +3013,16 @@ test("logged-out product surfaces never expose account-owned entries or destinat
   assert.match(page, /surface === "portfolio" && isLoggedOut\) return;/, "the Portfolio demo action must retain a logged-out guard even when its control is hidden");
   assert.match(footer, /!isLoggedOut \|\| !\["Portfolio", "Refer & Earn"\]\.includes\(link\.label\)/, "the footer must omit account-owned destinations while logged out without introducing Vault");
   assert.doesNotMatch(footer, /label: "Vault"/, "Vault must never be rendered as a footer destination");
-  assert.match(footer, /className="lobbyFooter__social lobbyFooter__social--discord"[\s\S]*?href="https:\/\/discord\.gg\/natExKXH"[\s\S]*?<img src="\/assets\/icons\/discord\.svg" alt="" \/><\/a>/, "the footer should expose Discord as an icon-only link beside X");
+  assert.match(footer, /className="lobbyFooter__social"[\s\S]*?href="https:\/\/discord\.gg\/natExKXH"[\s\S]*?<img src="\/assets\/icons\/discord-longshot\.svg" alt="" \/><\/a>/, "the footer should expose Discord through the same icon-only link primitive as X");
   assert.match(footer, /href="https:\/\/x\.com\/longshot"[\s\S]*?<img src="\/assets\/icons\/x-longshot\.svg" alt="" \/><\/a>/, "the footer should expose X as an icon-only link");
   assert.match(css, /\.lobbyFooter__socials \{[^}]*flex-direction: row;[^}]*align-items: center;[^}]*gap: 8px;/, "the X and Discord buttons should sit side by side");
-  assert.match(css, /\.lobbyFooter__social--discord \{[^}]*width: 40px;[^}]*height: 40px;[^}]*padding: 8px;[^}]*border-radius: var\(--radius-8\);[^}]*background: #1a1b20;/, "Discord should use the exact same 40px rounded tile color as X");
-  assert.match(discordIcon, /fill="#F5F7FA"/, "Discord should use the same neutral icon color as X");
+  for (const [name, icon] of [["X", xIcon], ["Discord", discordIcon]]) {
+    assert.match(icon, /width="40" height="40" viewBox="0 0 40 40"/, `${name} should use the shared 40px footer tile canvas`);
+    assert.match(icon, /<rect width="40" height="40" rx="8" fill="#1A1B20"\/>/, `${name} should use the shared footer tile radius and fill`);
+    assert.match(icon, /fill="#F5F7FA"/, `${name} should use the shared neutral icon color`);
+  }
+  assert.match(discordIcon, /<svg x="11\.5" y="11\.5" width="17" height="17"/, "Discord should use the centered square viewport that matches the X mark's optical footprint");
+  assert.doesNotMatch(css, /lobbyFooter__social--discord/, "Discord must not keep a one-off footer size override");
   assert.match(page, /\.\.\.\(!isLoggedOut[\s\S]{0,420}label: "Refer and Earn"/, "the mobile drawer must omit referral account actions while logged out");
   assert.match(page, /if \(sportsDemoAuthState === "logged-out"\)[\s\S]{0,120}signInDemo\(\);[\s\S]{0,80}return;/, "Follow must request authentication rather than mutate a logged-out account state");
   assert.match(eventChat, /const react = \(index: number, emoji: string\) => \{[\s\S]{0,100}if \(isLoggedOut\)[\s\S]{0,80}onAuth\(\);[\s\S]{0,40}return;/, "logged-out chat reactions must authenticate before mutation");
@@ -4076,6 +4117,57 @@ test("sport-specific market copy stays inside the correct league taxonomy", asyn
   assert.doesNotMatch(metricParser, /\/ to score\$\/i/);
   assert.match(history, /selection\.league === "NFL"[\s\S]+Sep 6[\s\S]+selection\.league === "NBA"[\s\S]+Apr 22[\s\S]+Mar 28/);
   assert.match(liveProgress, /selection\.league === "NHL" \? "goals" : "points"/);
+});
+
+test("every NFL event derives a populated anytime-touchdown category", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const touchdownInventory = sliceBetween(page, "function nflAnytimeTouchdownPropsFor", "function withNflAnytimeTouchdowns");
+  const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
+  const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
+  const acceptance = await readFile(new URL("../docs/handoff/acceptance-and-handoff.md", import.meta.url), "utf8");
+
+  assert.match(page, /\["Featured", "Passing", "Rushing", "Receiving", "Touchdowns", "Game props"\]/);
+  assert.match(touchdownInventory, /game\.league !== "NFL"/);
+  assert.match(touchdownInventory, /position === "RB" \|\| position === "WR" \|\| position === "TE"/);
+  assert.match(touchdownInventory, /label: "1\+ touchdowns"/);
+  assert.match(touchdownInventory, /detail: `\$\{player\} anytime touchdown`/);
+  assert.match(touchdownInventory, /milestoneMultipliers: index === 1 \? \[firstMultiplier\] : \[firstMultiplier, secondMultiplier\]/);
+  assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
+  assert.match(detail, /sportsLiveInventoryFor\(eventGame, gameState\)/);
+  assert.match(requirements, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes a non-empty \*\*Touchdowns\*\* category/);
+  assert.match(acceptance, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes \*\*Touchdowns\*\* after \*\*Receiving\*\* and before \*\*Game props\*\*/);
+});
+
+test("paired NFL identity falls back from visually similar primary colors", async () => {
+  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const teamSource = sliceBetween(page, "const TEAM_SOURCE", "const TEAM:");
+  const resolver = sliceBetween(page, "const NFL_MATCHUP_COLOR_MIN_DISTANCE", "const s = (");
+  const scoreboard = sliceTopLevelFunction(page, "SportsScoreboard");
+  const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
+  const gameCard = sliceTopLevelFunction(page, "GameCard");
+  const compactHeader = sliceTopLevelFunction(page, "CompactMatchupHeader");
+  const matchupVisual = sliceTopLevelFunction(page, "MatchupVisual");
+  const scoreboardSpecimen = sliceTopLevelFunction(page, "SportsScoreboardSpecimen");
+  const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
+  const acceptance = await readFile(new URL("../docs/handoff/acceptance-and-handoff.md", import.meta.url), "utf8");
+  const shared = await readFile(new URL("../docs/handoff/shared-components.md", import.meta.url), "utf8");
+
+  assert.match(teamSource, /NE: \{[^\n]+color: "#002244", secondaryColor: "#c60c30"/);
+  assert.match(teamSource, /SEA: \{[^\n]+color: "#002244", secondaryColor: "#69be28"/);
+  assert.match(resolver, /NFL_MATCHUP_COLOR_MIN_DISTANCE = 0\.08/);
+  assert.match(resolver, /function oklabFromHex/);
+  assert.match(resolver, /game\.league !== "NFL" \|\| primaryDistance >= NFL_MATCHUP_COLOR_MIN_DISTANCE/);
+  assert.match(resolver, /awayDistance >= NFL_MATCHUP_COLOR_MIN_DISTANCE[\s\S]{0,180}fallback: "away"/);
+  assert.match(resolver, /homeDistance >= NFL_MATCHUP_COLOR_MIN_DISTANCE \|\| homeDistance > awayDistance/);
+  for (const consumer of [scoreboard, detail, gameCard, compactHeader, matchupVisual]) {
+    assert.match(consumer, /nflMatchupDisplayTeams\(game\)|displayTeams\.(?:home|away)/);
+  }
+  assert.match(scoreboardSpecimen, /colorPair === "collision"[\s\S]{0,100}home: TEAM\.NE, away: TEAM\.SEA/);
+  assert.match(scoreboardSpecimen, /aria-label="NFL color differentiation"[\s\S]{0,320}>Similar primaries</);
+  for (const contract of [requirements, acceptance, shared]) {
+    assert.match(contract, /\*\*New Aug 27 improvement — (?:paired NFL color differentiation|NFL paired-color resolver):\*\*/);
+    assert.match(contract, /0\.08/);
+  }
 });
 
 test("Portfolio positions unlock in the phase that introduces their market", async () => {
