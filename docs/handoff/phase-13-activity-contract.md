@@ -12,6 +12,8 @@ Phase 13 has two independent responsive boundaries. The **900px boundary changes
 
 Open Culture outcomes add one presentation boundary without changing those support-panel rules. At **1100px and above**, question, probability, and Yes/No selectors share one row. From **1099px through 721px**, question and probability form the first row and the equal Yes/No pair spans the row beneath it. At **720px and below**, the existing compact phone row hides probability and places the question beside the fixed binary pair. The 1099px stack is required before a long question can collapse into a word-by-word column beside the retained desktop slip.
 
+The **721px–900px tablet Chat panel retains panel-local spacing**: the scrollable message feed has 18px horizontal padding and the composer has 14px side margins. The rows, timestamps, position chips, and composer pill must not touch the rounded panel edge. At 720px and below, Chat leaves the panel and continues to use the separate 16px page gutter; do not apply the tablet inset as a second mobile gutter.
+
 | In-context viewport | Support presentation | Panel height | Submitted My entries | Resolution rules |
 | --- | --- | --- | --- | --- |
 | Above 900px | Main-column `MarketSocialPanel` | 440px | Dedicated right rail | Third panel tab |

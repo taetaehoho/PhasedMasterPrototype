@@ -15604,3 +15604,14 @@ h1, h2, h3, p { margin: 0; }
 .appendixTimeline__step--current .appendixTimeline__marker { background: var(--color-action-secondary-bg); color: var(--color-action-secondary-text); }
 .appendixTimeline__step strong { display: block; font: var(--type-desktop-emphasis-md-font-style) var(--type-desktop-emphasis-md-font-weight) var(--type-desktop-emphasis-md-font-size)/var(--type-desktop-emphasis-md-line-height) var(--type-desktop-emphasis-md-font-family); letter-spacing: var(--type-desktop-emphasis-md-letter-spacing); }
 .appendixTimeline__step p { margin-top: var(--space-4); color: var(--color-text-secondary); font: var(--type-desktop-default-sm-font-style) var(--type-desktop-default-sm-font-weight) var(--type-desktop-default-sm-font-size)/var(--type-desktop-default-sm-line-height) var(--type-desktop-default-sm-font-family); letter-spacing: var(--type-desktop-default-sm-letter-spacing); }
+
+/* The 721–900px Culture/Mention layout restores the fixed-height social panel
+   after the general <=900px event pass has flattened Chat for phones. Reapply
+   the panel's own content insets here so tablet messages and the composer do
+   not sit flush against the rounded shell. The <=720px page-level Chat keeps
+   its separate 16px page gutter and intentionally remains untouched. */
+@media (min-width: 721px) and (max-width: 900px) {
+  .marketSocialPlacement--desktop .eventChat__feed { padding: 16px 18px; }
+  .marketSocialPlacement--desktop .eventChat__composer { margin-inline: 14px; }
+  .marketSocialPlacement--desktop .eventChat__composer--loggedOut { width: calc(100% - 28px); }
+}
