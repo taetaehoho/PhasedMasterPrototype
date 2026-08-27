@@ -5194,7 +5194,6 @@ h1, h2, h3, p { margin: 0; }
   align-items: baseline;
   justify-content: center;
   gap: 10px;
-  border-bottom: 1px solid var(--border-subtle);
   color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 16px;

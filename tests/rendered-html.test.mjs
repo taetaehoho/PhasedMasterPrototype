@@ -3786,7 +3786,9 @@ test("every sports scoreboard offers an optional postseason context header", asy
   assert.match(specimen, />Regular season<\/button>/);
   assert.match(specimen, />Postseason<\/button>/);
   assert.match(specimen, /postseason=\{postseason \? sportsPostseasonContext\(reviewGame\) : undefined\}/);
-  assert.match(css, /\.scoreboardPostseasonHeader \{[^}]*grid-column: 1 \/ -1;[^}]*border-bottom:/);
+  const postseasonHeaderCss = css.match(/\.scoreboardPostseasonHeader \{[^}]*\}/)?.[0] ?? "";
+  assert.match(postseasonHeaderCss, /grid-column: 1 \/ -1;/);
+  assert.doesNotMatch(postseasonHeaderCss, /border(?:-bottom)?:/, "postseason context must not add a divider hairline");
   assert.match(css, /\.scoreboardPostseasonHeader > span \{ color: inherit; font: inherit; \}/);
   assert.match(css, /\.matchupDetail\[data-hero-stuck="true"\] \.scoreboardPostseasonHeader \{ display: none; \}/);
 });

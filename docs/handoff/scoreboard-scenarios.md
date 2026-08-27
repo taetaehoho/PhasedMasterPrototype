@@ -12,7 +12,7 @@ Every sport keeps the same five-part hierarchy:
 4. live probability history while the market is active;
 5. the market, entry, info, and chat sections below the hero.
 
-Every scoreboard also supports an optional postseason context header. NHL and NBA identify the game number, conference round, and current series lead (for example, `Game 6 · Western Conference Finals` and `OKC leads series 3–2`). NFL identifies the playoff round and the two teams' records because it has no multi-game series. The header is removed from the compact sticky treatment so it never competes with the live score.
+Every scoreboard also supports an optional postseason context header. NHL and NBA identify the game number, conference round, and current series lead (for example, `Game 6 · Western Conference Finals` and `OKC leads series 3–2`). NFL identifies the playoff round and the two teams' records because it has no multi-game series. The context sits directly above the teams without a divider hairline. The header is removed from the compact sticky treatment so it never competes with the live score.
 
 The Components specimen demonstrates desktop, mobile, expanded, and collapsed presentations. The In context event route consumes the same renderer and state model. Collapsing removes the probability plot, not the score, clock, lifecycle label, or league-specific context.
 
