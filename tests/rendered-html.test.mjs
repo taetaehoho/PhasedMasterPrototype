@@ -925,7 +925,7 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   const renderer = sliceBetween(page, "const DIRECT_X_POST_URL", "function RelatedMarketRow");
   const phaseFourteen = sliceBetween(page, ': phase === 14 ? <>', ': phase === 16 ? <>');
 
-  assert.doesNotMatch(renderer, /marketContextTake__stance/);
+  assert.doesNotMatch(renderer, /marketContextTweet__stance/);
   assert.match(renderer, /View on X/);
   assert.match(renderer, /outcomeIds/);
   assert.match(renderer, /take\.media\.type === "image"/);
@@ -937,6 +937,7 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(renderer, /visibleTakes\.length === 1/);
   assert.match(renderer, /Current evidence/);
   assert.match(renderer, /Selected public commentary; not comprehensive/);
+  assert.match(renderer, /Loading reviewed public commentary/);
   assert.match(renderer, /DIRECT_X_POST_URL\.test\(take\.sourceUrl\)/);
   assert.match(renderer, /duplicates another source post/);
   assert.match(renderer, /source URL does not match/);
@@ -948,6 +949,7 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(renderer, /sourceStatus !== "unavailable"/);
   assert.match(renderer, /market\.contextLeadStance === "no"/);
   assert.match(renderer, /function MarketResolutionContext/);
+  assert.doesNotMatch(renderer, /fixture/);
   assert.match(renderer, />What happened</);
   assert.doesNotMatch(renderer, />Before resolution /);
   assert.match(renderer, /Official resolution evidence/);
@@ -985,7 +987,7 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(page, /label: "Anthropic launches Claude Sonnet 5"[\s\S]*?settledSide: "yes"/);
   assert.match(page, /label: "Anthropic restores Claude Fable 5 globally"[\s\S]*?settledSide: "no"/);
   assert.match(page, /sourceUrl: "https:\/\/x\.com\/AnthropicAI\/status\/2072106151890809341"/);
-  assert.match(page, /demoPhase >= 14 && <MarketContextTakes market=\{market\}/);
+  assert.match(page, /<MarketContextTakes market=\{market\}/);
   assert.match(phaseFourteen, /Binary market context/);
   assert.match(phaseFourteen, /Multi-outcome market context/);
   assert.match(phaseFourteen, /One-source fallback/);
@@ -994,6 +996,10 @@ test("Phase 14 renders balanced market context as Longshot-styled X cards", asyn
   assert.match(phaseFourteen, /PhaseMarketContextSpecimen variant="resolved"/);
   assert.match(phaseFourteen, /PhaseMarketContextSpecimen variant="resolved-multi"/);
   assert.match(phaseFourteen, /PhaseMarketContextSpecimen variant="multi"/);
+  assert.match(page, /PHASE_14_CONTEXT_REVIEW_STATES/);
+  for (const state of ["open-text", "open-media", "one-source", "zero-source", "loading", "source-media-failure", "long-missing-avatar", "resolved-single", "resolved-multi", "signed-out", "reduced-motion"]) {
+    assert.match(page, new RegExp(`"${state}"`));
+  }
   assert.match(css, /\.marketContextGrid \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 720px\)[\s\S]*?\.marketContextGrid \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.marketContextTake \{[^}]*display: flex;[^}]*flex-direction: column;/);

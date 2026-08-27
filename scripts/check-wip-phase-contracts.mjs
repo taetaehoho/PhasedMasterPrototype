@@ -300,8 +300,14 @@ for (const heading of ["## Change boundary", "## State and acceptance contract",
 for (const [file, content] of phase14References) {
   if (!content.includes("market-context.md")) errors.push(`${file} must reference the normative Phase 14 Market context contract.`);
 }
-if (!page.includes('function PhaseMarketContextSpecimen') || !page.includes('<MarketContextTakes market={market} takes={takes} fixture />')) {
+if (!page.includes('function PhaseMarketContextSpecimen') || !page.includes('<MarketContextTakes market={market} takes={takes} loading={loading} />')) {
   errors.push("Phase 14 Components must mount the canonical MarketContextTakes renderer.");
+}
+if (page.includes('MarketContextTakes({ market, takes, fixture') || page.includes('<MarketContextTakes market={market} takes={takes} fixture')) {
+  errors.push("Phase 14 Components must not bypass canonical source and evidence validation.");
+}
+for (const state of ["open-text", "open-media", "one-source", "zero-source", "loading", "source-media-failure", "long-missing-avatar", "resolved-single", "resolved-multi", "signed-out", "reduced-motion"]) {
+  if (!page.includes(`\"${state}\"`)) errors.push(`Phase 14 is missing URL-backed component state ${state}.`);
 }
 if (!page.includes('marketContextPlacement--mobile') || !page.includes('<MarketContextTakes market={market} takes={reviewContextTakes} />')) {
   errors.push("Phase 14 In context must use the shared MarketContextTakes renderer in mobile Info and the desktop flow.");

@@ -11104,7 +11104,6 @@ function MarketContextTweet({ take, market, purpose = "commentary" }: { take: Ma
   return (
     <div className={`marketContextTake marketContextTake--${take.stance}`}>
       <article className="marketContextTweet" aria-label={purpose === "resolution" ? `Resolution evidence from ${take.author} on X` : `${stanceLabel} from ${take.author} on X`}>
-        {purpose === "commentary" && <span className="marketContextTweet__stance">{stanceLabel}</span>}
         <header className="marketContextTweet__head">
           <MarketContextAvatar take={take} />
           <span className="marketContextTweet__identity"><strong>{take.author}</strong><span>@{take.handle} · {take.postedAt}</span></span>
@@ -11160,9 +11159,9 @@ function marketResolutionEvidenceValidationErrors(market: DetailMarket) {
   return errors;
 }
 
-function MarketResolutionContext({ market, fixture }: { market: DetailMarket; fixture: boolean }) {
+function MarketResolutionContext({ market }: { market: DetailMarket }) {
   const evidencePosts = marketResolutionEvidencePosts(market);
-  if (evidencePosts.length === 0 || (!fixture && marketResolutionEvidenceValidationErrors(market).length > 0)) return null;
+  if (evidencePosts.length === 0 || marketResolutionEvidenceValidationErrors(market).length > 0) return null;
   const reviewedAt = evidencePosts.map((evidence) => evidence.reviewedAt).filter(Boolean).at(-1);
   return (
     <section className="marketContextSection marketContextSection--resolved" aria-labelledby={`market-context-${market.id}`}>
@@ -11172,20 +11171,30 @@ function MarketResolutionContext({ market, fixture }: { market: DetailMarket; fi
   );
 }
 
-function MarketContextTakes({ market, takes, fixture = false }: { market: DetailMarket; takes?: MarketContextTake[]; fixture?: boolean }) {
+function MarketContextTakes({ market, takes, loading = false }: { market: DetailMarket; takes?: MarketContextTake[]; loading?: boolean }) {
+  if (loading) return (
+    <section className="marketContextSection marketContextSection--loading" aria-labelledby={`market-context-${market.id}`} aria-busy="true">
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p className="marketContextSection__disclosure" role="status">Loading reviewed public commentary…</p></div></div>
+      <div className="marketContextGrid" aria-hidden="true">
+        {["first", "second"].map((key) => <div key={key} className="marketContextTweet marketContextTweet--loading"><span /><span /><span /></div>)}
+      </div>
+    </section>
+  );
   const authoredTakes = takes ?? market.contextTakes ?? [];
-  if (market.lifecycle === "resolved" && marketResolutionEvidencePosts(market).length > 0) return <MarketResolutionContext market={market} fixture={fixture} />;
-  const availableTakes = authoredTakes.filter((take) => take.sourceStatus !== "unavailable");
-  const yesTake = availableTakes.find((take) => take.stance === "yes");
-  const noTake = availableTakes.find((take) => take.stance === "no");
-  const fixtureTakes = yesTake && noTake
-    ? market.contextLeadStance === "no" ? [noTake, yesTake] : [yesTake, noTake]
-    : availableTakes.slice(0, 1);
-  const visibleTakes = fixture ? fixtureTakes : publishableMarketContextTakes({ ...market, contextTakes: authoredTakes });
+  if (market.lifecycle === "resolved" && marketResolutionEvidencePosts(market).length > 0) return <MarketResolutionContext market={market} />;
+  const visibleTakes = publishableMarketContextTakes({ ...market, contextTakes: authoredTakes });
   if (visibleTakes.length === 0) return null;
+  const latestReviewDate = visibleTakes
+    .map((take) => take.reviewedAt)
+    .filter(Boolean)
+    .sort((a, b) => Date.parse(a) - Date.parse(b))
+    .at(-1);
+  const disclosure = visibleTakes.length === 1
+    ? ["Current evidence", market.contextFallbackReason, latestReviewDate ? `Reviewed ${latestReviewDate}` : null].filter(Boolean).join(" · ")
+    : ["Selected public commentary; not comprehensive", latestReviewDate ? `Reviewed ${latestReviewDate}` : null].filter(Boolean).join(" · ");
   return (
     <section className={`marketContextSection${visibleTakes.length === 1 ? " marketContextSection--single" : ""}`} aria-labelledby={`market-context-${market.id}`}>
-      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2></div></div>
+      <div className="marketListHead"><div><h2 id={`market-context-${market.id}`}>What people are saying</h2><p className="marketContextSection__disclosure">{disclosure}</p></div></div>
       <div className="marketContextGrid">{visibleTakes.map((take) => <MarketContextTweet key={take.id} take={take} market={market} />)}</div>
     </section>
   );
@@ -17064,26 +17073,26 @@ const BINARY_MEDIA_CONTEXT_MARKET: DetailMarket = {
     {
       id: "binary-media-yes",
       stance: "yes",
-      author: "Model Watch",
-      handle: "modelwatch",
-      postedAt: "Aug 18",
-      body: "Multiple labs are already briefing developers on fall availability. A flagship launch before October is now the base case.",
-      sourceUrl: "https://x.com",
+      author: "Adam Stirling 11am-3pm Weekdays",
+      handle: "Adam_Stirling",
+      postedAt: "Apr 7",
+      body: "Anthropic confirms existence of Claude Mythos model, exceeding even the abilities of its Claude Opus model, currently considered the leading frontier model on many benchmarks.",
+      sourceUrl: "https://x.com/Adam_Stirling/status/2041596992477131046",
       reviewedAt: "Aug 21, 2026",
-      avatar: "/assets/avatars/crypto-astronaut.png",
+      avatar: "/assets/avatars/x-adam-stirling.jpg",
       outcomeIds: ["binary-media-launch"],
       media: { type: "image", src: "/assets/markets/culture-thumb-technology.jpg", alt: "Abstract blue digital architecture representing an upcoming AI model release" },
     },
     {
       id: "binary-media-no",
       stance: "no",
-      author: "Release Notes",
-      handle: "releasenotes",
-      postedAt: "Aug 19",
-      body: "Preview access is not a launch. Until a lab names general availability, the calendar still points beyond September.",
-      sourceUrl: "https://x.com",
+      author: "Martin Shkreli",
+      handle: "MartinShkreli",
+      postedAt: "Apr 7",
+      body: "so no more model releases for the public, u gotta be a spook to get this, got it",
+      sourceUrl: "https://x.com/MartinShkreli/status/2041609647971254773",
       reviewedAt: "Aug 21, 2026",
-      avatar: "/assets/avatars/crypto-raccoon.png",
+      avatar: "/assets/avatars/x-martin-shkreli.jpg",
       outcomeIds: ["binary-media-launch"],
     },
   ],
@@ -17205,25 +17214,25 @@ const OX_ALPHA_CONTEXT_MARKET: DetailMarket = {
     {
       id: "ox-alpha-yes",
       stance: "yes",
-      author: "Model Index",
-      handle: "modelindex",
-      postedAt: "Aug 20",
-      body: "The release fingerprints, documentation style, and benchmark choices all point toward Z.ai. A formal attribution before month-end would fit the rollout pattern.",
-      sourceUrl: "https://x.com/modelindex",
+      author: "Adam Stirling 11am-3pm Weekdays",
+      handle: "Adam_Stirling",
+      postedAt: "Apr 7",
+      body: "Anthropic confirms existence of Claude Mythos model, exceeding even the abilities of its Claude Opus model, currently considered the leading frontier model on many benchmarks.",
+      sourceUrl: "https://x.com/Adam_Stirling/status/2041596992477131046",
       reviewedAt: "Aug 21, 2026",
-      avatar: "/assets/avatars/crypto-fox.png",
+      avatar: "/assets/avatars/x-adam-stirling.jpg",
       outcomeIds: ["ox-any-company", "ox-zai-claim"],
     },
     {
       id: "ox-alpha-no",
       stance: "no",
-      author: "AI Provenance",
-      handle: "aiprovenance",
-      postedAt: "Aug 20",
-      body: "Similar benchmarks are not proof of authorship. No lab has published a model card, weights provenance, or direct statement tying itself to Ox Alpha.",
-      sourceUrl: "https://x.com/aiprovenance",
+      author: "Martin Shkreli",
+      handle: "MartinShkreli",
+      postedAt: "Apr 7",
+      body: "so no more model releases for the public, u gotta be a spook to get this, got it",
+      sourceUrl: "https://x.com/MartinShkreli/status/2041609647971254773",
       reviewedAt: "Aug 21, 2026",
-      avatar: "/assets/avatars/crypto-oracle.png",
+      avatar: "/assets/avatars/x-martin-shkreli.jpg",
       outcomeIds: ["ox-any-company", "ox-zai-claim"],
       media: {
         type: "video",
@@ -17238,10 +17247,69 @@ const OX_ALPHA_CONTEXT_MARKET: DetailMarket = {
   resolutionSource: "Longshot",
 };
 
-function PhaseMarketContextSpecimen({ variant }: { variant: "binary" | "multi" | "fallback" | "resolved" | "resolved-multi" }) {
-  const market = variant === "multi" ? OX_ALPHA_CONTEXT_MARKET : variant === "resolved" ? RESOLVED_AI_MODEL_CONTEXT_MARKET : variant === "resolved-multi" ? RESOLVED_MULTI_QUESTION_CONTEXT_MARKET : BINARY_MEDIA_CONTEXT_MARKET;
-  const takes = variant === "fallback" ? market.contextTakes?.map((take) => take.stance === "no" ? { ...take, sourceStatus: "unavailable" as const } : take) : market.contextTakes;
-  return <div className="phaseActualComponent phaseActualComponent--market-main"><MarketContextTakes market={market} takes={takes} fixture /></div>;
+type Phase14ContextReviewState = "open-text" | "open-media" | "one-source" | "zero-source" | "loading" | "source-media-failure" | "long-missing-avatar" | "resolved-single" | "resolved-multi" | "signed-out" | "reduced-motion";
+
+const PHASE_14_CONTEXT_REVIEW_STATES: Array<{ key: Phase14ContextReviewState; label: string }> = [
+  { key: "open-text", label: "Open · text" },
+  { key: "open-media", label: "Open · media" },
+  { key: "one-source", label: "One source" },
+  { key: "zero-source", label: "Zero source" },
+  { key: "loading", label: "Loading" },
+  { key: "source-media-failure", label: "Failure" },
+  { key: "long-missing-avatar", label: "Long + no avatar" },
+  { key: "resolved-single", label: "Resolved single" },
+  { key: "resolved-multi", label: "Resolved multi" },
+  { key: "signed-out", label: "Signed out" },
+  { key: "reduced-motion", label: "Reduced motion" },
+];
+
+function PhaseMarketContextSpecimen({ variant, reviewState }: { variant: "binary" | "multi" | "fallback" | "resolved" | "resolved-multi"; reviewState?: string }) {
+  const requestedState = PHASE_14_CONTEXT_REVIEW_STATES.some((state) => state.key === reviewState) ? reviewState as Phase14ContextReviewState : "open-text";
+  const state = variant === "binary" ? requestedState : variant === "fallback" ? "one-source" : variant === "resolved" ? "resolved-single" : variant === "resolved-multi" ? "resolved-multi" : "open-media";
+  const baseMarket = variant === "multi" ? OX_ALPHA_CONTEXT_MARKET : BINARY_MEDIA_CONTEXT_MARKET;
+  let market = state === "resolved-single" ? RESOLVED_AI_MODEL_CONTEXT_MARKET : state === "resolved-multi" ? RESOLVED_MULTI_QUESTION_CONTEXT_MARKET : baseMarket;
+  let takes: MarketContextTake[] | undefined = market.contextTakes?.map((take) => ({ ...take, media: undefined }));
+  let loading = false;
+  let reviewNote: string | null = null;
+
+  if (state === "open-media" || state === "reduced-motion") {
+    takes = market.contextTakes?.map((take, index) => ({
+      ...take,
+      media: index === 0
+        ? { type: "image" as const, src: "/assets/markets/culture-thumb-technology.jpg", alt: "Abstract blue digital architecture accompanying the source post" }
+        : state === "reduced-motion"
+          ? { type: "video" as const, src: "/assets/markets/mention-tech-unsplash.jpg", alt: "Static video poster for the reviewed source", duration: "0:42" }
+          : { type: "video" as const, src: "/assets/markets/mention-tech-unsplash.jpg", alt: "Captioned product demonstration for the reviewed source", playbackSrc: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", captionsSrc: "/assets/market-context/phase-14-captions.vtt", captionsLanguage: "en", duration: "0:30" },
+    }));
+    reviewNote = state === "reduced-motion" ? "Reduced motion: the source order stays fixed, the video remains a static poster, and no content animates automatically." : "Media coverage: one 16:9 image and one captioned inline-video state use the same source-card anatomy.";
+  } else if (state === "one-source") {
+    takes = market.contextTakes?.map((take) => take.stance === "no" ? { ...take, sourceStatus: "unavailable" as const, media: undefined } : { ...take, media: undefined });
+  } else if (state === "zero-source") {
+    takes = market.contextTakes?.map((take) => ({ ...take, sourceStatus: "unavailable" as const, media: undefined }));
+    reviewNote = "Suppressed as expected: no valid reviewed source remains, so no customer-facing context section is rendered.";
+  } else if (state === "loading") {
+    loading = true;
+  } else if (state === "source-media-failure") {
+    takes = market.contextTakes?.map((take, index) => index === 0 ? { ...take, avatar: "/assets/avatars/missing-phase-14-avatar.jpg", media: { type: "image" as const, src: "/assets/markets/missing-phase-14-media.jpg", alt: "Unavailable source media" } } : { ...take, media: undefined });
+    reviewNote = "Failure recovery: broken avatar and media assets fall back without leaving an empty frame; invalid or unavailable source posts suppress through the shared validator.";
+  } else if (state === "long-missing-avatar") {
+    takes = market.contextTakes?.map((take, index) => ({
+      ...take,
+      author: index === 0 ? "Independent artificial-intelligence product availability researcher" : "Public-release verification and provenance review desk",
+      body: `${take.body} This deliberately extended review copy verifies natural-height wrapping, deterministic authored order, complete source-link access, and the absence of horizontal clipping when the market context is reviewed in narrow responsive layouts.`,
+      avatar: undefined,
+      media: undefined,
+    }));
+    reviewNote = "Long content and missing avatars: author initials replace artwork while identity and post copy wrap without clipping.";
+  } else if (state === "signed-out") {
+    reviewNote = "Signed out: reviewed public context remains visible and contains no private account, entry, stake, payout, or balance data.";
+  }
+
+  market = { ...market, contextTakes: takes };
+  return <div className="phaseActualComponent phaseActualComponent--market-main phaseMarketContextReview" data-context-review-state={state}>
+    {reviewNote && <p className="phaseMarketContextReview__note">{reviewNote}</p>}
+    <MarketContextTakes market={market} takes={takes} loading={loading} />
+  </div>;
 }
 
 function PhaseRelatedMarketSpecimen({ section }: { section: "mentions" | "more" }) {
@@ -20416,7 +20484,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("MVP eligibility and behavior", <PhaseYourUpdatesMvpContractSpecimen />, "The current Phase 11 eligibility, Home placement, selection ticker, lifecycle, responsive, destination, motion, and hidden-state contract.")}
     {actualCard("Hidden state", <PhaseYourUpdatesMvpHiddenSpecimen />, "The section renders no placeholder when there is no eligible live or starting-soon market or the person is signed out.")}
   </> : phase === 14 ? <>
-    {actualCard("Binary market context", <PhaseMarketContextSpecimen variant="binary" />, "Two opposing market-specific X posts appear in Longshot’s dark card system without colored stance headers or card outlines, with optional image/video media, direct source links, and no third-party embed chrome.")}
+    {actualCard("Binary market context", <PhaseMarketContextSpecimen variant="binary" reviewState={phaseThreeReviewState} />, "The URL-backed componentState control exposes all eleven required states through the canonical renderer. Open context uses direct source posts, accessible stance metadata, review-date disclosure, responsive two-column-to-stack behavior, and no visible Case for Yes/No header.")}
     {actualCard("Multi-outcome market context", <PhaseMarketContextSpecimen variant="multi" />, "The Ox Alpha fixture maps each opposing take to the exact outcome rows it informs and includes the native video-preview treatment.")}
     {actualCard("One-source fallback", <PhaseMarketContextSpecimen variant="fallback" />, "The exception-only fallback keeps one sourced post and labels the section Current evidence instead of implying that both sides were found.")}
     {actualCard("Resolved market context", <PhaseMarketContextSpecimen variant="resolved" />, "What happened shows only the official resolution-evidence post. Pre-resolution opinion takes are removed after settlement.")}
@@ -20587,6 +20655,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   }[selectedComponentIndex] ?? []) : phase === 4 ? ({
     0: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
     1: [{ key: "default", label: "Default" }, { key: "selected", label: "Selected" }],
+  }[selectedComponentIndex] ?? []) : phase === 14 ? ({
+    1: PHASE_14_CONTEXT_REVIEW_STATES,
   }[selectedComponentIndex] ?? []) : phase === 8 ? ({
     0: [{ key: "default", label: "Default" }, { key: "edited", label: "Edited" }, { key: "invalid", label: "Invalid" }, { key: "saved", label: "Saved" }],
     1: (Object.keys(NOTIFICATION_DEMO_STATES) as NotificationDemoState[]).map((state) => ({ key: state, label: NOTIFICATION_STATE_TAB_LABELS[state] })),

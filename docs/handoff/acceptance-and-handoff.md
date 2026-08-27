@@ -332,11 +332,11 @@ broadcasts move to Phase 4.
 ### Market context — Phase 14
 
 - Eligible market-detail pages render **What people are saying** directly after the outcome list from Phase 14 onward.
-- Two opposing market-specific source cards are the default. Stance remains accessible metadata, but no colored stance header or card outline is rendered. The cards use Longshot’s dark design-system tokens and recognizable X-post anatomy without loading a live embed.
-- A resolved Phase 14 specimen and URL-backed in-context state show **What happened**, a neutral title-case resolved result from an explicit settled side, one validated authoritative evidence post with optional media, and collapsed pre-resolution takes. Duplicate or contradictory evidence fails closed, and assistive technology identifies the post as resolution evidence. The resolved state uses no turquoise/orange headers, all-caps labels, card outlines, or colored side rails.
+- Two opposing market-specific source cards are the default. Stance remains accessible metadata, but no visible **Case for Yes/No** header or card outline is rendered. The cards use Longshot’s dark design-system tokens and recognizable X-post anatomy without loading a live embed.
+- A resolved Phase 14 specimen and URL-backed in-context state show **What happened**, a neutral title-case resolved result from an explicit settled side, and validated authoritative evidence with optional media. All pre-resolution opinion takes are removed. Duplicate or contradictory evidence fails closed, and assistive technology identifies each post as resolution evidence. The resolved state uses no turquoise/orange headers, all-caps labels, card outlines, or colored side rails.
 - Multi-outcome markets map each take to the exact outcome rows it informs. The Ox Alpha component fixture is the required review case.
 - A single post is allowed only as the explicitly labelled **Current evidence** fallback. No posts suppresses the complete section.
-- Open both-sides text-only, open both-sides with media, one-source fallback, zero-source suppression, loading, source/media failure, long content or missing avatar, resolved single-question, resolved multi-question, signed out, and reduced motion are each directly reviewable.
+- Open both-sides text-only, open both-sides with media, one-source fallback, zero-source suppression, loading, source/media failure, long content or missing avatar, resolved single-question, resolved multi-question, signed out, and reduced motion are each directly reviewable through Phase 14 component 1 and its URL-backed `componentState` value.
 - Desktop 1512px, responsive 768px, and mobile 390px preserve source attribution, authored order, readable wrapping, 44px targets, visible keyboard focus, fail-closed validation, and every destination named in [Market context scenarios](./market-context.md).
 
 ### Search foundation — Phase 15

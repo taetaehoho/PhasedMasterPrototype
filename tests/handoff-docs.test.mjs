@@ -245,7 +245,7 @@ test("all handoff links resolve to files that exist", () => {
 });
 
 test("Market context handoff requires two design-system X cards and a truthful fallback", () => {
-  assert.match(docs.marketContext, /no colored \*\*Case for Yes\/No\*\* header/);
+  assert.match(docs.marketContext, /no visible \*\*Case for Yes\/No\*\* header/);
   assert.match(docs.marketContext, /without card outlines/);
   assert.match(docs.marketContext, /Longshot renders the post anatomy itself/);
   assert.match(docs.marketContext, /live X embeds.*not used/i);
@@ -268,7 +268,7 @@ test("Market context handoff requires two design-system X cards and a truthful f
   assert.match(docs.marketContext, /duplicates a pre-resolution take/);
   assert.match(docs.marketContext, /accessible name identifies it as \*\*Resolution evidence\*\*/);
   assert.match(docs.marketContext, /`marketState=resolved`/);
-  assert.match(docs.marketContext, /desktop, 768px, and 390px/i);
+  assert.match(docs.marketContext, /1512px, 768px, and 390px/i);
 });
 
 test("current handoff records the reviewed Phase 14 open and resolved boundary", () => {

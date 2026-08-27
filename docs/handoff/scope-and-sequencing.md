@@ -205,13 +205,13 @@ from the lobby.
 ### Phase 14 — Market context
 
 - Add **What people are saying** directly after the outcome list on eligible desktop and tablet market-detail pages. On phone it is the first section in **Info**, not part of **Picks**.
-- Render two opposing, market-specific X posts by default, without visible colored stance headers or card outlines.
+- Render two opposing, market-specific X posts by default, with no visible **Case for Yes/No** header or card outline; stance remains structured accessible metadata.
 - Extend the same phase to single- and multi-question resolved markets with **What happened**, neutral title-case results from explicit settled sides, and complete per-question authoritative non-duplicative resolution evidence. Remove pre-resolution opinion takes after settlement; make both complete states reviewable through the URL-backed in-context control and avoid turquoise/orange labels, all caps, outlines, and colored stance rails.
 - Use Longshot’s dark surfaces, tokens, typography, spacing, radii, and focus treatment; do not load live X embeds or white third-party iframe chrome.
 - Map takes to exact outcome IDs on independently resolving or multi-outcome markets, including the Ox Alpha review fixture.
 - Permit a one-post **Current evidence** fallback only when no credible opposing source is available or launch timing requires it; zero sources suppress the section.
-- `14.a Components`: binary, multi-outcome, one-source fallback, single-question resolved, and mixed-outcome multi-question resolved evidence specimens, including text-only, image, and video-capable media paths.
-- `14.b In context`: a Culture market detail using the same shipping renderer below its outcomes, with URL-backed Open / Resolved review state.
+- `14.a Components`: binary, multi-outcome, one-source fallback, single-question resolved, and mixed-outcome multi-question resolved evidence specimens. Binary component 1 is the exhaustive URL-backed harness for all eleven required `componentState` values, including text-only, image, captioned-video, loading, failure, signed-out, and reduced-motion paths.
+- `14.b In context`: a Culture market detail using the same shipping renderer below its outcomes, with URL-backed Open / Resolved / Multi-question resolved review states.
 - The normative scenario and implementation source is [Market context scenarios](./market-context.md). In context is canonical; Components reuses the shipping renderer. The contract includes new/reused/unchanged boundaries, all non-happy states, action destinations, media and validation fallbacks, and “done means” acceptance.
 
 ### Phase 15 — Search foundation
