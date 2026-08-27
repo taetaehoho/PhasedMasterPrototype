@@ -2706,6 +2706,13 @@ function propAltLines(selection: Selection): { lines: number[]; baseIndex: numbe
   return { lines: [...new Set(lines)], baseIndex: lines.indexOf(base) === -1 ? 2 : lines.indexOf(base) };
 }
 
+/* Mixed launch inventory: a single-priced anytime-touchdown fixture proves
+ * that the O/U surface preserves an unavailable Under in place. Multi-choice
+ * touchdown rows keep a priced Under so both states are reviewable together. */
+function touchdownUnderUnavailable(selection: Selection) {
+  return selection.milestoneMultipliers?.length === 1 && / anytime touchdown$/i.test(selection.detail);
+}
+
 /* Implied probability shifts a fixed amount per step away from the market's own
  * line, then converts back to a price at the fixtures' hold. */
 function propSidesAt(selection: Selection, lineIndex: number, baseIndex: number, line: number): { higher: Selection; lower: Selection | null } {
@@ -2728,6 +2735,7 @@ function propSidesAt(selection: Selection, lineIndex: number, baseIndex: number,
     id: `${higher.id}-lower`,
     label: `Under ${line}${suffix}`,
     multiplier: Math.round((1 / remaining) * 100) / 100,
+    suspended: Boolean(selection.suspended) || touchdownUnderUnavailable(selection),
     blockedWith: [...(selection.blockedWith ?? []), selection.id, higher.id],
   };
   return { higher, lower };
@@ -2746,6 +2754,7 @@ function propLowerSide(selection: Selection): Selection | null {
     id: `${selection.id}-lower`,
     label: `Under ${line}${metric.unit ? ` ${metric.unit}` : ""}`,
     multiplier,
+    suspended: Boolean(selection.suspended) || touchdownUnderUnavailable(selection),
     blockedWith: [...(selection.blockedWith ?? []), selection.id],
   };
 }
@@ -5673,7 +5682,7 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
   const profile = PLAYER_PROFILES[metric.player];
   const showJerseyNumbers = useContext(JerseyNumbersContext);
   const milestones = propMilestones(selection);
-  const hideRepeatedSingleTouchdownLabel = milestones.length === 1 && milestones[0]?.label === "Anytime touchdown";
+  const hideRepeatedSingleTouchdownLabel = altView !== "twoSided" && milestones.length === 1 && milestones[0]?.label === "Anytime touchdown";
   const identityMeta = profile
     ? [profile.position, ...(showJerseyNumbers ? [`#${profile.number}`] : []), ...(!hideRepeatedSingleTouchdownLabel ? [metric.label] : [])].join(" • ")
     : hideRepeatedSingleTouchdownLabel ? "" : metric.label;
@@ -20224,7 +20233,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 16.</p>
-        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. A single priced outcome is labelled Anytime touchdown, so its identity subheader shows position only instead of repeating the market label. On wide desktop, player identity, L5 evidence, and the selector group share one row; a two-choice 1+ / 2+ ladder flexes equally within the selector area. Compact widths stack the selector group. Quarterback passing-touchdown lines stay in Passing.</p>
+        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. In Milestones, a single priced outcome is labelled Anytime touchdown, so its identity subheader shows position only instead of repeating the market label. In O/U, the descriptor returns and single-choice fixtures demonstrate an unavailable Under with the standard lock treatment while multi-choice rows retain a priced Under. On desktop, player identity, L5 evidence, and the selector group share one row; compact widths stack the selector group. Quarterback passing-touchdown lines stay in Passing.</p>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact player-prop milestone renderer, L5 data, scroll fades, and selectable thresholds shown in context.</small>
       </article>
