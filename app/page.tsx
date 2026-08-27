@@ -2709,8 +2709,12 @@ function propAltLines(selection: Selection): { lines: number[]; baseIndex: numbe
 /* Mixed launch inventory: a single-priced anytime-touchdown fixture proves
  * that the O/U surface preserves an unavailable Under in place. Multi-choice
  * touchdown rows keep a priced Under so both states are reviewable together. */
-function touchdownUnderUnavailable(selection: Selection) {
+function isSingleAnytimeTouchdownSelection(selection: Selection) {
   return selection.milestoneMultipliers?.length === 1 && / anytime touchdown$/i.test(selection.detail);
+}
+
+function touchdownUnderUnavailable(selection: Selection) {
+  return isSingleAnytimeTouchdownSelection(selection);
 }
 
 /* Implied probability shifts a fixed amount per step away from the market's own
@@ -2782,7 +2786,7 @@ function propLineStep(selection: Selection) {
 function propMilestones(selection: Selection) {
   if (selection.milestoneMultipliers?.length) {
     const milestoneIds = selection.milestoneMultipliers.map((_, index) => index === 0 ? selection.id : `${selection.id}-milestone-${index}`);
-    const isSingleAnytimeTouchdown = selection.milestoneMultipliers.length === 1 && / anytime touchdown$/i.test(selection.detail);
+    const isSingleAnytimeTouchdown = isSingleAnytimeTouchdownSelection(selection);
     return selection.milestoneMultipliers.map((multiplier, index) => ({
       ...selection,
       id: milestoneIds[index],
@@ -2919,6 +2923,7 @@ function slipLegDetail(selection: Selection) {
   if (selection.feed) return selection.feed.context ?? selection.group;
   if (selection.detail === "Winner") return "Game winner";
   const metric = playerMetric(selection);
+  const singleAnytimeTouchdown = isSingleAnytimeTouchdownSelection(selection);
   const compactSuffix = selection.detail
     .slice(metric.player.length)
     .replace(/anytime touchdown$/i, "anytime TD");
@@ -2927,7 +2932,7 @@ function slipLegDetail(selection: Selection) {
   if (metric.player !== selection.detail) {
     const nameParts = metric.player.trim().split(/\s+/);
     if (nameParts.length > 1) {
-      return `${nameParts[0].charAt(0).toUpperCase()}. ${nameParts.at(-1)}${compactSuffix}`;
+      return `${nameParts[0].charAt(0).toUpperCase()}. ${nameParts.at(-1)}${singleAnytimeTouchdown ? "" : compactSuffix}`;
     }
   }
   return selection.detail.replace(/anytime touchdown$/i, "anytime TD");
@@ -20248,7 +20253,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         <SportsLineupsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact event-page disclosure, team tabs, projected lineup, and injury report. Open it to inspect both teams.</small>
       </article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>In the compact 1100–1180px event-rail band, the directly editable amount field tightens to 96px so the +$5, +$10, and +$15 quick-wager buttons keep at least 48px each. Wider slips retain the standard 124px amount field; below 1100px the event uses the floating launcher and bottom sheet.</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>In the compact 1100–1180px event-rail band, the directly editable amount field tightens to 96px so the +$5, +$10, and +$15 quick-wager buttons keep at least 48px each. Wider slips retain the standard 124px field; below 1100px the event uses the floating launcher and bottom sheet. A single-choice touchdown pick prints Anytime touchdown once as the primary selection and uses only the compact player identity beneath it; multi-choice 1+/2+ picks retain the touchdown descriptor because the threshold alone does not name the market.</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside every desktop and mobile slip surface. The Phase 0 and Phase 6 catalogue follows the eight-case priority used by the Sports documentation, including cross-vertical, Crypto-window, and provider-confirmed correlation conflicts.</p><SportsSlipWarningsSpecimen /><small>Every blocking message renders through the same notice component and carries one warning mark. When the blocking condition clears, the message is removed. The supported <code>status</code> tone remains reserved for a future non-blocking message.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside after pregame (desktop only) · Event page My entries tab after pregame when at least one submitted entry exists (mobile only). The actionable slip owns the event page during pregame; submitted pregame history stays in Portfolio.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on moneyline, spread, total, game prop, or player prop—or a combo—through live, won, lost, and void; a combo adds the 1 pick voided state.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>

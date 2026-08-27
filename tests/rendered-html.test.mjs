@@ -1389,8 +1389,11 @@ test("sports slips compact anytime-touchdown detail without truncating the playe
 
   assert.match(compactDetail, /nameParts\[0\]\.charAt\(0\)\.toUpperCase\(\)/);
   assert.match(compactDetail, /nameParts\.at\(-1\)/);
-  assert.match(compactDetail, /replace\(\/anytime touchdown\$\/i, "anytime TD"\)/);
+  assert.match(compactDetail, /const singleAnytimeTouchdown = isSingleAnytimeTouchdownSelection\(selection\)/);
+  assert.match(compactDetail, /\$\{singleAnytimeTouchdown \? "" : compactSuffix\}/, "a single-choice touchdown must not repeat the market name beneath its primary label");
+  assert.match(compactDetail, /replace\(\/anytime touchdown\$\/i, "anytime TD"\)/, "multi-choice touchdown thresholds must retain their compact market context");
   assert.match(slip, /<small>\{slipLegDetail\(selection\)\}<\/small>/);
+  assert.match(page, /A single-choice touchdown pick prints Anytime touchdown once as the primary selection and uses only the compact player identity beneath it/, "the visible Phase 6 slip note must document the deduplication rule");
 });
 
 test("live mobile timeout bars align to the team-mark width", async () => {
