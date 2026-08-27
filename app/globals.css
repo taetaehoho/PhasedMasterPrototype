@@ -1066,7 +1066,6 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-base);
 }
 .propMilestoneRow--compact { grid-template-columns: minmax(288px, 1fr) minmax(308px, 1fr); }
-.propMilestoneRow--pair { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @container (max-width: 1000px) {
   .propMilestoneRow { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }

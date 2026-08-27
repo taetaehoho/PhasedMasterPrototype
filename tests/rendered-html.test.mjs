@@ -4154,8 +4154,9 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(page, /const isSingleAnytimeTouchdown = selection\.milestoneMultipliers\.length === 1 && \/ anytime touchdown\$\/i\.test\(selection\.detail\)/);
   assert.match(page, /label: isSingleAnytimeTouchdown \? "Anytime touchdown" : `\$\{index \+ 1\}\+`/);
   assert.match(page, /milestones\.length === 2 \? "propMilestoneOptions--pair"/);
-  assert.match(page, /milestones\.length === 2 \? " propMilestoneRow--pair"/);
-  assert.match(css, /\.propMilestoneRow--pair \{ grid-template-columns: minmax\(0, 1fr\); gap: 12px; \}/);
+  assert.doesNotMatch(page, /propMilestoneRow--pair/);
+  assert.doesNotMatch(css, /\.propMilestoneRow--pair/);
+  assert.match(css, /@container \(max-width: 1000px\) \{\s*\.propMilestoneRow \{ grid-template-columns: minmax\(0, 1fr\); gap: 12px; \}/);
   assert.match(css, /\.propMilestoneOptions--pair \.propMilestoneButton \{ min-width: 0; flex: 1 1 0; \}/);
   assert.match(css, /\.propMilestoneOptions--pair \{[^}]*overflow-x: hidden;[^}]*mask-image: none;/);
   assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
