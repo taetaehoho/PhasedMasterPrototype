@@ -4,6 +4,8 @@ This folder is the implementation source of truth for the UI expansion represent
 
 Universal primitives and their variants are indexed in [Phase 0 universal components](./universal-components.md). Feature phases must reuse those contracts rather than restating or forking Tabs, Chips, Avatars, Links, or Footer.
 
+**GitHub-ready August 27 morning update.** Phase 0 standardizes smaller visible GIF/emoji marks, matched footer social actions, primary market-detail heading semantics, and a $5 approximate mobile payout preview that omits trailing `.00`. Phase 6 adds NFL Anytime Touchdowns plus deterministic secondary-color fallback for visually similar team primaries, with a Patriots/Seahawks desktop-to-mobile review fixture. Phase 13 narrows desktop Chat position pills so message copy remains primary. The exact scope, verification boundary, commit map, and reviewer checklist are in [the August 27 GitHub handoff](./github-handoff-2026-08-27.md).
+
 **Phase 0 composer accessory refinement — 2026-08-27.** GIF and emoji keep their 32px targets and 8px relationship while their visible marks step down to an approximately 24×14px GIF wordmark and a 20×20px smiley. Sports, Mentions, Culture, Crypto, signed-out, and appendix composer states all adopt the same perceived scale; the 36px filled send action and mobile composer gutter are unchanged. The normative behavior is indexed in [Shared components](./shared-components.md) and [Feature requirements](./feature-requirements.md).
 
 **Phase 13 compact Chat positions — 2026-08-27.** The resting inline position chip now caps at `min(360px, 45% of the identity row)` from 721px upward, superseding the August 26 wider desktop allowance. Yes/No and `+N` remain fixed, measured overflow continues to reveal the complete statement on hover or focus, and the full accessible name is unchanged. At 720px and below, the chip still wraps beneath identity and may use the full row. The normative source is [Phase 13 activity contract](./phase-13-activity-contract.md).
@@ -20,6 +22,7 @@ Universal primitives and their variants are indexed in [Phase 0 universal compon
 
 ## Documents
 
+- [GitHub handoff — 2026-08-27](./github-handoff-2026-08-27.md): exact August 27 morning product changes, contract/prevention updates, verification, commit map, reviewer checklist, and `main` push boundary.
 - [GitHub preparation handoff — 2026-08-26](./github-handoff-2026-08-26.md): published Sites version 204, Phase 13 QA remediation, animated mobile Markets accordion, Phase 0 Aug 26 footer update, verification boundary, reviewer checklist, and exact candidate scope.
 - [GitHub preparation handoff — 2026-08-25](./github-handoff-2026-08-25.md): cumulative Phase 0 prevention, Phase 12 Community Picks, Phase 13 Activity/Chat, responsive refinements, published version 203, verification boundary, and reviewer checklist.
 - [GitHub preparation handoff — 2026-08-24](./github-handoff-2026-08-24.md): Phase 9 date-group stroke correction plus Phase 14 resolved-result, X-link, and disclosure-affordance refinements; exact published revisions, verification, and GitHub boundary.
