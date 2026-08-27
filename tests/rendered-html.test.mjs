@@ -4150,6 +4150,8 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(touchdownInventory, /label: "1\+ touchdowns"/);
   assert.match(touchdownInventory, /detail: `\$\{player\} anytime touchdown`/);
   assert.match(touchdownInventory, /milestoneMultipliers: index === 1 \? \[firstMultiplier\] : \[firstMultiplier, secondMultiplier\]/);
+  assert.match(page, /const isSingleAnytimeTouchdown = selection\.milestoneMultipliers\.length === 1 && \/ anytime touchdown\$\/i\.test\(selection\.detail\)/);
+  assert.match(page, /label: isSingleAnytimeTouchdown \? "Anytime touchdown" : `\$\{index \+ 1\}\+`/);
   assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
   assert.match(detail, /sportsLiveInventoryFor\(eventGame, gameState\)/);
   assert.match(requirements, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes a non-empty \*\*Touchdowns\*\* category/);
