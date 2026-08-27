@@ -7434,7 +7434,6 @@ h1, h2, h3, p { margin: 0; }
 .nflColorExplorer__selectors select:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .nflColorExplorer__selectors > b { padding-bottom: 12px; color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; text-transform: uppercase; }
 .nflColorExplorer__presets { margin: 0; }
-.nflColorExplorer__qaNote { margin: 0; color: var(--color-live-content); font-size: 11px; line-height: 16px; }
 .nflColorContract__result { width: min(100%, 920px); margin: 0 0 14px; padding: 12px; display: grid; gap: 10px; border-left: 2px solid var(--color-border-focus); border-radius: 0 var(--radius-8) var(--radius-8) 0; background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .nflColorContract__result > strong { color: var(--color-text-primary); font-size: 13px; line-height: 20px; }
 .nflColorContract__result > p { margin: 0; }

@@ -4174,8 +4174,9 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
     assert.match(consumer, /nflMatchupDisplayTeams\(game\)|displayTeams\.(?:home|away)/);
   }
   assert.match(page, /colorPair === "collision"[\s\S]{0,100}home: TEAM\.NE, away: TEAM\.SEA/);
-  assert.match(page, /colorPair === "near"[\s\S]{0,100}home: TEAM\.HOU, away: TEAM\.TEN/);
-  assert.match(page, /type NflColorPairReview = "fixture" \| "collision" \| "near" \| "home-fallback"/);
+  assert.match(page, /near: \{ home: "HOU", away: "TEN" \}/);
+  assert.match(page, /type NflColorPairReview = "fixture" \| "collision" \| "near"/);
+  assert.doesNotMatch(scoreboardSpecimen, /Home fallback QA|HME|AWY|Synthetic QA-only fixture/);
   assert.equal(nflTeamKeys.match(/"[A-Z]+"/g)?.length, 32, "The matchup explorer must expose all 32 NFL teams");
   assert.match(page, /const NFL_TEAM_OPTIONS:[\s\S]{0,240}TEAM\[key\]\.city[\s\S]{0,120}localeCompare/);
   assert.match(scoreboardSpecimen, /aria-label="Home team color"[\s\S]{0,500}NFL_TEAM_OPTIONS\.map/);
@@ -4207,16 +4208,19 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
   assert.match(css, /\.nflColorContract__resolvedTeams \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(css, /@media \(max-width: 980px\) \{[\s\S]*?\.nflColorContract__exampleGrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.nflColorContract__exampleGrid \{ grid-template-columns: 1fr; \}[\s\S]*?\.nflColorExplorer__selectors \{ grid-template-columns: 1fr; \}[\s\S]*?\.nflColorContract__resolvedTeams \{ grid-template-columns: 1fr; \}/);
-  for (const reviewCase of ["Primary pair passes", "Exact primary match", "Near-primary collision", "Away fallback also fails"]) {
+  for (const reviewCase of ["Primary pair passes", "Exact primary match", "Near-primary collision"]) {
     assert.match(colorContract, new RegExp(reviewCase));
   }
+  assert.doesNotMatch(colorContract, /Away fallback also fails|Synthetic QA fixture|HME|AWY/);
+  assert.match(colorContract, /home-secondary escalation remains an automated engineering test/);
   for (const boundary of ["Must update together", "Explicitly unchanged", "Acceptance gate"]) {
     assert.match(colorContract, new RegExp(boundary));
   }
   for (const contract of [requirements, acceptance, shared]) {
     assert.match(contract, /\*\*New Aug 27 improvement — (?:paired NFL color differentiation|NFL paired-color resolver):\*\*/);
     assert.match(contract, /0\.08/);
-    assert.match(contract, /(?:synthetic home-secondary escalation fixture|Home fallback QA|synthetic home-fallback[^.]*fixtures)/i);
+    assert.match(contract, /home-secondary escalation[\s\S]{0,160}automat/i);
+    assert.match(contract, /(?:must never introduce synthetic|must not create synthetic|does not create a synthetic|does not appear as a synthetic)/i);
     assert.match(contract, /all 32 NFL teams|all 32 teams/);
     assert.match(contract, /Primary or Secondary|Primary\/Secondary role|Primary or Secondary role/i);
   }

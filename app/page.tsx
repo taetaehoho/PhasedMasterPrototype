@@ -14739,15 +14739,14 @@ function PhaseTabFoundation() {
   );
 }
 
-type NflColorPairReview = "fixture" | "collision" | "near" | "home-fallback";
+type NflColorPairReview = "fixture" | "collision" | "near";
 const NFL_COLOR_PAIR_OPTIONS: Array<{ key: NflColorPairReview; label: string }> = [
   { key: "fixture", label: "49ers / Eagles" },
   { key: "collision", label: "Patriots / Seahawks" },
   { key: "near", label: "Texans / Titans" },
-  { key: "home-fallback", label: "Home fallback QA" },
 ];
 
-const NFL_COLOR_PRESET_TEAMS: Record<Exclude<NflColorPairReview, "home-fallback">, { home: NflTeamKey; away: NflTeamKey }> = {
+const NFL_COLOR_PRESET_TEAMS: Record<NflColorPairReview, { home: NflTeamKey; away: NflTeamKey }> = {
   fixture: { home: "SF", away: "PHI" },
   collision: { home: "NE", away: "SEA" },
   near: { home: "HOU", away: "TEN" },
@@ -14756,14 +14755,7 @@ const NFL_COLOR_PRESET_TEAMS: Record<Exclude<NflColorPairReview, "home-fallback"
 function nflColorReviewGame(game: Game, colorPair: NflColorPairReview) {
   if (game.league !== "NFL" || colorPair === "fixture") return game;
   if (colorPair === "collision") return { ...game, home: TEAM.NE, away: TEAM.SEA };
-  if (colorPair === "near") return { ...game, home: TEAM.HOU, away: TEAM.TEN };
-  // This deliberately synthetic fixture makes the otherwise data-dependent
-  // home-secondary branch reviewable. It is QA evidence, not team identity.
-  return {
-    ...game,
-    home: { ...TEAM.NE, abbr: "HME", city: "QA", name: "Home fallback" },
-    away: { ...TEAM.SEA, abbr: "AWY", city: "QA", name: "Away collision", secondaryColor: "#0c2340", secondaryInk: "#ffffff" },
-  };
+  return { ...game, home: TEAM.HOU, away: TEAM.TEN };
 }
 
 function NflColorDifferentiationContract() {
@@ -14772,17 +14764,16 @@ function NflColorDifferentiationContract() {
     { key: "fixture", label: "Primary pair passes", input: "49ers + Eagles", expected: "Keep both primaries", game: { ...baseGame, home: TEAM.SF, away: TEAM.PHI } },
     { key: "collision", label: "Exact primary match", input: "Patriots + Seahawks", expected: "Keep home navy; use away green", game: nflColorReviewGame(baseGame, "collision") },
     { key: "near", label: "Near-primary collision", input: "Texans + Titans", expected: "Keep home navy; use away blue", game: nflColorReviewGame(baseGame, "near") },
-    { key: "home-fallback", label: "Away fallback also fails", input: "Synthetic QA fixture", expected: "Use home red; keep away navy", game: nflColorReviewGame(baseGame, "home-fallback") },
   ];
 
   return <section className="nflColorContract" aria-labelledby="nfl-color-contract-title">
     <header className="nflColorContract__head">
       <span>New Aug 27 improvement</span>
       <h2 id="nfl-color-contract-title">NFL paired-color differentiation</h2>
-      <p>Prevent two teams from appearing to share one identity color. The matchup explorer above covers all 32 teams and every valid home/away pairing; these four static cases preserve the resolver’s boundary conditions. This is a deterministic data rule for paired NFL surfaces—not a manual per-matchup styling choice and not a jersey-image rule.</p>
+      <p>Prevent two teams from appearing to share one identity color. The matchup explorer above covers all 32 teams and every valid home/away pairing; these three real-team cases preserve the customer-visible resolver branches. The final home-secondary escalation remains an automated engineering test and never introduces synthetic teams into this prototype. This is a deterministic data rule for paired NFL surfaces—not a manual per-matchup styling choice and not a jersey-image rule.</p>
     </header>
     <div className="nflColorContract__examples">
-      <div className="nflColorContract__sectionHead"><h3>Color examples</h3><p>Compare the authored primaries with the pair the product actually renders. Review all four cases at desktop, 768px, and 390px.</p></div>
+      <div className="nflColorContract__sectionHead"><h3>Color examples</h3><p>Compare the authored primaries with the pair the product actually renders. Review all three real-team cases at desktop, 768px, and 390px.</p></div>
       <div className="nflColorContract__exampleGrid">
         {examples.map((example) => {
           const resolved = nflMatchupDisplayTeams(example.game);
@@ -14821,7 +14812,7 @@ function NflColorDifferentiationContract() {
     <div className="nflColorContract__boundaries">
       <section><h3>Must update together</h3><ul><li>Scoreboard team chips</li><li>Compact matchup and market-row identity</li><li>Overlapping matchup marks</li><li>Event hero tint</li><li>Mobile winner team pair</li></ul></section>
       <section><h3>Explicitly unchanged</h3><ul><li>Single-team identity keeps its primary</li><li>Probability charts keep their independent chart palette</li><li>NBA and NHL colors do not use this resolver</li><li>Secondary fill always travels with its authored ink color</li><li>Missing secondary data is a content defect; do not create a one-off override</li></ul></section>
-      <section><h3>Acceptance gate</h3><ul><li>Both selectors expose all 32 NFL teams and prevent a team from playing itself</li><li>One resolved home/away pair is computed once per matchup</li><li>Every paired consumer receives that same pair</li><li>Selection, lifecycle, and responsive state changes never swap the assignment</li><li>Deep review links preserve both selected teams and the selected QA fixture</li><li>Engineering and QA can identify each rendered color’s role and hex value from the visible result</li></ul></section>
+      <section><h3>Acceptance gate</h3><ul><li>Both selectors expose all 32 NFL teams and prevent a team from playing itself</li><li>One resolved home/away pair is computed once per matchup</li><li>Every paired consumer receives that same pair</li><li>Selection, lifecycle, and responsive state changes never swap the assignment</li><li>Deep review links preserve both selected teams and the selected real-team preset</li><li>The home-secondary escalation stays covered by automation without adding synthetic prototype teams</li><li>Engineering and QA can identify each rendered color’s role and hex value from the visible result</li></ul></section>
     </div>
   </section>;
 }
@@ -14841,9 +14832,7 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
     : requestedAwayTeam;
   const setHomeTeam = onHomeTeamChange ?? setLocalHomeTeam;
   const setAwayTeam = onAwayTeamChange ?? setLocalAwayTeam;
-  const reviewGame = colorPair === "home-fallback"
-    ? nflColorReviewGame(game, colorPair)
-    : { ...game, home: TEAM[homeTeam.key], away: TEAM[awayTeam.key] };
+  const reviewGame = { ...game, home: TEAM[homeTeam.key], away: TEAM[awayTeam.key] };
   const displayTeams = nflMatchupDisplayTeams(reviewGame);
   const primaryDistance = perceptualColorDistance(reviewGame.home.color, reviewGame.away.color);
   const homeColorRole = displayTeams.home.color === reviewGame.home.color ? "Primary" : "Secondary";
@@ -14864,7 +14853,6 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
   const demoScores = useDemoGameScores(reviewGame, gameState);
   const chooseColorPreset = (next: NflColorPairReview) => {
     setColorPair(next);
-    if (next === "home-fallback") return;
     const preset = NFL_COLOR_PRESET_TEAMS[next];
     setHomeTeam(NFL_TEAM_OPTIONS.find((item) => item.key === preset.home) ?? homeTeam);
     setAwayTeam(NFL_TEAM_OPTIONS.find((item) => item.key === preset.away) ?? awayTeam);
@@ -14897,14 +14885,13 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
       {game.league === "NFL" && <section className="nflColorExplorer" aria-labelledby="nfl-color-explorer-title">
         <div className="nflColorExplorer__head"><strong id="nfl-color-explorer-title">Matchup color explorer</strong><span>Choose any two NFL teams. The scoreboard below uses the resolved pair.</span></div>
         <div className="nflColorExplorer__selectors">
-          <label><span>Home team</span><select aria-label="Home team color" value={homeTeam.key} disabled={colorPair === "home-fallback"} onChange={(event) => chooseHomeTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === awayTeam.key}>{option.label}</option>)}</select></label>
+          <label><span>Home team</span><select aria-label="Home team color" value={homeTeam.key} onChange={(event) => chooseHomeTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === awayTeam.key}>{option.label}</option>)}</select></label>
           <b aria-hidden="true">vs</b>
-          <label><span>Away team</span><select aria-label="Away team color" value={awayTeam.key} disabled={colorPair === "home-fallback"} onChange={(event) => chooseAwayTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === homeTeam.key}>{option.label}</option>)}</select></label>
+          <label><span>Away team</span><select aria-label="Away team color" value={awayTeam.key} onChange={(event) => chooseAwayTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === homeTeam.key}>{option.label}</option>)}</select></label>
         </div>
         <div className="phaseStateTabs nflColorExplorer__presets" role="tablist" aria-label="NFL color review presets">
           {NFL_COLOR_PAIR_OPTIONS.map((option) => <button key={option.key} type="button" role="tab" aria-selected={colorPair === option.key} onClick={() => chooseColorPreset(option.key)}>{option.label}</button>)}
         </div>
-        {colorPair === "home-fallback" && <p className="nflColorExplorer__qaNote">Synthetic QA-only fixture. Choose either team selector or another preset to return to real NFL identities.</p>}
       </section>}
       {game.league === "NFL" && <div className="nflColorContract__result" aria-live="polite">
         <strong>Expected scoreboard colors</strong>
@@ -20187,7 +20174,6 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const specimenPrebuilt = PREBUILTS[specimenGame.league].find((prebuilt) => prebuilt.gameId === specimenGame.id) ?? PREBUILTS[specimenGame.league][0];
   const chooseNflColorPairReview = (option: (typeof NFL_COLOR_PAIR_OPTIONS)[number]) => {
     setNflColorPairReview(option);
-    if (option.key === "home-fallback") return;
     const preset = NFL_COLOR_PRESET_TEAMS[option.key];
     setNflHomeTeamReview(NFL_TEAM_OPTIONS.find((item) => item.key === preset.home) ?? nflHomeTeamReview);
     setNflAwayTeamReview(NFL_TEAM_OPTIONS.find((item) => item.key === preset.away) ?? nflAwayTeamReview);
@@ -20708,7 +20694,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
             </>}
             {isFramedComponentReview(reviewViewport) && isScoreboardReview && phase === 6 && <>
               <span className="phaseComponentReviewStateLabel">Home team</span>
-              <select className="phaseComponentReviewSelect" aria-label="Review home team color" value={nflHomeTeamReview.key} disabled={nflColorPairReview.key === "home-fallback"} onChange={(event) => {
+              <select className="phaseComponentReviewSelect" aria-label="Review home team color" value={nflHomeTeamReview.key} onChange={(event) => {
                 const next = NFL_TEAM_OPTIONS.find((item) => item.key === event.target.value);
                 if (!next || next.key === nflAwayTeamReview.key) return;
                 setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS[0]);
@@ -20717,7 +20703,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
                 {NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === nflAwayTeamReview.key}>{option.label}</option>)}
               </select>
               <span className="phaseComponentReviewStateLabel">Away team</span>
-              <select className="phaseComponentReviewSelect" aria-label="Review away team color" value={nflAwayTeamReview.key} disabled={nflColorPairReview.key === "home-fallback"} onChange={(event) => {
+              <select className="phaseComponentReviewSelect" aria-label="Review away team color" value={nflAwayTeamReview.key} onChange={(event) => {
                 const next = NFL_TEAM_OPTIONS.find((item) => item.key === event.target.value);
                 if (!next || next.key === nflHomeTeamReview.key) return;
                 setNflColorPairReview(NFL_COLOR_PAIR_OPTIONS[0]);
