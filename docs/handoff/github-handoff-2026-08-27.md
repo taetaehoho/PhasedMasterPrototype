@@ -39,6 +39,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 - Resolution rules now use the fixed panel height intentionally: at 721px and above the complete Resolution source row anchors the bottom of the tab body beneath the criteria, without a sticky overlay. The 720px-and-below Info destination retains natural document flow.
 - Open Culture outcome rows now hand off before the retained slip rail makes the market column unreadable: 1100px and above stays inline; 1099px through 721px places the equal Yes/No pair beneath question/probability; the compact phone row remains unchanged at 720px and below.
 - Culture and Mention tablet Chat now restores the panel-local inset lost to the broader phone flattening rule: 721–900px keeps 18px message-feed padding and 14px composer side margins, while 720px and below retains the existing 16px page gutter.
+- Culture and Mention headers now use the same image-first compact composition: at 900px and below the identity image stacks above the full-width question/copy block with a 14px gap; 901px and above retains the desktop inline header.
 
 ## Contract and prevention updates
 

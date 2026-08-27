@@ -9680,7 +9680,7 @@ h1, h2, h3, p { margin: 0; }
   .sportsDemoFab { bottom: max(84px, calc(env(safe-area-inset-bottom) + 72px)); }
   .detailMain { gap: 32px; }
   .matchupDetail { gap: 24px; }
-  .detailHeader { gap: 14px; }
+  .genericMarketDetail .detailHeader { flex-direction: column; gap: 14px; }
   .detailHeader :is(h1, h2) { font-size: 24px; line-height: 32px; letter-spacing: -.48px; }
   .detailHeader--mention :is(h1, h2) { font-size: 24px; line-height: 30px; letter-spacing: -.48px; }
   .detailIdentity { width: 48px; height: 48px; border-radius: var(--radius-12); }
