@@ -4139,6 +4139,7 @@ test("sport-specific market copy stays inside the correct league taxonomy", asyn
 
 test("every NFL event derives a populated anytime-touchdown category", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const touchdownInventory = sliceBetween(page, "function nflAnytimeTouchdownPropsFor", "function withNflAnytimeTouchdowns");
   const detail = sliceTopLevelFunction(page, "SportsMatchupDetail");
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
@@ -4152,6 +4153,11 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(touchdownInventory, /milestoneMultipliers: index === 1 \? \[firstMultiplier\] : \[firstMultiplier, secondMultiplier\]/);
   assert.match(page, /const isSingleAnytimeTouchdown = selection\.milestoneMultipliers\.length === 1 && \/ anytime touchdown\$\/i\.test\(selection\.detail\)/);
   assert.match(page, /label: isSingleAnytimeTouchdown \? "Anytime touchdown" : `\$\{index \+ 1\}\+`/);
+  assert.match(page, /milestones\.length === 2 \? "propMilestoneOptions--pair"/);
+  assert.match(page, /milestones\.length === 2 \? " propMilestoneRow--pair"/);
+  assert.match(css, /\.propMilestoneRow--pair \{ grid-template-columns: minmax\(0, 1fr\); gap: 12px; \}/);
+  assert.match(css, /\.propMilestoneOptions--pair \.propMilestoneButton \{ min-width: 0; flex: 1 1 0; \}/);
+  assert.match(css, /\.propMilestoneOptions--pair \{[^}]*overflow-x: hidden;[^}]*mask-image: none;/);
   assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
   assert.match(detail, /sportsLiveInventoryFor\(eventGame, gameState\)/);
   assert.match(requirements, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes a non-empty \*\*Touchdowns\*\* category/);

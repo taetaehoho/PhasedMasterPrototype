@@ -387,7 +387,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=251/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=252/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
 });
 

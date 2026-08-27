@@ -1066,6 +1066,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--color-surface-base);
 }
 .propMilestoneRow--compact { grid-template-columns: minmax(288px, 1fr) minmax(308px, 1fr); }
+.propMilestoneRow--pair { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @container (max-width: 1000px) {
   .propMilestoneRow { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
@@ -1220,6 +1221,14 @@ h1, h2, h3, p { margin: 0; }
    label instead of taking a rung's fixed basis and wrapping onto two lines. */
 .propMilestoneOptions--single .propMilestoneButton { flex: 0 0 auto; padding-inline: 20px; }
 .propMilestoneOptions--single .propMilestoneButton span { white-space: nowrap; }
+.propMilestoneOptions--pair {
+  overflow-x: hidden;
+  scroll-snap-type: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.propMilestoneOptions--pair .propMilestoneButton { min-width: 0; flex: 1 1 0; }
+.propMilestoneOptions--pair .propMilestoneButton:first-child { margin-left: 0; }
 .propMilestoneButton:first-child { margin-left: auto; }
 /* Selected market states are inverse, not green — green stays reserved for
    primary CTAs per the token gating rules. */

@@ -5693,7 +5693,7 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
       </div>
   );
   const ladder = (
-      <div ref={railRef} className={`propMilestoneOptions ${metric.binary ? "propMilestoneOptions--single" : ""} ${railEdges.left ? "propMilestoneOptions--fade-left" : ""} ${railEdges.right ? "propMilestoneOptions--fade-right" : ""}`} role="group" aria-label={`${selection.detail} milestones`} onScroll={updateRailEdges}>
+      <div ref={railRef} className={`propMilestoneOptions ${metric.binary ? "propMilestoneOptions--single" : ""} ${milestones.length === 2 ? "propMilestoneOptions--pair" : ""} ${railEdges.left ? "propMilestoneOptions--fade-left" : ""} ${railEdges.right ? "propMilestoneOptions--fade-right" : ""}`} role="group" aria-label={`${selection.detail} milestones`} onScroll={updateRailEdges}>
         {milestones.map((milestone) => {
           const selected = selections.some((item) => item.id === milestone.id);
           const reason = reasonFor(milestone);
@@ -5720,7 +5720,7 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
     );
 
   return (
-    <article className={compact ? "propMilestoneRow propMilestoneRow--compact" : "propMilestoneRow"}>
+    <article className={`${compact ? "propMilestoneRow propMilestoneRow--compact" : "propMilestoneRow"}${milestones.length === 2 ? " propMilestoneRow--pair" : ""}`}>
       {identity}
       {shapeAware ? <AltTreatmentBody selection={selection} selections={selections} reasonFor={reasonFor} onSelect={onSelect} ladder={ladder} altView={altView} /> : ladder}
     </article>
@@ -20220,7 +20220,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 16.</p>
-        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. A single priced outcome is labelled Anytime touchdown; multi-outcome ladders use 1+ and 2+. Quarterback passing-touchdown lines stay in Passing.</p>
+        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. A single priced outcome is labelled Anytime touchdown; a two-choice 1+ / 2+ ladder spans the full row with equal-width buttons. Quarterback passing-touchdown lines stay in Passing.</p>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact player-prop milestone renderer, L5 data, scroll fades, and selectable thresholds shown in context.</small>
       </article>
