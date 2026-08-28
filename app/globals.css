@@ -7213,6 +7213,12 @@ h1, h2, h3, p { margin: 0; }
 .phaseSpecimen__grid--components { align-items: stretch; }
 .phaseSpecimen__grid--components > article { min-height: 260px; gap: 18px; }
 .phaseComponentBrowser { display: flex; flex-direction: column; gap: 16px; }
+.phaseComponentPriorityLink { width: fit-content; min-height: 48px; padding: 8px 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1px 10px; border: 1px solid color-mix(in srgb, var(--color-accent-default) 42%, var(--color-border-default)); border-radius: var(--radius-12); background: color-mix(in srgb, var(--color-accent-default) 7%, var(--color-surface-base)); color: var(--color-text-primary); cursor: pointer; text-align: left; }
+.phaseComponentPriorityLink > span { grid-row: 1 / 3; padding: 4px 7px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-accent-default) 14%, var(--color-surface-subtle)); color: var(--color-accent-default); font-size: 10px; font-weight: 750; letter-spacing: .05em; line-height: 14px; text-transform: uppercase; }
+.phaseComponentPriorityLink > strong { font-size: 12px; line-height: 16px; }
+.phaseComponentPriorityLink > small { color: var(--color-text-secondary); font-size: 10px; line-height: 14px; }
+.phaseComponentPriorityLink:hover { border-color: var(--color-accent-default); }
+.phaseComponentPriorityLink:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
 .phaseComponentTabs {
   position: sticky;
   top: calc(var(--nav-height) + 8px);
@@ -7358,6 +7364,7 @@ h1, h2, h3, p { margin: 0; }
    the same top-only corners, so reviewers can inspect the whole mobile sheet
    immediately. Shipping screens continue to portal the fixed overlay. */
 @media (max-width: 720px) {
+  .phaseComponentPriorityLink { width: 100%; }
   .phaseUniversalFoundation { padding: 20px 16px; }
   .phaseZeroQuickLinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .phaseZeroQuickLinks::-webkit-scrollbar { display: none; }
@@ -7586,6 +7593,8 @@ h1, h2, h3, p { margin: 0; }
 .nflTouchdownUpdates__surfaceGrid h3 { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
 .nflTouchdownUpdates__surfaceGrid p { color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
 .nflTouchdownUpdates__surfaceGrid article > small { margin-top: 6px; padding-top: 9px; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-primary); font-size: 11px; font-weight: 650; line-height: 16px; }
+.nflTouchdownUpdates__surfaceGrid .nflTouchdownUpdates__fail { margin-top: 2px; color: var(--color-text-tertiary); font-size: 11px; line-height: 16px; }
+.nflTouchdownUpdates__surfaceGrid .nflTouchdownUpdates__fail b { color: var(--color-text-secondary); }
 .nflTouchdownUpdates__examples { padding-top: 18px; display: grid; gap: 12px; border-top: 1px solid var(--color-border-subtle); }
 .nflTouchdownUpdates__sectionHead { display: grid; gap: 3px; }
 .nflTouchdownUpdates__sectionHead h3,
@@ -7617,8 +7626,32 @@ h1, h2, h3, p { margin: 0; }
 .nflTouchdownUpdates__entry { grid-template-columns: 38px minmax(0, 1fr) auto; }
 .nflTouchdownUpdates__dont { color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
 .nflTouchdownUpdates__dont b { color: var(--color-text-primary); }
+.nflTouchdownUpdates__portfolio { min-height: 92px; padding: 12px; display: grid; gap: 10px; border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.nflTouchdownUpdates__portfolio > p { display: grid; gap: 1px; }
+.nflTouchdownUpdates__portfolio strong,
+.nflTouchdownUpdates__portfolio b { color: var(--color-text-primary); font-size: 13px; line-height: 18px; }
+.nflTouchdownUpdates__portfolio small,
+.nflTouchdownUpdates__portfolio span { color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
+.nflTouchdownUpdates__portfolio > div { padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--color-border-subtle); }
+.nflTouchdownUpdates__combo { min-height: 68px; padding: 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius-8); background: var(--color-surface-subtle); }
+.nflTouchdownUpdates__combo i { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-brand-base); color: var(--color-text-primary); font-size: 10px; font-style: normal; font-weight: 800; }
+.nflTouchdownUpdates__combo strong { color: var(--color-text-primary); font-size: 13px; line-height: 18px; }
+.nflTouchdownUpdates__fixtures,
+.nflTouchdownUpdates__responsive { padding-top: 18px; display: grid; gap: 12px; border-top: 1px solid var(--color-border-subtle); }
+.nflTouchdownUpdates__fixtures ol { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; counter-reset: touchdown-fixture; }
+.nflTouchdownUpdates__fixtures li { min-width: 0; padding: 12px; display: grid; grid-template-columns: minmax(112px, .4fr) minmax(0, 1fr); gap: 10px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-8); background: var(--color-surface-canvas); counter-increment: touchdown-fixture; }
+.nflTouchdownUpdates__fixtures li b { color: var(--color-text-primary); font-size: 12px; line-height: 18px; }
+.nflTouchdownUpdates__fixtures li b::before { content: counter(touchdown-fixture, decimal-leading-zero) " · "; color: var(--color-accent-default); }
+.nflTouchdownUpdates__fixtures li span { color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
+.nflTouchdownUpdates__responsive > div:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nflTouchdownUpdates__responsive article { min-width: 0; padding: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-8); background: var(--color-surface-canvas); }
+.nflTouchdownUpdates__responsive article > span { grid-column: 1 / -1; color: var(--color-accent-default); font-size: 10px; font-weight: 750; letter-spacing: .06em; line-height: 14px; text-transform: uppercase; }
+.nflTouchdownUpdates__responsive article > strong { padding: 6px 8px; border-radius: var(--radius-8); background: var(--color-surface-subtle); color: var(--color-text-primary); font-size: 11px; line-height: 16px; text-align: center; }
+.nflTouchdownUpdates__responsive article > b { color: var(--color-text-tertiary); font-size: 10px; line-height: 14px; }
+.nflTouchdownUpdates__responsive article > small { grid-column: 1 / -1; color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
 .nflTouchdownUpdates__acceptance { padding: 16px; display: grid; grid-template-columns: minmax(180px, .6fr) minmax(0, 1.4fr); gap: 18px; border-radius: var(--radius-12); background: var(--color-surface-subtle); }
 .nflTouchdownUpdates__acceptance > div { display: grid; align-content: start; gap: 4px; }
+.nflTouchdownUpdates__acceptance > div p { color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
 .nflTouchdownUpdates__acceptance ul { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; list-style: none; }
 .nflTouchdownUpdates__acceptance li { position: relative; padding-left: 18px; color: var(--color-text-secondary); font-size: 11px; line-height: 16px; }
 .nflTouchdownUpdates__acceptance li::before { content: "✓"; position: absolute; left: 0; color: var(--color-positive-content); font-weight: 800; }
@@ -7633,6 +7666,8 @@ h1, h2, h3, p { margin: 0; }
   .nflTouchdownUpdates__taxonomy > div { padding: 8px 4px; border-left: 0; border-top: 1px solid var(--color-border-subtle); }
   .nflTouchdownUpdates__taxonomy > div:first-child { border-top: 0; }
   .nflTouchdownUpdates__acceptance { grid-template-columns: 1fr; }
+  .nflTouchdownUpdates__fixtures ol,
+  .nflTouchdownUpdates__responsive > div:last-child { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .nflColorContract { padding: 16px; gap: 16px; }
@@ -7652,6 +7687,10 @@ h1, h2, h3, p { margin: 0; }
   .nflTouchdownUpdates__exampleGrid,
   .nflTouchdownUpdates__acceptance ul { grid-template-columns: 1fr; }
   .nflTouchdownUpdates__taxonomy p:has(> b) { flex-wrap: wrap; }
+  .nflTouchdownUpdates__fixtures li { grid-template-columns: 1fr; }
+  .nflTouchdownUpdates__responsive article { grid-template-columns: 1fr; }
+  .nflTouchdownUpdates__responsive article > span,
+  .nflTouchdownUpdates__responsive article > small { grid-column: auto; }
 }
 /* Card titles retired 2026-08-04: the selected tab, the pagination footer, and
    the mobile frame title all already name the component, so repeating it above

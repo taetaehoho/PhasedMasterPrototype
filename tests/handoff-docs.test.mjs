@@ -386,6 +386,20 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.match(docs.componentIndex, /^\| 6 \| Event scoreboard header \|/m);
   assert.match(docs.componentIndex, /^\| 6 \| Player prop row and L5 \|/m);
   assert.match(docs.componentIndex, /^\| 6 \| Aug 27 Anytime touchdown updates \|/m);
+  for (const requirementId of Array.from({ length: 12 }, (_, index) => `ATD-${String(index + 1).padStart(2, "0")}`)) {
+    assert.match(docs.features, new RegExp(`\\b${requirementId}\\b`), `feature requirements must define ${requirementId}`);
+    assert.match(docs.acceptance, new RegExp(`\\b${requirementId}\\b`), `acceptance must cover ${requirementId}`);
+    assert.match(docs.page, new RegExp(`\\b${requirementId}\\b`), `rendered update tab must cover ${requirementId}`);
+  }
+  for (const content of [docs.features, docs.acceptance, docs.page]) {
+    assert.match(content, /A\.J\. Brown/i);
+    assert.match(content, /Christian McCaffrey/i);
+    assert.match(content, /Derrick Henry/i);
+    assert.match(content, /one (?:player|row|surface|state|viewport)[^\n]+not sufficient|not validate[^\n]+one row or one viewport|Do not approve from one player/i);
+  }
+  assert.match(docs.componentIndex, /ATD-01–12/);
+  assert.match(docs.coverage, /ATD-01–12/);
+  assert.match(docs.readme, /ATD-01–12/);
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
@@ -403,7 +417,8 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
     assert.match(content, /viewport is wider than 900px[^\n]+(?:prop list|prop-list) is wider than 840px/i, `${name} must require both inline-layout conditions`);
     assert.match(content, /viewport(?: width)?(?: is| of) (?:900px or below|900px or less)[^\n]+(?:prop list|prop-list)(?: width)?(?: is| of) (?:840px or narrower|840px or less|840px or below)/i, `${name} must document both stacking triggers`);
   }
-  assert.match(docs.sharedComponents, /Phase 6's single-priced anytime-touchdown fixture[\s\S]{0,1800}shared lock treatment/i);
+  assert.match(docs.sharedComponents, /`ATD-03–05` — row labels:[^\n]+single-priced anytime-touchdown fixture/i);
+  assert.match(docs.sharedComponents, /`ATD-05, ATD-11` — availability:[^\n]+shared lock treatment/i);
   assert.match(docs.githubHandoffAug27, /Release 258 corrects the missed single-choice class trigger[\s\S]{0,500}does not misstate either later boundary as independently visually signed off/i);
   assert.match(docs.componentIndex, /1100px desktop-rail \/ 1099px single-column handoff/i);
   assert.match(docs.coverage, /1099px single-column event handoff/i);
