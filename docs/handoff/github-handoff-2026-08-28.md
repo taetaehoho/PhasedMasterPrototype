@@ -11,6 +11,8 @@ This record prepares the current Community Picks changes for GitHub review. The 
 
 Sites release 279 remains the historical Aug 27 boundary. Version 283 is the first cumulative publication that includes the Aug 28 Community creator-fee and five-reaction-cap work documented below.
 
+Product discussion: [Aug 28 Community updates in Slack](https://longshotlabsworkspace.slack.com/archives/C0AQJ5NGU1G/p1787949153488299).
+
 ## Candidate scope
 
 ### Community Pick creator fees

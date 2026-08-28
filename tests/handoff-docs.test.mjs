@@ -87,8 +87,10 @@ test("August 28 handoff records the current private Community review boundary", 
   assert.match(docs.githubHandoffAug28, /phase=12&section=components&component=5/);
   assert.match(docs.githubHandoffAug28, /transactionRow=markets/);
   assert.match(docs.githubHandoffAug28, /transactionDetail=creator-fee/);
+  assert.match(docs.githubHandoffAug28, /longshotlabsworkspace\.slack\.com\/archives\/C0AQJ5NGU1G\/p1787949153488299/);
   assert.match(docs.githubHandoffAug28, /not.*pushed to GitHub/i);
   assert.match(docs.readme, /Sites version \*\*283\*\*/);
+  assert.match(docs.readme, /longshotlabsworkspace\.slack\.com\/archives\/C0AQJ5NGU1G\/p1787949153488299/);
 });
 
 test("Phase 0 composer accessory scale is canonical across current handoff docs", () => {
