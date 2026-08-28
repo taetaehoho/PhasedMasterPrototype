@@ -4217,6 +4217,9 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.match(css, /\.propMilestoneOptions--pair \{[^}]*overflow-x: hidden;[^}]*mask-image: none;/);
   assert.match(css, /@media \(min-width: 901px\) and \(max-width: 1099px\) \{[\s\S]*?\.appShell\[data-event-detail="true"\] \.sportsDetailLayout \{ display: block; \}[\s\S]*?\.appShell\[data-event-detail="true"\] \.sportsDetailSlip \{ display: none; \}[\s\S]*?\.appShell\[data-event-detail="true"\] \.mobileSlipBar \{/);
   assert.match(css, /@media \(min-width: 1100px\) and \(max-width: 1180px\) \{[\s\S]*?\.sportsDetailSlip \.stakeRow \{ grid-template-columns: minmax\(0, 1fr\) 96px; gap: 8px; \}[\s\S]*?\.sportsDetailSlip \.quickAdds \{ grid-template-columns: repeat\(3, minmax\(48px, 1fr\)\); \}[\s\S]*?\.sportsDetailSlip \.stakeInput \{ min-width: 0; padding-inline: 10px; \}/);
+  assert.match(css, /\.phaseComponentUpdate \{[^}]*border-left: 2px solid var\(--color-border-default\);[^}]*background: var\(--color-surface-subtle\);/);
+  assert.match(css, /\.phaseComponentUpdate > strong \{[^}]*color: var\(--color-text-primary\);/);
+  assert.doesNotMatch(css, /\.phaseComponentUpdate(?: > strong)? \{[^}]*var\(--color-live-content\)/);
   assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
   assert.match(detail, /sportsLiveInventoryFor\(eventGame, gameState\)/);
   assert.match(requirements, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes a non-empty \*\*Touchdowns\*\* category/);

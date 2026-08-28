@@ -7496,8 +7496,8 @@ h1, h2, h3, p { margin: 0; }
   font-weight: 650;
 }
 .phaseComponentSurfaces > span::after { content: ":"; }
-.phaseComponentUpdate { width: min(100%, 860px); margin: 0; padding: 10px 12px; border-left: 2px solid var(--color-live-content); border-radius: 0 var(--radius-8) var(--radius-8) 0; background: color-mix(in srgb, var(--color-live-content) 8%, var(--color-surface-subtle)); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
-.phaseComponentUpdate > strong { display: block; color: var(--color-live-content); font-size: 10px; font-weight: 750; letter-spacing: .06em; line-height: 14px; text-transform: uppercase; }
+.phaseComponentUpdate { width: min(100%, 860px); margin: 0; padding: 10px 12px; border-left: 2px solid var(--color-border-default); border-radius: 0 var(--radius-8) var(--radius-8) 0; background: var(--color-surface-subtle); color: var(--color-text-secondary); font-size: 12px; line-height: 18px; }
+.phaseComponentUpdate > strong { display: block; color: var(--color-text-primary); font-size: 10px; font-weight: 750; letter-spacing: .06em; line-height: 14px; text-transform: uppercase; }
 .nflColorContract {
   width: min(100%, 1180px);
   padding: 20px;
