@@ -65,7 +65,7 @@
       "market": "Culture and Mention",
       "route": "/?phase=13&section=components&component=2&embed=component-review",
       "states": ["scheduled", "reduced-motion"],
-      "assertions": ["exact Phase 0 UniversalAccordion", "one disclosure per selectable market", "Moderna has five", "contract-specific criteria", "event-policy ownership remains separate", "independent and multiple-open state", "stable unique labelled regions", "44px mobile targets", "no derivative-surface disclosure", "1512px 768px 390px no overflow"]
+      "assertions": ["exact Phase 0 UniversalAccordion", "one disclosure per selectable market inside Resolution rules or mobile Info", "no outcome-row disclosure", "Moderna has five", "contract-specific criteria", "event-policy ownership remains separate", "independent and multiple-open state", "stable unique labelled regions", "44px mobile targets", "all lifecycles including Culture Live", "no derivative-surface disclosure", "1512px 768px 390px no overflow"]
     },
     {
       "id": "P13-CULTURE-LIVE-01",

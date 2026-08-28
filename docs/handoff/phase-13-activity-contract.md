@@ -8,17 +8,17 @@ Public Culture and Mention market pages help people understand what others picke
 
 ## Per-market Rules accordion · New Aug 28
 
-In this contract, **market** means one selectable Culture question or Mention term—not the grouped event. Every rendered market row composes exactly one Phase 0 `UniversalAccordion` labelled **Rules**. The five-question Moderna example therefore renders five independent disclosures.
+In this contract, **market** means one selectable Culture question or Mention term—not the grouped event. The existing desktop/tablet **Resolution rules** tab and mobile **Info** destination group exactly one Phase 0 `UniversalAccordion` per market. The five-question Moderna example therefore renders five independent disclosures together in that information section. Outcome rows contain no accordion.
 
 The two rules surfaces have separate, non-conflicting ownership:
 
-- The row accordion owns the exact qualification for its question or term: accepted variants, exclusions, cutoff, tie behavior, and source association.
-- The existing Resolution rules tab at 721px and above, or Info at 720px and below, owns only event-wide policy shared by every question: common evidence policy, overall window, and common source overview.
+- Shared event policy appears first. Each grouped market accordion then owns the exact qualification for its question or term: accepted variants, exclusions, cutoff, tie behavior, and source association. The common Resolution source follows the group.
+- The existing Resolution rules tab at 721px and above, or Info at 720px and below, owns the complete hierarchy. It never repeats the accordions beneath outcome rows.
 - Event-wide copy must not replace, contradict, or repeat question-specific criteria. Missing per-contract rules or source data fails closed rather than silently inheriting an ambiguous generic rule.
 
-Disclosures default collapsed, expand independently, and allow multiple siblings to remain open. They persist on Scheduled, Closed, and Resolved rows plus every Live Mention row. Live Culture removes the complete outcome region by design, so it has no row accordion and retains the event-level policy surface. Collection cards, slips, Portfolio, Community Picks, related-market rows, and other derivative surfaces do not render the disclosure.
+Disclosures default collapsed, expand independently, and allow multiple siblings to remain open. The complete group persists through Scheduled, Live, Closed, and Resolved states for both Culture and Mention. Live Culture removes the complete outcome region by design but still retains every market accordion in Resolution rules / Info. Collection cards, slips, Portfolio, Community Picks, related-market rows, and other derivative surfaces do not render the disclosure.
 
-Done means the exact shipping `MarketContractRow` and `UniversalAccordion` are used in Phase 13 Components and In context at 1512px, 768px, and 390px; every visible summary is at least 44px on mobile, uniquely associated with its panel, keyboard/focus complete, reduced-motion safe, fully wrapping, and free of horizontal overflow.
+Done means the exact shipping `MarketInfoPanel` and Phase 0 `UniversalAccordion` are used in Phase 13 Components and In context at 1512px, 768px, and 390px; outcome rows contain zero accordions; every visible summary is at least 44px on mobile, uniquely associated with its panel, keyboard/focus complete, reduced-motion safe, fully wrapping, and free of horizontal overflow. The 721px-and-above tab scrolls internally when needed, and mobile Info remains natural page flow.
 
 ## Handoff quick reference
 
@@ -207,7 +207,7 @@ Every product-behavior bullet in the Phase 13 readiness report includes a separa
 
 | Behavior family | Visual reference | What to verify |
 | --- | --- | --- |
-| Per-market rules ownership and Moderna five-question coverage | Components 02, **New Aug 28 · Per-market Rules accordions**, Desktop, Responsive, and Mobile | Exact shipping rows render one Phase 0 disclosure per selectable market. Open multiple rows, verify unique labelled regions, complete distinct criteria/source association, 44px mobile summaries, reduced motion, and no duplicated question-specific copy in Resolution rules/Info. |
+| Per-market rules ownership and Moderna five-question coverage | Components 02, **New Aug 28 · Per-market Rules accordions**, Desktop, Responsive, and Mobile | Exact shipping `MarketInfoPanel` groups one Phase 0 disclosure per selectable market inside Resolution rules / Info and renders none beneath rows. Open multiple disclosures; verify full-question summaries, unique labelled regions, complete distinct criteria/source association, 44px mobile targets, reduced motion, source reachability, and no duplicated policy. |
 | Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 03, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
 | Desktop placement and customer-state priority | In context, **Culture or Mention**, Desktop | Place the shared Activity / Chat / Resolution rules panel in the main column immediately before Related markets / More mention markets. Keep the right rail limited to the actionable Slip and My entries. When Live or Resolved has no entry rail, expand the main column to the full desktop content width. |
 | Activity question typography above 900px | Components 03, **Culture Activity + Chat panel**, Desktop | Question copy is 14px / 20px. |

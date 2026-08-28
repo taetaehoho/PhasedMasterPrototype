@@ -1077,7 +1077,7 @@ test("mobile Mention slip review uses the shared bottom-sheet presentation", asy
 test("shipping mobile slips move, trap, dismiss, and restore keyboard focus", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  const hook = sliceBetween(page, "const BOTTOM_SHEET_FOCUSABLE", "// Swipe-to-delete for slip legs");
+  const hook = sliceBetween(page, "const BOTTOM_SHEET_FOCUSABLE", "// Two-step mobile removal for slip legs");
 
   assert.match(hook, /function SportsMobileSlipSheet[\s\S]+useBottomSheetFocus\(open, onDismiss/);
   assert.match(page, /<SportsMobileSlipSheet open=\{mobileSlipOpen\} onDismiss=\{\(\) => setMobileSlipOpen\(false\)\} descriptionId="sports-slip-dialog-description">/);
@@ -3360,6 +3360,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   const socialRegistry = await readFile(new URL("../app/social/registry.ts", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const feed = sliceBetween(page, "function TailFadeFeed", "function SettingsProfileCard");
+  const reactions = sliceBetween(page, "function Reactions", "type CryptoAssetId");
   const card = sliceBetween(page, "function CommunityPickCard", "function TailFadeFeed");
   const followButton = sliceBetween(page, "function FollowButton", "function PortfolioProfileFollowBar");
   const compactCopy = sliceBetween(page, "function communityPickCopy", "function slipLegDetail");
@@ -3382,6 +3383,9 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/, "The initial Community following state should come from the governed Social connections registry");
   assert.match(page, /SOCIAL_REACTION_EMOJI\.map\(\(emoji\) =>/, "The reaction picker should use the governed Social reaction set");
+  assert.match(socialRegistry, /SOCIAL_MAX_UNIQUE_REACTIONS = 3/, "Community reactions must govern the three-unique cap in the Social registry");
+  assert.match(reactions, /current\.length >= SOCIAL_MAX_UNIQUE_REACTIONS/, "Community cards must refuse a fourth active unique reaction");
+  assert.match(reactions, /disabled=\{uniqueReactionLimitReached && !visibleReactions\.some/, "The picker must disable only choices that would exceed the active unique-reaction cap");
   assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");
@@ -3452,6 +3456,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /\.feedCard \{[^}]*height: 100%;/, "Desktop Community cards should fill their grid row so footer actions align across columns");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.tailFadeList \{[^}]*align-items: stretch;[^}]*\}[\s\S]*?\.feedCard \{ height: auto; \}/, "Mobile Community rail cards should retain natural content height within a consistent track");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.followButton--sm \{ min-height: 44px; \}[\s\S]*?\.reactionChip \{[\s\S]*?height: 44px;[\s\S]*?\.reactionChip::before \{[\s\S]*?inset: 7px 0;[\s\S]*?\.feedCopyButton \{ min-height: 44px; \}/, "Community card controls must provide 44px touch targets while reactions retain a compact 30px painted pill");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.feedCard__footer,[\s\S]*?\.reactionsRow \{ flex-wrap: nowrap; \}[\s\S]*?\.reactionsRow \{ flex: 1 1 auto; gap: 4px; \}/, "Phone Community reactions, add, and copy controls must stay on one line");
   assert.match(css, /\.feedShareMenu--header \{[\s\S]*?margin-right: -12px;[\s\S]*?\}/, "The mobile share glyph should align with the card's trailing content edge while retaining its 44px target");
   assert.match(css, /\.feedEntry__more \{[^}]*font-weight: 400;/, "Community disclosure text should use a regular, lighter weight");
   assert.match(css, /\.feedEntry > \.teamChip--sm \{ width: 32px; height: 32px; font-size: 10px; \}/, "Community team chips should use the requested 32px size without changing shared small chips");
@@ -3463,7 +3468,7 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.feedEntry__copyFull \{ display: none; \}[\s\S]*?\.feedEntry__copyMobile \{ display: inline; \}/, "Mobile Community cards should reveal abbreviated player-prop copy");
   assert.match(card, /<Reactions\b/);
   assert.match(card, /<SharePageMenu\b/);
-  for (const state of ["collapsed", "expanded", "copied", "no-reactions"]) {
+  for (const state of ["collapsed", "expanded", "copied", "reaction-limit", "no-reactions"]) {
     assert.match(specimens, new RegExp(`"${state}"`), `Community cards must expose ${state}`);
   }
   assert.match(specimens, /const \[following, setFollowing\] = useState\(false\);/);

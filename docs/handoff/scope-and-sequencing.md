@@ -193,7 +193,7 @@ from the lobby.
 
 ### Phase 13 — Culture and mentions activity feed
 
-- Promote the shipping rules disclosure to the Phase 0 `UniversalAccordion`, then compose one row-surface instance per selectable Culture question and Mention term. Grouped events use multiple independent disclosures; Moderna uses five. Contract-specific criteria and source association stay with the row, while Resolution rules/Info stays the shared event-policy overview. Do not add the disclosure to derivative cards, slips, or Portfolio.
+- Promote the shipping rules disclosure to the Phase 0 `UniversalAccordion`, then group one contained instance per selectable Culture question and Mention term inside Resolution rules / mobile Info. Grouped events use multiple independent disclosures; Moderna uses five. Shared event policy precedes them, contract-specific criteria and source association stay inside each accordion, and the common Resolution source follows. Outcome rows and derivative cards, slips, or Portfolio do not render disclosures.
 - Add one public Activity / Chat support experience on Culture and Mention market pages. When at least one public entry exists, Activity is first and Chat second. With zero public entries, including a new account, omit Activity: desktop and tablet retain Chat and Resolution rules in the shared panel, while phone layouts retain Chat and keep resolution rules in Info.
 - Each feed item identifies the person, relative time, and complete public entry. Singles show one exact outcome and side; combos retain every authored outcome and side inline.
 - Keep the feed market-specific, newest first, and readable to signed-in and signed-out viewers wherever the market is public.

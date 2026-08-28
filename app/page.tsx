@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
+import { Children, Fragment, createContext, isValidElement, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import CryptoModule from "./crypto/components/CryptoModule.jsx";
 import CryptoMarketExperience from "./crypto/full/App.jsx";
@@ -71,6 +71,7 @@ import type { YourUpdateScenario, YourUpdatesFeedId } from "./updates/model";
 import {
   SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_FEED_SCENARIOS,
+  SOCIAL_MAX_UNIQUE_REACTIONS,
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
   SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_START_MESSAGE,
@@ -931,8 +932,8 @@ type BinaryContractBase = {
   volume: string;
   /* Culture and Mention events can group several independently resolving
      markets. Each selectable question therefore carries its own complete
-     resolution record; the event-level panel remains the shared policy and
-     source overview, never a substitute for question-specific criteria. */
+     resolution record; the event-level rules destination groups those records
+     beneath shared policy, never beneath the trading row. */
 };
 
 type BinaryContractFixture = BinaryContractBase & { resolution?: ContractResolution };
@@ -1770,7 +1771,7 @@ function sharedEventResolutionPolicy(market: DetailMarket<BinaryContractFixture>
   ];
   if (market.id === "more-moderna-events") return [
     "Each question resolves independently from its named public account, official market record, network broadcast, or company publication.",
-    "The resolution source below certifies the event; each question row identifies its own qualifying evidence and cutoff.",
+    "The resolution source below certifies the event; each market accordion identifies its own qualifying evidence and cutoff.",
   ];
   if (market.id === "more-awards-winners") return [
     "All questions settle from the completed official ceremony record after results are certified.",
@@ -1782,8 +1783,8 @@ function sharedEventResolutionPolicy(market: DetailMarket<BinaryContractFixture>
 }
 
 /* Author shared event policy once, then materialize a complete immutable
-   resolution record on every selectable Culture and Mention market. Each
-   record adds contract-specific qualification where a grouped event needs it. */
+   resolution record for every selectable Culture and Mention market. The
+   Resolution rules / Info destination groups those records after shared policy. */
 const DETAIL_MARKETS: DetailMarket[] = DETAIL_MARKET_FIXTURES.map((market) => ({
   ...market,
   rules: sharedEventResolutionPolicy(market),
@@ -4691,6 +4692,7 @@ export default function Home() {
 
   const removeTradeSelection = (marketId: string, contractId: string) => {
     resetTradeTicket();
+    if (detailTradeSelections.filter((selection) => selection.marketId === marketId).length <= 1) setMobileTradeOpen(false);
     setTradeSelections((current) => current.filter((selection) => !(selection.marketId === marketId && selection.contractId === contractId)));
   };
 
@@ -5573,6 +5575,7 @@ export default function Home() {
             onAuth={() => selectSportsDemoAuthState("logged-in")}
             onSubmit={submitSportsEntry}
             onDone={dismissSportsEntry}
+            removalPresentation="mobile"
           />
         </SportsMobileSlipSheet>
       )}
@@ -5611,7 +5614,7 @@ export default function Home() {
           <div ref={marketSlipSheet.ref} className="mobileSheet mobileTradeSheet" role="dialog" aria-modal="true" aria-label="Slip" aria-describedby="market-slip-dialog-description" tabIndex={-1} onKeyDown={marketSlipSheet.onKeyDown}>
             <span id="market-slip-dialog-description" className="srOnly">Review your picks. Press Escape, tap outside the sheet, or drag the handle down to return to the market.</span>
             <MobileSheetHandle onDismiss={() => setMobileTradeOpen(false)} />
-            <MarketSlip market={detailMarket} selections={detailTradeSelections} stake={tradeStake} setStake={setTradeStake} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onClear={clearTradeTicket} onRemove={(contractId) => removeTradeSelection(detailMarket.id, contractId)} state={tradeTicketState} onSubmit={submitTradeTicket} />
+            <MarketSlip market={detailMarket} selections={detailTradeSelections} stake={tradeStake} setStake={setTradeStake} authState={sportsDemoAuthState} onAuth={() => selectSportsDemoAuthState("logged-in")} onClear={clearTradeTicket} onRemove={(contractId) => removeTradeSelection(detailMarket.id, contractId)} state={tradeTicketState} onSubmit={submitTradeTicket} removalPresentation="mobile" />
           </div>
         </div>
       )}
@@ -6417,7 +6420,7 @@ function SportsMobileSlipSheet({ open, onDismiss, descriptionId, children, layer
   );
 }
 
-// Swipe-to-delete for slip legs, ported from the crypto module's WindowSummary
+// Two-step mobile removal for slip legs, ported from the crypto module's WindowSummary
 // (Figma 4331:47703). Tap or swipe reveals the trash; it does not delete. A
 // second tap on the trash confirms. The parent owns `open` so revealing one leg
 // closes any other. Touch only: the pointer surfaces keep their inline remove.
@@ -6464,6 +6467,7 @@ function SlipLegSwipe({
   onOpen: () => void;
   onClose: () => void;
 }) {
+  const removeActionId = useId();
   const [dragX, setDragX] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [phase, setPhase] = useState<null | "out" | "collapse">(null);
@@ -6486,6 +6490,10 @@ function SlipLegSwipe({
   // Slide the leg out, freeze its height, collapse the slot, then remove.
   const remove = () => {
     if (phase) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onRemove();
+      return;
+    }
     setPhase("out");
     window.setTimeout(() => {
       const el = wrapRef.current;
@@ -6509,11 +6517,12 @@ function SlipLegSwipe({
       style={phase === "collapse" ? { maxHeight: 0 } : undefined}
     >
       <button
+        id={removeActionId}
         type="button"
         className={`slipLegTrash${hintOn ? " slipLegTrash--hint" : ""}`}
         style={{ opacity: offset < 0 || dragging || phase ? 1 : 0 }}
         aria-label={`Remove ${label}`}
-        tabIndex={offset < 0 ? 0 : -1}
+        tabIndex={open ? 0 : -1}
         onClick={remove}
       >
         <LibraryIcon name="Trash" />
@@ -6521,9 +6530,23 @@ function SlipLegSwipe({
       <div
         className={`slipLegSwipe__card${hintOn ? " slipLegSwipe__card--hint" : ""}`}
         style={cardStyle}
+        role="button"
+        tabIndex={0}
+        aria-expanded={open}
+        aria-controls={removeActionId}
+        aria-label={`Reveal remove action for ${label}`}
         onClick={() => {
           if (drag.current.moved) return;
           if (open) onClose(); else onOpen();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            if (open) onClose(); else onOpen();
+          } else if (event.key === "Escape" && open) {
+            event.preventDefault();
+            onClose();
+          }
         }}
         onTouchStart={(event) => {
           setHintCancelled(true);
@@ -6552,12 +6575,19 @@ function SlipLegSwipe({
           setDragX(null);
           if (drag.current.x < -SLIP_REVEAL / 2) onOpen(); else onClose();
         }}
+        onTouchCancel={() => {
+          drag.current.active = false;
+          setDragging(false);
+          setDragX(null);
+        }}
       >
         {children}
       </div>
     </div>
   );
 }
+
+type SlipRemovalPresentation = "auto" | "mobile";
 
 /* The slip's provider messages are one family with two tones, so they get one
    renderer. A warning is something you have to act on and announces as an alert
@@ -6619,6 +6649,7 @@ function Slip({
   forceSubmitting = false,
   interruption,
   funding,
+  removalPresentation = "auto",
 }: {
   selections: Selection[];
   game?: Game;
@@ -6648,6 +6679,9 @@ function Slip({
       and footer action while preserving the real slip anatomy. */
   interruption?: SlipInterruptionPresentation;
   funding?: SlipFundingPresentation;
+  /** Mobile bottom sheets explicitly select swipe removal. `auto` is reserved
+      for responsive product surfaces that can safely read the real pointer. */
+  removalPresentation?: SlipRemovalPresentation;
 }) {
   const [acceptedPriceState, setAcceptedPriceState] = useState<SlipDemoState | null>(null);
   const [renderedSelections, setRenderedSelections] = useState<Selection[]>(selections);
@@ -6661,8 +6695,9 @@ function Slip({
   const submitTimer = useRef<number | null>(null);
   const [useBonus, setUseBonus] = useState(funding?.initialUseBonus ?? true);
   useEffect(() => setUseBonus(funding?.initialUseBonus ?? true), [funding?.initialUseBonus, funding?.bonusAvailable]);
-  // Swipe-to-delete is a touch affordance, so it replaces the inline remove
-  // only on the mobile presentations. One leg revealed at a time.
+  // Mobile removal is deliberately two-step: tap or left-swipe reveals Trash,
+  // and the named Trash action confirms. It replaces the inline X only in the
+  // mobile presentation, and only one leg can be revealed at a time.
   const [swipeEnabled, setSwipeEnabled] = useState(false);
   const [openLegId, setOpenLegId] = useState<string | null>(null);
   const [hintLegId, setHintLegId] = useState<string | null>(null);
@@ -6690,12 +6725,16 @@ function Slip({
     return () => observer.disconnect();
   }, [renderedSelections.length, updateSlipLegFade]);
   useEffect(() => {
+    if (removalPresentation === "mobile") {
+      setSwipeEnabled(true);
+      return undefined;
+    }
     const query = window.matchMedia("(max-width: 720px) and (pointer: coarse)");
     const sync = () => setSwipeEnabled(query.matches);
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
-  }, []);
+  }, [removalPresentation]);
   const firstLegId = renderedSelections[0]?.id;
   useEffect(() => {
     if (!swipeEnabled || hintPlayedRef.current || !firstLegId) return undefined;
@@ -6849,7 +6888,7 @@ function Slip({
     }, SLIP_SUBMIT_MS);
   };
   return (
-    <div className={`${selections.length === 0 ? "slip slip--empty" : "slip"}${isBusy ? " slip--busy" : ""}`} data-token-inspector-label="Slip" data-token-inspector="Surface: --color-surface-raised; Radius: --radius-24; Padding: --space-24; Border/shadow: none">
+    <div className={`${selections.length === 0 ? "slip slip--empty" : "slip"}${isBusy ? " slip--busy" : ""}${swipeEnabled ? " slip--swipeRemoval" : ""}`} data-token-inspector-label="Slip" data-token-inspector="Surface: --color-surface-raised; Radius: --radius-24; Padding: --space-24; Border/shadow: none">
       <header className="slip__head">
         <div><h2>{pickCount ? `${pickCount} ${pickCount === 1 ? "pick" : "picks"}` : "0 picks"}</h2></div>
         {!floating && selections.length > 0 && <button type="button" className="clearButton" disabled={selectionLocked} onClick={onClear}>Clear all</button>}
@@ -6902,7 +6941,7 @@ function Slip({
                     {isSuspended ? <LibraryIcon name="LockSimple" /> : priceUnknown ? <span className="slipSkeleton slipSkeleton--leg" aria-hidden="true" /> : <strong>{formatMultiplier(selection.multiplier)}</strong>}
                     {/* Swipe replaces this control on touch, so rendering both
                         would give the same leg two remove affordances. */}
-                    {(!swipeEnabled || selectionLocked) && <button disabled={selectionLocked} onClick={() => onRemove(selection.id)} aria-label={`Remove ${legTitle}`}><LibraryIcon name="X" /></button>}
+                    {!swipeEnabled && <button disabled={selectionLocked} onClick={() => onRemove(selection.id)} aria-label={`Remove ${legTitle}`}><LibraryIcon name="X" /></button>}
                   </div>
               </SlipLegSwipe>
             )})}
@@ -8173,9 +8212,12 @@ type ReactionState = { emoji: string; count: number; mine: boolean };
 // Self-contained reaction cluster modelled on the chat prototype's reaction
 // chips: tap a chip to toggle your reaction, or use "+" to pick a new emoji.
 function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initial: ReactionState[]; isLoggedOut?: boolean; onAuth?: () => void }) {
-  const [reactions, setReactions] = useState<ReactionState[]>(initial);
+  const [reactions, setReactions] = useState<ReactionState[]>(() => initial
+    .filter((reaction, index, source) => source.findIndex((candidate) => candidate.emoji === reaction.emoji) === index)
+    .slice(0, SOCIAL_MAX_UNIQUE_REACTIONS));
   const [pickerOpen, setPickerOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const limitDescriptionId = useId();
 
   useEffect(() => {
     if (!pickerOpen) return;
@@ -8198,12 +8240,14 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
           .map((reaction) => reaction.emoji === emoji ? { ...reaction, count: reaction.count + (reaction.mine ? -1 : 1), mine: !reaction.mine } : reaction)
           .filter((reaction) => reaction.count > 0);
       }
+      if (current.length >= SOCIAL_MAX_UNIQUE_REACTIONS) return current;
       return [...current, { emoji, count: 1, mine: true }];
     });
   };
   const visibleReactions = isLoggedOut
     ? reactions.map((reaction) => reaction.mine ? { ...reaction, count: reaction.count - 1, mine: false } : reaction).filter((reaction) => reaction.count > 0)
     : reactions;
+  const uniqueReactionLimitReached = visibleReactions.length >= SOCIAL_MAX_UNIQUE_REACTIONS;
 
   return (
     <div className="reactionsRow" ref={rootRef}>
@@ -8214,15 +8258,16 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
         </button>
       ))}
       <div className="reactionAddWrap">
-        <button type="button" className={visibleReactions.length === 0 ? "reactionAdd reactionAdd--empty" : "reactionAdd"} aria-label="Add reaction" aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>
+        <button type="button" className={visibleReactions.length === 0 ? "reactionAdd reactionAdd--empty" : "reactionAdd"} aria-label="Add reaction" aria-expanded={pickerOpen} aria-describedby={uniqueReactionLimitReached ? limitDescriptionId : undefined} onClick={() => setPickerOpen((open) => !open)}>
           {visibleReactions.length === 0 && <img className="reactionAdd__glyph reactionAdd__smiley" src="/assets/icons/longshot-icon-SmileyFill.svg" alt="" aria-hidden="true" />}
           <img className="reactionAdd__glyph reactionAdd__plus" src="/assets/icons/longshot-icon-Plus.svg" alt="" aria-hidden="true" />
         </button>
         {pickerOpen && (
           <div className="reactionPicker" role="menu" aria-label="Pick a reaction">
             {SOCIAL_REACTION_EMOJI.map((emoji) => (
-              <button type="button" key={emoji} className="reactionPicker__option" role="menuitem" onClick={() => { toggle(emoji); setPickerOpen(false); }}>{emoji}</button>
+              <button type="button" key={emoji} className="reactionPicker__option" role="menuitem" disabled={uniqueReactionLimitReached && !visibleReactions.some((reaction) => reaction.emoji === emoji)} onClick={() => { toggle(emoji); setPickerOpen(false); }}>{emoji}</button>
             ))}
+            {uniqueReactionLimitReached && <span id={limitDescriptionId} className="srOnly">Maximum three unique reactions are active. Additional unique reaction choices are unavailable.</span>}
           </div>
         )}
       </div>
@@ -11113,19 +11158,19 @@ function MarketContractIdentity({ market, contract, showArtwork }: { market: Det
   </span>;
 }
 
-function MarketContractRulesAccordion({ market, contract }: { market: DetailMarket; contract: BinaryContract }) {
+function MarketResolutionAccordion({ market, contract }: { market: DetailMarket; contract: BinaryContract }) {
   if (market.category !== "Mention" && market.category !== "More") return null;
   const resolution = contract.resolution;
   if (!resolution?.rules.length || !resolution.source) throw new Error(`${market.id}/${contract.id} is missing its market-level resolution contract.`);
   return <UniversalAccordion
     id={`contract-rules-${market.id}-${contract.id}`}
-    label="Rules"
+    label={contract.label}
     summaryLabel={`Rules for ${contract.label}`}
-    surface="row"
-    className="marketContractRules"
+    surface="contained"
+    className="marketResolutionAccordion"
   >
-    <div className="marketContractRules__copy">{resolution.rules.map((rule) => <p key={rule}>{rule}</p>)}</div>
-    <div className="marketContractRules__source"><span>Resolution source</span><strong>{resolution.source}</strong></div>
+    <div className="marketResolutionAccordion__copy">{resolution.rules.map((rule) => <p key={rule}>{rule}</p>)}</div>
+    <div className="marketResolutionAccordion__source"><span>Qualifying source</span><strong>{resolution.source}</strong></div>
   </UniversalAccordion>;
 }
 
@@ -11150,7 +11195,6 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
             roll — a number that changes silently on a live page is easy to
             miss. */}
         {!said && <strong className="contractChance contractChance--ticker" key={`live-${liveChance}`}>{liveChance}%</strong>}
-        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11161,7 +11205,6 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
         {pending ? <MentionReviewExplanation market={market} contract={contract} /> : <span className="mentionResolution" aria-label={`${contract.label}: ${result}`}>{result}</span>}
-        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11171,7 +11214,6 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       <article className="contractRow contractRow--resolved contractRow--mentionResolved">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
         <span className="mentionResolution" aria-label={`${contract.label}: ${factualResult}`}>{factualResult}</span>
-        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11181,7 +11223,6 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       <article className="contractRow contractRow--resolved contractRow--marketResolved">
         <MarketContractIdentity market={market} contract={contract} showArtwork={showCultureArtwork} />
         <span className="marketResolution" aria-label={`${contract.label}: ${factualResult}`}>{factualResult}</span>
-        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11197,7 +11238,6 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
         <OutcomeSelectorButton className="contractAction" label="Yes" multiplier={formatMultiplier(contract.yes)} selected={selection?.contractId === contract.id && selection.side === "yes"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "yes")} ariaLabel={`Yes, ${formatMultiplier(contract.yes).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
         <OutcomeSelectorButton className="contractAction" label="No" multiplier={formatMultiplier(contract.no)} selected={selection?.contractId === contract.id && selection.side === "no"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "no")} ariaLabel={`No, ${formatMultiplier(contract.no).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
       </div>}
-      <MarketContractRulesAccordion market={market} contract={contract} />
     </article>
   );
 }
@@ -11210,7 +11250,7 @@ type UniversalAccordionProps = {
   children: ReactNode;
   summaryLabel?: string;
   defaultExpanded?: boolean;
-  surface?: "card" | "contained" | "row";
+  surface?: "card" | "contained";
   className?: string;
 };
 
@@ -11247,12 +11287,13 @@ function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel
 
 function MarketInfoPanel({ market, activeTab, onChange, embedded = false }: { market: DetailMarket; activeTab: "rules" | "context"; onChange: (tab: "rules" | "context") => void; embedded?: boolean }) {
   const showMarketContext = market.category === "Crypto";
+  const showsPerMarketRules = market.category === "Mention" || market.category === "More";
   const visibleTab = showMarketContext ? activeTab : "rules";
   const titleId = embedded ? `rules-title-${market.id}-embedded` : `rules-title-${market.id}`;
   return (
     <section className={embedded ? "rulesSection rulesSection--embedded" : "rulesSection"} aria-labelledby={titleId}>
       {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Background" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
-      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>How this event resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>Background</h2><p>{market.context}</p></div>}
+      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>How this event resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}{showsPerMarketRules && <section className="marketResolutionAccordions" aria-labelledby={`${titleId}-markets`}><h3 id={`${titleId}-markets`}>Market rules</h3>{market.contracts.map((contract) => <MarketResolutionAccordion key={contract.id} market={market} contract={contract} />)}</section>}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>Background</h2><p>{market.context}</p></div>}
     </section>
   );
 }
@@ -11764,7 +11805,7 @@ function MentionEntryCard({ market, entry, state, confirmedMentionIds = new Set<
   );
 }
 
-function MarketSlip({ market, selections, stake, setStake, authState, onAuth, onClear, onRemove, state = "ready", onSubmit, interruption }: { market: DetailMarket; selections: TradeSelection[]; stake: number; setStake: (stake: number) => void; authState: SportsDemoAuthState; onAuth: () => void; onClear: () => void; onRemove: (contractId: string) => void; state?: TradeTicketState; onSubmit?: () => void; interruption?: SlipInterruptionPresentation }) {
+function MarketSlip({ market, selections, stake, setStake, authState, onAuth, onClear, onRemove, state = "ready", onSubmit, interruption, removalPresentation = "auto" }: { market: DetailMarket; selections: TradeSelection[]; stake: number; setStake: (stake: number) => void; authState: SportsDemoAuthState; onAuth: () => void; onClear: () => void; onRemove: (contractId: string) => void; state?: TradeTicketState; onSubmit?: () => void; interruption?: SlipInterruptionPresentation; removalPresentation?: SlipRemovalPresentation }) {
   const legs = selections.flatMap((selection) => {
     const contract = market.contracts.find((item) => item.id === selection.contractId);
     return contract ? [{ contract, selection }] : [];
@@ -11777,12 +11818,16 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
   const [hintLegId, setHintLegId] = useState<string | null>(null);
   const hintPlayedRef = useRef(false);
   useEffect(() => {
+    if (removalPresentation === "mobile") {
+      setSwipeEnabled(true);
+      return undefined;
+    }
     const query = window.matchMedia("(max-width: 720px) and (pointer: coarse)");
     const sync = () => setSwipeEnabled(query.matches);
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
-  }, []);
+  }, [removalPresentation]);
   const firstLegId = legs[0]?.contract.id;
   useEffect(() => {
     if (!swipeEnabled || hintPlayedRef.current || !firstLegId) return undefined;
@@ -11816,7 +11861,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
     onSubmit?.();
   };
   return (
-    <div className={`${isEmpty ? "slip tradeTicket slip--empty" : "slip tradeTicket"}${isBusy ? " slip--busy" : ""}`} data-token-inspector-label="Market slip" data-token-inspector="Shared slip shell: --color-surface-base; Radius: --radius-24; Padding: --space-20; Border/shadow: none">
+    <div className={`${isEmpty ? "slip tradeTicket slip--empty" : "slip tradeTicket"}${isBusy ? " slip--busy" : ""}${swipeEnabled ? " slip--swipeRemoval" : ""}`} data-token-inspector-label="Market slip" data-token-inspector="Shared slip shell: --color-surface-base; Radius: --radius-24; Padding: --space-20; Border/shadow: none">
       <header className="slip__head"><h2>{legs.length} {legs.length === 1 ? "pick" : "picks"}</h2>{legs.length > 1 && <button className="clearButton" disabled={selectionLocked} onClick={onClear}>Clear all</button>}</header>
       {isEmpty ? <div className="emptySlip"><button className="emptySlipAdd" type="button" onClick={() => document.getElementById("market-outcomes")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })}><LibraryIcon name="Plus" />Add a selection</button></div> : <>
         <div className="slipLegs tradeTicket__legs">
@@ -11836,7 +11881,7 @@ function MarketSlip({ market, selections, stake, setStake, authState, onAuth, on
                 {!isMentionMarket && !isCultureMarket && <DetailIdentity market={market} />}
                 <span><strong>{contract.label}</strong><small>{selection.side === "yes" ? "Yes" : "No"}</small></span>
                 {isRepricing ? <span className="slipSkeleton slipSkeleton--leg" aria-hidden="true" /> : <strong>{formatMultiplier(contract[selection.side])}</strong>}
-                {(!swipeEnabled || selectionLocked) && <button disabled={selectionLocked} onClick={() => onRemove(contract.id)} aria-label={`Remove ${contract.label}`}><LibraryIcon name="X" /></button>}
+                {!swipeEnabled && <button disabled={selectionLocked} onClick={() => onRemove(contract.id)} aria-label={`Remove ${contract.label}`}><LibraryIcon name="X" /></button>}
               </div>
             </SlipLegSwipe>
           ))}
@@ -14639,7 +14684,12 @@ function PhaseAccordionFoundation() {
       <div><small>Collapsed by default</small><UniversalAccordion id="phase-zero-accordion-collapsed" label="Market rules"><p>Content stays out of the reading and focus order until the disclosure opens.</p><a className="phaseUniversalLink" href="#foundation-accordion-title">Review rule ownership</a></UniversalAccordion></div>
       <div><small>Expanded reference</small><UniversalAccordion id="phase-zero-accordion-expanded" label="Market rules" defaultExpanded><p>Long copy wraps naturally, the caret rotates, and the panel uses shared spacing, focus, and motion tokens.</p><a className="phaseUniversalLink" href="#foundation-accordion-title">Review rule ownership</a></UniversalAccordion></div>
     </div>
-    <ul className="phaseAccordionFoundation__contract"><li>Native details and summary semantics; Enter and Space toggle.</li><li>44px minimum target, visible keyboard focus, unique IDs, and independent state.</li><li>Card, contained, and row surfaces reuse one anatomy at desktop, 768px, and 390px.</li><li>Reduced motion removes transitions without removing expanded content.</li></ul>
+    <section className="phaseAccordionFoundation__contained" aria-labelledby="phase-zero-accordion-contained-title">
+      <h3 id="phase-zero-accordion-contained-title">Contained group · Resolution rules / mobile Info</h3>
+      <UniversalAccordion id="phase-zero-accordion-contained-one" label="Will the named account post before the deadline?" summaryLabel="Rules for the named-account market" surface="contained"><p>Each market keeps its exact criteria inside the shared Resolution rules or mobile Info section—not beneath the trading row.</p></UniversalAccordion>
+      <UniversalAccordion id="phase-zero-accordion-contained-two" label="Will the official closing price finish higher?" summaryLabel="Rules for the closing-price market" surface="contained"><p>Sibling disclosures remain independent, and multiple markets can stay open for comparison.</p></UniversalAccordion>
+    </section>
+    <ul className="phaseAccordionFoundation__contract"><li>Native details and summary semantics; Enter and Space toggle.</li><li>44px minimum target, visible keyboard focus, unique IDs, and independent state.</li><li>Card and contained surfaces reuse one anatomy at desktop, 768px, and 390px.</li><li>Contained groups live in the owning information section; they never change trading-row anatomy.</li><li>Reduced motion removes transitions without removing expanded content.</li></ul>
   </section>;
 }
 
@@ -15096,9 +15146,9 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
       id: "ATD-06 · ATD-07",
       eyebrow: "Slip",
       title: "Embedded, floating, and mobile",
-      copy: "A single-choice pick shows Anytime touchdown once as the primary line and the player’s full name beneath it whenever it fits. Only genuine row constraints may trigger the shared single-line ellipsis.",
-      rule: "Do not repeat ‘PLAYER anytime TD’",
-      fail: "Fails if any shared Slip variant pre-abbreviates a fitting name or repeats the touchdown market in both lines.",
+      copy: "A single-choice pick shows Anytime touchdown once as the primary line and the player’s full name beneath it whenever it fits. Desktop pointer presentations reveal the accessible inline X on row hover or control focus. Every mobile bottom sheet replaces that X with two-step removal: tap the row or swipe left to reveal Trash; revealing never deletes, and activating Remove confirms. Keyboard and screen-reader users focus the row and press Enter or Space to reveal the same named Remove action; Escape closes it.",
+      rule: "One label · desktop X · mobile reveal then confirm",
+      fail: "Fails if a shared Slip variant pre-abbreviates a fitting name, repeats the touchdown market, shows an inline X in a mobile sheet, deletes on reveal, permits multiple rows open, blocks vertical sheet scrolling, or lacks the keyboard/screen-reader removal path.",
     },
     {
       id: "ATD-08 · ATD-09",
@@ -15161,7 +15211,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         <article className="nflTouchdownUpdates__actualSurface nflTouchdownUpdates__mobileSlipProof">
           <span>Slip · actual mobile sheet presentation</span>
           <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} focused mobilePreview />
-          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> open the visible shipping launcher to inspect the shipping mobile sheet and Slip—not a resized desktop card. <code>SportsMobileSlipSheet</code> owns the scrim, focus trap, production page-scroll lock, Escape path, accessible description, drag handle, sheet containment, and focus return; its contained review mode intentionally leaves this documentation page scrollable. <code>SportsMobileSlipLauncher</code> owns the collapsed, price-changed, and repricing launcher contract.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> open the visible shipping launcher to inspect the shipping mobile sheet and Slip—not a resized desktop card. The mobile sheet never shows the desktop inline X, even when reviewed with a mouse: tap the pick row or swipe it left to reveal Trash, confirm with the named Remove action, and verify that reveal alone does not delete. Keyboard and screen-reader review uses row focus plus Enter or Space to reveal and Escape to close. <code>SportsMobileSlipSheet</code> owns the scrim, focus trap, production page-scroll lock, Escape path, accessible description, drag handle, sheet containment, and focus return; its contained review mode intentionally leaves this documentation page scrollable. <code>SportsMobileSlipLauncher</code> owns the collapsed, price-changed, and repricing launcher contract.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Portfolio · actual pregame, live, and resolved lifecycle</span>
@@ -15190,7 +15240,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         <li><b>A.J. Brown</b><span>Milestones · one priced choice · full-width “Anytime touchdown” · position-only subheader</span></li>
         <li><b>Christian McCaffrey</b><span>Milestones · 1+ and 2+ · equal widths · touchdown descriptor retained</span></li>
         <li><b>Derrick Henry</b><span>O/U · Under remains visible and locked through every stepped line value</span></li>
-        <li><b>Derrick Henry Slip</b><span>Embedded, floating, and mobile sheet · market once and full player name when it fits</span></li>
+        <li><b>Derrick Henry Slip</b><span>Embedded and floating · pointer hover/focus reveals inline X. Mobile sheet · no inline X · tap or left-swipe reveals Trash without deleting · named Remove confirms · Enter/Space reveals · Escape closes · one row open · vertical scrolling preserved</span></li>
         <li><b>A.J. Brown · pregame</b><span>Shipping Portfolio summary and detail · market once · player once · player-only detail row</span></li>
         <li><b>Travis Kelce · live</b><span>Shipping Portfolio summary and detail · player and live game clock retained · game score omitted · market not duplicated</span></li>
         <li><b>A.J. Brown · resolved</b><span>Shipping Portfolio summary and detail · result copy retained without duplicating the market</span></li>
@@ -15674,12 +15724,12 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   // that hides the in-flight status. Every mobile submitting surface stays open
   // until that state resolves.
   const mobileSheetExpanded = mobileExpanded || specimenState === "submitting";
-  const renderSlip = (floating = false) => {
-    return <Slip selections={shownSelections} game={game} stake={shownStake} setStake={setStake} onRemove={(id) => setSelections(shownSelections.filter((selection) => selection.id !== id))} onClear={() => chooseState("empty")} multiplier={shownMultiplier} payout={shownStake * shownMultiplier} submitted={specimenState === "success"} authState={specimenState === "logged-out" ? "logged-out" : "logged-in"} demoState={demoState} onAuth={() => {}} onSubmit={() => setLocalSpecimenState("success")} floating={floating} forceSubmitting={specimenState === "submitting"} interruption={interruption} funding={funding} />;
+  const renderSlip = (floating = false, removalPresentation: SlipRemovalPresentation = "auto") => {
+    return <Slip selections={shownSelections} game={game} stake={shownStake} setStake={setStake} onRemove={(id) => setSelections(shownSelections.filter((selection) => selection.id !== id))} onClear={() => chooseState("empty")} multiplier={shownMultiplier} payout={shownStake * shownMultiplier} submitted={specimenState === "success"} authState={specimenState === "logged-out" ? "logged-out" : "logged-in"} demoState={demoState} onAuth={() => {}} onSubmit={() => setLocalSpecimenState("success")} floating={floating} forceSubmitting={specimenState === "submitting"} interruption={interruption} funding={funding} removalPresentation={removalPresentation} />;
   };
   if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">
     {mobileSheetExpanded ? (
-      <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-focused-sports-slip-description" contained>{renderSlip()}</SportsMobileSlipSheet>
+      <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-focused-sports-slip-description" contained>{renderSlip(false, "mobile")}</SportsMobileSlipSheet>
     ) : (
       <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} contained />
     )}
@@ -15706,7 +15756,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
           {!mobilePreview && <div className="phaseActualComponent phaseActualComponent--slip phaseSlipDesktopOnly">{renderSlip()}</div>}
           <div className={mobilePreview ? "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly phaseSlipMobileOnly--review" : "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly"}>
             {mobileSheetExpanded ? (
-              <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-sports-slip-description" contained>{renderSlip()}</SportsMobileSlipSheet>
+              <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-sports-slip-description" contained>{renderSlip(false, "mobile")}</SportsMobileSlipSheet>
             ) : (
               <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} contained />
             )}
@@ -17217,9 +17267,9 @@ const COMMUNITY_TOPIC_ENTRY: Record<CommunityTopicReview, string> = {
   mentions: "feed-mentions",
   culture: "feed-culture",
 };
-type CommunityPickReviewState = "collapsed" | "expanded" | "copied" | "no-reactions";
-const COMMUNITY_PICK_STATES: readonly CommunityPickReviewState[] = ["collapsed", "expanded", "copied", "no-reactions"];
-const COMMUNITY_PICK_COMPACT_STATES: readonly CommunityPickReviewState[] = ["collapsed", "copied", "no-reactions"];
+type CommunityPickReviewState = "collapsed" | "expanded" | "copied" | "reaction-limit" | "no-reactions";
+const COMMUNITY_PICK_STATES: readonly CommunityPickReviewState[] = ["collapsed", "expanded", "copied", "reaction-limit", "no-reactions"];
+const COMMUNITY_PICK_COMPACT_STATES: readonly CommunityPickReviewState[] = ["collapsed", "copied", "reaction-limit", "no-reactions"];
 const communityEntryIdForReview = (topic: CommunityTopicReview, cryptoEntry: CryptoEntryReview) => topic === "crypto" && cryptoEntry === "single-asset"
   ? "feed-crypto-single"
   : COMMUNITY_TOPIC_ENTRY[topic];
@@ -17237,7 +17287,11 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   const [state, setState] = useState<CommunityPickReviewState>(requestedState);
   const effectiveState = stateOptions.includes(state) ? state : "collapsed";
   const [following, setFollowing] = useState(false);
-  const displayEntry = effectiveState === "no-reactions" ? { ...entry, reactions: [] } : entry;
+  const displayEntry = effectiveState === "no-reactions"
+    ? { ...entry, reactions: [] }
+    : effectiveState === "reaction-limit"
+      ? { ...entry, reactions: [{ emoji: "🚀", count: 3, mine: false }, { emoji: "💯", count: 1, mine: false }, { emoji: "😂", count: 1, mine: false }] }
+      : entry;
   const [selected, setSelected] = useState<Selection[]>(() => requestedState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
   const copySelections = (selections: Selection[]) => setSelected((current) => selections.every((selection) => current.some((item) => item.id === selection.id))
     ? current.filter((item) => !selections.some((selection) => selection.id === item.id))
@@ -17710,7 +17764,7 @@ function PhaseSlipSpecimen({ section }: { section: "mentions" | "more" }) {
       <div className="phaseStateTabs" role="tablist" aria-label="Slip state">{(["empty", "selected", "logged-out", "zero-stake", "price-changed", "repricing", "unavailable", "suspended", "submitting", "success"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={state === item} onClick={() => chooseState(item)}>{section === "mentions" && item === "suspended" ? "temporarily unavailable" : item.replaceAll("-", " ")}</button>)}</div>
       <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Slip">
         <MobileSheetHandle onDismiss={() => {}} />
-        <MarketSlip market={market} selections={selection ? [selection] : []} stake={stake} setStake={setStake} authState={state === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseState("empty")} onRemove={() => chooseState("empty")} onSubmit={() => setState("success")} />
+        <MarketSlip market={market} selections={selection ? [selection] : []} stake={stake} setStake={setStake} authState={state === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseState("empty")} onRemove={() => chooseState("empty")} onSubmit={() => setState("success")} removalPresentation="mobile" />
       </div>
     </div>
   );
@@ -17762,7 +17816,7 @@ function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1
     return total * (contract ? contract[selection.side] : 1);
   }, 1);
   const sheetExpanded = mobileExpanded || scenarioState === "submitting";
-  const renderSlip = () => <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={scenarioState === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseCount(0)} onRemove={remove} onSubmit={() => setScenarioState("success")} interruption={interruption} />;
+  const renderSlip = (removalPresentation: SlipRemovalPresentation = "auto") => <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={scenarioState === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseCount(0)} onRemove={remove} onSubmit={() => setScenarioState("success")} interruption={interruption} removalPresentation={removalPresentation} />;
   const renderMobileLauncher = () => <button type="button" className={`mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar${scenarioState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${scenarioState === "repricing" ? " mobileSlipBar--repricing" : ""}`} aria-label="Open mention slip" aria-expanded="false" aria-busy={scenarioState === "repricing"} onClick={() => setMobileExpanded(true)}>
     <span className="mobileSlipCount"><SlipCountTicker count={selections.length} /></span>
     {scenarioState === "repricing"
@@ -17773,7 +17827,7 @@ function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1
     {scenarioState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated prediction price.</span>}
   </button>;
   if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">
-    {sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Mention slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : renderMobileLauncher()}
+    {sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Mention slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip("mobile")}</div> : renderMobileLauncher()}
   </div>;
   if (focused) return <div className="phaseActualComponent phaseActualComponent--trade-ticket slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
@@ -17793,7 +17847,7 @@ function MentionsSlipScenarioSpecimen({ initialState = "ready", initialCount = 1
       <div className="slipScenarioVariants">
         <section><h3>Desktop embedded panel</h3><div className="phaseActualComponent phaseActualComponent--trade-ticket">{renderSlip()}</div></section>
         <section><h3>Mobile floating bar and bottom sheet</h3><div className="slipScenarioMobileStage">
-          {sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Mention slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : renderMobileLauncher()}
+          {sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Mention slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip("mobile")}</div> : renderMobileLauncher()}
         </div></section>
       </div>
     </div>
@@ -17838,14 +17892,14 @@ function CultureSlipScenarioSpecimen({ initialState = "ready", initialCount = 1,
     return total * (contract ? contract[selection.side] : 1);
   }, 1);
   const sheetExpanded = mobileExpanded || scenarioState === "submitting";
-  const renderSlip = () => <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={scenarioState === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseCount(0)} onRemove={remove} onSubmit={() => setScenarioState("success")} interruption={interruption} />;
+  const renderSlip = (removalPresentation: SlipRemovalPresentation = "auto") => <MarketSlip market={market} selections={selections} stake={stake} setStake={setStake} authState={scenarioState === "logged-out" ? "logged-out" : "logged-in"} state={ticketState} onAuth={() => {}} onClear={() => chooseCount(0)} onRemove={remove} onSubmit={() => setScenarioState("success")} interruption={interruption} removalPresentation={removalPresentation} />;
   const launcher = <button type="button" className={`mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar${scenarioState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${scenarioState === "repricing" ? " mobileSlipBar--repricing" : ""}`} aria-label="Open culture slip" aria-expanded={sheetExpanded} aria-busy={scenarioState === "repricing"} onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={selections.length} /></span><span><strong>{selections.length === 1 ? "Pick" : "Picks"}</strong><small>{selections.length ? mobileSlipPayoutCopy(stake, multiplier) : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>;
-  if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">{sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Culture slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : launcher}</div>;
+  if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">{sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Culture slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip("mobile")}</div> : launcher}</div>;
   if (focused) return <div className="phaseActualComponent phaseActualComponent--trade-ticket slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return <div className="phaseSlipComparison phaseCultureScenario">
     <div className="slipScenarioControlGroup slipScenarioControlGroup--state"><span className="phaseStateControlGroup__label">Scenario state</span><div className="phaseStateTabs" role="tablist" aria-label="Culture slip state">{CULTURE_SLIP_SCENARIO_STATES.map((item) => <button key={item.id} type="button" role="tab" aria-selected={scenarioState === item.id} onClick={() => chooseState(item.id)}>{item.label}</button>)}</div></div>
     <div className="phaseStateControlGroup"><span className="phaseStateControlGroup__label">Leg count</span><div className="phaseStateTabs" role="tablist" aria-label="Leg count">{SLIP_PICK_COUNT_OPTIONS.filter((item) => Number(item.key) <= allSelections.length).map((item) => <button key={item.key} type="button" role="tab" aria-selected={selections.length === Number(item.key)} onClick={() => chooseCount(Number(item.key))}>{item.label}</button>)}</div></div>
-    <div className="slipScenarioVariants"><section><h3>Desktop embedded panel</h3><div className="phaseActualComponent phaseActualComponent--trade-ticket">{renderSlip()}</div></section><section><h3>Mobile floating bar and bottom sheet</h3><div className="slipScenarioMobileStage">{sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Culture slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : launcher}</div></section></div>
+    <div className="slipScenarioVariants"><section><h3>Desktop embedded panel</h3><div className="phaseActualComponent phaseActualComponent--trade-ticket">{renderSlip()}</div></section><section><h3>Mobile floating bar and bottom sheet</h3><div className="slipScenarioMobileStage">{sheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Culture slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip("mobile")}</div> : launcher}</div></section></div>
   </div>;
 }
 
@@ -18652,7 +18706,7 @@ const SLIP_SCENARIO_AUDIT_BASE = [
   { category: "Submission", scenario: "Submitted", sports: "Yes", mentions: "Yes", crypto: "Yes", behavior: "Replace editing controls with an immutable receipt and sharing state." },
   { category: "Settlement", scenario: "Awaiting settlement", sports: "Pending", mentions: "Call closed", crypto: "Window settling", behavior: "Freeze the submitted terms, keep the entry active, and say what result is still being verified." },
   { category: "Settlement", scenario: "Early combo loss", sports: "Rule-dependent", mentions: "Rule-dependent", crypto: "Yes", behavior: "Crypto may mark the combo lost when one resolved direction misses while later windows continue resolving for the record." },
-  { category: "Interaction", scenario: "Remove a pick", sports: "Yes", mentions: "Yes", crypto: "Window card", behavior: "Pointer surfaces use a remove control; coarse-pointer mobile surfaces support swipe to delete. Crypto removes the timed-window card." },
+  { category: "Interaction", scenario: "Remove a pick", sports: "Yes", mentions: "Yes", crypto: "Window card", behavior: "Desktop pointer presentations reveal the inline X on hover/focus. Every mobile bottom sheet shows no inline X: tap or left-swipe reveals Trash without deleting, the named Remove action confirms, one row may be open, vertical scrolling remains available, and Enter/Space plus Escape provide the keyboard path. Crypto removes the complete timed-window card." },
   { category: "Responsive", scenario: "Desktop embedded / floating", sports: "Both", mentions: "Embedded", crypto: "Rail", behavior: "Use the same content contract inside the product-appropriate desktop container." },
   { category: "Responsive", scenario: "Mobile collapsed / expanded", sports: "Bar + sheet", mentions: "Bar + sheet", crypto: "Bar + sheet", behavior: "Collapsed state summarizes count and payout; expanded state is a bottom sheet with a drag handle." },
 ] as const;
@@ -20479,17 +20533,15 @@ const PHASE_13_MODERNA_RULES_MARKET = DETAIL_MARKETS.find((market) => market.id 
 function Phase13ContractRulesSpecimen() {
   return <section className="phase13RulesSpecimen" aria-labelledby="phase-13-market-rules-title">
     <header className="phase13RulesSpecimen__head">
-      <div><small>New Aug 28 · exact shipping rows</small><h2 id="phase-13-market-rules-title">One Rules accordion per selectable market</h2><p>Moderna is one grouped Culture event with five independently resolving questions, so it renders five independent accordions. The row owns exact qualifying criteria; the event-level Resolution rules or mobile Info surface owns only policy shared by every question.</p></div>
+      <div><small>New Aug 28 · exact shipping Resolution rules</small><h2 id="phase-13-market-rules-title">One Rules accordion per selectable market</h2><p>Moderna is one grouped Culture event with five independently resolving questions, so its Resolution rules section renders five independent accordions beneath the shared event policy. Mobile shows the same group in Info.</p></div>
       <span>5 questions · 5 accordions</span>
     </header>
-    <div className="contractRows phase13RulesSpecimen__rows">
-      {PHASE_13_MODERNA_RULES_MARKET.contracts.map((contract) => <MarketContractRow key={contract.id} market={PHASE_13_MODERNA_RULES_MARKET} contract={contract} selection={null} onTrade={() => undefined} />)}
-    </div>
+    <div className="phaseActualComponent phase13RulesSpecimen__panel"><MarketInfoPanel market={PHASE_13_MODERNA_RULES_MARKET} activeTab="rules" onChange={() => undefined} embedded /></div>
     <ul className="phase13RulesSpecimen__contract">
-      <li>Collapsed by default; each row expands independently and multiple rows may remain open for comparison.</li>
-      <li>The same component and criteria persist on scheduled, closed, and resolved rows. Live Mention rows retain it after trading locks.</li>
-      <li>Live Culture intentionally removes its outcome rows, so shared event policy remains available in Resolution rules or mobile Info.</li>
-      <li>Desktop, 768px, and 390px reuse the same component, complete copy, source association, focus treatment, and 44px trigger.</li>
+      <li>Outcome rows remain focused on the question, state, probability, and available actions; rules never render directly beneath them.</li>
+      <li>Each market accordion expands independently and multiple accordions may remain open for comparison.</li>
+      <li>The complete group persists through scheduled, live, closed, and resolved event states inside Resolution rules or mobile Info.</li>
+      <li>Desktop, 768px, and 390px reuse the same Phase 0 component, complete copy, source association, focus treatment, and minimum 44px trigger.</li>
     </ul>
   </section>;
 }
@@ -20534,7 +20586,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
   ] },
   culture: { title: "Culture Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
-    { heading: "Per-market Rules accordions", items: ["Market means each selectable Culture question, not the grouped event. Render one collapsed Rules accordion inside every question row; the five-question Moderna event therefore renders five distinct accordions.", "The row accordion owns exact qualifying criteria, exclusions, cutoff, and tie behavior for that question. Resolution rules on desktop/tablet and Info on mobile remain the shared event-policy and common-source overview; neither replaces nor repeats question-specific criteria.", "Each accordion expands independently, multiple accordions may remain open, and the same criteria persist on scheduled, closed, and resolved rows. Live Culture has no outcome rows by design, so it retains only the shared event-level policy surface."] },
+    { heading: "Per-market Rules accordions", items: ["Market means each selectable Culture question, not the grouped event. Group one collapsed accordion per question inside Resolution rules on desktop/tablet and Info on mobile; the five-question Moderna event therefore renders five distinct accordions there.", "Outcome rows never contain accordions. Each grouped disclosure owns exact qualifying criteria, exclusions, cutoff, tie behavior, and source association for its question, below policy shared by the event.", "Each accordion expands independently, multiple accordions may remain open, and the complete group persists in scheduled, live, closed, and resolved event states—including Live Culture when outcome rows are intentionally absent."] },
     { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity. Desktop and tablet retain Chat plus Resolution rules; mobile retains Chat and keeps resolution rules in Info. An Activity error keeps Activity visible with Retry."] },
     { heading: "Responsive values", items: ["At 901px and above, the Culture/Mention identity image and question share the desktop header row. At 900px and below, the image stacks above the complete question/copy block with a 14px gap; it never remains beside a compact heading.", "Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Open Culture outcome rows use question / probability / selectors inline at 1100px and above. From 1099px through 721px, question and probability occupy the first row and the equal Yes/No pair spans the full row beneath it; this prevents long questions from collapsing beside the retained slip rail. At 720px and below, the existing compact phone row hides probability and places the question beside the fixed binary pair.", "Desktop and tablet Activity, Chat, and Resolution rules share one fixed panel height: 440px above 900px and 520px from 721px through 900px. In the 721–900px tablet panel, the Chat feed keeps an 18px horizontal inset and the composer keeps 14px side margins; neither may sit flush against the rounded panel edge. At 720px and below, Activity and Chat are peer market-level tabs and render directly without a nested tablist; resolution rules remain in Info. The selected Activity feed is flat on the page: transparent, square, full-width inside the 16px page gutter, and document-scrolling rather than inset in another card.", "Verify at 1512px, 1099px, 901px, 900px, 768px, 721px, 720px, and 390px; tab targets remain at least 44px."] },
     { heading: "Layout and interaction", items: ["Desktop and tablet place Activity before Chat and Resolution rules inside the support panel. In Resolution rules, the source row anchors to the bottom of the available tab body below the criteria; it remains in flow and never overlays long rules. Mobile keeps the source in natural Info flow. Mobile reuses the established Crypto section pattern: Picks, optional My entries, Info, Chat, then Activity; with no public entries, omit Activity but keep Chat and rules in Info. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed. Overflow tickers retain the default cursor because they are passive motion, not draggable or resizable controls.", "While an overflowing question ticker is pointer-hovered or keyboard-focused, pause incoming feed entries so the row being read cannot be displaced. Resume only after both pointer and focus leave, restarting the full 12-second update interval rather than inserting a queued entry immediately.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
@@ -20543,7 +20595,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
   ] },
   mention: { title: "Mention Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Reuse the same canonical MarketSocialPanel as the Mention In context page.", "Do not fork Culture and Mention panel geometry or interaction behavior."] },
-    { heading: "Per-market Rules accordions", items: ["Market means each selectable Mention term or phrase, not the grouped call. Render one collapsed Rules accordion inside every term row.", "The accordion owns exact accepted term variants and term-specific exclusions. Resolution rules on desktop/tablet and Info on mobile retain only call-wide participant, timing, evidence, and source policy.", "Keep the accordion on scheduled, live, closed, and resolved Mention rows. Trading lock and factual-result transitions do not remove its rules; each disclosure remains independent and multiple disclosures may remain open."] },
+    { heading: "Per-market Rules accordions", items: ["Market means each selectable Mention term or phrase, not the grouped call. Group one collapsed accordion per term inside Resolution rules on desktop/tablet and Info on mobile.", "Term rows never contain accordions. Each grouped disclosure owns exact accepted variants, term-specific exclusions, and source association below call-wide participant, timing, evidence, and source policy.", "Keep the complete group in scheduled, live, closed, and resolved Mention states. Trading lock and factual-result transitions do not remove its rules; each disclosure remains independent and multiple disclosures may remain open."] },
     { heading: "Required states", items: ["Loaded combo, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity. Desktop and tablet retain Chat plus Resolution rules; mobile retains Chat and keeps resolution rules in Info."] },
     { heading: "Combo anatomy", items: ["Keep one authored combo as one activity entry with its pick count, multiplier, and every leg.", "Keep combo identity and timestamp top-aligned for the multi-line summary; only single-pick identity headers vertically center their contents. Never flatten a combo into unrelated single-pick activity rows."] },
     { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop and tablet Activity, Chat, and Resolution rules share one fixed panel height: 440px above 900px and 520px from 721px through 900px. The embedded Resolution source anchors to the bottom of the available rules body without becoming an overlay. At 720px and below, Activity and Chat move into the market-level section row and render directly without a nested tablist; rules and source remain in natural Info flow.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
@@ -20748,7 +20800,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         <SportsLineupsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact event-page disclosure, team tabs, projected lineup, and injury report. Open it to inspect both teams.</small>
       </article>
-      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>In the compact 1100–1180px event-rail band, the directly editable amount field tightens to 96px so the +$5, +$10, and +$15 quick-wager buttons keep at least 48px each. Wider slips retain the standard 124px field; below 1100px the event uses the floating launcher and bottom sheet. A single-choice touchdown pick prints Anytime touchdown once as the primary selection and uses the player's full name beneath it whenever it fits; the shared row truncates only when space is genuinely constrained. Multi-choice 1+/2+ picks retain the touchdown descriptor because the threshold alone does not name the market.</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One slip component with embedded-panel and floating-drawer variants. The shared renderer exposes its entry states; the overlay variant adds the translucent blurred surface, minimize caret, and hover-to-remove behavior.</small></article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside, pregame (desktop only) · floating drawer and collapsed launcher on every page but the event page (desktop only) · slip bar and bottom sheet on every page (mobile only).</p><p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>In the compact 1100–1180px event-rail band, the directly editable amount field tightens to 96px so the +$5, +$10, and +$15 quick-wager buttons keep at least 48px each. Wider slips retain the standard 124px field; below 1100px the event uses the floating launcher and bottom sheet. A single-choice touchdown pick prints Anytime touchdown once as the primary selection and uses the player's full name beneath it whenever it fits; the shared row truncates only when space is genuinely constrained. Multi-choice 1+/2+ picks retain the touchdown descriptor because the threshold alone does not name the market.</p><SportsSlipVariantsSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} reviewPicks={isFramedComponentReview(reviewViewport) ? slipPicksReview.key : undefined} mobilePreview={reviewViewport === "mobile"} /><small>One shared Slip renderer. Desktop pointer presentations reveal the accessible inline X on row hover or control focus. Every mobile bottom sheet—independent of the reviewer’s mouse—shows no inline X: tap the row or swipe left to reveal Trash without deleting, then activate the named Remove action to confirm. Enter or Space reveals the same action for keyboard and screen-reader users; Escape closes it.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Slip warnings</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Inside every desktop and mobile slip surface. The Phase 0 and Phase 6 catalogue follows the seven-case priority used by the Sports documentation, including cross-vertical, Crypto-window, and provider-confirmed correlation conflicts. Cross-game Sports parlays are valid and never produce a composition warning by themselves.</p><SportsSlipWarningsSpecimen /><small>Every blocking message renders through the same notice component and carries one warning mark. When the blocking condition clears, the message is removed. The supported <code>status</code> tone remains reserved for a future non-blocking message.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>Event page entry panel</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page aside after pregame (desktop only) · Event page My entries tab after pregame when at least one submitted entry exists (mobile only). The actionable slip owns the event page during pregame; submitted pregame history stays in Portfolio.</p><SportsEntryStateSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} mobilePreview={reviewViewport === "mobile"} /><small>Walk a single on moneyline, spread, total, game prop, or player prop—or a combo—through live, won, lost, and void; a combo adds the 1 pick voided state.</small></article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide"><strong>NFL portfolio cards</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Portfolio, Active and Resolved tabs (desktop and mobile).</p><SportsPortfolioCardsSpecimen /><small>Every market-entry card Portfolio shows: a single from before kickoff to settlement, and a combo at any size from 2 to 9 picks.</small></article>
@@ -20866,11 +20918,11 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Executable contract QA report", <PhaseSocialContractReportSpecimen />, "The handoff contract checks the shared follow state, connection targets, representative community anatomy, copy action, and rendered design-system geometry in one place.")}
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} portfolioState={portfolioStateReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, populated or empty entry tabs, and populated, zero-Followers, and zero-Following connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
-    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, and no-reaction states. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
+    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, reaction-limit, and no-reaction states. Reaction limit proves the governed maximum of three active unique reactions; when all three types are active, the picker disables every additional unique choice while leaving those existing types available to join. At 720px and below, the complete footer keeps all three reaction chips, Add reaction, and Copy on one line without clipping or stacking. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
     {actualCard("Latest Aug 27 handoff updates", <Phase13Aug27ReleaseLog />, "The current release sequence, responsive boundaries, expected behavior, and unchanged behavior in one reviewer-first summary.")}
-    {actualCard("New Aug 28 · Per-market Rules accordions", <Phase13ContractRulesSpecimen />, "The exact Phase 0 UniversalAccordion composed into the five shipping Moderna question rows. It defines the ownership split with event-level Resolution rules/Info, independent open state, lifecycle persistence, and desktop/768px/390px behavior.", { date: "Aug 28", summary: "Added one exact Phase 0 Rules accordion to every selectable Culture question and Mention term. Grouped events render multiple independent disclosures—five for Moderna—while the existing Resolution rules/Info surface remains the shared event-policy overview. Added contract-owned criteria, source association, lifecycle persistence, 44px targets, reduced-motion behavior, and desktop/768px/390px coverage without adding accordions to derivative cards, slips, or Portfolio." })}
+    {actualCard("New Aug 28 · Per-market Rules accordions", <Phase13ContractRulesSpecimen />, "The exact Phase 0 UniversalAccordion grouped five times inside the shipping Moderna Resolution rules / mobile Info destination. It defines shared-policy versus market-specific ownership, independent open state, lifecycle persistence, and desktop/768px/390px behavior without changing outcome rows.", { date: "Aug 28", summary: "Added one exact Phase 0 Rules accordion per selectable Culture question and Mention term inside Resolution rules on desktop/tablet and Info on mobile. Grouped events render multiple independent disclosures—five for Moderna—in that information section. Outcome rows remain unchanged. Added contract-owned criteria, source association, lifecycle persistence, 44px targets, reduced-motion behavior, and desktop/768px/390px coverage without adding accordions to derivative cards, slips, or Portfolio." })}
     {actualCard("Culture prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces loading, zero-activity Chat plus Resolution rules, contained-retry, and public-winners states.", { date: "Aug 27", summary: "Reused the canonical panel and Crypto-style mobile section tabs; stacked the Culture/Mention identity image above the header question at 900px and below; stacked open Culture selectors beneath the question and probability from 1099px through 721px so long questions remain readable beside the retained slip rail; restored the tablet Chat feed and composer insets so rows do not touch the rounded panel edge; anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
     {actualCard("Mention prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 27", summary: "Applied the shared Activity architecture to Mention markets without flattening combos and anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow. Mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
     {actualCard("Comment pick chip · Updated Aug 27", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 27", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}

@@ -22,7 +22,8 @@
     "check:product-rendered": "node scripts/check-product-rendered.mjs",
     "check:phase-13-rendered": "node scripts/check-phase-13-rendered.mjs",
     "check:phase-13-contract": "node --test tests/phase13-audit-manifest.test.mjs",
-    "check:handoff-readiness": "pnpm run check:wip-contracts && pnpm run check:phase-13-contract && pnpm run check:phase-zero-specimens && pnpm run check:phase-13-rendered && pnpm run check:product-rendered",
+    "check:phase-12-reactions-rendered": "node scripts/check-phase-12-reactions-rendered.mjs",
+    "check:handoff-readiness": "pnpm run check:wip-contracts && pnpm run check:phase-13-contract && pnpm run check:phase-zero-specimens && pnpm run check:phase-12-reactions-rendered && pnpm run check:phase-13-rendered && pnpm run check:product-rendered",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

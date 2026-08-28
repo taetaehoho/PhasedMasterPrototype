@@ -38,8 +38,8 @@ take, so the natural reading is a broken app rather than a missing feature.
 - **B (shippable today)** Remove the indicator. Costs a shortcut, stops the interface lying.
 
 **Implementation note.** There's precedent to borrow rather than build: `.slipLegSwipe`
-(`app/globals.css:1820–1861`), *"Swipe-to-delete, ported from the crypto module's
-WindowSummary"*, already handles pointer capture with `touch-action: pan-y` so vertical
+(`app/globals.css:1820–1861`), *"Two-step mobile removal, ported from the crypto module's
+WindowSummary"*, already uses horizontal-direction locking with `touch-action: pan-y` so vertical
 sheet scroll isn't hijacked, ships a `--hint` peek animation for discoverability, and gates
 transitions behind `prefers-reduced-motion`. `scroll-snap-type: inline proximity`
 (`app/globals.css:1134`) is the existing paging pattern.

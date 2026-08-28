@@ -6,6 +6,7 @@ import {
   SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_DEMO_REVALIDATION_MS,
   SOCIAL_FEED_SCENARIOS,
+  SOCIAL_MAX_UNIQUE_REACTIONS,
   SOCIAL_PROFILE_HANDLES,
   SOCIAL_REACTION_EMOJI,
   SOCIAL_REFRESH_COMPLETE_MESSAGE,
@@ -139,7 +140,10 @@ test("Phase 12 timing, announcements, profile route, and modal focus are contrac
   assert.match(contract, /role="list"/);
   assert.match(contract, /Follow back/);
   assert.deepEqual(SOCIAL_REACTION_EMOJI, ["🔥", "💀", "💯", "😂", "🚀", "👍"]);
+  assert.equal(SOCIAL_MAX_UNIQUE_REACTIONS, 3);
   assert.match(contract, /exactly 🔥, 💀, 💯, 😂, 🚀, and 👍/);
+  assert.match(contract, /no more than three active unique reactions/);
+  assert.match(contract, /reaction cluster, add control, and copy action remain on one line/);
 
   assert.match(page, /SOCIAL_FEED_SCENARIOS/);
   assert.match(page, /function rankedCommunityFeed/);

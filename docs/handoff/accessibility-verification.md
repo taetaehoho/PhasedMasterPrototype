@@ -36,7 +36,7 @@ Run the applicable checks at desktop, responsive 768px, and mobile 390px. Each r
 - Dismissal returns focus to the launcher, Details action, or exact invoking control.
 - Phase 10 applies this contract to both the Community Picks `+N more` full-entry dialog and the Followers/Following Social connections dialog. See [Social scenarios](./social-scenarios.md); `aria-modal="true"` is invalid for these surfaces without focus entry, containment, return, and background-scroll locking.
 - Submitting and unknown-result states cannot be dismissed into an ambiguous duplicate-submit path.
-- Swipe-to-delete has an equivalent operable button and accessible confirmation; the gesture is never the only removal mechanism.
+- Mobile pick removal is two-step and never gesture-only. A mobile sheet renders no inline X; tapping the focusable row, swiping it left, or pressing Enter/Space while the row is focused reveals the same accessible **Remove [selection]** Trash action without deleting. Activating that named action confirms removal; Escape closes the reveal; only one row opens; vertical scrolling remains available. Reduced motion suppresses the educational peek and transitions without withholding the revealed or removed state. Desktop pointer presentations retain the inline X on hover/control focus.
 - Validation notices are adjacent to their cause in reading order and point to a concrete repair action.
 
 ## My entries status hierarchy

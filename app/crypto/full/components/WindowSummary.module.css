@@ -1,4 +1,4 @@
-/* Swipe-to-delete: the card slides left to reveal a rounded delete action. */
+/* Two-step mobile removal: the card slides left to reveal a rounded delete action. */
 .swipeWrap {
   position: relative;
   border-radius: 16px;

@@ -1837,6 +1837,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .slipLeg { min-height: 64px; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 20px; align-items: center; gap: 9px; border-bottom: 1px solid var(--divider); }
 .slipLeg--market { grid-template-columns: minmax(0, 1fr) auto 20px; }
+.slip--swipeRemoval .slipLeg { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.slip--swipeRemoval .slipLeg--market,
+.slip--swipeRemoval .tradeTicket__leg--mention,
+.slip--swipeRemoval .tradeTicket__leg--culture { grid-template-columns: minmax(0, 1fr) auto; }
+.slip--swipeRemoval .slipLegs { padding-right: 0; }
 @media (max-width: 720px) and (pointer: coarse) {
   /* Swipe replaces the inline remove control, so the column it would occupy is
      dropped. Left in, it held each leg's price 20px short of the payout row.
@@ -1856,12 +1861,13 @@ h1, h2, h3, p { margin: 0; }
 .slipLeg > button { width: 20px; height: 20px; padding: 2px; background: transparent; cursor: pointer; }
 .slipLeg > button .libraryIcon { width: 16px; height: 16px; opacity: .72; }
 
-/* Swipe-to-delete, ported from the crypto module's WindowSummary
+/* Two-step mobile removal, ported from the crypto module's WindowSummary
    (Figma 4331:47703). The leg slides left to reveal a trash action; the reveal
    is not the delete, a second tap on the trash is. Touch surfaces only. */
 .slipLegSwipe { position: relative; overflow: hidden; border-radius: var(--radius-12); touch-action: pan-y; }
 .slipLegSwipe--collapsing { transition: max-height var(--motion-step) var(--ease-sheet); }
 .slipLegSwipe__card { position: relative; z-index: 1; background: var(--surface-base); cursor: pointer; }
+.slipLegSwipe__card:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
 .slipLegTrash {
   position: absolute;
   top: 0;
@@ -4961,11 +4967,6 @@ h1, h2, h3, p { margin: 0; }
 .contractArtwork { width: 56px; aspect-ratio: 1; flex: 0 0 auto; display: block; object-fit: cover; border-radius: var(--radius-8); background: var(--color-surface-raised); }
 .contractChance { color: var(--color-text-primary); font-size: 18px; text-align: right; }
 .contractActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.marketContractRules { grid-column: 1 / -1; align-self: stretch; margin-top: 2px; }
-.marketContractRules__copy { display: grid; gap: 8px; }
-.marketContractRules__copy p { margin: 0; color: var(--color-text-secondary); font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
-.marketContractRules__source { margin-top: 12px; padding-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid var(--divider); color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
-.marketContractRules__source strong { color: var(--color-text-secondary); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 
 /* Compact desktop keeps the Culture slip rail, so the market column no longer
    has enough room for question, probability, and two selectors side by side.
@@ -5053,7 +5054,7 @@ h1, h2, h3, p { margin: 0; }
 .contractAction { width: 100%; }
 
 .rulesSection { overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
-.marketSocialPanel .rulesSection--embedded { height: 100%; border-radius: 0; background: transparent; }
+.marketSocialPanel .rulesSection--embedded { height: 100%; overflow-y: auto; border-radius: 0; background: transparent; }
 .marketSocialPanel .rulesSection--embedded .rulesContent { min-height: 100%; display: flex; flex-direction: column; }
 /* The fixed-height Phase 13 support panel uses the source as its visual
    endpoint. Auto space keeps it at the bottom without overlaying long rules;
@@ -5137,6 +5138,12 @@ h1, h2, h3, p { margin: 0; }
 .rulesContent { padding: 24px; }
 .rulesContent h2 { font-family: var(--font-brand); font-size: 20px; font-weight: 500; }
 .rulesContent p { margin-top: 14px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 21px; }
+.marketResolutionAccordions { margin-top: 24px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); }
+.marketResolutionAccordions > h3 { margin: 0; padding: 16px 24px 10px; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 750; letter-spacing: .06em; line-height: var(--type-desktop-default-xs-line-height); text-transform: uppercase; }
+.marketResolutionAccordion__copy { display: grid; gap: 8px; }
+.marketResolutionAccordion__copy p { margin: 0; overflow-wrap: anywhere; }
+.marketResolutionAccordion__source { margin-top: 12px; padding-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid var(--divider); color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
+.marketResolutionAccordion__source strong { color: var(--color-text-secondary); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 .resolutionSource { margin-top: 24px; padding-top: 18px; display: flex; justify-content: space-between; border-top: 1px solid var(--divider); color: var(--color-text-tertiary); font-size: 12px; }
 .resolutionSource strong { color: var(--color-text-primary); }
 .resolutionSource__logo { display: inline-block; width: 82px; height: 22px; background: var(--color-text-primary); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: right center; mask-position: right center; -webkit-mask-size: contain; mask-size: contain; }
@@ -5156,10 +5163,6 @@ h1, h2, h3, p { margin: 0; }
 .universalAccordion__body p + p { margin-top: 10px; }
 .universalAccordion--card { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
 .universalAccordion--contained { border-top: 1px solid var(--divider); }
-.universalAccordion--row { border-top: 1px solid var(--divider); background: transparent; }
-.universalAccordion--row > summary { min-height: 44px; padding: 0; color: var(--color-text-secondary); font-family: var(--font-body); font-size: var(--type-desktop-default-sm-font-size); font-weight: 600; line-height: var(--type-desktop-default-sm-line-height); }
-.universalAccordion--row > summary > .libraryIcon { width: 14px; height: 14px; }
-.universalAccordion--row .universalAccordion__body { max-width: none; padding: 0 0 14px; }
 @media (prefers-reduced-motion: reduce) {
   .universalAccordion,
   .universalAccordion > summary > .libraryIcon,
@@ -7272,6 +7275,8 @@ h1, h2, h3, p { margin: 0; }
 .phaseAccordionFoundation__grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .phaseAccordionFoundation__grid > div { min-width: 0; padding: 16px; border: 1px solid var(--divider); border-radius: var(--radius-16); background: var(--color-surface-canvas); }
 .phaseAccordionFoundation__grid small { display: block; margin-bottom: 10px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 700; line-height: 16px; text-transform: uppercase; letter-spacing: .04em; }
+.phaseAccordionFoundation__contained { margin-top: 16px; overflow: hidden; border: 1px solid var(--divider); border-radius: var(--radius-16); background: var(--color-surface-canvas); }
+.phaseAccordionFoundation__contained > h3 { margin: 0; padding: 16px 24px 10px; color: var(--color-text-tertiary); font-size: 12px; font-weight: 750; letter-spacing: .04em; line-height: 16px; text-transform: uppercase; }
 .phaseAccordionFoundation__contract { margin: 16px 0 0; padding: 16px 0 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; border-top: 1px solid var(--divider); color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
 .phaseComponentCard { display: flex; flex-direction: column; justify-content: space-between; }
 .phaseComponentCard--market { gap: 18px; }
@@ -7541,7 +7546,7 @@ h1, h2, h3, p { margin: 0; }
 .phase13RulesSpecimen__head h2 { margin: 0; color: var(--color-text-primary); font-size: 22px; line-height: 28px; }
 .phase13RulesSpecimen__head p { margin: 8px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
 .phase13RulesSpecimen__head > span { flex: none; padding: 5px 9px; border-radius: var(--radius-pill); background: var(--color-surface-strong); color: var(--color-text-secondary); font-size: 11px; font-weight: 700; line-height: 16px; }
-.phase13RulesSpecimen__rows { border: 1px solid var(--color-border-subtle); }
+.phase13RulesSpecimen__panel { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-24); background: var(--color-surface-base); }
 .phase13RulesSpecimen__contract { margin: 0; padding: 16px 0 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
 @media (max-width: 900px) {
   .phase13ReleaseLog { padding: 16px; }
@@ -13273,7 +13278,7 @@ h1, h2, h3, p { margin: 0; }
 .feedCopyButton--on:active { background: var(--color-action-secondary-bg-hover); color: var(--color-text-inverse); }
 
 /* Reactions (modelled on the chat prototype's reaction chips) */
-.reactionsRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.reactionsRow { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .reactionChip {
   display: inline-flex; align-items: center; gap: 5px;
   height: 30px; padding: 0 var(--space-12);
@@ -13381,6 +13386,18 @@ h1, h2, h3, p { margin: 0; }
   transition: background var(--motion-micro) var(--ease-standard);
 }
 .reactionPicker__option:hover { background: var(--color-surface-inset); }
+.reactionPicker__option:disabled { opacity: .32; cursor: not-allowed; }
+
+@media (max-width: 720px) {
+  .feedCard__footer,
+  .reactionsRow { flex-wrap: nowrap; }
+  .feedCard__footer { gap: 8px; }
+  .reactionsRow { flex: 1 1 auto; gap: 4px; }
+  .reactionChip { flex: 0 1 auto; min-width: 0; padding-inline: 8px; }
+  .reactionAddWrap { flex: none; }
+  .feedCard__footActions { flex: none; }
+  .feedCopyButton { padding-inline: 12px; }
+}
 
 /* Portfolio social identity extends the original Portfolio profile header. */
 .portfolioViewer { width: 100%; min-height: calc(100vh - var(--nav-height)); display: flex; flex-direction: column; }
@@ -14619,12 +14636,9 @@ h1, h2, h3, p { margin: 0; }
     height: 44px;
     min-height: 44px;
   }
-  :is(.contractRow--mentionScheduled, .contractRow--cultureOpen) .marketContractRules {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .marketContractRules__source { flex-direction: column; gap: 4px; }
-  .marketContractRules__source strong { text-align: left; }
+  .marketResolutionAccordions > h3 { padding-right: 18px; padding-left: 18px; }
+  .marketResolutionAccordion__source { flex-direction: column; gap: 4px; }
+  .marketResolutionAccordion__source strong { text-align: left; }
   /* Culture questions need a denser phone measure beside the fixed binary
      controls. Desktop retains the shared 16px contract-copy size. */
   .contractRow--cultureOpen .contractCopy strong {
@@ -14948,15 +14962,13 @@ h1, h2, h3, p { margin: 0; }
   .leagueTab,
   .reactionChip,
   .reactionAdd,
-  .feedCopyButton,
   .feedEntry__more {
     position: relative;
   }
   .mentionCollectionCard__option::after,
   .leagueTab::after,
   .reactionChip::after,
-  .reactionAdd::after,
-  .feedCopyButton::after {
+  .reactionAdd::after {
     content: "";
     position: absolute;
     inset: -7px -4px;
@@ -15532,7 +15544,6 @@ h1, h2, h3, p { margin: 0; }
   .marketLeagueButton,
   .reactionChip,
   .reactionAdd,
-  .feedCopyButton,
   .feedEntry__more { position: relative; }
 
   .avatar::before,
@@ -15540,8 +15551,7 @@ h1, h2, h3, p { margin: 0; }
   .leagueTab::after,
   .marketLeagueButton::after,
   .reactionChip::after,
-  .reactionAdd::after,
-  .feedCopyButton::after {
+  .reactionAdd::after {
     content: "";
     position: absolute;
     inset: -7px -4px;

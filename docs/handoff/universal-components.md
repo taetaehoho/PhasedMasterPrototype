@@ -32,12 +32,13 @@ The color audit allows semantic tokens and documented derived colors such as tok
 
 ## Accordion
 
-- `UniversalAccordion` is the one disclosure shell for product rules and expandable content. Phase 0 Components renders the exact shipping component in collapsed and expanded states; feature phases may supply content and choose the `card`, `contained`, or `row` surface but may not copy its anatomy or tokens.
+- `UniversalAccordion` is the one disclosure shell for product rules and expandable content. Phase 0 Components renders the exact shipping component in collapsed, expanded, and grouped-contained states; feature phases may supply content and choose the `card` or `contained` surface but may not copy its anatomy or tokens.
 - Use native `details` and `summary`. Every instance has a stable unique summary ID and panel ID; the panel exposes `role="region"` and names itself from its summary. Enter and Space use native toggle behavior, focus remains on the summary, and disclosures are collapsed by default unless a documentation specimen explicitly demonstrates the open state.
 - The summary is full width, wraps long labels without moving or clipping its caret, shows the shared `CaretDown` icon, and provides a visible focus ring. At 390px the summary is at least 44px tall and 44px wide.
 - Each instance owns independent state. Multiple sibling accordions may remain open for comparison, and selecting, locking, closing, or settling nearby market controls does not reset an open disclosure.
 - Use semantic surface, text, divider, focus, radius, spacing, and motion tokens only. Reduced motion removes the caret and reveal transitions without hiding expanded content. Do not place buttons, links, or other interactive controls inside the summary.
-- `card` is a standalone rounded surface, `contained` is a disclosure within an existing surface, and `row` composes beneath a shipping data or market row. A feature wrapper may control only placement and available width; it must not override the nested component anatomy or tokens.
+- `card` is a standalone rounded surface. `contained` groups one or more disclosures inside an existing information surface. A feature wrapper may control only placement and available width; it must not override the nested component anatomy or tokens. Trading/data rows do not own disclosures.
+- Culture and Mention use a contained group inside Resolution rules on desktop/tablet and Info on mobile. Shared event policy precedes the group, each market owns one full-question accordion, and the common Resolution source follows it. The group persists across lifecycles, including Culture Live when outcome rows are absent.
 - Required evidence covers collapsed and expanded states at 1512px, 768px, and 390px with no horizontal overflow, clipped content, duplicate IDs, undersized touch targets, or page-local accordion renderer.
 
 ## Chips

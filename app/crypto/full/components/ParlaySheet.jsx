@@ -19,7 +19,7 @@ import iconCoins from "../assets/icons/CoinsBonus.svg";
 import iconPlus from "../assets/icons/Plus.svg";
 import assetUrl from "../utils/assetUrl.js";
 
-// Swipe-to-delete education: auto-peek the first card's delete action during a
+// Two-step removal education: auto-peek the first card's delete action during a
 // user's first few sessions. Counted once per page load (module flag), stored
 // across visits in localStorage.
 const HINT_KEY = "mkts-swipe-hint-sessions";

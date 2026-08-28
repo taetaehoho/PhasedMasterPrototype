@@ -55,7 +55,7 @@ const accordionFacts = await disclosures.evaluateAll((nodes) => nodes.map((node)
   const panel = node.querySelector(":scope > .universalAccordion__reveal");
   return { open: node.hasAttribute("open"), summaryId: summary?.id, controls: summary?.getAttribute("aria-controls"), panelId: panel?.id, labelledBy: panel?.getAttribute("aria-labelledby"), role: panel?.getAttribute("role") };
 }));
-if (accordionFacts.length !== 2 || accordionFacts[0].open || !accordionFacts[1].open) fail("Phase 0 Accordion must show exact collapsed-default and expanded-reference states.");
+if (accordionFacts.length !== 4 || accordionFacts[0].open || !accordionFacts[1].open || accordionFacts[2].open || accordionFacts[3].open) fail("Phase 0 Accordion must show card collapsed/expanded states plus two collapsed contained siblings.");
 if (accordionFacts.some((item) => !item.summaryId || item.controls !== item.panelId || item.labelledBy !== item.summaryId || item.role !== "region")) fail("Phase 0 Accordion summary/panel accessibility associations are incomplete.");
 if (new Set(accordionFacts.flatMap((item) => [item.summaryId, item.panelId])).size !== accordionFacts.length * 2) fail("Phase 0 Accordion identifiers are not unique.");
 const collapsedLink = disclosures.nth(0).locator("a");
@@ -68,6 +68,9 @@ if (!await disclosures.nth(0).evaluate((node) => node.open)) fail("Enter did not
 if (!await disclosures.nth(1).evaluate((node) => node.open)) fail("Opening one Accordion closed its independent sibling.");
 await page.keyboard.press("Space");
 if (await disclosures.nth(0).evaluate((node) => node.open)) fail("Space did not close the native Accordion summary.");
+await disclosures.nth(2).locator(":scope > summary").click();
+await disclosures.nth(3).locator(":scope > summary").click();
+if (!await disclosures.nth(2).evaluate((node) => node.open) || !await disclosures.nth(3).evaluate((node) => node.open)) fail("Contained Accordion siblings must support independent, simultaneous open state.");
 await page.emulateMedia({ reducedMotion: "reduce" });
 const accordionMotion = await disclosures.first().locator(":scope > .universalAccordion__reveal").evaluate((node) => getComputedStyle(node).transitionDuration);
 if (accordionMotion !== "0s") fail(`Reduced-motion Accordion reveal still transitions (${accordionMotion}).`);

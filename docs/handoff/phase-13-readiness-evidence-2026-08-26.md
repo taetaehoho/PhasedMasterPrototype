@@ -1,8 +1,8 @@
-# Phase 13 readiness evidence — 2026-08-26
+# Phase 13 readiness evidence — 2026-08-26 · updated 2026-08-28
 
 **Result: Pass · Ready for engineering handoff**
 
-- **Reviewer: Codex** — local browser inspection and computed-style review on August 26, 2026.
+- **Reviewer: Codex** — local browser inspection and computed-style review on August 26, with the grouped per-market Rules contract re-audited on August 28, 2026.
 - **Evidence boundary:** pre-handoff prototype evidence only. This is not engineering-build QA, an approved visual baseline, or the named accessibility review required for Complete.
 - **Source:** the current Phase 13 worktree using the shipping Culture and Mention renderers. The normative source is [Phase 13 activity contract](./phase-13-activity-contract.md).
 - **Signed-out routes:** Culture `?phase=13&section=context&marketState=scheduled&cultureEntry=none`; Mention `?phase=13&section=context&callState=scheduled&mentionEntry=none`. The Experience control was set to Logged out before each review.
@@ -11,9 +11,9 @@
 
 | Width | Result | Culture and Mention observations |
 | --- | --- | --- |
-| 1512px | Pass | Public Activity remains available; private My entries is absent; logged-out account and entry actions use authentication recovery. The shared panel measures 440px high with a 24px radius and the approved dark surface fill. Activity copy is 14px / 20px. No horizontal overflow or clipped Phase 13 content was observed. |
-| 768px | Pass | The same shipping panel remains in the one-column layout at 520px high with a 24px radius. Activity copy changes to 12px / 16px. Activity, Chat, and Resolution rules remain 44px tab targets. My entries remains absent and no horizontal overflow was observed. |
-| 390px | Pass | The visible panel shell is removed. Culture shows Picks / Info / Chat / Activity; Mention shows Mentions / Info / Chat / Activity. Each tab is an equal 90×44px target with 14px / 20px text. Activity is flat, transparent, square, and 358px wide inside the 16px page gutters. Chat exposes a full-width Log in recovery action, and every visible Phase 13 Chat action meets the 44px minimum target after the shared reaction-control correction. No My entries, private financial evidence, nested tablist, or horizontal overflow was observed. |
+| 1512px | Pass | Public Activity remains available; private My entries is absent; logged-out account and entry actions use authentication recovery. Resolution rules places shared event policy first, one contained Phase 0 accordion per selectable question or tracked term next, and the common Resolution source last. Moderna renders five independently operable disclosures. The fixed-height panel remains stable and the rules body scrolls internally to keep its source reachable. No horizontal overflow or clipped Phase 13 content was observed. |
+| 768px | Pass | The same shipping panel remains in the one-column layout at 520px high with a 24px radius. Activity copy changes to 12px / 16px. Activity, Chat, and Resolution rules remain 44px tab targets. The complete grouped disclosure set remains in Resolution rules, multiple accordions can remain open, outcome rows remain disclosure-free, and the source is reachable through the panel's internal scroll owner. My entries remains absent and no horizontal overflow was observed. |
+| 390px | Pass | The visible panel shell is removed. Culture shows Picks / Info / Chat / Activity; Mention shows Mentions / Info / Chat / Activity. Each tab is an equal 90×44px target with 14px / 20px text. Info uses natural page flow with no nested rules scroller and retains policy → all per-market accordions → common source, including Live Culture when Picks is absent. Every accordion summary and visible Chat action meets the 44px minimum. No My entries, private financial evidence, nested tablist, clipped rule label, or horizontal overflow was observed. |
 
 ## Inspector checks
 
@@ -23,16 +23,18 @@
 - **Target geometry:** panel tabs are 44px high. At 390px the market-level tabs are 90×44px, the signed-out Chat recovery action is 358×44px, and shared reaction/reply actions meet the 44px minimum target.
 - **Privacy:** signed-out views expose public identity and authored selections only. My entries is absent, and no stake, payout, private slip, or private account fields appear in Activity.
 - **Composition:** Culture and Mention use the same shared panel at 721px and above and the same flat child renderers at 720px and below. No visible duplicate Activity or Chat shell appears on mobile.
+- **Rules ownership:** every Culture question and Mention term receives one stable labelled Phase 0 `UniversalAccordion` in Resolution rules / Info. Shared policy appears once before the group, the common Resolution source appears once after it, and no accordion renders below an outcome/result row or on a derivative card, slip, Portfolio, or Community surface.
+- **Lifecycle:** the grouped rule set persists in Scheduled, Live, Closed, and Resolved states. Live Culture retains the group in Info even while its outcome region and Picks destination are absent.
 
 ## Decision closure
 
-**No remaining open questions.** The review found no unresolved Phase 13 product, responsive, destination, lifecycle, privacy, or accessibility decision. The undersized mobile Chat reaction target discovered during this review was corrected in the shared Chat control and protected by an executable source assertion.
+**No remaining open questions.** The review found no unresolved Phase 13 product, responsive, destination, lifecycle, privacy, rules-ownership, or accessibility decision. The undersized mobile Chat reaction target discovered during the original review was corrected in the shared Chat control and protected by an executable source assertion; the Aug 28 audit additionally proves the corrected grouped-accordion destination and absence of row-level disclosures.
 
 ## Verification set
 
 - **Pass:** structured WIP contract check.
 - **Pass:** 40 Phase 13 audit-manifest and handoff-document tests.
 - **Pass:** 5 focused Phase 13 rendered-source tests.
-- **Pass:** eleven-scenario rendered Phase 13 audit at 1512px, 901px, 900px, 768px, 721px, 720px, and 390px—77 scenario/viewport combinations.
+- **Pass:** twelve-scenario rendered Phase 13 audit at 1512px, 901px, 900px, 768px, 721px, 720px, and 390px—84 scenario/viewport combinations.
 - **Pass:** production build, handoff-link validation, and diff hygiene. The build retains only the existing non-blocking large-chunk advisory.
 - **Known repository boundary:** the separately invoked global TypeScript audit retains the non-passing baseline documented in the handoff README. Its diagnostics are outside the Phase 13 readiness/evidence changes; this record does not claim a clean repository-wide type baseline.

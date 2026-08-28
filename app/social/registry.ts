@@ -5,6 +5,7 @@ export const SOCIAL_DEMO_REVALIDATION_MS = 10_000;
 export const SOCIAL_REFRESH_START_MESSAGE = "Refreshing an unavailable combo…";
 export const SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed";
 export const SOCIAL_REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"] as const;
+export const SOCIAL_MAX_UNIQUE_REACTIONS = 3;
 export const SOCIAL_SELF_HANDLE = "gambloor";
 export const SOCIAL_PROFILE_HANDLES = [SOCIAL_SELF_HANDLE, "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"] as const;
 
@@ -103,6 +104,8 @@ export function validateSocialRegistry(scenarios: SocialFeedScenario[] = SOCIAL_
     ids.add(scenario.id);
     if (!Number.isInteger(scenario.introducedInPhase) || scenario.introducedInPhase < 12) errors.push(`Invalid Social launch phase: ${scenario.id}`);
     if (scenario.selectionIds.length === 0) errors.push(`Social scenario has no selections: ${scenario.id}`);
+    if (scenario.reactions.length > SOCIAL_MAX_UNIQUE_REACTIONS) errors.push(`Social scenario exceeds ${SOCIAL_MAX_UNIQUE_REACTIONS} unique reactions: ${scenario.id}`);
+    if (new Set(scenario.reactions.map((reaction) => reaction.emoji)).size !== scenario.reactions.length) errors.push(`Duplicate Social reaction emoji: ${scenario.id}`);
   }
 
   const initialDomains = scenarios.slice(0, SOCIAL_VISIBLE_FEED_LIMIT).map((scenario) => scenario.domain);

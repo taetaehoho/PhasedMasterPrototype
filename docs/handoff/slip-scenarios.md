@@ -126,7 +126,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Shared warning callouts sit 8px below the final selection across embedded panels, floating drawers, and mobile sheets, so the corrective message remains connected to the pick list without becoming a third pick row.
 - A spread does not use a live progress bar because an in-game swing can imply premature settlement.
 - Player names use first initial plus last name when horizontal space is constrained.
-- Mobile expanded slips are bottom sheets and support swipe-to-delete.
+- Mobile expanded slips are bottom sheets and never show the desktop inline X. Tap the row or swipe left to reveal Trash without deleting; activate the named Remove action to confirm. Enter/Space reveals and Escape closes the same action.
 
 ## Mentions rules
 
@@ -136,7 +136,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Repricing is an operational Mentions slip state: preserve picks and stake, replace stale prices with checking feedback, and expose the same progress in the collapsed mobile launcher.
 - Show “Add more selections” only as a one-pick nudge when another phrase is available. Hide it as soon as the slip has multiple picks, and whenever every available phrase on the page has been selected.
 - A single selected row has no divider beneath it unless more content follows.
-- Mobile expanded slips are bottom sheets and support swipe-to-delete.
+- Mobile expanded slips are bottom sheets and never show the desktop inline X. Tap the row or swipe left to reveal Trash without deleting; activate the named Remove action to confirm. Enter/Space reveals and Escape closes the same action.
 - Market context is not part of the Mentions slip.
 
 ## Culture rules
@@ -148,7 +148,7 @@ The submitted state replaces editing controls with a receipt summary. It must sh
 - Keep the customer-facing context factual and short. The baby-gender market says Justin and Hailey are expecting a baby later this summer; resolution rules belong on the market detail page, not inside every slip row.
 - Do not invent a deadline when the event timing is unknown. The slip preserves the selection and follows the market’s published availability and resolution source.
 - Submitted and resolved receipts name the selected outcome and the confirmed result; they do not reuse transcript, phrase, team, or crypto-window vocabulary.
-- Mobile expanded slips are bottom sheets and support swipe-to-delete.
+- Mobile expanded slips are bottom sheets and never show the desktop inline X. Tap the row or swipe left to reveal Trash without deleting; activate the named Remove action to confirm. Enter/Space reveals and Escape closes the same action.
 
 ## Crypto rules
 
@@ -251,7 +251,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - A non-empty slip first appears as a floating launcher with a smooth reveal and count update.
 - Opening the launcher presents a bottom sheet with a drag handle and page scrim. It hugs short contents; only longer pick lists reach the viewport cap and scroll internally. The shared mobile slip has no top-right X control; close behavior is owned by the scrim, downward handle gesture, Escape/back behavior, and successful completion.
 - Every expanded mobile slip uses the same compact 20px top rhythm: 12px reserved for the drag handle, then an 8px content inset. Sports, Mentions, Culture, and Crypto must not add another family-specific top pad.
-- Swipe-to-delete is available on selection or window groups without making a separate delete control the only path.
+- Mobile removal is two-step and never gesture-only: tap the row or swipe it left to reveal Trash, reveal does not delete, and the named Remove action confirms. Only one row may be open; vertical sheet scrolling remains available; row focus plus Enter/Space reveals the same action; Escape closes it; reduced motion suppresses the hint/transition without changing the outcome. Desktop pointer presentations keep the inline X on hover/focus, while mobile sheets never render it.
 - Submission, confirmation, and blocking error states remain expanded.
 - The sheet respects safe-area insets and keeps the primary action visible without covering content.
 
@@ -292,7 +292,7 @@ The old source contained contradictory prose saying cash and credits never mix, 
 - Every represented event, call, or timed window has a visible group header.
 - Counts match actual selections in empty, ready, error, and submitted states.
 - Collapsed mobile reflects price change and repricing; submitting cannot be collapsed.
-- Mobile expanded states are bottom sheets with swipe removal.
+- Mobile expanded states are bottom sheets with no inline X and two-step tap/left-swipe reveal followed by named Trash confirmation; Enter/Space reveals, Escape closes, and reveal alone never deletes.
 - Validation copy identifies the repair action and sits adjacent to the cause.
 - Confirmation and settlement language distinguish estimated return, potential return, won amount, refund, and unresolved outcomes.
 - Stale, disconnected, reconnecting, expired-session, and unknown-result recovery preserve the populated draft and prevent duplicate submission.

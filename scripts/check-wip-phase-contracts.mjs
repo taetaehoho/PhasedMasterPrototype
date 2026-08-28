@@ -61,7 +61,7 @@ for (const renderedRequirement of ["1512, 768, 390", "44×44", "accessible names
 for (const renderedRequirement of ["PRODUCT_AUDIT_URL", "PRODUCT_AUDIT_ROUTES", "interactiveSelector", "[role=tablist]", "ArrowRight", "fill", "stroke", "new Date().getFullYear()", "semantic color-token discovery unavailable"]) {
   if (!renderedProductGate.includes(renderedRequirement)) errors.push(`The rendered product gate is missing: ${renderedRequirement}`);
 }
-for (const renderedRequirement of ["phase-13-audit-manifest.json", "requiredWidths", "MarketSocialPanel", "ArrowRight", "reducedMotion", "private financial data", "per-market-rules", "Moderna must render five rows and five accordions", "multiple rows must remain open"]) {
+for (const renderedRequirement of ["phase-13-audit-manifest.json", "requiredWidths", "MarketSocialPanel", "ArrowRight", "reducedMotion", "private financial data", "per-market-rules", "Moderna must render one grouped Resolution-rules section with five accordions", "multiple grouped disclosures must remain open"]) {
   if (!renderedPhase13Gate.includes(renderedRequirement)) errors.push(`The rendered Phase 13 gate is missing: ${renderedRequirement}`);
 }
 for (const contractRequirement of ["Handoff quick reference", "900px boundary changes Activity question typography and panel height", "720px boundary changes the In-context composition", "Canonical review routes", "mentionEntry=none|placed|multiple"]) {

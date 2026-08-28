@@ -464,7 +464,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
     assert.doesNotMatch(slipSpecimenSource, duplicatedChrome, "Sports Slip documentation must not duplicate production presentation chrome");
   }
   const sharedSlipChromeStart = docs.page.indexOf("type SportsDesktopSlipPresentationProps");
-  const sharedSlipChromeEnd = docs.page.indexOf("// Swipe-to-delete for slip legs", sharedSlipChromeStart);
+  const sharedSlipChromeEnd = docs.page.indexOf("// Two-step mobile removal for slip legs", sharedSlipChromeStart);
   const sharedSlipChromeSource = docs.page.slice(sharedSlipChromeStart, sharedSlipChromeEnd);
   assert.match(sharedSlipChromeSource, /SportsDesktopSlipPresentation[\s\S]+desktopEntryDrawer[\s\S]+slipLauncher/);
   assert.match(sharedSlipChromeSource, /SportsMobileSlipLauncher[\s\S]+aria-busy[\s\S]+aria-live="polite"/);
