@@ -71,7 +71,7 @@ The Phase 13 Components tab keeps **Handoff readiness** first and places **Lates
 
 - Locally recorded GitHub baseline: `2f1005b6` (`origin/main`, **docs: record Aug 27 morning handoff**).
 - Candidate range: `1546fd3e..HEAD`. After this handoff correction is committed, local `main` is 31 commits ahead of that recorded baseline and contains no uncommitted or untracked files.
-- Phase 6 sequence: NFL color-contract clarification and explorer completion; synthetic QA removal; component-doc slip isolation; postseason hairline removal; Touchdowns labels, row geometry, locked-Under evidence, responsive event layout, compact wager allocation, full scorer names, cross-game parlays, and slip/Portfolio label deduplication.
+- Phase 6 sequence: NFL color-contract clarification and explorer completion; synthetic QA removal; component-doc slip isolation; postseason hairline and duplicate NFL record removal; Touchdowns labels, row geometry, locked-Under evidence, responsive event layout, compact wager allocation, full scorer names, cross-game parlays, and slip/Portfolio label deduplication.
 - Shared/Home sequence: universal composer mark sizing, shared shell-gutter alignment, and the Home-only desktop Crypto height reduction.
 - Phase 13 sequence: Resolution source anchor, Culture outcome-row handoff, tablet Chat spacing, compact market-header stacking, and the visible releases 267–270 update index.
 - Published review boundary: [Sites release 271 · Latest Aug 27 handoff updates](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&section=components&component=1&viewport=desktop&release=271). Component 0 remains **Handoff readiness**; Culture, Mention, Comment pick chip, and Analytics are components 2–5 respectively.

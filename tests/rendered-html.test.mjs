@@ -3823,9 +3823,11 @@ test("every sports scoreboard offers an optional postseason context header", asy
 
   assert.match(page, /if \(game\.league === "NHL"\) return \{ stage: "Game 6 · Eastern Conference Final", detail: `\$\{game\.home\.abbr\} leads series 3–2` \}/);
   assert.match(page, /if \(game\.league === "NBA"\) return \{ stage: "Game 6 · Western Conference Finals", detail: `\$\{game\.home\.abbr\} leads series 3–2` \}/);
-  assert.match(page, /return \{ stage: "NFC Championship", detail: `\$\{game\.home\.abbr\} \$\{game\.home\.record\} · \$\{game\.away\.abbr\} \$\{game\.away\.record\}` \}/);
+  assert.match(page, /return \{ stage: "NFC Championship" \}/);
+  assert.doesNotMatch(page, /stage: "NFC Championship", detail:/, "NFL postseason context must not repeat records from the team lanes");
   assert.match(scoreboard, /postseason \? " matchupScoreboard--postseason"/);
   assert.match(scoreboard, /className="scoreboardPostseasonHeader"/);
+  assert.match(scoreboard, /\{postseason\.detail && <span>\{postseason\.detail\}<\/span>\}/);
   assert.doesNotMatch(scoreboard, /<strong>\{postseason\.stage\}<\/strong>/);
   assert.match(specimen, /aria-label="Season context"/);
   assert.match(specimen, />Regular season<\/button>/);

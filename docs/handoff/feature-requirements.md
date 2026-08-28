@@ -157,6 +157,7 @@ The complete market, lifecycle, responsive, empty/omitted, and accessibility beh
 
 - Center team identity, schedule/live state, and score on one visual line where appropriate.
 - Pregame date rules: same-day events show time only; future events show date and time on one line.
+- NFL postseason headers show the playoff round only. Team records remain beside their respective team identities and must not be repeated in the postseason context line. NHL and NBA retain their game/round and series-lead detail.
 - Live headers show inline score and hide the Matchup stats trigger.
 - Exceptional event states are first-class states, not aliases for pregame/live/final. Delayed shows pending timing; suspended freezes the score/quarter/clock and disables new picks; rescheduled shows the revised date/time; no contest closes the game and refunds; postponed and canceled retain their existing neutral status treatment. Settlement pending and stat correction are entry-owned and do not replace `Final` on an event page.
 - Portfolio explains the consequence for each entry. Delayed, suspended, rescheduled, and settlement-pending entries remain Active. Stat corrections show the official value and updated entry result. Canceled/no-contest picks are voided and the full stake is refunded.

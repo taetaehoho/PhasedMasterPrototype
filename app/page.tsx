@@ -11720,13 +11720,13 @@ type SportsScoreboardPresentation = {
 
 type SportsPostseasonContext = {
   stage: string;
-  detail: string;
+  detail?: string;
 };
 
 function sportsPostseasonContext(game: Game): SportsPostseasonContext {
   if (game.league === "NHL") return { stage: "Game 6 · Eastern Conference Final", detail: `${game.home.abbr} leads series 3–2` };
   if (game.league === "NBA") return { stage: "Game 6 · Western Conference Finals", detail: `${game.home.abbr} leads series 3–2` };
-  return { stage: "NFC Championship", detail: `${game.home.abbr} ${game.home.record} · ${game.away.abbr} ${game.away.record}` };
+  return { stage: "NFC Championship" };
 }
 
 type SportsScenarioFixture = {
@@ -12217,9 +12217,9 @@ function SportsScoreboard({ game, gameState, scores, postseason }: { game: Game;
       aria-label={hasLiveScore || hasFinalScore ? `${scoreLabel}, ${game.away.name} ${awayScore}, ${game.home.name} ${homeScore}${accessibleContext ? `. ${accessibleContext}` : ""}${activeDetail ? `. ${activeDetail}` : ""}` : isUnavailable ? `${eventStatus}, ${game.away.name} at ${game.home.name}. ${eventMessage}.` : undefined}
     >
       <h2 className="srOnly">{game.away.city} {game.away.name} @ {game.home.city} {game.home.name}</h2>
-      {postseason && <div className="scoreboardPostseasonHeader" aria-label={`${postseason.stage}. ${postseason.detail}`}>
+      {postseason && <div className="scoreboardPostseasonHeader" aria-label={[postseason.stage, postseason.detail].filter(Boolean).join(". ")}>
         <span>{postseason.stage}</span>
-        <span>{postseason.detail}</span>
+        {postseason.detail && <span>{postseason.detail}</span>}
       </div>}
       <div className="scoreboardTeam scoreboardTeam--away">
         <TeamChip team={displayTeams.home} size="lg" />
