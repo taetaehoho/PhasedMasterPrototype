@@ -24,6 +24,7 @@ const docs = {
   acceptance: read("docs/handoff/acceptance-and-handoff.md"),
   componentIndex: read("docs/handoff/component-index.md"),
   coverage: read("docs/handoff/phase-coverage-matrix.md"),
+  css: read("app/globals.css"),
   cryptoTokens: read("app/crypto/full/styles/tokens.css"),
   designNotes: read("DESIGN_SYSTEM_NOTES.md"),
   designTokens: read("app/design-tokens.css"),
@@ -400,10 +401,35 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.match(docs.componentIndex, /ATD-01–12/);
   assert.match(docs.coverage, /ATD-01–12/);
   assert.match(docs.readme, /ATD-01–12/);
+  for (const [name, content] of [
+    ["feature requirements", docs.features],
+    ["acceptance", docs.acceptance],
+    ["rendered tab", docs.page],
+    ["coverage matrix", docs.coverage],
+    ["Aug 27 GitHub handoff", docs.githubHandoffAug27],
+  ]) {
+    assert.match(content, /(?:placement|position)[^.\n]+analytics|analytics[^.\n]+(?:placement|position)/i, `${name} must preserve analytics-flexible category placement`);
+    assert.doesNotMatch(content, /after \*\*Receiving\*\* and before \*\*Game props\*\*|between \*\*Receiving\*\* and \*\*Game props\*\*|Touchdowns follows \*\*Receiving\*\*/i, `${name} must not freeze a neighbouring category sequence`);
+  }
+  assert.match(docs.page, /<PropMilestoneRow\b/);
+  assert.match(docs.page, /<Slip\b/);
+  assert.match(docs.page, /<PortfolioSpecimenFrame\b/);
+  for (const fakeClass of [
+    "nflTouchdownUpdates__identity",
+    "nflTouchdownUpdates__entry",
+    "nflTouchdownUpdates__selector",
+    "nflTouchdownUpdates__selectorPair",
+    "nflTouchdownUpdates__portfolio",
+    "nflTouchdownUpdates__combo",
+    "nflTouchdownUpdates__exampleGrid",
+  ]) {
+    assert.doesNotMatch(docs.page, new RegExp(`${fakeClass}\\b`), `rendered tab must not recreate product UI with ${fakeClass}`);
+    assert.doesNotMatch(docs.css, new RegExp(`\\.${fakeClass}\\b`), `CSS must not preserve the retired facsimile ${fakeClass}`);
+  }
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=273/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=276/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
   for (const [name, content] of [
     ["feature requirements", docs.features],

@@ -14842,15 +14842,32 @@ function NflColorDifferentiationContract() {
   </section>;
 }
 
-function NflAnytimeTouchdownUpdates() {
+function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: ComponentReviewViewport }) {
+  const sfGame = withNflAnytimeTouchdowns(GAMES.find((game) => game.id === "sf-phi") ?? GAMES[0]!);
+  const balGame = withNflAnytimeTouchdowns(GAMES.find((game) => game.id === "bal-cin") ?? GAMES[0]!);
+  const sfTouchdowns = sfGame.props.filter((selection) => propCategoryFor(selection, sfGame.league) === "Touchdowns");
+  const balTouchdowns = balGame.props.filter((selection) => propCategoryFor(selection, balGame.league) === "Touchdowns");
+  const ajBrown = sfTouchdowns.find((selection) => playerMetric(selection).player === "A.J. Brown") ?? sfTouchdowns[0]!;
+  const christianMcCaffrey = sfTouchdowns.find((selection) => playerMetric(selection).player === "Christian McCaffrey") ?? sfTouchdowns[0]!;
+  const derrickHenry = balTouchdowns.find((selection) => playerMetric(selection).player === "Derrick Henry") ?? balTouchdowns[0]!;
+  const derrickHenryPick = propMilestones(derrickHenry)[0] ?? derrickHenry;
+  const [touchdownSelections, setTouchdownSelections] = useState<Selection[]>([]);
+  const [touchdownSlipSelections, setTouchdownSlipSelections] = useState<Selection[]>([derrickHenryPick]);
+  const [touchdownStake, setTouchdownStake] = useState(5);
+  const toggleTouchdownSelection = (next: Selection) => setTouchdownSelections((current) => current.some((selection) => selection.id === next.id)
+    ? current.filter((selection) => selection.id !== next.id)
+    : [...current, next]);
+  const touchdownReason = (selection: Selection) => selection.suspended ? "Market temporarily unavailable" : "";
+  const touchdownSlipMultiplier = multiplierFor(touchdownSlipSelections);
+
   const surfaces = [
     {
       id: "ATD-01 · ATD-02",
       eyebrow: "Discovery",
       title: "NFL event · All props",
-      copy: "Add Touchdowns after Receiving and before Game props on every open NFL event. Populate it with skill-position anytime scorers; passing-touchdown props stay in Passing.",
-      rule: "NFL only · NBA and NHL unchanged",
-      fail: "Fails if the category is missing, empty, out of order, or contains QB passing-TD inventory.",
+      copy: "Expose a non-empty Touchdowns category in All props on every open NFL event. Its current position is an example, not an acceptance rule; analytics may reorder the rail. Populate it with skill-position anytime scorers; passing-touchdown props stay in Passing.",
+      rule: "Discoverable and populated · placement is analytics-informed",
+      fail: "Fails if the category is missing, empty, unreachable, or contains QB passing-TD inventory. A different analytics-led rail position does not fail.",
     },
     {
       id: "ATD-03 · ATD-04",
@@ -14902,7 +14919,7 @@ function NflAnytimeTouchdownUpdates() {
     </header>
 
     <section className="nflTouchdownUpdates__taxonomy" aria-label="Touchdowns category placement">
-      <div><small>All props order</small><p><span>Receiving</span><b aria-hidden="true">→</b><strong>Touchdowns</strong><b aria-hidden="true">→</b><span>Game props</span></p></div>
+      <div><small>All props placement</small><p><strong>Touchdowns</strong><span>Discoverable; position may change with analytics</span></p></div>
       <div><small>Inventory</small><p>RB · WR · TE anytime scorers</p></div>
       <div><small>Unchanged</small><p>QB passing TDs remain in Passing</p></div>
     </section>
@@ -14919,36 +14936,39 @@ function NflAnytimeTouchdownUpdates() {
 
     <section className="nflTouchdownUpdates__examples" aria-labelledby="nfl-touchdown-examples-title">
       <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-examples-title">Expected label treatments</h3><p>The market should be self-describing once—never absent and never repeated.</p></div>
-      <div className="nflTouchdownUpdates__exampleGrid">
+      <div className="nflTouchdownUpdates__actualGrid">
         <article>
           <span>Milestones · one choice</span>
-          <div className="nflTouchdownUpdates__identity"><i>PHI</i><p><strong>A.J. Brown</strong><small>WR</small></p></div>
-          <div className="nflTouchdownUpdates__selector nflTouchdownUpdates__selector--full"><strong>Anytime touchdown</strong><small>2.77x</small></div>
+          <div className="nflTouchdownUpdates__actualBody"><PropMilestoneRow selection={ajBrown} selections={touchdownSelections} reasonFor={touchdownReason} onSelect={toggleTouchdownSelection} /></div>
+          <p className="nflTouchdownUpdates__source"><b>Shipping source:</b> shared player-prop row, team chip, L5 evidence, and outcome selector.</p>
         </article>
         <article>
           <span>Milestones · two choices</span>
-          <div className="nflTouchdownUpdates__identity"><i>SF</i><p><strong>Christian McCaffrey</strong><small>RB · Anytime touchdown</small></p></div>
-          <div className="nflTouchdownUpdates__selectorPair"><div><strong>1+</strong><small>1.65x</small></div><div><strong>2+</strong><small>9.72x</small></div></div>
+          <div className="nflTouchdownUpdates__actualBody"><PropMilestoneRow selection={christianMcCaffrey} selections={touchdownSelections} reasonFor={touchdownReason} onSelect={toggleTouchdownSelection} /></div>
+          <p className="nflTouchdownUpdates__source"><b>Shipping source:</b> the same row and selector primitives with the two-choice data shape.</p>
         </article>
         <article>
           <span>O/U · locked Under</span>
-          <div className="nflTouchdownUpdates__identity"><i>BAL</i><p><strong>Derrick Henry</strong><small>RB · Anytime touchdown</small></p></div>
-          <div className="nflTouchdownUpdates__selectorPair"><div><strong>Over</strong><small>2.53x</small></div><div className="is-locked"><LibraryIcon name="LockSimple" /><small>Market temporarily unavailable</small></div></div>
+          <div className="nflTouchdownUpdates__actualBody"><PropMilestoneRow selection={derrickHenry} selections={touchdownSelections} reasonFor={touchdownReason} onSelect={toggleTouchdownSelection} shapeAware altView="twoSided" /></div>
+          <p className="nflTouchdownUpdates__source"><b>Shipping source:</b> shape-aware player-prop row and the shared locked market-button treatment.</p>
         </article>
         <article>
           <span>Slip · one label</span>
-          <div className="nflTouchdownUpdates__entry"><i>BAL</i><p><strong>Anytime touchdown</strong><small>Derrick Henry</small></p><b>2.53x</b></div>
+          <div className="nflTouchdownUpdates__slipSpecimen"><Slip selections={touchdownSlipSelections} game={balGame} stake={touchdownStake} setStake={setTouchdownStake} onRemove={(id) => setTouchdownSlipSelections((current) => current.filter((selection) => selection.id !== id))} onClear={() => setTouchdownSlipSelections([])} multiplier={touchdownSlipMultiplier} payout={touchdownStake * touchdownSlipMultiplier} submitted={false} authState="logged-in" demoState="normal" onAuth={() => {}} onSubmit={() => {}} /></div>
           <p className="nflTouchdownUpdates__dont"><b>Do not:</b> repeat “D. Henry anytime TD” beneath the market title.</p>
         </article>
         <article>
-          <span>Portfolio detail · player-only pick row</span>
-          <div className="nflTouchdownUpdates__portfolio"><p><strong>Anytime touchdown</strong><small>Derrick Henry · Won</small></p><div><span>Pick</span><b>Derrick Henry</b></div></div>
-          <p className="nflTouchdownUpdates__dont"><b>Do not:</b> render “Derrick Henry anytime touchdown” again in the pick row.</p>
+          <span>Portfolio · summary and detail</span>
+          <div className="nflTouchdownUpdates__portfolioSpecimens">
+            <PortfolioSpecimenFrame specimen="brown-atd-won" phase={6} label="Resolved anytime-touchdown Portfolio summary card" reviewViewport={reviewViewport} />
+            <PortfolioSpecimenFrame specimen="panel:brown-atd-won" phase={6} label="Resolved anytime-touchdown Portfolio detail" reviewViewport={reviewViewport} />
+          </div>
+          <p className="nflTouchdownUpdates__dont"><b>Shipping source:</b> the embedded Portfolio prototype and its production card/detail tokens.</p>
         </article>
         <article>
           <span>Standalone combo chip · context retained</span>
-          <div className="nflTouchdownUpdates__combo"><i>BAL</i><strong>Derrick Henry anytime TD</strong></div>
-          <p className="nflTouchdownUpdates__dont"><b>Why:</b> no adjacent market heading supplies the touchdown context.</p>
+          <div className="nflTouchdownUpdates__portfolioSpecimens"><PortfolioSpecimenFrame specimen="sgp-phi-sf-pre" phase={6} label="Pregame NFL combo with anytime-touchdown leg" reviewViewport={reviewViewport} /></div>
+          <p className="nflTouchdownUpdates__dont"><b>Shipping source:</b> the real Portfolio combo renderer. Its standalone touchdown chip retains context because no adjacent market heading supplies it.</p>
         </article>
       </div>
     </section>
@@ -14976,7 +14996,7 @@ function NflAnytimeTouchdownUpdates() {
     <section className="nflTouchdownUpdates__acceptance" aria-labelledby="nfl-touchdown-acceptance-title">
       <div><span>Handoff gate</span><h3 id="nfl-touchdown-acceptance-title">Done means ATD-01 through ATD-12 pass</h3><p>Source of truth: Phase 6 feature requirements. Acceptance, shared-component, coverage-matrix, and prototype language must use these same IDs.</p></div>
       <ul>
-        <li><b>ATD-01–02</b> Discovery order, population, and NFL-only inventory pass.</li>
+        <li><b>ATD-01–02</b> Discovery, population, analytics-flexible placement, and NFL-only inventory pass.</li>
         <li><b>ATD-03–04</b> Single and two-choice Milestones use exact labels and widths.</li>
         <li><b>ATD-05</b> O/U keeps the mixed priced/locked-Under inventory.</li>
         <li><b>ATD-06–07</b> Every Slip variant names market and player once.</li>
@@ -20482,7 +20502,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Aug 27 Anytime touchdown updates</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>NFL event All props and player-prop rows · shared slip · Portfolio summary cards and details · desktop, responsive, and mobile.</p>
-        <NflAnytimeTouchdownUpdates />
+        <NflAnytimeTouchdownUpdates reviewViewport={reviewViewport} />
         <small>The dedicated change map and acceptance gate for the complete Aug 27 Anytime Touchdown addition.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
