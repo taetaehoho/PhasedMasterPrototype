@@ -156,13 +156,13 @@ All rows below are required. Marking the category present does not satisfy the c
 
 | IDs | Verification | Required evidence |
 |---|---|---|
-| `ATD-01`, `ATD-02` | Category presence, discoverability, analytics-flexible placement, population, and league/inventory boundaries | Open NFL event with populated, reachable Touchdowns; rail position may differ; QB passing TD remains in Passing; NBA/NHL remain unchanged. |
+| `ATD-01`, `ATD-02` | Category presence, discoverability, analytics-flexible placement, population, and league/inventory boundaries | Open NFL event with populated, reachable Touchdowns; rail position may differ. Exact shipping regression surfaces visibly keep Jared Goff's QB passing-TD row in Packers–Lions Passing and keep Touchdowns absent from OKC–Boston NBA and Rangers–Maple Leafs NHL. |
 | `ATD-03`, `ATD-04` | Milestones single and two-choice anatomy | A.J. Brown full-column **Anytime touchdown** with position-only subtitle; Christian McCaffrey equal-width **1+ / 2+** with descriptor retained. |
 | `ATD-05`, `ATD-11` | O/U mixed availability and accessibility | Derrick Henry Under remains visible, locked, and announced as **Market temporarily unavailable** at every stepped line; adjacent multi-choice Under remains priced. |
 | `ATD-06`, `ATD-07` | All shared Slip presentations | Embedded, floating, and mobile sheet: single choice names market once and uses full player name when it fits; threshold choice retains touchdown context. Desktop hover/focus reveals the inline X. Mobile shows no inline X; tap/left-swipe reveals without deleting; named Remove confirms; one row opens; vertical scrolling works; Enter/Space reveals and Escape closes. |
 | `ATD-08`, `ATD-09` | Portfolio lifecycle and combo boundary | Pregame/live/resolved summary cards and details use the deduplicated hierarchy; live player props keep clock without game score; standalone combo chip remains self-describing. |
 | `ATD-10` | Responsive AND/OR boundary | Inline only above both limits; stack when either limit is crossed. Verify desktop, 768px, and 390px with no clipping or horizontal page overflow. |
-| `ATD-12` | Regression boundary | L5, selection, live inventory, jersey opt-in, larger rails, Passing, NBA, and NHL retain their existing contracts. |
+| `ATD-12` | Regression boundary | Exact Packers–Lions, OKC–Boston, and Rangers–Maple Leafs All props surfaces visibly retain L5, the larger passing-TD rail, Passing placement, and NBA/NHL taxonomies; selection, live inventory, and jersey opt-in retain their existing automated contracts. |
 
 **Automatic handoff failures:** a single-choice button labelled `1+`; a narrow or wrapped **Anytime touchdown** button; duplicate `anytime TD` copy in Slip or Portfolio; a live player prop that drops its clock or repeats game score; an absent/recentered/unlocked Under; an unexplained `1+`/`2+` selection; an inline row after either responsive limit is crossed; a mobile sheet with the desktop inline X; deletion on reveal instead of explicit Trash confirmation; gesture-only removal without keyboard/screen-reader access; or validation based only on one player, state, surface, or viewport.
 

@@ -79,9 +79,12 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
     [22, "Final"],
   ]);
 
+  const phaseRows = [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|Ready for review|Ready for handoff|Under QA Review|WIP)", lastUpdated: "(\d{4}-\d{2}-\d{2})" \}/g)]
+    .map(([, id, status, lastUpdated]) => [Number(id), status, lastUpdated]);
+  assert.equal(phaseRows.length, 23);
   assert.deepEqual(
-    [...catalog.matchAll(/\{ id: (\d+), name: "[^"]+", summary: "[^"]+", status: "(Complete|Ready for review|Ready for handoff|WIP)" \}/g)]
-      .map(([, id, status]) => [Number(id), status])
+    phaseRows
+      .map(([id, status]) => [id, status])
       .filter(([id]) => id <= 22),
     [
       [0, "WIP"],
@@ -93,12 +96,12 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [6, "Ready for handoff"],
       [7, "Ready for handoff"],
       [8, "Complete"],
-      [9, "Ready for handoff"],
+      [9, "Under QA Review"],
       [10, "Ready for handoff"],
       [11, "Ready for handoff"],
       [12, "Ready for handoff"],
       [13, "Ready for handoff"],
-      [14, "WIP"],
+      [14, "Ready for handoff"],
       [15, "WIP"],
       [16, "WIP"],
       [17, "WIP"],
@@ -109,8 +112,9 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [22, "WIP"],
     ],
   );
-  assert.match(catalog, /\{ id: 10, name: "Completed contest nudge"[\s\S]*?status: "Ready for handoff" \}/);
-  assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\}/);
+  assert.match(catalog, /\{ id: 10, name: "Completed contest nudge"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-26" \}/);
+  assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\} · Updated \{formatPhaseUpdateDate\(item\.lastUpdated\)\}/);
+  assert.match(page, /Last updated \{formatPhaseUpdateDate\(currentPhase\.lastUpdated, true\)\}/);
   assert.match(page, /currentPhase\.status\.toLowerCase\(\)\.replaceAll\(" ", "-"\)/);
   assert.match(page, /sportsDemoControls__phaseStatus--\$\{currentPhaseStatusClass\}/);
   assert.match(css, /\.sportsDemoControls__phaseStatus--ready-for-handoff \{ color: var\(--color-text-primary\); \}/);

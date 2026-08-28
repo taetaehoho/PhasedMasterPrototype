@@ -446,6 +446,18 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.notEqual(touchdownSourceEnd, -1, "touchdown documentation renderer must have a stable source boundary");
   const touchdownSource = docs.page.slice(touchdownSourceStart, touchdownSourceEnd);
   assert.match(touchdownSource, /<SportsMatchupDetail\b[^>]+game=\{sfBaseGame\}[\s\S]{0,1200}reviewFocus="all-props"/, "event evidence must reuse the exact All props subtree with the raw game so the shipping owner augments touchdown inventory exactly once");
+  for (const [fixtureVariable, fixtureId, categoryVariable, visibleLabel] of [
+    ["passingRegressionGame", "gb-det", "passingRegressionCategory", "Packers–Lions"],
+    ["nbaRegressionGame", "okc-bos", "nbaRegressionCategory", "OKC–Boston"],
+    ["nhlRegressionGame", "nyr-tor", "nhlRegressionCategory", "Rangers–Maple Leafs"],
+  ]) {
+    assert.match(touchdownSource, new RegExp(`const ${fixtureVariable} = GAMES\\.find\\(\\(game\\) => game\\.id === "${fixtureId}"\\)`), `${visibleLabel} must resolve from the canonical game inventory`);
+    assert.match(touchdownSource, new RegExp(`<SportsMatchupDetail\\b[^>]+game=\\{${fixtureVariable}\\}[\\s\\S]{0,1200}category=\\{${categoryVariable}\\}[\\s\\S]{0,1200}reviewFocus="all-props"`), `${visibleLabel} regression evidence must use the exact shipping All props subtree`);
+    assert.match(touchdownSource, new RegExp(visibleLabel), `${visibleLabel} must be named in the visible evidence copy`);
+  }
+  assert.match(touchdownSource, /Jared Goff's QB <strong>Passing touchdowns<\/strong> row in the selected Passing category/, "the visible NFL regression proof must identify the passing-TD boundary");
+  assert.match(touchdownSource, /OKC–Boston visibly retains[\s\S]{0,200}without a Touchdowns category/, "the visible NBA proof must state the unchanged taxonomy boundary");
+  assert.match(touchdownSource, /Rangers–Maple Leafs visibly retains[\s\S]{0,200}Goals rather than Touchdowns/, "the visible NHL proof must state the unchanged taxonomy boundary");
   assert.match(touchdownSource, /<PropMilestoneRow\b/, "O\/U evidence must reuse the shipping player-prop row");
   assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+showControls=\{false\}/, "desktop and floating Slip evidence must use the shipping variant owner with the touchdown fixture");
   assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+focused mobilePreview\s*\/>/, "mobile Slip evidence must be a separate focused shipping launcher that opens the exact modal sheet");
@@ -465,6 +477,14 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
     assert.match(touchdownSource, new RegExp(`specimen="${specimen}"`), `touchdown documentation must render shipping Portfolio fixture ${specimen}`);
   }
   assert.doesNotMatch(touchdownSource, /<Slip\b/, "the dedicated tab must not instantiate a one-off Slip outside the shared variant owner");
+  for (const [name, content] of [
+    ["component index", docs.componentIndex],
+    ["coverage matrix", docs.coverage],
+    ["feature requirements", docs.features],
+    ["acceptance", docs.acceptance],
+  ]) {
+    assert.match(content, /Packers–Lions[\s\S]{0,500}OKC–Boston[\s\S]{0,500}Rangers–Maple Leafs/, `${name} must name the three visible regression fixtures`);
+  }
   const slipSpecimenStart = docs.page.indexOf("function SportsSlipVariantsSpecimen");
   const slipSpecimenEnd = docs.page.indexOf("function SportsEntryStateSpecimen", slipSpecimenStart);
   const slipSpecimenSource = docs.page.slice(slipSpecimenStart, slipSpecimenEnd);

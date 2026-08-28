@@ -279,6 +279,7 @@ type DemoPhase = {
   name: string;
   summary: string;
   status: "Complete" | "Ready for review" | "Ready for handoff" | "Under QA Review" | "WIP";
+  lastUpdated: string;
 };
 
 type PhaseAnalyticsEvent = {
@@ -294,31 +295,41 @@ type PhaseAnalyticsRecommendation = {
   guardrails: string[];
 };
 
+/* Keep `lastUpdated` aligned with the phase-owned entries in the dated handoff
+   change log. It is intentionally explicit so a phase change and its visible
+   review date advance together. */
 const DEMO_PHASES: DemoPhase[] = [
-  { id: 0, name: "Universal foundations", summary: "System tokens, responsive shell rules, accessibility, universal interaction primitives, and shared Slip, My entries, and Portfolio contracts live here.", status: "WIP" },
-  { id: 1, name: "Contest lobby UI refresh (denser UI)", summary: "The existing contest lobby adopts the denser shared cards, filters, and state styling.", status: "Complete" },
-  { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable.", status: "Complete" },
-  { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Complete" },
-  { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Complete" },
-  { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete" },
-  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff" },
-  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff" },
-  { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete" },
-  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Under QA Review" },
-  { id: 10, name: "Completed contest nudge", summary: "Handoff-ready Streaks submission confirmation plus post-submission Contest, Streaks, and Crypto Dailies cross-sell patterns.", status: "Ready for handoff" },
-  { id: 11, name: "Home: Your Updates", summary: "Latest updates appears on signed-in Home directly below the top navigation and before the standard discovery sections when an owned Sports, Mentions, or Culture market is live or starting soon; otherwise it is hidden. One card is the default and two is the hard maximum.", status: "Ready for handoff" },
-  { id: 12, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff" },
-  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat, with reviewed responsive, signed-out, lifecycle, privacy, and reduced-motion behavior.", status: "Ready for handoff" },
-  { id: 14, name: "Market context", summary: "Market pages add reviewed, market-specific public context through one canonical source-card renderer, including documented one-source, loading, failure, resolved, signed-out, media, and reduced-motion behavior.", status: "Ready for handoff" },
-  { id: 15, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP" },
-  { id: 16, name: "Trending markets", summary: "A shared mixed-domain Trending markets module across Home, Markets, and Search.", status: "WIP" },
-  { id: 17, name: "Your updates • Fast follow", summary: "Adds ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.", status: "WIP" },
-  { id: 18, name: "NHL market launch • Sep 29", summary: "NHL discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
-  { id: 19, name: "NBA market launch • Oct 20 projected", summary: "NBA discovery, events, slip support, and Portfolio states launch together.", status: "WIP" },
-  { id: 20, name: "Advanced search", summary: "Predictive, player, team, profile, and aggregate search expand the foundation.", status: "WIP" },
-  { id: 21, name: "Popular players", summary: "Home and Markets add Popular players and On a hot streak sections.", status: "WIP" },
-  { id: 22, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks.", status: "WIP" },
+  { id: 0, name: "Universal foundations", summary: "System tokens, responsive shell rules, accessibility, universal interaction primitives, and shared Slip, My entries, and Portfolio contracts live here.", status: "WIP", lastUpdated: "2026-08-28" },
+  { id: 1, name: "Contest lobby UI refresh (denser UI)", summary: "The existing contest lobby adopts the denser shared cards, filters, and state styling.", status: "Complete", lastUpdated: "2026-08-18" },
+  { id: 2, name: "Referral invite count sidepanel card", summary: "The existing side panel adds a referral invite count that disappears at zero or when unavailable.", status: "Complete", lastUpdated: "2026-08-18" },
+  { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Complete", lastUpdated: "2026-08-18" },
+  { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Complete", lastUpdated: "2026-08-18" },
+  { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete", lastUpdated: "2026-08-27" },
+  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff", lastUpdated: "2026-08-27" },
+  { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff", lastUpdated: "2026-08-17" },
+  { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete", lastUpdated: "2026-08-18" },
+  { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Under QA Review", lastUpdated: "2026-08-28" },
+  { id: 10, name: "Completed contest nudge", summary: "Handoff-ready Streaks submission confirmation plus post-submission Contest, Streaks, and Crypto Dailies cross-sell patterns.", status: "Ready for handoff", lastUpdated: "2026-08-26" },
+  { id: 11, name: "Home: Your Updates", summary: "Latest updates appears on signed-in Home directly below the top navigation and before the standard discovery sections when an owned Sports, Mentions, or Culture market is live or starting soon; otherwise it is hidden. One card is the default and two is the hard maximum.", status: "Ready for handoff", lastUpdated: "2026-08-26" },
+  { id: 12, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff", lastUpdated: "2026-08-28" },
+  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat, with reviewed responsive, signed-out, lifecycle, privacy, and reduced-motion behavior.", status: "Ready for handoff", lastUpdated: "2026-08-28" },
+  { id: 14, name: "Market context", summary: "Market pages add reviewed, market-specific public context through one canonical source-card renderer, including documented one-source, loading, failure, resolved, signed-out, media, and reduced-motion behavior.", status: "Ready for handoff", lastUpdated: "2026-08-27" },
+  { id: 15, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP", lastUpdated: "2026-08-26" },
+  { id: 16, name: "Trending markets", summary: "A shared mixed-domain Trending markets module across Home, Markets, and Search.", status: "WIP", lastUpdated: "2026-08-26" },
+  { id: 17, name: "Your updates • Fast follow", summary: "Adds ranked results, reminders, achievements, multi-entry summaries, and broader return-state coverage.", status: "WIP", lastUpdated: "2026-08-26" },
+  { id: 18, name: "NHL market launch • Sep 29", summary: "NHL discovery, events, slip support, and Portfolio states launch together.", status: "WIP", lastUpdated: "2026-08-26" },
+  { id: 19, name: "NBA market launch • Oct 20 projected", summary: "NBA discovery, events, slip support, and Portfolio states launch together.", status: "WIP", lastUpdated: "2026-08-26" },
+  { id: 20, name: "Advanced search", summary: "Predictive, player, team, profile, and aggregate search expand the foundation.", status: "WIP", lastUpdated: "2026-08-26" },
+  { id: 21, name: "Popular players", summary: "Home and Markets add Popular players and On a hot streak sections.", status: "WIP", lastUpdated: "2026-08-26" },
+  { id: 22, name: "Final", summary: "Final responsive, accessibility, lifecycle, motion, and regression checks.", status: "WIP", lastUpdated: "2026-08-26" },
 ];
+
+function formatPhaseUpdateDate(date: string, includeYear = false) {
+  const [year, month, day] = date.split("-").map(Number);
+  const options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone: "UTC" };
+  if (includeYear) options.year = "numeric";
+  return new Intl.DateTimeFormat("en-US", options).format(new Date(Date.UTC(year, month - 1, day)));
+}
 
 function readComponentReviewLocation() {
   if (typeof window === "undefined") {
@@ -14115,13 +14126,14 @@ function SportsDemoControls({ portfolioState, onPortfolioState, transactionState
         <div className="sportsDemoControls__phase">
           <label htmlFor="demo-phase">Cumulative build</label>
           <select id="demo-phase" value={phase} onChange={(event) => onPhase(Number(event.target.value))}>
-            {phases.map((item) => <option key={item.id} value={item.id}>{item.id} • {item.name} — {item.status}</option>)}
+            {phases.map((item) => <option key={item.id} value={item.id}>{item.id} • {item.name} — {item.status} · Updated {formatPhaseUpdateDate(item.lastUpdated)}</option>)}
           </select>
           <div className="sportsDemoControls__phaseCopy">
             <div className="sportsDemoControls__phaseCopyHead">
               <strong>{currentPhase.name}</strong>
               <span className={`sportsDemoControls__phaseStatus sportsDemoControls__phaseStatus--${currentPhaseStatusClass}`}>{currentPhase.status}</span>
             </div>
+            <p className="sportsDemoControls__phaseUpdated">Last updated {formatPhaseUpdateDate(currentPhase.lastUpdated, true)}</p>
             <p>{currentPhase.summary}</p>
           </div>
           <div className="sportsDemoControls__phaseActions">
@@ -15183,6 +15195,9 @@ function NflColorDifferentiationContract() {
 function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: ComponentReviewViewport }) {
   const sfBaseGame = GAMES.find((game) => game.id === "sf-phi") ?? GAMES[0]!;
   const balBaseGame = GAMES.find((game) => game.id === "bal-cin") ?? GAMES[0]!;
+  const passingRegressionGame = GAMES.find((game) => game.id === "gb-det") ?? GAMES[0]!;
+  const nbaRegressionGame = GAMES.find((game) => game.id === "okc-bos") ?? GAMES[0]!;
+  const nhlRegressionGame = GAMES.find((game) => game.id === "nyr-tor") ?? GAMES[0]!;
   const sfGame = withNflAnytimeTouchdowns(sfBaseGame);
   const balGame = withNflAnytimeTouchdowns(balBaseGame);
   const sfTouchdowns = sfGame.props.filter((selection) => propCategoryFor(selection, sfGame.league) === "Touchdowns");
@@ -15193,6 +15208,9 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
   const derrickHenryPick = propMilestones(derrickHenry)[0] ?? derrickHenry;
   const [touchdownSelections, setTouchdownSelections] = useState<Selection[]>([]);
   const [touchdownCategory, setTouchdownCategory] = useState("Touchdowns");
+  const [passingRegressionCategory, setPassingRegressionCategory] = useState("Passing");
+  const [nbaRegressionCategory, setNbaRegressionCategory] = useState("Points");
+  const [nhlRegressionCategory, setNhlRegressionCategory] = useState("Goals");
   const touchdownSlipFixture = useMemo(() => [derrickHenryPick], [derrickHenryPick]);
   const toggleTouchdownSelection = (next: Selection) => setTouchdownSelections((current) => current.some((selection) => selection.id === next.id)
     ? current.filter((selection) => selection.id !== next.id)
@@ -15268,17 +15286,33 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
     </div>
 
     <section className="nflTouchdownUpdates__examples" aria-labelledby="nfl-touchdown-examples-title">
-      <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-examples-title">Exact production surfaces</h3><p>Every specimen below is interactive and rendered by the same component or embedded product document used In context. Documentation supplies only the heading and containment; it does not recreate product anatomy, states, spacing, or tokens.</p></div>
+      <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-examples-title">Exact production surfaces</h3><p>Every specimen below is interactive and rendered by the same component or embedded product document used in context. Documentation supplies only the heading and containment; it does not recreate product anatomy, states, spacing, or tokens.</p></div>
       <div className="nflTouchdownUpdates__sourceMap" aria-label="Production source map">
         <div><b>Event All props</b><span>SportsMatchupDetail → PropMilestoneRow → OutcomeSelectorButton / MarketButton</span></div>
         <div><b>Slip variants</b><span>SportsSlipVariantsSpecimen → SportsDesktopSlipPresentation / SportsMobileSlipLauncher / SportsMobileSlipSheet → Slip</span></div>
         <div><b>Portfolio lifecycle</b><span>Shipping public/portfolio document → summary card and detail panel renderers</span></div>
+        <div><b>Regression boundaries</b><span>SportsMatchupDetail → Packers–Lions Passing · OKC–Boston NBA · Rangers–Maple Leafs NHL</span></div>
       </div>
       <div className="nflTouchdownUpdates__actualGrid">
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Event page · actual All props surface</span>
           <div className="nflTouchdownUpdates__actualBody"><SportsMatchupDetail game={sfBaseGame} category={touchdownCategory} setCategory={setTouchdownCategory} slip={touchdownSelections} onSelect={toggleTouchdownSelection} lockedReason={touchdownReason} onAddPrebuilt={() => {}} authState="logged-in" onAuth={() => {}} gameState="pregame" showEntry={false} placedEntry={null} altTreatment reviewFocus="all-props" /></div>
           <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> the reachable Touchdowns tab, one-choice A.J. Brown row, two-choice Christian McCaffrey row, L5 evidence, equal selector widths, selection state, and Milestones/O/U surface toggle all come from the shipping event renderer.</p>
+        </article>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>Regression · actual NFL Passing surface</span>
+          <div className="nflTouchdownUpdates__actualBody"><SportsMatchupDetail game={passingRegressionGame} category={passingRegressionCategory} setCategory={setPassingRegressionCategory} slip={touchdownSelections} onSelect={toggleTouchdownSelection} lockedReason={touchdownReason} onAddPrebuilt={() => {}} authState="logged-in" onAuth={() => {}} gameState="pregame" showEntry={false} placedEntry={null} altTreatment reviewFocus="all-props" /></div>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> Packers–Lions visibly keeps Jared Goff's QB <strong>Passing touchdowns</strong> row in the selected Passing category. Its unchanged L5 evidence and larger milestone rail are rendered by the same shipping event owner.</p>
+        </article>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>Regression · actual NBA taxonomy</span>
+          <div className="nflTouchdownUpdates__actualBody"><SportsMatchupDetail game={nbaRegressionGame} category={nbaRegressionCategory} setCategory={setNbaRegressionCategory} slip={touchdownSelections} onSelect={toggleTouchdownSelection} lockedReason={touchdownReason} onAddPrebuilt={() => {}} authState="logged-in" onAuth={() => {}} gameState="pregame" showEntry={false} placedEntry={null} altTreatment reviewFocus="all-props" /></div>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> OKC–Boston visibly retains the shipping NBA category rail and player-prop inventory without a Touchdowns category.</p>
+        </article>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>Regression · actual NHL taxonomy</span>
+          <div className="nflTouchdownUpdates__actualBody"><SportsMatchupDetail game={nhlRegressionGame} category={nhlRegressionCategory} setCategory={setNhlRegressionCategory} slip={touchdownSelections} onSelect={toggleTouchdownSelection} lockedReason={touchdownReason} onAddPrebuilt={() => {}} authState="logged-in" onAuth={() => {}} gameState="pregame" showEntry={false} placedEntry={null} altTreatment reviewFocus="all-props" /></div>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> Rangers–Maple Leafs visibly retains the shipping NHL category rail—including Goals rather than Touchdowns—and its league-specific player-prop inventory.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
           <span>O/U · actual mixed-availability row</span>
@@ -15327,7 +15361,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         <li><b>Travis Kelce · live</b><span>Shipping Portfolio summary and detail · player and live game clock retained · game score omitted · market not duplicated</span></li>
         <li><b>A.J. Brown · resolved</b><span>Shipping Portfolio summary and detail · result copy retained without duplicating the market</span></li>
         <li><b>Standalone combo</b><span>Shipping combo card keeps `PLAYER anytime TD` because no adjacent market heading supplies context</span></li>
-        <li><b>Regression boundaries</b><span>QB passing TD stays in Passing; NBA/NHL gain no Touchdowns category; larger ladders and L5 behavior stay unchanged</span></li>
+        <li><b>Regression boundaries</b><span>Exact Packers–Lions, OKC–Boston, and Rangers–Maple Leafs All props surfaces prove QB Passing, NBA/NHL taxonomy, larger-ladder, and L5 behavior</span></li>
       </ol>
     </section>
 
