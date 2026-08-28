@@ -411,15 +411,28 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
     assert.match(content, /(?:placement|position)[^.\n]+analytics|analytics[^.\n]+(?:placement|position)/i, `${name} must preserve analytics-flexible category placement`);
     assert.doesNotMatch(content, /after \*\*Receiving\*\* and before \*\*Game props\*\*|between \*\*Receiving\*\* and \*\*Game props\*\*|Touchdowns follows \*\*Receiving\*\*/i, `${name} must not freeze a neighbouring category sequence`);
   }
+  for (const [name, content] of [
+    ["feature requirements", docs.features],
+    ["acceptance", docs.acceptance],
+    ["rendered tab", docs.page],
+    ["component index", docs.componentIndex],
+    ["coverage matrix", docs.coverage],
+    ["shared components", docs.sharedComponents],
+    ["Portfolio scenarios", docs.portfolio],
+    ["Aug 27 GitHub handoff", docs.githubHandoffAug27],
+  ]) {
+    assert.match(content, /live (?:single-)?player[- ]prop[^.\n]+(?:retain|keep)[^.\n]+(?:game )?clock[^.\n]+(?:omit|without)[^.\n]+game score|live (?:single-)?player[- ]prop[^.\n]+(?:omit|without)[^.\n]+game score[^.\n]+(?:retain|keep)[^.\n]+(?:game )?clock/i, `${name} must preserve the live player-prop clock-without-score decision`);
+  }
   const touchdownSourceStart = docs.page.indexOf("function NflAnytimeTouchdownUpdates");
   const touchdownSourceEnd = docs.page.indexOf("function SportsScoreboardSpecimen", touchdownSourceStart);
   assert.notEqual(touchdownSourceStart, -1, "dedicated touchdown documentation renderer must exist");
   assert.notEqual(touchdownSourceEnd, -1, "touchdown documentation renderer must have a stable source boundary");
   const touchdownSource = docs.page.slice(touchdownSourceStart, touchdownSourceEnd);
-  assert.match(touchdownSource, /<SportsMatchupDetail\b[\s\S]{0,1200}reviewFocus="all-props"/, "event evidence must reuse the exact All props subtree");
+  assert.match(touchdownSource, /<SportsMatchupDetail\b[^>]+game=\{sfBaseGame\}[\s\S]{0,1200}reviewFocus="all-props"/, "event evidence must reuse the exact All props subtree with the raw game so the shipping owner augments touchdown inventory exactly once");
   assert.match(touchdownSource, /<PropMilestoneRow\b/, "O\/U evidence must reuse the shipping player-prop row");
   assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+showControls=\{false\}/, "desktop and floating Slip evidence must use the shipping variant owner with the touchdown fixture");
-  assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+focused mobilePreview mobileInitiallyExpanded/, "mobile-sheet Slip evidence must be a separate focused shipping presentation");
+  assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+focused mobilePreview\s*\/>/, "mobile Slip evidence must be a separate focused shipping launcher that opens the exact modal sheet");
+  assert.doesNotMatch(touchdownSource, /nflTouchdownUpdates__taxonomy|All props placement/, "the removed placement summary must not compete with the production All props rail");
   for (const sharedPresentation of ["SportsDesktopSlipPresentation", "SportsMobileSlipLauncher", "SportsMobileSlipSheet"]) {
     assert.match(touchdownSource, new RegExp(`\\b${sharedPresentation}\\b`), `production source map must name ${sharedPresentation}`);
   }
@@ -475,7 +488,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=278/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=279/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
   for (const [name, content] of [
     ["feature requirements", docs.features],

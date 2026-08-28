@@ -6280,15 +6280,16 @@ type SportsMobileSlipLauncherProps = {
   onOpen: () => void;
   hiddenAtFooter?: boolean;
   className?: string;
+  contained?: boolean;
 };
 
 /** The shipping mobile Sports slip launcher, including all repricing and
     assistive-technology states. */
-function SportsMobileSlipLauncher({ pickCount, stake, multiplier, demoState = "normal", expanded, onOpen, hiddenAtFooter = false, className = "" }: SportsMobileSlipLauncherProps) {
+function SportsMobileSlipLauncher({ pickCount, stake, multiplier, demoState = "normal", expanded, onOpen, hiddenAtFooter = false, className = "", contained = false }: SportsMobileSlipLauncherProps) {
   return (
     <button
       type="button"
-      className={`mobileSlipBar mobileSlipBar--ready${demoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${demoState === "repricing" ? " mobileSlipBar--repricing" : ""}${hiddenAtFooter ? " mobileSlipBar--footerHidden" : ""}${className ? ` ${className}` : ""}`}
+      className={`mobileSlipBar mobileSlipBar--ready${contained ? " mobileSlipBar--contained" : ""}${demoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${demoState === "repricing" ? " mobileSlipBar--repricing" : ""}${hiddenAtFooter ? " mobileSlipBar--footerHidden" : ""}${className ? ` ${className}` : ""}`}
       onClick={onOpen}
       aria-label={`Open slip, ${pickCount} ${pickCount === 1 ? "pick" : "picks"}`}
       aria-expanded={expanded}
@@ -6315,17 +6316,18 @@ type SportsMobileSlipSheetProps = {
   layerClassName?: string;
   sheetClassName?: string;
   lockPageScroll?: boolean;
+  contained?: boolean;
 };
 
 /** The shipping modal Sports slip sheet. The focus trap, scrim, Escape path,
     drag handle, description, and ARIA contract live here—not in review pages. */
-function SportsMobileSlipSheet({ open, onDismiss, descriptionId, children, layerClassName = "", sheetClassName = "", lockPageScroll = true }: SportsMobileSlipSheetProps) {
+function SportsMobileSlipSheet({ open, onDismiss, descriptionId, children, layerClassName = "", sheetClassName = "", lockPageScroll = true, contained = false }: SportsMobileSlipSheetProps) {
   const sheetFocus = useBottomSheetFocus(open, onDismiss, { lockPageScroll });
   if (!open) return null;
   return (
-    <div className={`sheetLayer${layerClassName ? ` ${layerClassName}` : ""}`} role="presentation">
+    <div className={`sheetLayer${contained ? " sheetLayer--contained" : ""}${layerClassName ? ` ${layerClassName}` : ""}`} role="presentation">
       <button type="button" className="sheetScrim" aria-label="Close slip" onClick={onDismiss} />
-      <div ref={sheetFocus.ref} className={`mobileSheet${sheetClassName ? ` ${sheetClassName}` : ""}`} role="dialog" aria-modal="true" aria-label="Slip" aria-describedby={descriptionId} tabIndex={-1} onKeyDown={sheetFocus.onKeyDown}>
+      <div ref={sheetFocus.ref} className={`mobileSheet${contained ? " mobileSheet--contained" : ""}${sheetClassName ? ` ${sheetClassName}` : ""}`} role="dialog" aria-modal="true" aria-label="Slip" aria-describedby={descriptionId} tabIndex={-1} onKeyDown={sheetFocus.onKeyDown}>
         <span id={descriptionId} className="srOnly">Review your picks. Press Escape, tap outside the sheet, or drag the handle down to return to the market.</span>
         <MobileSheetHandle onDismiss={onDismiss} />
         {children}
@@ -14935,8 +14937,10 @@ function NflColorDifferentiationContract() {
 }
 
 function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: ComponentReviewViewport }) {
-  const sfGame = withNflAnytimeTouchdowns(GAMES.find((game) => game.id === "sf-phi") ?? GAMES[0]!);
-  const balGame = withNflAnytimeTouchdowns(GAMES.find((game) => game.id === "bal-cin") ?? GAMES[0]!);
+  const sfBaseGame = GAMES.find((game) => game.id === "sf-phi") ?? GAMES[0]!;
+  const balBaseGame = GAMES.find((game) => game.id === "bal-cin") ?? GAMES[0]!;
+  const sfGame = withNflAnytimeTouchdowns(sfBaseGame);
+  const balGame = withNflAnytimeTouchdowns(balBaseGame);
   const sfTouchdowns = sfGame.props.filter((selection) => propCategoryFor(selection, sfGame.league) === "Touchdowns");
   const balTouchdowns = balGame.props.filter((selection) => propCategoryFor(selection, balGame.league) === "Touchdowns");
   const ajBrown = sfTouchdowns.find((selection) => playerMetric(selection).player === "A.J. Brown") ?? sfTouchdowns[0]!;
@@ -14988,9 +14992,9 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
       id: "ATD-08 · ATD-09",
       eyebrow: "Portfolio",
       title: "Pregame, live, and resolved",
-      copy: "Use Anytime touchdown as the primary label, name the player once in supporting copy, and keep the detail pick row player-only. Standalone combo chips retain PLAYER anytime TD because no adjacent heading supplies context.",
-      rule: "Same hierarchy on cards and detail panels",
-      fail: "Fails if a card/detail repeats the market, omits the player, or strips context from a standalone combo chip.",
+      copy: "Use Anytime touchdown as the primary label, name the player once in supporting copy, and keep the detail pick row player-only. Live player props keep player identity and the game clock but omit game score. Standalone combo chips retain PLAYER anytime TD because no adjacent heading supplies context.",
+      rule: "Same hierarchy on cards and detail panels · live player props keep clock, not score",
+      fail: "Fails if a card/detail repeats the market, omits the player, drops the live clock, repeats game score on a live player prop, or strips context from a standalone combo chip.",
     },
     {
       id: "ATD-10 · ATD-12",
@@ -15008,12 +15012,6 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
       <h2 id="nfl-touchdown-updates-title">Anytime touchdown updates</h2>
       <p>This is the reviewer-first contract for the complete Aug 27 addition. Twelve numbered requirements cover discovery, row anatomy, availability, Slip, Portfolio, responsive behavior, accessibility, and unchanged boundaries. A surface is not complete until every requirement assigned to it passes.</p>
     </header>
-
-    <section className="nflTouchdownUpdates__taxonomy" aria-label="Touchdowns category placement">
-      <div><small>All props placement</small><p><strong>Touchdowns</strong><span>Discoverable; position may change with analytics</span></p></div>
-      <div><small>Inventory</small><p>RB · WR · TE anytime scorers</p></div>
-      <div><small>Unchanged</small><p>QB passing TDs remain in Passing</p></div>
-    </section>
 
     <div className="nflTouchdownUpdates__surfaceGrid">
       {surfaces.map((surface) => <article key={surface.title}>
@@ -15035,7 +15033,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
       <div className="nflTouchdownUpdates__actualGrid">
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Event page · actual All props surface</span>
-          <div className="nflTouchdownUpdates__actualBody"><SportsMatchupDetail game={sfGame} category={touchdownCategory} setCategory={setTouchdownCategory} slip={touchdownSelections} onSelect={toggleTouchdownSelection} lockedReason={touchdownReason} onAddPrebuilt={() => {}} authState="logged-in" onAuth={() => {}} gameState="pregame" showEntry={false} placedEntry={null} altTreatment reviewFocus="all-props" /></div>
+          <div className="nflTouchdownUpdates__actualBody"><SportsMatchupDetail game={sfBaseGame} category={touchdownCategory} setCategory={setTouchdownCategory} slip={touchdownSelections} onSelect={toggleTouchdownSelection} lockedReason={touchdownReason} onAddPrebuilt={() => {}} authState="logged-in" onAuth={() => {}} gameState="pregame" showEntry={false} placedEntry={null} altTreatment reviewFocus="all-props" /></div>
           <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> the reachable Touchdowns tab, one-choice A.J. Brown row, two-choice Christian McCaffrey row, L5 evidence, equal selector widths, selection state, and Milestones/O/U surface toggle all come from the shipping event renderer.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
@@ -15050,8 +15048,8 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         </article>
         <article className="nflTouchdownUpdates__actualSurface nflTouchdownUpdates__mobileSlipProof">
           <span>Slip · actual mobile sheet presentation</span>
-          <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} focused mobilePreview mobileInitiallyExpanded />
-          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> this is the shipping mobile sheet and Slip, not a resized desktop card. <code>SportsMobileSlipSheet</code> owns the scrim, focus trap, Escape path, accessible description, drag handle, sheet containment, and focus return; <code>SportsMobileSlipLauncher</code> owns the collapsed, price-changed, and repricing launcher contract.</p>
+          <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} focused mobilePreview />
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> open the visible shipping launcher to inspect the shipping mobile sheet and Slip—not a resized desktop card. <code>SportsMobileSlipSheet</code> owns the scrim, focus trap, page-scroll lock, Escape path, accessible description, drag handle, sheet containment, and focus return; <code>SportsMobileSlipLauncher</code> owns the collapsed, price-changed, and repricing launcher contract.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Portfolio · actual pregame, live, and resolved lifecycle</span>
@@ -15082,7 +15080,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         <li><b>Derrick Henry</b><span>O/U · Under remains visible and locked through every stepped line value</span></li>
         <li><b>Derrick Henry Slip</b><span>Embedded, floating, and mobile sheet · market once and full player name when it fits</span></li>
         <li><b>A.J. Brown · pregame</b><span>Shipping Portfolio summary and detail · market once · player once · player-only detail row</span></li>
-        <li><b>Travis Kelce · live</b><span>Shipping Portfolio summary and detail · live score/time retained without duplicating the market</span></li>
+        <li><b>Travis Kelce · live</b><span>Shipping Portfolio summary and detail · player and live game clock retained · game score omitted · market not duplicated</span></li>
         <li><b>A.J. Brown · resolved</b><span>Shipping Portfolio summary and detail · result copy retained without duplicating the market</span></li>
         <li><b>Standalone combo</b><span>Shipping combo card keeps `PLAYER anytime TD` because no adjacent market heading supplies context</span></li>
         <li><b>Regression boundaries</b><span>QB passing TD stays in Passing; NBA/NHL gain no Touchdowns category; larger ladders and L5 behavior stay unchanged</span></li>
@@ -15569,9 +15567,9 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   };
   if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">
     {mobileSheetExpanded ? (
-      <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-focused-sports-slip-description" layerClassName="phaseMobileSlipLayer" sheetClassName="phaseMobileSlipSheet" lockPageScroll={false}>{renderSlip()}</SportsMobileSlipSheet>
+      <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-focused-sports-slip-description" contained>{renderSlip()}</SportsMobileSlipSheet>
     ) : (
-      <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} className="phaseMobileSlipBar" />
+      <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} contained />
     )}
   </div>;
   if (focused) return <div className="phaseActualComponent phaseActualComponent--slip slipScenarioFocusedRenderer">{renderSlip()}</div>;
@@ -15596,9 +15594,9 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
           {!mobilePreview && <div className="phaseActualComponent phaseActualComponent--slip phaseSlipDesktopOnly">{renderSlip()}</div>}
           <div className={mobilePreview ? "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly phaseSlipMobileOnly--review" : "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly"}>
             {mobileSheetExpanded ? (
-              <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-sports-slip-description" layerClassName="phaseMobileSlipLayer" sheetClassName="phaseMobileSlipSheet" lockPageScroll={false}>{renderSlip()}</SportsMobileSlipSheet>
+              <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-sports-slip-description" contained>{renderSlip()}</SportsMobileSlipSheet>
             ) : (
-              <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} className="phaseMobileSlipBar" />
+              <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} contained />
             )}
           </div>
         </section>

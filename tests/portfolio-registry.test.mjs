@@ -42,7 +42,7 @@ const protectedDocumentationContent = (source, selection) => {
 
 const PROTECTED_SCENARIO_DIGEST = "767b8ec9155964fbcf97338367770af204decd768ed7c542c81d19080f075778";
 const PROTECTED_REVIEW_SEMANTICS_DIGEST = "377ea8fb1bd042474fb96f16904997ca520a7c0812afc19f298dadb0b92820a2";
-const PROTECTED_DOCUMENTATION_DIGEST = "348f63d7e41e91ca6a4f7c51909ee2a7bfec3d7bfb39474873ba536ed861a8a8";
+const PROTECTED_DOCUMENTATION_DIGEST = "5b701efd05ba01ae87f67f3b6c699f766bc3de5a50fcc4181eb010fbc29abafa";
 const PLACEHOLDER_APPROVAL = /^(?:tbd|todo|pending|product[ -]?owner|unknown|n\/a)$/i;
 
 const canonicalJson = (value) => {
@@ -721,6 +721,18 @@ test("single-choice anytime-touchdown Portfolio surfaces do not repeat the marke
   assert.match(portfolio, /class="optchip">A\.J\. Brown anytime TD<\/span>/, "standalone combo chips must retain touchdown context");
 });
 
+test("live player-prop Portfolio support keeps the clock and omits game score", async () => {
+  const portfolio = await read("public/portfolio/index.html");
+  for (const fixture of ["kelce-atd-single", "mahomes-passing-single", "cook-rush-under"]) {
+    const card = cardFixtureSource(portfolio, fixture).source;
+    const detail = detailFixtureSource(portfolio, fixture);
+    assert.match(card, /Q3 7:12/, `${fixture} card must retain the live game clock`);
+    assert.match(detail, /Q3 7:12/, `${fixture} detail must retain the live game clock`);
+    assert.doesNotMatch(card, /BUF 17\s*[–-]\s*KC 20/, `${fixture} card must omit game score for a single-player prop`);
+    assert.doesNotMatch(detail, /BUF 17\s*[–-]\s*KC 20/, `${fixture} detail must omit game score for a single-player prop`);
+  }
+});
+
 test("local Crypto audit presentations independently satisfy their registry semantics", async () => {
   const [{ PORTFOLIO_SCENARIOS }, { buildLocalCryptoAuditPresentation }, page] = await Promise.all([
     registryModule,
@@ -915,7 +927,7 @@ test("Portfolio state and documentation conservation policies are explicit", asy
   assert.match(docs, /Comprehensive source-discovery method/);
   assert.match(docs, /no returned source is intentionally omitted/i);
   assert.match(docs, /Behavioral documentation moves atomically[\s\S]+in-context card\/detail implementation/i);
-  assert.equal(discoveredSources.length, 44, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
+  assert.equal(discoveredSources.length, 45, "the reviewed Portfolio Markdown inventory changed and must be reconciled");
   const inventoryTable = docs.slice(docs.indexOf("## Complete Markdown source inventory"), docs.indexOf("## Conservation and conflict rules"));
   const inventoriedSources = [...inventoryTable.matchAll(/^\| `([^`]+\.md)` \|/gm)].map(([, source]) => source).sort();
   assert.deepEqual(inventoriedSources, discoveredSources, "the Portfolio documentation ledger must contain exactly the currently discovered Markdown sources");

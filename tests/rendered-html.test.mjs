@@ -1115,22 +1115,21 @@ test("mobile sports slip review opens through the shared bottom-sheet presentati
 
   assert.match(specimen, /mobilePreview = false/);
   assert.match(specimen, /phaseSlipVariants--mobileReview/);
-  assert.match(specimen, /<SportsMobileSlipSheet open[\s\S]{0,300}layerClassName="phaseMobileSlipLayer" sheetClassName="phaseMobileSlipSheet"/);
-  assert.match(specimen, /<SportsMobileSlipLauncher[\s\S]{0,300}className="phaseMobileSlipBar"/);
+  assert.match(specimen, /<SportsMobileSlipSheet open[\s\S]{0,300}contained>/);
+  assert.match(specimen, /<SportsMobileSlipLauncher[\s\S]{0,300}contained \/>/);
+  assert.doesNotMatch(specimen, /lockPageScroll=\{false\}/, "review surfaces must exercise the shipping page-scroll lock when the sheet opens");
   assert.match(page, /phaseComponentMobileComparison/);
   assert.match(page, /\(\["collapsed", "expanded"\] as const\)\.map/);
   assert.match(page, /url\.searchParams\.set\("slipPresentation", slipPresentation\)/);
   assert.match(specimen, /requestedPresentation === "expanded" \? true : requestedPresentation === "collapsed" \? false/);
   assert.match(page, /mobilePreview=\{reviewViewport === "mobile"\}/);
   assert.match(page, /reviewPicks=\{isFramedComponentReview\(reviewViewport\) \? slipPicksReview\.key : undefined\}/);
-  const embeddedStage = sliceBetween(
-    css,
-    ".appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipLayer {",
-    ".appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar {",
-  );
-  assert.match(embeddedStage, /min-height: clamp\(540px, calc\(100dvh - 16px\), 760px\)/, "the embedded phone stage needs a concrete height so its absolutely positioned sheet cannot collapse");
-  assert.match(embeddedStage, /height: clamp\(540px, calc\(100dvh - 16px\), 760px\)/);
-  assert.match(embeddedStage, /phaseMobileSlipSheet\.mobileSheet \{ max-height: 100%; \}/, "the expanded sheet should remain inside the visible phone stage");
+  assert.match(css, /\.mobileSlipBar--contained \{[^}]*position: relative;[^}]*display: grid;/s, "the shipping launcher owner must expose its contained review presentation");
+  assert.match(css, /\.sheetLayer\.sheetLayer--contained \{[^}]*position: relative;[^}]*min-height: 560px;[^}]*display: block;/s, "the shipping sheet owner must expose a visible contained stage");
+  assert.match(css, /\.mobileSheet\.mobileSheet--contained \{[^}]*max-height: 100%;[^}]*animation: none;/s, "the contained sheet must remain inside its bounded stage");
+  assert.match(css, /\.appShell:not\(\.appShell--componentReviewEmbed\):has\([^}]+\) \.mobileSlipBar \{ display: none; \}/s, "product section gating must not hide the real launcher inside a component-review embed");
+  assert.doesNotMatch(css, /\.appShell--componentReviewEmbed \.phaseSlipVariants--mobileReview \.mobileSlipBar/, "documentation CSS must not recreate mobile launcher anatomy");
+  assert.doesNotMatch(css, /\.appShell--componentReviewEmbed \.phaseSlipVariants--mobileReview \.sheetHandle/, "documentation CSS must not recreate mobile sheet chrome");
   assert.match(css, /\.phaseComponentMobileComparison \{[^}]*grid-template-columns: repeat\(2, 390px\)/s, "mobile slip review should preserve collapsed and expanded phone specimens side by side");
   assert.match(css, /\.phaseSpecimen--componentReviewEmbed \.phaseSlipComparison > \.slipScenarioControlGroup,[^}]*display: none;/s, "review controls should remain outside both phone specimens");
 });
@@ -4195,7 +4194,7 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   const requirements = await readFile(new URL("../docs/handoff/feature-requirements.md", import.meta.url), "utf8");
   const acceptance = await readFile(new URL("../docs/handoff/acceptance-and-handoff.md", import.meta.url), "utf8");
 
-  assert.match(page, /\["Featured", "Passing", "Rushing", "Receiving", "Touchdowns", "Game props"\]/);
+  assert.match(detail, /const categoryCandidates[\s\S]{0,300}"Touchdowns"/, "NFL All props must expose Touchdowns without freezing its neighboring category order");
   assert.match(touchdownInventory, /game\.league !== "NFL"/);
   assert.match(touchdownInventory, /position === "RB" \|\| position === "WR" \|\| position === "TE"/);
   assert.match(touchdownInventory, /label: "1\+ touchdowns"/);

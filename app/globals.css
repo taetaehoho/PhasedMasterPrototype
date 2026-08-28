@@ -2108,7 +2108,62 @@ h1, h2, h3, p { margin: 0; }
 .slip--busy .stakeRow,
 .slip--busy .slipBonusRow { pointer-events: none; opacity: .5; }
 
-.mobileSlipBar, .sheetLayer { display: none; }
+/* Shipping mobile Sports slip presentation. The component owns this anatomy at
+   every width; responsive rules decide only whether it is fixed to the product
+   viewport, while the contained modifier lets documentation exercise the same
+   owner inside a bounded review stage without copying its tokens or chrome. */
+.mobileSlipBar {
+  display: none;
+  min-height: 64px;
+  padding: 12px 20px 12px 16px;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--radius-control-pill);
+  background: rgba(22, 24, 28, 0.9);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  color: var(--text-primary);
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.3);
+  text-align: left;
+  transform-origin: 50% 100%;
+  animation: mobile-slip-bar-reveal 360ms var(--ease-sheet) both;
+}
+.mobileSlipBar--contained { position: relative; inset: auto; width: 100%; display: grid; }
+.mobileSlipBar--footerHidden { opacity: 0; pointer-events: none; transform: translateY(16px); animation: none; transition: opacity var(--motion-tab) var(--ease-standard), transform var(--motion-tab) var(--ease-standard); }
+.mobileSlipCount { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--surface-inset); font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; animation: mobile-slip-count-reveal 420ms var(--ease-sheet) 70ms both; }
+.mobileSlipBar--ready .mobileSlipCount { background: var(--color-action-secondary-bg); color: var(--color-text-inverse); }
+.mobileSlipBar > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; animation: mobile-slip-copy-reveal 300ms var(--ease-standard) 90ms both; }
+.mobileSlipBar strong { font-size: 14px; line-height: 20px; font-weight: 600; }
+.mobileSlipBar small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
+.mobileSlipArrow { width: 16px; height: 16px; color: var(--color-icon-primary); animation: mobile-slip-copy-reveal 300ms var(--ease-standard) 120ms both; }
+.sheetLayer { display: none; }
+.sheetScrim { border: 0; }
+.mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92dvh; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) var(--radius-none) var(--radius-none); background: var(--color-surface-base); box-shadow: none; animation: sheetIn var(--motion-sheet) var(--ease-sheet); }
+.mobileSheet .slip { min-height: 0; max-height: calc(92dvh - 12px); border-radius: var(--radius-none); background: var(--color-surface-base); padding: 8px 20px max(24px, env(safe-area-inset-bottom)); }
+.sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
+.sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
+.mobileSheet .slipLegs { max-height: 34dvh; }
+.mobileSheet .emptySlip { min-height: 300px; }
+.sheetLayer.sheetLayer--contained { position: relative; inset: auto; min-height: 560px; display: block; overflow: hidden; border-radius: var(--radius-24); }
+.sheetLayer--contained .sheetScrim { display: block; }
+.mobileSheet.mobileSheet--contained { max-height: 100%; animation: none; }
+.mobileSheet--contained .slip { max-height: 548px; }
+@keyframes mobile-slip-bar-reveal {
+  from { opacity: 0; transform: translateY(22px) scale(.975); }
+  68% { opacity: 1; transform: translateY(-2px) scale(1); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes mobile-slip-count-reveal {
+  from { opacity: 0; transform: translateY(8px) scale(.72); }
+  72% { opacity: 1; transform: translateY(-1px) scale(1.08); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes mobile-slip-copy-reveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sheetIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
 /* A price can move while the slip is collapsed. Give the launcher a brief,
    finite confirmation cue rather than making the changed value wait inside the
@@ -7577,17 +7632,9 @@ h1, h2, h3, p { margin: 0; }
 .nflTouchdownUpdates__head h2 { color: var(--color-text-primary); font-size: 24px; line-height: 32px; }
 .nflTouchdownUpdates__head p,
 .nflTouchdownUpdates__sectionHead p { color: var(--color-text-secondary); font-size: 13px; line-height: 20px; }
-.nflTouchdownUpdates__taxonomy { padding: 14px; display: grid; grid-template-columns: 1.25fr 1fr 1.2fr; gap: 10px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
-.nflTouchdownUpdates__taxonomy > div { min-width: 0; padding: 2px 10px; display: grid; align-content: start; gap: 6px; border-left: 1px solid var(--color-border-subtle); }
-.nflTouchdownUpdates__taxonomy > div:first-child { border-left: 0; }
-.nflTouchdownUpdates__taxonomy small,
 .nflTouchdownUpdates__surfaceGrid > article > span,
 .nflTouchdownUpdates__actualGrid > article > span,
 .nflTouchdownUpdates__acceptance span { color: var(--color-text-tertiary); font-size: 10px; font-weight: 750; letter-spacing: .06em; line-height: 14px; text-transform: uppercase; }
-.nflTouchdownUpdates__taxonomy p { color: var(--color-text-primary); font-size: 12px; font-weight: 650; line-height: 18px; }
-.nflTouchdownUpdates__taxonomy p:has(> strong) { display: grid; gap: 6px; }
-.nflTouchdownUpdates__taxonomy p > span { color: var(--color-text-secondary); font-size: 11px; font-weight: 500; line-height: 16px; }
-.nflTouchdownUpdates__taxonomy p > strong { padding: 4px 8px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-accent-default) 12%, var(--color-surface-subtle)); color: var(--color-accent-default); }
 .nflTouchdownUpdates__surfaceGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .nflTouchdownUpdates__surfaceGrid article { min-width: 0; padding: 16px; display: grid; align-content: start; gap: 6px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-12); background: var(--color-surface-canvas); }
 .nflTouchdownUpdates__surfaceGrid h3 { color: var(--color-text-primary); font-size: 14px; line-height: 20px; }
@@ -7650,9 +7697,6 @@ h1, h2, h3, p { margin: 0; }
   .nflColorContract__boundaries { grid-template-columns: 1fr; }
   .nflTouchdownUpdates__surfaceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nflTouchdownUpdates__sourceMap { grid-template-columns: 1fr; }
-  .nflTouchdownUpdates__taxonomy { grid-template-columns: 1fr; }
-  .nflTouchdownUpdates__taxonomy > div { padding: 8px 4px; border-left: 0; border-top: 1px solid var(--color-border-subtle); }
-  .nflTouchdownUpdates__taxonomy > div:first-child { border-top: 0; }
   .nflTouchdownUpdates__acceptance { grid-template-columns: 1fr; }
   .nflTouchdownUpdates__fixtures ol,
   .nflTouchdownUpdates__responsive > div:last-child { grid-template-columns: 1fr; }
@@ -7870,59 +7914,6 @@ h1, h2, h3, p { margin: 0; }
 .phaseSlipMobileOnly { display: none; }
 .phaseSlipMobileOnly--review { display: block; }
 .phaseSlipMobileLabel { display: none; }
-.phaseMobileSlipLayer { position: relative; min-height: 540px; overflow: hidden; border-radius: var(--radius-24); }
-.phaseMobileSlipLayer .sheetScrim { position: absolute; inset: 0; display: block; width: 100%; background: rgb(0 0 0 / .35); }
-.phaseMobileSlipSheet {
-  position: absolute;
-  inset: auto 0 0;
-  overflow: hidden;
-  border-radius: var(--radius-24) var(--radius-24) 0 0;
-  background: var(--surface-canvas-scrolled);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-}
-.phaseMobileSlipBar { position: relative; inset: auto; width: 100%; }
-  .phaseMobileSlipSheet.mobileSheet { position: absolute; inset: auto 0 0; max-height: 92dvh; }
-/* The component-review iframe is rendered at desktop CSS dimensions even when
-   it represents a 390px phone. Keep an expanded slip anchored to that phone
-   stage so reviewers see the actual bottom-sheet anatomy immediately. */
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipLayer {
-  /* The layer contains only absolutely positioned children, so percentage
-     heights collapse when the embedded phone stage has an auto height. Give
-     the expanded state a real mobile viewport to anchor the sheet into. */
-  min-height: clamp(540px, calc(100dvh - 16px), 760px);
-  height: clamp(540px, calc(100dvh - 16px), 760px);
-}
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipSheet.mobileSheet { max-height: 100%; }
-/* The review frame is rendered at a desktop CSS width, so explicitly apply the
-   shipping mobile anatomy within its mobile-preview branch. */
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  min-height: 64px;
-  padding: 12px 20px 12px 16px;
-  display: grid;
-  grid-template-columns: 36px 1fr auto;
-  align-items: center;
-  gap: 12px;
-  border-radius: var(--radius-control-pill);
-  background: rgba(22, 24, 28, 0.9);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  color: var(--text-primary);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.3);
-  text-align: left;
-}
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipCount { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-control-pill); background: var(--color-action-secondary-bg); color: var(--color-text-inverse); font-family: var(--font-brand); font-size: 16px; line-height: 20px; font-weight: 500; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar strong { font-size: 14px; line-height: 20px; font-weight: 600; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipBar small { color: var(--color-text-secondary); font-size: 12px; line-height: 16px; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSlipArrow { width: 16px; height: 16px; color: var(--color-icon-primary); }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipLayer { display: block; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .phaseMobileSlipSheet.mobileSheet { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 12px; border-radius: var(--radius-24) var(--radius-24) 0 0; background: var(--color-surface-base); box-shadow: none; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .mobileSheet .slip { min-height: 0; max-height: calc(100dvh - 20px); border-radius: 0; background: var(--color-surface-base); padding: 8px 20px 24px; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .sheetHandle { position: absolute; top: 8px; left: 50%; width: 42px; height: 20px; transform: translateX(-50%); border-radius: var(--radius-pill); background: transparent; touch-action: none; }
-.appShell--componentReviewEmbed .phaseSlipVariants--mobileReview .sheetHandle::after { content: ""; position: absolute; top: 0; left: 0; width: 42px; height: 4px; border-radius: inherit; background: var(--border-strong); }
 .phaseActualComponent--entry { width: 100%; max-width: 360px; }
 .phaseActualComponent--entry .sportsLiveEntry { min-height: 500px; }
 .sportsPortfolioSpecimen,
@@ -8707,7 +8698,6 @@ h1, h2, h3, p { margin: 0; }
   .phaseSlipEmbedded { display: grid; gap: 16px; }
   .phaseSlipEmbedded h3 { margin: 0; }
   .phaseSlipFloating { display: none; }
-  .phaseMobileSlipSheet .slip { border-radius: 0; }
   .phaseScoreboardSpecimen { padding: 16px; }
   .phasePrimitiveRow { align-items: flex-start; flex-wrap: wrap; }
   .phasePrimitiveRow > span { width: 100%; }
@@ -14197,7 +14187,7 @@ h1, h2, h3, p { margin: 0; }
      while [data-event-section] lives on .matchupDetail several levels inside it
      — the same direction the composer rule above already reaches. Both
      reference prototypes scope their slip surface to the predict tab this way. */
-  .appShell:has(:is(.matchupDetail, .genericMarketDetail):not([data-event-section="markets"])) .mobileSlipBar { display: none; }
+  .appShell:not(.appShell--componentReviewEmbed):has(:is(.matchupDetail, .genericMarketDetail):not([data-event-section="markets"])) .mobileSlipBar { display: none; }
 
   /* The pill rail is already the tab set for this section, and the surface
      switcher under it made a second one — a treatment choice reading as two more
