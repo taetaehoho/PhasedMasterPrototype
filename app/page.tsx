@@ -4277,7 +4277,6 @@ export default function Home() {
     setMobileSlipOpen(false);
   };
 
-  const sportsSlipSheet = useBottomSheetFocus(mobileSlipOpen, () => setMobileSlipOpen(false));
   const marketSlipSheet = useBottomSheetFocus(mobileTradeOpen, () => setMobileTradeOpen(false));
 
   const removeSelection = (id: string) => {
@@ -5438,9 +5437,15 @@ export default function Home() {
 
       {demoPhase >= 1 && demoPhase !== APPENDIX_DEMO_PHASE && demoSection === "context" && activePage !== "Portfolio" && activePage !== "Settings" && <><FooterHat regionRef={footerRegionRef} /><LobbyFooter demoPhase={demoPhase} mentionMarketsAvailable={mentionMarketsAvailable} cultureMarketsAvailable={cultureMarketsAvailable} isLoggedOut={isLoggedOut} onNavigate={navigatePrimary} onMarketSection={selectMarketSection} /></>}
 
-      {!isComponentCatalogView && slip.length > 0 && desktopSlipOpen && !sportsDetailGame && (
-        <aside className="desktopEntryDrawer" aria-label="Slip">
-          {!submitted && <button className="desktopEntryClose" aria-label="Minimize slip" onClick={() => setDesktopSlipOpen(false)}><LibraryIcon name="CaretDown" /></button>}
+      {!isComponentCatalogView && slip.length > 0 && !sportsDetailGame && (
+        <SportsDesktopSlipPresentation
+          expanded={desktopSlipOpen}
+          pickCount={slipPickCount}
+          multiplier={displayedSlipMultiplier}
+          onOpen={() => setDesktopSlipOpen(true)}
+          onClose={() => setDesktopSlipOpen(false)}
+          showClose={!submitted}
+        >
           <Slip
             selections={slip}
             game={slipGame}
@@ -5458,55 +5463,40 @@ export default function Home() {
             onDone={dismissSportsEntry}
             floating
           />
-        </aside>
+        </SportsDesktopSlipPresentation>
       )}
 
-      {!isComponentCatalogView && slip.length > 0 && !desktopSlipOpen && !sportsDetailGame && (
-        <button type="button" className="slipLauncher" onClick={() => setDesktopSlipOpen(true)} aria-label={`Open slip, ${slipPickCount} ${slipPickCount === 1 ? "pick" : "picks"}`}>
-          {/* The badge carries the count; the label clarifies what that count
-              represents without adding a stake-dependent payout estimate. */}
-          <span className="slipLauncher__badge"><SlipCountTicker count={slipPickCount} /></span>
-          <span className="slipLauncher__copy">
-            <span>{slipPickCount === 1 ? "Pick" : "Picks"}</span>
-            <strong>{formatMultiplier(displayedSlipMultiplier)}</strong>
-          </span>
-        </button>
+      {!isComponentCatalogView && slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && (
+        <SportsMobileSlipLauncher
+          pickCount={slipPickCount}
+          stake={stake}
+          multiplier={displayedSlipMultiplier}
+          demoState={slipDemoState}
+          expanded={mobileSlipOpen}
+          onOpen={() => setMobileSlipOpen(true)}
+          hiddenAtFooter={mobileSlipHiddenAtFooter}
+        />
       )}
 
-      {!isComponentCatalogView && slip.length > 0 && !(sportsDetailGame && sportsDemoGameState !== "pregame" && sportsDemoEntryState === "placed") && <button className={`mobileSlipBar mobileSlipBar--ready${slipDemoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${slipDemoState === "repricing" ? " mobileSlipBar--repricing" : ""}${mobileSlipHiddenAtFooter ? " mobileSlipBar--footerHidden" : ""}`} onClick={() => setMobileSlipOpen(true)} aria-label={`Open slip, ${slipPickCount} ${slipPickCount === 1 ? "pick" : "picks"}`} aria-expanded={mobileSlipOpen} aria-busy={slipDemoState === "repricing"} aria-hidden={mobileSlipHiddenAtFooter || undefined} tabIndex={mobileSlipHiddenAtFooter ? -1 : undefined}>
-        <span className="mobileSlipCount"><SlipCountTicker count={slipPickCount} /></span>
-        {slipDemoState === "repricing"
-          ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
-          : <span><strong>{slipPickCount === 1 ? "Pick" : "Picks"}</strong><small>{mobileSlipPayoutCopy(stake, displayedSlipMultiplier)}</small></span>}
-        <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
-        {slipDemoState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
-        {slipDemoState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
-      </button>}
-
-      {!isComponentCatalogView && mobileSlipOpen && (
-        <div className="sheetLayer" role="presentation">
-          <button className="sheetScrim" aria-label="Close slip" onClick={() => setMobileSlipOpen(false)} />
-          <div ref={sportsSlipSheet.ref} className="mobileSheet" role="dialog" aria-modal="true" aria-label="Slip" aria-describedby="sports-slip-dialog-description" tabIndex={-1} onKeyDown={sportsSlipSheet.onKeyDown}>
-            <span id="sports-slip-dialog-description" className="srOnly">Review your picks. Press Escape, tap outside the sheet, or drag the handle down to return to the market.</span>
-            <MobileSheetHandle onDismiss={() => setMobileSlipOpen(false)} />
-            <Slip
-              selections={slip}
-              game={slipGame}
-              stake={stake}
-              setStake={setStake}
-              onRemove={removeSelection}
-              onClear={clearEntry}
-              multiplier={displayedSlipMultiplier}
-              payout={displayedPayout}
-              submitted={submitted}
-              authState={sportsDemoAuthState}
-              demoState={slipDemoState}
-              onAuth={() => selectSportsDemoAuthState("logged-in")}
-              onSubmit={submitSportsEntry}
+      {!isComponentCatalogView && (
+        <SportsMobileSlipSheet open={mobileSlipOpen} onDismiss={() => setMobileSlipOpen(false)} descriptionId="sports-slip-dialog-description">
+          <Slip
+            selections={slip}
+            game={slipGame}
+            stake={stake}
+            setStake={setStake}
+            onRemove={removeSelection}
+            onClear={clearEntry}
+            multiplier={displayedSlipMultiplier}
+            payout={displayedPayout}
+            submitted={submitted}
+            authState={sportsDemoAuthState}
+            demoState={slipDemoState}
+            onAuth={() => selectSportsDemoAuthState("logged-in")}
+            onSubmit={submitSportsEntry}
             onDone={dismissSportsEntry}
-            />
-          </div>
-        </div>
+          />
+        </SportsMobileSlipSheet>
       )}
 
       {pendingSelection && (
@@ -6248,6 +6238,100 @@ function useBottomSheetFocus<T extends HTMLElement = HTMLDivElement>(open: boole
   };
 
   return { ref, onKeyDown };
+}
+
+type SportsDesktopSlipPresentationProps = {
+  expanded: boolean;
+  pickCount: number;
+  multiplier: number;
+  onOpen: () => void;
+  onClose: () => void;
+  showClose?: boolean;
+  children: ReactNode;
+};
+
+/** The shipping desktop Sports slip presentation. Product and documentation
+    both render this owner so drawer chrome, launcher copy, and accessibility
+    cannot drift into separate implementations. */
+function SportsDesktopSlipPresentation({ expanded, pickCount, multiplier, onOpen, onClose, showClose = true, children }: SportsDesktopSlipPresentationProps) {
+  if (expanded) return (
+    <aside className="desktopEntryDrawer" aria-label="Slip">
+      {showClose && <button type="button" className="desktopEntryClose" aria-label="Minimize slip" aria-expanded="true" onClick={onClose}><LibraryIcon name="CaretDown" /></button>}
+      {children}
+    </aside>
+  );
+  return (
+    <button type="button" className="slipLauncher" onClick={onOpen} aria-label={`Open slip, ${pickCount} ${pickCount === 1 ? "pick" : "picks"}`} aria-expanded="false">
+      <span className="slipLauncher__badge"><SlipCountTicker count={pickCount} /></span>
+      <span className="slipLauncher__copy">
+        <span>{pickCount === 1 ? "Pick" : "Picks"}</span>
+        <strong>{formatMultiplier(multiplier)}</strong>
+      </span>
+    </button>
+  );
+}
+
+type SportsMobileSlipLauncherProps = {
+  pickCount: number;
+  stake: number;
+  multiplier: number;
+  demoState?: SlipDemoState;
+  expanded: boolean;
+  onOpen: () => void;
+  hiddenAtFooter?: boolean;
+  className?: string;
+};
+
+/** The shipping mobile Sports slip launcher, including all repricing and
+    assistive-technology states. */
+function SportsMobileSlipLauncher({ pickCount, stake, multiplier, demoState = "normal", expanded, onOpen, hiddenAtFooter = false, className = "" }: SportsMobileSlipLauncherProps) {
+  return (
+    <button
+      type="button"
+      className={`mobileSlipBar mobileSlipBar--ready${demoState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${demoState === "repricing" ? " mobileSlipBar--repricing" : ""}${hiddenAtFooter ? " mobileSlipBar--footerHidden" : ""}${className ? ` ${className}` : ""}`}
+      onClick={onOpen}
+      aria-label={`Open slip, ${pickCount} ${pickCount === 1 ? "pick" : "picks"}`}
+      aria-expanded={expanded}
+      aria-busy={demoState === "repricing"}
+      aria-hidden={hiddenAtFooter || undefined}
+      tabIndex={hiddenAtFooter ? -1 : undefined}
+    >
+      <span className="mobileSlipCount"><SlipCountTicker count={pickCount} /></span>
+      {demoState === "repricing"
+        ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
+        : <span><strong>{pickCount ? (pickCount === 1 ? "Pick" : "Picks") : "No picks"}</strong><small>{pickCount ? mobileSlipPayoutCopy(stake, multiplier) : "Add a selection to begin"}</small></span>}
+      <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
+      {demoState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
+      {demoState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
+    </button>
+  );
+}
+
+type SportsMobileSlipSheetProps = {
+  open: boolean;
+  onDismiss: () => void;
+  descriptionId: string;
+  children: ReactNode;
+  layerClassName?: string;
+  sheetClassName?: string;
+  lockPageScroll?: boolean;
+};
+
+/** The shipping modal Sports slip sheet. The focus trap, scrim, Escape path,
+    drag handle, description, and ARIA contract live here—not in review pages. */
+function SportsMobileSlipSheet({ open, onDismiss, descriptionId, children, layerClassName = "", sheetClassName = "", lockPageScroll = true }: SportsMobileSlipSheetProps) {
+  const sheetFocus = useBottomSheetFocus(open, onDismiss, { lockPageScroll });
+  if (!open) return null;
+  return (
+    <div className={`sheetLayer${layerClassName ? ` ${layerClassName}` : ""}`} role="presentation">
+      <button type="button" className="sheetScrim" aria-label="Close slip" onClick={onDismiss} />
+      <div ref={sheetFocus.ref} className={`mobileSheet${sheetClassName ? ` ${sheetClassName}` : ""}`} role="dialog" aria-modal="true" aria-label="Slip" aria-describedby={descriptionId} tabIndex={-1} onKeyDown={sheetFocus.onKeyDown}>
+        <span id={descriptionId} className="srOnly">Review your picks. Press Escape, tap outside the sheet, or drag the handle down to return to the market.</span>
+        <MobileSheetHandle onDismiss={onDismiss} />
+        {children}
+      </div>
+    </div>
+  );
 }
 
 // Swipe-to-delete for slip legs, ported from the crypto module's WindowSummary
@@ -14945,7 +15029,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
       <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-examples-title">Exact production surfaces</h3><p>Every specimen below is interactive and rendered by the same component or embedded product document used In context. Documentation supplies only the heading and containment; it does not recreate product anatomy, states, spacing, or tokens.</p></div>
       <div className="nflTouchdownUpdates__sourceMap" aria-label="Production source map">
         <div><b>Event All props</b><span>SportsMatchupDetail → PropMilestoneRow → OutcomeSelectorButton / MarketButton</span></div>
-        <div><b>Slip variants</b><span>SportsSlipVariantsSpecimen → Slip, desktopEntryDrawer, mobileSheet</span></div>
+        <div><b>Slip variants</b><span>SportsSlipVariantsSpecimen → SportsDesktopSlipPresentation / SportsMobileSlipLauncher / SportsMobileSlipSheet → Slip</span></div>
         <div><b>Portfolio lifecycle</b><span>Shipping public/portfolio document → summary card and detail panel renderers</span></div>
       </div>
       <div className="nflTouchdownUpdates__actualGrid">
@@ -14962,12 +15046,12 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Slip · actual embedded and floating presentations</span>
           <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} showControls={false} mobileInitiallyExpanded />
-          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> both desktop presentations render the same Slip with <strong>Anytime touchdown</strong> once and <strong>Derrick Henry</strong> once. The production drawer chrome, stake controls, payout, removal behavior, and tokens remain intact.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> both desktop presentations render the same Slip with <strong>Anytime touchdown</strong> once and <strong>Derrick Henry</strong> once. The production-owned <code>SportsDesktopSlipPresentation</code> supplies the real drawer, minimize control, collapsed launcher, count, multiplier, stake controls, payout, removal behavior, and tokens.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface nflTouchdownUpdates__mobileSlipProof">
           <span>Slip · actual mobile sheet presentation</span>
           <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} focused mobilePreview mobileInitiallyExpanded />
-          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> this is the shipping mobile sheet and Slip, not a resized desktop card. It preserves the handle, sheet containment, row truncation rules, stake controls, and action behavior.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> this is the shipping mobile sheet and Slip, not a resized desktop card. <code>SportsMobileSlipSheet</code> owns the scrim, focus trap, Escape path, accessible description, drag handle, sheet containment, and focus return; <code>SportsMobileSlipLauncher</code> owns the collapsed, price-changed, and repricing launcher contract.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Portfolio · actual pregame, live, and resolved lifecycle</span>
@@ -15484,7 +15568,11 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
     return <Slip selections={shownSelections} game={game} stake={shownStake} setStake={setStake} onRemove={(id) => setSelections(shownSelections.filter((selection) => selection.id !== id))} onClear={() => chooseState("empty")} multiplier={shownMultiplier} payout={shownStake * shownMultiplier} submitted={specimenState === "success"} authState={specimenState === "logged-out" ? "logged-out" : "logged-in"} demoState={demoState} onAuth={() => {}} onSubmit={() => setLocalSpecimenState("success")} floating={floating} forceSubmitting={specimenState === "submitting"} interruption={interruption} funding={funding} />;
   };
   if (focused && mobilePreview) return <div className="slipScenarioMobileStage slipScenarioFocusedRenderer">
-    {mobileSheetExpanded ? <div className="phaseMentionSlipSpecimen__sheet mobileSheet" role="dialog" aria-label="Sports slip"><MobileSheetHandle onDismiss={() => setMobileExpanded(false)} />{renderSlip()}</div> : <button type="button" className="mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar" aria-label="Open sports slip" aria-expanded="false" onClick={() => setMobileExpanded(true)}><span className="mobileSlipCount"><SlipCountTicker count={shownSelections.length} /></span><span><strong>{shownSelections.length === 1 ? "Pick" : "Picks"}</strong><small>{shownSelections.length ? mobileSlipPayoutCopy(shownStake, shownMultiplier) : "Add a selection to begin"}</small></span><LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} /></button>}
+    {mobileSheetExpanded ? (
+      <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-focused-sports-slip-description" layerClassName="phaseMobileSlipLayer" sheetClassName="phaseMobileSlipSheet" lockPageScroll={false}>{renderSlip()}</SportsMobileSlipSheet>
+    ) : (
+      <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} className="phaseMobileSlipBar" />
+    )}
   </div>;
   if (focused) return <div className="phaseActualComponent phaseActualComponent--slip slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
@@ -15508,27 +15596,13 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
           {!mobilePreview && <div className="phaseActualComponent phaseActualComponent--slip phaseSlipDesktopOnly">{renderSlip()}</div>}
           <div className={mobilePreview ? "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly phaseSlipMobileOnly--review" : "phaseActualComponent phaseActualComponent--slip phaseSlipMobileOnly"}>
             {mobileSheetExpanded ? (
-              <div className="phaseMobileSlipLayer sheetLayer" role="presentation">
-                {specimenState !== "submitting" && <button type="button" className="sheetScrim" aria-label="Close slip" onClick={() => setMobileExpanded(false)} />}
-                <div className="phaseMobileSlipSheet mobileSheet" role="dialog" aria-modal="true" aria-label="Slip">
-                  <div className="sheetHandle" />
-                  {renderSlip()}
-                </div>
-              </div>
+              <SportsMobileSlipSheet open onDismiss={() => setMobileExpanded(false)} descriptionId="phase-sports-slip-description" layerClassName="phaseMobileSlipLayer" sheetClassName="phaseMobileSlipSheet" lockPageScroll={false}>{renderSlip()}</SportsMobileSlipSheet>
             ) : (
-              <button type="button" className={`mobileSlipBar mobileSlipBar--ready phaseMobileSlipBar${specimenState === "price-changed" ? " mobileSlipBar--priceChanged" : ""}${specimenState === "repricing" ? " mobileSlipBar--repricing" : ""}`} aria-label="Open slip" aria-expanded="false" aria-busy={specimenState === "repricing"} onClick={() => setMobileExpanded(true)}>
-                <span className="mobileSlipCount"><SlipCountTicker count={shownSelections.length} /></span>
-                {specimenState === "repricing"
-                  ? <span className="mobileSlipRepricing"><strong><i aria-hidden="true" />Checking price</strong><small>Updating your combo</small></span>
-                  : <span><strong>{shownSelections.length ? (shownSelections.length === 1 ? "Pick" : "Picks") : "No picks"}</strong><small>{shownSelections.length ? mobileSlipPayoutCopy(shownStake, shownMultiplier) : "Add a selection to begin"}</small></span>}
-                <LibraryIcon name="CaretDown" className="mobileSlipArrow" rotate={180} />
-                {specimenState === "price-changed" && <span className="srOnly" role="status" aria-live="polite">Price changed. Open the slip to accept the updated price.</span>}
-                {specimenState === "repricing" && <span className="srOnly" role="status" aria-live="polite">Checking the updated combo price.</span>}
-              </button>
+              <SportsMobileSlipLauncher pickCount={shownSelections.length} stake={shownStake} multiplier={shownMultiplier} demoState={demoState} expanded={false} onOpen={() => setMobileExpanded(true)} className="phaseMobileSlipBar" />
             )}
           </div>
         </section>
-        {!mobilePreview && <section className="phaseSlipFloating"><h3>Floating drawer overlay</h3><div className="phaseActualComponent phaseActualComponent--slipDrawer">{drawerExpanded ? <div className="desktopEntryDrawer" aria-label="Slip"><button type="button" className="desktopEntryClose" aria-label="Minimize slip" aria-expanded="true" onClick={() => setDrawerExpanded(false)}><LibraryIcon name="CaretDown" /></button>{renderSlip(true)}</div> : <button type="button" className="slipLauncher phaseSlipLauncher" aria-label={`Open slip, ${selections.length} ${selections.length === 1 ? "pick" : "picks"}`} aria-expanded="false" onClick={() => setDrawerExpanded(true)}><span className="slipLauncher__badge"><SlipCountTicker count={selections.length} /></span><span className="slipLauncher__copy"><span>{selections.length === 1 ? "Pick" : "Picks"}</span><strong>{formatMultiplier(multiplierFor(selections))}</strong></span></button>}</div></section>}
+        {!mobilePreview && <section className="phaseSlipFloating"><h3>Floating drawer overlay</h3><div className="phaseActualComponent phaseActualComponent--slipDrawer"><SportsDesktopSlipPresentation expanded={drawerExpanded} pickCount={shownSelections.length} multiplier={shownMultiplier} onOpen={() => setDrawerExpanded(true)} onClose={() => setDrawerExpanded(false)} showClose={specimenState !== "success"}>{renderSlip(true)}</SportsDesktopSlipPresentation></div></section>}
       </div>
     </div>
   );

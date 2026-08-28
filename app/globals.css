@@ -7861,7 +7861,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--slipDrawer { width: 100%; max-width: 360px; }
 .phaseActualComponent--slipDrawer .desktopEntryDrawer { position: relative; inset: auto; width: 100%; max-height: none; }
 .phaseActualComponent--slipDrawer .slip { max-height: 746px; }
-.phaseActualComponent--slipDrawer .phaseSlipLauncher { position: relative; right: auto; bottom: auto; width: 100%; }
+.phaseActualComponent--slipDrawer .slipLauncher { position: relative; right: auto; bottom: auto; width: 100%; }
 .phaseSlipComparison { width: 100%; display: flex; flex-direction: column; gap: 16px; }
 .phaseSlipVariants { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 16px; align-items: start; }
 .phaseSlipVariants--mobileReview { grid-template-columns: minmax(0, 1fr); }

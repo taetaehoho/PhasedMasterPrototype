@@ -153,10 +153,9 @@ test("global slip pick counts use the restrained Steradian label style", async (
 test("component catalogue routes suppress the unrelated global slip chrome", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 
-  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && desktopSlipOpen && !sportsDetailGame && \(/);
-  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && !desktopSlipOpen && !sportsDetailGame && \(/);
-  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && !\(sportsDetailGame/);
-  assert.match(page, /\{!isComponentCatalogView && mobileSlipOpen && \(/);
+  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && !sportsDetailGame && \([\s\S]{0,300}<SportsDesktopSlipPresentation/);
+  assert.match(page, /\{!isComponentCatalogView && slip\.length > 0 && !\(sportsDetailGame[\s\S]{0,300}<SportsMobileSlipLauncher/);
+  assert.match(page, /\{!isComponentCatalogView && \([\s\S]{0,200}<SportsMobileSlipSheet open=\{mobileSlipOpen\}/);
 });
 
 test("desktop slips hug short content without losing long-combo limits", async () => {
@@ -1080,7 +1079,8 @@ test("shipping mobile slips move, trap, dismiss, and restore keyboard focus", as
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const hook = sliceBetween(page, "const BOTTOM_SHEET_FOCUSABLE", "// Swipe-to-delete for slip legs");
 
-  assert.match(page, /const sportsSlipSheet = useBottomSheetFocus\(mobileSlipOpen/);
+  assert.match(hook, /function SportsMobileSlipSheet[\s\S]+useBottomSheetFocus\(open, onDismiss/);
+  assert.match(page, /<SportsMobileSlipSheet open=\{mobileSlipOpen\} onDismiss=\{\(\) => setMobileSlipOpen\(false\)\} descriptionId="sports-slip-dialog-description">/);
   assert.match(page, /const marketSlipSheet = useBottomSheetFocus\(mobileTradeOpen/);
   assert.match(page, /ref=\{marketSlipSheet\.ref\}[^>]*role="dialog"[^>]*onKeyDown=\{marketSlipSheet\.onKeyDown\}/);
   assert.doesNotMatch(page, /className="mobileSheetClose" aria-label="Close slip"/, "shipping mobile slips must use the shared grab handle, scrim, and Escape dismissal without a top-right X");
@@ -1115,8 +1115,8 @@ test("mobile sports slip review opens through the shared bottom-sheet presentati
 
   assert.match(specimen, /mobilePreview = false/);
   assert.match(specimen, /phaseSlipVariants--mobileReview/);
-  assert.match(specimen, /phaseMobileSlipLayer sheetLayer/);
-  assert.match(specimen, /phaseMobileSlipSheet mobileSheet/);
+  assert.match(specimen, /<SportsMobileSlipSheet open[\s\S]{0,300}layerClassName="phaseMobileSlipLayer" sheetClassName="phaseMobileSlipSheet"/);
+  assert.match(specimen, /<SportsMobileSlipLauncher[\s\S]{0,300}className="phaseMobileSlipBar"/);
   assert.match(page, /phaseComponentMobileComparison/);
   assert.match(page, /\(\["collapsed", "expanded"\] as const\)\.map/);
   assert.match(page, /url\.searchParams\.set\("slipPresentation", slipPresentation\)/);
@@ -1157,8 +1157,9 @@ test("a collapsed mobile slip reflects price lifecycle changes", async () => {
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const specimen = sliceBetween(page, "function SportsSlipVariantsSpecimen", "function SportsEntryStateSpecimen");
 
-  assert.match(page, /slipDemoState === "price-changed" \? " mobileSlipBar--priceChanged"/);
-  assert.match(specimen, /specimenState === "price-changed" \? " mobileSlipBar--priceChanged"/);
+  const launcher = sliceBetween(page, "function SportsMobileSlipLauncher", "type SportsMobileSlipSheetProps");
+  assert.match(launcher, /demoState === "price-changed" \? " mobileSlipBar--priceChanged"/);
+  assert.match(specimen, /demoState=\{demoState\}/);
   assert.match(specimen, /baseMultiplier \* 0\.94/);
   assert.match(page, /function mobileSlipPayoutCopy\(stake: number, multiplier: number\)/);
   assert.match(page, /const payout = \(stake \* multiplier\)\.toFixed\(2\)\.replace\(\/\\\.00\$\/, ""\);/);
@@ -1169,8 +1170,7 @@ test("a collapsed mobile slip reflects price lifecycle changes", async () => {
   assert.match(css, /\.mobileSlipBar--priceChanged \{ animation: mobileSlipPriceChanged 720ms/);
   assert.match(css, /@keyframes mobileSlipPriceChanged/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.mobileSlipBar--priceChanged/);
-  assert.match(page, /slipDemoState === "repricing" \? " mobileSlipBar--repricing"/);
-  assert.match(specimen, /specimenState === "repricing" \? " mobileSlipBar--repricing"/);
+  assert.match(launcher, /demoState === "repricing" \? " mobileSlipBar--repricing"/);
   assert.match(page, /Checking the updated combo price\./);
   assert.match(css, /\.mobileSlipRepricing i \{[^}]*?animation: slipSpin/);
 });
@@ -1181,7 +1181,7 @@ test("mobile submitting slips remain expanded", async () => {
 
   assert.match(specimen, /const mobileSheetExpanded = mobileExpanded \|\| specimenState === "submitting";/);
   assert.match(specimen, /\{mobileSheetExpanded \? \(/);
-  assert.match(specimen, /specimenState !== "submitting" && <button type="button" className="sheetScrim"/);
+  assert.match(specimen, /<SportsMobileSlipSheet open/);
   assert.match(specimen, /forceSubmitting=\{specimenState === "submitting"\}/);
 });
 
@@ -1282,9 +1282,11 @@ test("mobile slip launchers reveal smoothly and animate pick-count changes", asy
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /<SlipCountTicker count=\{slipPickCount\}/);
-  assert.match(page, /aria-label=\{`Open slip, \$\{slipPickCount\}/);
-  assert.match(page, /<strong>\{slipPickCount === 1 \? "Pick" : "Picks"\}<\/strong>/);
+  const launcher = sliceBetween(page, "function SportsMobileSlipLauncher", "type SportsMobileSlipSheetProps");
+  assert.match(launcher, /<SlipCountTicker count=\{pickCount\}/);
+  assert.match(launcher, /aria-label=\{`Open slip, \$\{pickCount\}/);
+  assert.match(launcher, /pickCount === 1 \? "Pick" : "Picks"/);
+  assert.match(page, /<SportsMobileSlipLauncher[\s\S]{0,400}pickCount=\{slipPickCount\}/);
   assert.match(page, /<strong>\{detailTradeLegs\.length === 1 \? "Pick" : "Picks"\}<\/strong>/);
   assert.doesNotMatch(page, /formatMultiplier\(displayedSlipMultiplier, 1\)\} combo/);
   assert.match(page, /count > 0[\s\S]*?\{ id: 0, from: 0, to: count, direction: "up" \}/);
@@ -1320,8 +1322,9 @@ test("empty slip reviews use a zero-pick control and a zero-pick floating bar", 
   assert.match(page, /const SLIP_EMPTY_PICK_OPTION = \{ key: "0", label: "0" \}/);
   assert.match(page, /useSpecimenUrlState\("slipPicks", SLIP_PICK_COUNT_OPTIONS\)/);
   assert.match(specimen, /const pickCountOptions = SLIP_PICK_COUNT_OPTIONS/);
-  assert.match(specimen, /<SlipCountTicker count=\{shownSelections\.length\} \/>/);
-  assert.match(specimen, /shownSelections\.length \? \(shownSelections\.length === 1 \? "Pick" : "Picks"\) : "No picks"/);
+  assert.match(specimen, /<SportsMobileSlipLauncher pickCount=\{shownSelections\.length\}/);
+  const launcher = sliceBetween(page, "function SportsMobileSlipLauncher", "type SportsMobileSlipSheetProps");
+  assert.match(launcher, /pickCount \? \(pickCount === 1 \? "Pick" : "Picks"\) : "No picks"/);
 });
 
 test("sports and Mentions share the same zero-to-nine leg count control", async () => {
@@ -4224,8 +4227,9 @@ test("every NFL event derives a populated anytime-touchdown category", async () 
   assert.doesNotMatch(css, /\.phaseComponentUpdate(?: > strong)? \{[^}]*var\(--color-live-content\)/);
   assert.match(detail, /const eventGame = withNflAnytimeTouchdowns\(game\)/);
   assert.match(detail, /sportsLiveInventoryFor\(eventGame, gameState\)/);
-  assert.match(requirements, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes a non-empty \*\*Touchdowns\*\* category/);
-  assert.match(acceptance, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,240}Every open NFL event exposes \*\*Touchdowns\*\* after \*\*Receiving\*\* and before \*\*Game props\*\*/);
+  assert.match(requirements, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,500}Every open NFL event exposes a non-empty, reachable \*\*Touchdowns\*\* category/);
+  assert.match(acceptance, /\*\*New Aug 27 improvement — NFL anytime touchdowns:\*\*[\s\S]{0,500}Every open NFL event exposes a non-empty, reachable \*\*Touchdowns\*\* category[\s\S]{0,500}relative position[\s\S]{0,200}analytics-informed/i);
+  assert.doesNotMatch(acceptance, /after \*\*Receiving\*\* and before \*\*Game props\*\*/i);
   assert.match(requirements, /Sports event responsive handoff[\s\S]{0,500}`1099px` and below[\s\S]{0,500}Winner, Spread, and Total/i);
   assert.match(acceptance, /Sports event responsive handoff[\s\S]{0,500}`1100px` and above[\s\S]{0,700}no clipping/i);
 });

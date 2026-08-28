@@ -418,7 +418,11 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   const touchdownSource = docs.page.slice(touchdownSourceStart, touchdownSourceEnd);
   assert.match(touchdownSource, /<SportsMatchupDetail\b[\s\S]{0,1200}reviewFocus="all-props"/, "event evidence must reuse the exact All props subtree");
   assert.match(touchdownSource, /<PropMilestoneRow\b/, "O\/U evidence must reuse the shipping player-prop row");
-  assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}/, "Slip evidence must use the shipping variant owner with the touchdown fixture");
+  assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+showControls=\{false\}/, "desktop and floating Slip evidence must use the shipping variant owner with the touchdown fixture");
+  assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+focused mobilePreview mobileInitiallyExpanded/, "mobile-sheet Slip evidence must be a separate focused shipping presentation");
+  for (const sharedPresentation of ["SportsDesktopSlipPresentation", "SportsMobileSlipLauncher", "SportsMobileSlipSheet"]) {
+    assert.match(touchdownSource, new RegExp(`\\b${sharedPresentation}\\b`), `production source map must name ${sharedPresentation}`);
+  }
   for (const specimen of [
     "phi-atd-pre",
     "panel:phi-atd-pre",
@@ -431,6 +435,30 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
     assert.match(touchdownSource, new RegExp(`specimen="${specimen}"`), `touchdown documentation must render shipping Portfolio fixture ${specimen}`);
   }
   assert.doesNotMatch(touchdownSource, /<Slip\b/, "the dedicated tab must not instantiate a one-off Slip outside the shared variant owner");
+  const slipSpecimenStart = docs.page.indexOf("function SportsSlipVariantsSpecimen");
+  const slipSpecimenEnd = docs.page.indexOf("function SportsEntryStateSpecimen", slipSpecimenStart);
+  const slipSpecimenSource = docs.page.slice(slipSpecimenStart, slipSpecimenEnd);
+  for (const sharedPresentation of ["SportsDesktopSlipPresentation", "SportsMobileSlipLauncher", "SportsMobileSlipSheet"]) {
+    assert.match(slipSpecimenSource, new RegExp(`<${sharedPresentation}\\b`), `Sports Slip documentation must call shared ${sharedPresentation}`);
+  }
+  for (const duplicatedChrome of [
+    /className="desktopEntryDrawer"/,
+    /className="slipLauncher(?:\s|\")/,
+    /className=\{?`?mobileSlipBar/,
+    /className="mobileSheet(?:\s|\")/,
+    /className="sheetScrim"/,
+  ]) {
+    assert.doesNotMatch(slipSpecimenSource, duplicatedChrome, "Sports Slip documentation must not duplicate production presentation chrome");
+  }
+  const sharedSlipChromeStart = docs.page.indexOf("type SportsDesktopSlipPresentationProps");
+  const sharedSlipChromeEnd = docs.page.indexOf("// Swipe-to-delete for slip legs", sharedSlipChromeStart);
+  const sharedSlipChromeSource = docs.page.slice(sharedSlipChromeStart, sharedSlipChromeEnd);
+  assert.match(sharedSlipChromeSource, /SportsDesktopSlipPresentation[\s\S]+desktopEntryDrawer[\s\S]+slipLauncher/);
+  assert.match(sharedSlipChromeSource, /SportsMobileSlipLauncher[\s\S]+aria-busy[\s\S]+aria-live="polite"/);
+  assert.match(sharedSlipChromeSource, /SportsMobileSlipSheet[\s\S]+useBottomSheetFocus[\s\S]+sheetScrim[\s\S]+aria-describedby[\s\S]+MobileSheetHandle/);
+  assert.match(docs.page, /<SportsDesktopSlipPresentation[\s\S]{0,500}expanded=\{desktopSlipOpen\}/, "shipping Sports app must use the shared desktop presentation owner");
+  assert.match(docs.page, /<SportsMobileSlipLauncher[\s\S]{0,500}expanded=\{mobileSlipOpen\}/, "shipping Sports app must use the shared mobile launcher owner");
+  assert.match(docs.page, /<SportsMobileSlipSheet open=\{mobileSlipOpen\}[\s\S]{0,300}descriptionId="sports-slip-dialog-description"/, "shipping Sports app must use the shared modal sheet owner");
   assert.doesNotMatch(docs.css, /\.nflTouchdownUpdates__actualGrid article\s*>/, "documentation selectors must not cascade into nested product renderers");
   for (const fakeClass of [
     "nflTouchdownUpdates__identity",
@@ -447,7 +475,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=277/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=278/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
   for (const [name, content] of [
     ["feature requirements", docs.features],

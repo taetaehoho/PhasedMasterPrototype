@@ -63,8 +63,8 @@ test("Phase 13 component numbering and handoff destinations stay aligned", () =>
   assert.match(contract, /Analytics \| `\?phase=13&section=components&component=5&embed=component-review`/);
   assert.match(componentIndex, /Component 1 and the second Phase 13 Components destination/i);
   assert.match(coverage, /Handoff readiness.*component 0.*Latest Aug 27 handoff updates.*component 1/i);
-  assert.match(readme, /component=1&viewport=desktop&release=277/);
-  assert.match(githubHandoff, /component=1&viewport=desktop&release=277/);
+  assert.match(readme, /component=1&viewport=desktop&release=278/);
+  assert.match(githubHandoff, /component=1&viewport=desktop&release=278/);
   assert.doesNotMatch(readme, /Phase 13 Components now begins with \*\*Latest Aug 27 handoff updates/);
   assert.doesNotMatch(githubHandoff, /Components tab now begins with \*\*Latest Aug 27 handoff updates/);
 });
