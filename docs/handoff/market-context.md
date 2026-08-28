@@ -125,7 +125,7 @@ The Phase 14 In Context demo controls expose **Context media · Text only / With
 5. Done means resolved context derives from explicit settled sides, covers every settled question, and contains no pre-resolution opinion history.
 6. Done means source deletion, media failure, missing avatars, long copy, duplicate URLs, contradictions, and uncaptioned video resolve through the documented fail-closed behavior.
 7. Done means mobile places context first in Info and keeps Picks limited to outcome controls.
-8. Done means Phase 14 remains WIP until viewport evidence passes and every open question is resolved or ticketed. Complete additionally requires engineering-build visual QA and accessibility evidence.
+8. Handoff readiness requires passing viewport evidence and resolving or ticketing every open question. Those gates are satisfied for Phase 14; Complete additionally requires engineering-build visual QA and accessibility evidence.
 
 ### Source precedence and reconciliation
 
