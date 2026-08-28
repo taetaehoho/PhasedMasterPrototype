@@ -12285,7 +12285,7 @@ function sportsLiveInventoryFor(game: Game, gameState: SportsDemoGameState) {
   };
 }
 
-function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, authState, onAuth, gameState, showEntry, placedEntry, altTreatment = false, chatInAside = false, entryState = "none", showProbabilityCharts = false }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; authState: SportsDemoAuthState; onAuth: () => void; gameState: SportsDemoGameState; showEntry: boolean; placedEntry: PlacedSportsEntry | null; altTreatment?: boolean; chatInAside?: boolean; entryState?: SportsDemoEntryState; showProbabilityCharts?: boolean }) {
+function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lockedReason, onAddPrebuilt, authState, onAuth, gameState, showEntry, placedEntry, altTreatment = false, chatInAside = false, entryState = "none", showProbabilityCharts = false, reviewFocus }: { game: Game; category: string; setCategory: (category: string) => void; slip: Selection[]; onSelect: (selection: Selection) => void; lockedReason: (selection: Selection) => string; onAddPrebuilt: (prebuilt: Prebuilt) => void; authState: SportsDemoAuthState; onAuth: () => void; gameState: SportsDemoGameState; showEntry: boolean; placedEntry: PlacedSportsEntry | null; altTreatment?: boolean; chatInAside?: boolean; entryState?: SportsDemoEntryState; showProbabilityCharts?: boolean; reviewFocus?: "all-props" }) {
   const eventGame = withNflAnytimeTouchdowns(game);
   const displayTeams = nflMatchupDisplayTeams(game);
   const isFinal = sportsStateHasFinalScore(gameState);
@@ -12476,6 +12476,16 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
     if (placed) setMobileSection("entries");
   }, [entryState]);
 
+  /* Component documentation can focus the exact shipping All props subtree
+     without rebuilding it. The same category rail, surface toggle, row
+     renderers, data, selection reducer, and tokens are used here and on the
+     event page; only unrelated event sections are omitted from the review. */
+  const allPropsSection = marketsVisible && categories.length > 0 ? <div className="eventSection" data-section="markets"><section className="allPropsSection" aria-labelledby="all-props-title"><div className="marketListHead"><div><h2 id="all-props-title">All props</h2></div></div><div className="allPropsFilters"><div ref={categoryRailRef} className={`propCategoryRail${categoryRailEdges.left ? " propCategoryRail--fade-left" : ""}${categoryRailEdges.right ? " propCategoryRail--fade-right" : ""}`} role="tablist" aria-label="Prop categories" onScroll={updateCategoryRailEdges}>{/* The rail scrolls on a phone, so the tab you just pressed is often the one
+    half off the edge. Pull it fully into view on selection. */}
+{categories.map((item) => <button key={item} role="tab" aria-selected={activeCategory === item} className={activeCategory === item ? "propCategoryTab propCategoryTab--active" : "propCategoryTab"} onClick={(event) => { setCategory(item); event.currentTarget.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "nearest" }); }}>{item}</button>)}</div>{altViewControl}</div>{activeCategory === "Game props" ? <div key={activeCategory} className="gamePropList tabPanelMotion">{gamePropRows.map((row) => <article className="gamePropRow" key={row.key}><div className="gamePropRow__label">{row.team && <TeamChip team={TEAM[row.team]} size="sm" />}<strong>{row.title}</strong></div><div className="gamePropRow__markets">{row.selections.map((selection) => <MarketButton key={selection.id} selection={selection} selected={selectedFor(selection)} reason={reasonFor(selection)} onSelect={onSelect} />)}</div></article>)}</div> : <div key={activeCategory} className="propMilestoneList matchupPropGrid tabPanelMotion">{filteredProps.map((selection) => <PropMilestoneRow key={selection.id} selection={selection} selections={slip} reasonFor={reasonFor} onSelect={onSelect} shapeAware={altTreatment} altView={altView} />)}</div>}</section></div> : null;
+
+  if (reviewFocus === "all-props") return <div className="matchupDetail matchupDetail--reviewFocus" data-prop-category={activeCategory}>{allPropsSection}</div>;
+
   return (
     <div ref={detailRef} className="matchupDetail" data-event-section={activeEventSection} data-prop-category={activeCategory} data-hero-stuck={heroStuck ? "true" : undefined} data-tabs-stuck={tabsStuck ? "true" : undefined}>
       <div ref={heroProbeRef} className="matchupHeroProbe" aria-hidden="true" />
@@ -12529,9 +12539,7 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
 
       {marketsVisible && keyProps.length > 0 && <div className="eventSection" data-section="markets"><section className="keyProps" aria-labelledby="key-props-title"><div className="lobbySectionHeader"><div><h2 id="key-props-title">Key player props</h2></div></div><div className="propMilestoneList">{keyProps.map((selection) => <PropMilestoneRow key={selection.id} selection={selection} selections={slip} reasonFor={reasonFor} onSelect={onSelect} shapeAware={altTreatment} altView="milestones" />)}</div></section></div>}
 
-      {marketsVisible && categories.length > 0 && <div className="eventSection" data-section="markets"><section className="allPropsSection" aria-labelledby="all-props-title"><div className="marketListHead"><div><h2 id="all-props-title">All props</h2></div></div><div className="allPropsFilters"><div ref={categoryRailRef} className={`propCategoryRail${categoryRailEdges.left ? " propCategoryRail--fade-left" : ""}${categoryRailEdges.right ? " propCategoryRail--fade-right" : ""}`} role="tablist" aria-label="Prop categories" onScroll={updateCategoryRailEdges}>{/* The rail scrolls on a phone, so the tab you just pressed is often the one
-    half off the edge. Pull it fully into view on selection. */}
-{categories.map((item) => <button key={item} role="tab" aria-selected={activeCategory === item} className={activeCategory === item ? "propCategoryTab propCategoryTab--active" : "propCategoryTab"} onClick={(event) => { setCategory(item); event.currentTarget.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "nearest" }); }}>{item}</button>)}</div>{altViewControl}</div>{activeCategory === "Game props" ? <div key={activeCategory} className="gamePropList tabPanelMotion">{gamePropRows.map((row) => <article className="gamePropRow" key={row.key}><div className="gamePropRow__label">{row.team && <TeamChip team={TEAM[row.team]} size="sm" />}<strong>{row.title}</strong></div><div className="gamePropRow__markets">{row.selections.map((selection) => <MarketButton key={selection.id} selection={selection} selected={selectedFor(selection)} reason={reasonFor(selection)} onSelect={onSelect} />)}</div></article>)}</div> : <div key={activeCategory} className="propMilestoneList matchupPropGrid tabPanelMotion">{filteredProps.map((selection) => <PropMilestoneRow key={selection.id} selection={selection} selections={slip} reasonFor={reasonFor} onSelect={onSelect} shapeAware={altTreatment} altView={altView} />)}</div>}</section></div>}
+      {allPropsSection}
 
       {/* A live event with no picks hands its chat to the slip column, so above
           900px this copy is suppressed and Rules takes the full width. Below
@@ -14852,13 +14860,12 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
   const derrickHenry = balTouchdowns.find((selection) => playerMetric(selection).player === "Derrick Henry") ?? balTouchdowns[0]!;
   const derrickHenryPick = propMilestones(derrickHenry)[0] ?? derrickHenry;
   const [touchdownSelections, setTouchdownSelections] = useState<Selection[]>([]);
-  const [touchdownSlipSelections, setTouchdownSlipSelections] = useState<Selection[]>([derrickHenryPick]);
-  const [touchdownStake, setTouchdownStake] = useState(5);
+  const [touchdownCategory, setTouchdownCategory] = useState("Touchdowns");
+  const touchdownSlipFixture = useMemo(() => [derrickHenryPick], [derrickHenryPick]);
   const toggleTouchdownSelection = (next: Selection) => setTouchdownSelections((current) => current.some((selection) => selection.id === next.id)
     ? current.filter((selection) => selection.id !== next.id)
     : [...current, next]);
   const touchdownReason = (selection: Selection) => selection.suspended ? "Market temporarily unavailable" : "";
-  const touchdownSlipMultiplier = multiplierFor(touchdownSlipSelections);
 
   const surfaces = [
     {
@@ -14935,40 +14942,49 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
     </div>
 
     <section className="nflTouchdownUpdates__examples" aria-labelledby="nfl-touchdown-examples-title">
-      <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-examples-title">Expected label treatments</h3><p>The market should be self-describing once—never absent and never repeated.</p></div>
+      <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-examples-title">Exact production surfaces</h3><p>Every specimen below is interactive and rendered by the same component or embedded product document used In context. Documentation supplies only the heading and containment; it does not recreate product anatomy, states, spacing, or tokens.</p></div>
+      <div className="nflTouchdownUpdates__sourceMap" aria-label="Production source map">
+        <div><b>Event All props</b><span>SportsMatchupDetail → PropMilestoneRow → OutcomeSelectorButton / MarketButton</span></div>
+        <div><b>Slip variants</b><span>SportsSlipVariantsSpecimen → Slip, desktopEntryDrawer, mobileSheet</span></div>
+        <div><b>Portfolio lifecycle</b><span>Shipping public/portfolio document → summary card and detail panel renderers</span></div>
+      </div>
       <div className="nflTouchdownUpdates__actualGrid">
-        <article>
-          <span>Milestones · one choice</span>
-          <div className="nflTouchdownUpdates__actualBody"><PropMilestoneRow selection={ajBrown} selections={touchdownSelections} reasonFor={touchdownReason} onSelect={toggleTouchdownSelection} /></div>
-          <p className="nflTouchdownUpdates__source"><b>Shipping source:</b> shared player-prop row, team chip, L5 evidence, and outcome selector.</p>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>Event page · actual All props surface</span>
+          <div className="nflTouchdownUpdates__actualBody"><SportsMatchupDetail game={sfGame} category={touchdownCategory} setCategory={setTouchdownCategory} slip={touchdownSelections} onSelect={toggleTouchdownSelection} lockedReason={touchdownReason} onAddPrebuilt={() => {}} authState="logged-in" onAuth={() => {}} gameState="pregame" showEntry={false} placedEntry={null} altTreatment reviewFocus="all-props" /></div>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> the reachable Touchdowns tab, one-choice A.J. Brown row, two-choice Christian McCaffrey row, L5 evidence, equal selector widths, selection state, and Milestones/O/U surface toggle all come from the shipping event renderer.</p>
         </article>
-        <article>
-          <span>Milestones · two choices</span>
-          <div className="nflTouchdownUpdates__actualBody"><PropMilestoneRow selection={christianMcCaffrey} selections={touchdownSelections} reasonFor={touchdownReason} onSelect={toggleTouchdownSelection} /></div>
-          <p className="nflTouchdownUpdates__source"><b>Shipping source:</b> the same row and selector primitives with the two-choice data shape.</p>
-        </article>
-        <article>
-          <span>O/U · locked Under</span>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>O/U · actual mixed-availability row</span>
           <div className="nflTouchdownUpdates__actualBody"><PropMilestoneRow selection={derrickHenry} selections={touchdownSelections} reasonFor={touchdownReason} onSelect={toggleTouchdownSelection} shapeAware altView="twoSided" /></div>
-          <p className="nflTouchdownUpdates__source"><b>Shipping source:</b> shape-aware player-prop row and the shared locked market-button treatment.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> Derrick Henry uses the shipping shape-aware player-prop row; Under stays present, disabled, and announced as “Market temporarily unavailable” while Over keeps its live price.</p>
         </article>
-        <article>
-          <span>Slip · one label</span>
-          <div className="nflTouchdownUpdates__slipSpecimen"><Slip selections={touchdownSlipSelections} game={balGame} stake={touchdownStake} setStake={setTouchdownStake} onRemove={(id) => setTouchdownSlipSelections((current) => current.filter((selection) => selection.id !== id))} onClear={() => setTouchdownSlipSelections([])} multiplier={touchdownSlipMultiplier} payout={touchdownStake * touchdownSlipMultiplier} submitted={false} authState="logged-in" demoState="normal" onAuth={() => {}} onSubmit={() => {}} /></div>
-          <p className="nflTouchdownUpdates__dont"><b>Do not:</b> repeat “D. Henry anytime TD” beneath the market title.</p>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>Slip · actual embedded and floating presentations</span>
+          <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} showControls={false} mobileInitiallyExpanded />
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> both desktop presentations render the same Slip with <strong>Anytime touchdown</strong> once and <strong>Derrick Henry</strong> once. The production drawer chrome, stake controls, payout, removal behavior, and tokens remain intact.</p>
         </article>
-        <article>
-          <span>Portfolio · summary and detail</span>
-          <div className="nflTouchdownUpdates__portfolioSpecimens">
-            <PortfolioSpecimenFrame specimen="brown-atd-won" phase={6} label="Resolved anytime-touchdown Portfolio summary card" reviewViewport={reviewViewport} />
-            <PortfolioSpecimenFrame specimen="panel:brown-atd-won" phase={6} label="Resolved anytime-touchdown Portfolio detail" reviewViewport={reviewViewport} />
+        <article className="nflTouchdownUpdates__actualSurface nflTouchdownUpdates__mobileSlipProof">
+          <span>Slip · actual mobile sheet presentation</span>
+          <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} focused mobilePreview mobileInitiallyExpanded />
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> this is the shipping mobile sheet and Slip, not a resized desktop card. It preserves the handle, sheet containment, row truncation rules, stake controls, and action behavior.</p>
+        </article>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>Portfolio · actual pregame, live, and resolved lifecycle</span>
+          <div className="nflTouchdownUpdates__portfolioLifecycle">
+            <div><b>Pregame summary</b><PortfolioSpecimenFrame specimen="phi-atd-pre" phase={6} label="Pregame anytime-touchdown Portfolio summary card" reviewViewport={reviewViewport} /></div>
+            <div><b>Pregame detail</b><PortfolioSpecimenFrame specimen="panel:phi-atd-pre" phase={6} label="Pregame anytime-touchdown Portfolio detail" reviewViewport={reviewViewport} /></div>
+            <div><b>Live summary</b><PortfolioSpecimenFrame specimen="kelce-atd-single" phase={6} label="Live anytime-touchdown Portfolio summary card" reviewViewport={reviewViewport} /></div>
+            <div><b>Live detail</b><PortfolioSpecimenFrame specimen="panel:kelce-atd-single" phase={6} label="Live anytime-touchdown Portfolio detail" reviewViewport={reviewViewport} /></div>
+            <div><b>Resolved summary</b><PortfolioSpecimenFrame specimen="brown-atd-won" phase={6} label="Resolved anytime-touchdown Portfolio summary card" reviewViewport={reviewViewport} /></div>
+            <div><b>Resolved detail</b><PortfolioSpecimenFrame specimen="panel:brown-atd-won" phase={6} label="Resolved anytime-touchdown Portfolio detail" reviewViewport={reviewViewport} /></div>
           </div>
-          <p className="nflTouchdownUpdates__dont"><b>Shipping source:</b> the embedded Portfolio prototype and its production card/detail tokens.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> all six frames are direct views into the shipping Portfolio document. Each lifecycle state shows the market once, player identity once, and the player-only detail-row hierarchy.</p>
         </article>
-        <article>
-          <span>Standalone combo chip · context retained</span>
+        <article className="nflTouchdownUpdates__actualSurface">
+          <span>Portfolio combo · actual standalone context</span>
           <div className="nflTouchdownUpdates__portfolioSpecimens"><PortfolioSpecimenFrame specimen="sgp-phi-sf-pre" phase={6} label="Pregame NFL combo with anytime-touchdown leg" reviewViewport={reviewViewport} /></div>
-          <p className="nflTouchdownUpdates__dont"><b>Shipping source:</b> the real Portfolio combo renderer. Its standalone touchdown chip retains context because no adjacent market heading supplies it.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> the shipping combo renderer retains `PLAYER anytime TD` because its surrounding combo heading does not name the touchdown market.</p>
         </article>
       </div>
     </section>
@@ -14976,12 +14992,16 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
     <section className="nflTouchdownUpdates__fixtures" aria-labelledby="nfl-touchdown-fixtures-title">
       <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-fixtures-title">Required QA fixtures</h3><p>These are the minimum named cases. Do not validate the feature from one row or one viewport.</p></div>
       <ol>
+        <li><b>Event discovery</b><span>Exact All props surface · Touchdowns reachable and populated · placement may follow analytics</span></li>
         <li><b>A.J. Brown</b><span>Milestones · one priced choice · full-width “Anytime touchdown” · position-only subheader</span></li>
         <li><b>Christian McCaffrey</b><span>Milestones · 1+ and 2+ · equal widths · touchdown descriptor retained</span></li>
         <li><b>Derrick Henry</b><span>O/U · Under remains visible and locked through every stepped line value</span></li>
-        <li><b>Derrick Henry</b><span>Slip · embedded, floating, and mobile sheet · market once and full player name when it fits</span></li>
-        <li><b>Portfolio lifecycle</b><span>Pregame, live, won/lost/void, summary card, and detail panel use the same deduplicated hierarchy</span></li>
-        <li><b>Regression boundaries</b><span>QB passing TD stays in Passing; NBA/NHL gain no Touchdowns category; standalone combo chip stays self-describing</span></li>
+        <li><b>Derrick Henry Slip</b><span>Embedded, floating, and mobile sheet · market once and full player name when it fits</span></li>
+        <li><b>A.J. Brown · pregame</b><span>Shipping Portfolio summary and detail · market once · player once · player-only detail row</span></li>
+        <li><b>Travis Kelce · live</b><span>Shipping Portfolio summary and detail · live score/time retained without duplicating the market</span></li>
+        <li><b>A.J. Brown · resolved</b><span>Shipping Portfolio summary and detail · result copy retained without duplicating the market</span></li>
+        <li><b>Standalone combo</b><span>Shipping combo card keeps `PLAYER anytime TD` because no adjacent market heading supplies context</span></li>
+        <li><b>Regression boundaries</b><span>QB passing TD stays in Passing; NBA/NHL gain no Touchdowns category; larger ladders and L5 behavior stay unchanged</span></li>
       </ol>
     </section>
 
@@ -15361,7 +15381,7 @@ function SportsSlipWarningsSpecimen() {
   );
 }
 
-function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStake, mobilePreview = false, mobileInitiallyExpanded = false, focused = false, interruption, funding }: { game: Game; reviewState?: string; reviewPicks?: string; reviewStake?: number; mobilePreview?: boolean; mobileInitiallyExpanded?: boolean; focused?: boolean; interruption?: SlipInterruptionPresentation; funding?: SlipFundingPresentation }) {
+function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStake, mobilePreview = false, mobileInitiallyExpanded = false, focused = false, interruption, funding, fixtureSelections, showControls = true }: { game: Game; reviewState?: string; reviewPicks?: string; reviewStake?: number; mobilePreview?: boolean; mobileInitiallyExpanded?: boolean; focused?: boolean; interruption?: SlipInterruptionPresentation; funding?: SlipFundingPresentation; fixtureSelections?: Selection[]; showControls?: boolean }) {
   const moneylineSelections = game.selections.filter((selection) => selection.group === "moneyline");
   const conflictingSelections = moneylineSelections.slice(0, 2);
   /* Combo size is what stresses this component - the leg list grows, the panel
@@ -15374,6 +15394,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
      convention in the lobby list, not a legality rule - two different stats on
      the same player combine fine - so filtering on it capped the pool at eight. */
   const comboPool = useMemo(() => {
+    if (fixtureSelections?.length) return fixtureSelections;
     const chosen: Selection[] = [];
     const candidates = [
       ...["moneyline", "spread", "total"].map((group) => game.selections.find((selection) => selection.group === group)),
@@ -15385,7 +15406,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
       if (!clashes) chosen.push(candidate);
     }
     return chosen;
-  }, [game]);
+  }, [game, fixtureSelections]);
   const maxPicks = Math.min(9, comboPool.length);
   /* Keep the incompatible moneyline pair at the front, then fill out the
      specimen with otherwise-valid legs. This lets the error state exercise the
@@ -15468,7 +15489,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
   if (focused) return <div className="phaseActualComponent phaseActualComponent--slip slipScenarioFocusedRenderer">{renderSlip()}</div>;
   return (
     <div className="phaseSlipComparison">
-      <div className="slipScenarioControlGroup slipScenarioControlGroup--state">
+      {showControls && <><div className="slipScenarioControlGroup slipScenarioControlGroup--state">
         <span className="phaseStateControlGroup__label">Scenario state</span>
         <div className="phaseStateTabs" role="tablist" aria-label="Slip state">
           {SLIP_SPECIMEN_STATES.map((state) => <button key={state.id} type="button" role="tab" aria-selected={specimenState === state.id} onClick={() => chooseState(state.id)}>{state.label}</button>)}
@@ -15481,7 +15502,7 @@ function SportsSlipVariantsSpecimen({ game, reviewState, reviewPicks, reviewStak
             <button key={item.key} type="button" role="tab" aria-selected={shownSelections.length === Number(item.key)} onClick={() => item.key === "0" ? chooseState("empty") : choosePickCount(Number(item.key))}>{item.label}</button>
           ))}
         </div>
-      </div>
+      </div></>}
       <div className={mobilePreview ? "phaseSlipVariants phaseSlipVariants--mobileReview" : "phaseSlipVariants"}>
         <section className="phaseSlipEmbedded"><h3>{mobilePreview ? "Mobile floating bar" : <><span className="phaseSlipDesktopLabel">Embedded panel</span><span className="phaseSlipMobileLabel">Mobile floating bar</span></>}</h3>
           {!mobilePreview && <div className="phaseActualComponent phaseActualComponent--slip phaseSlipDesktopOnly">{renderSlip()}</div>}

@@ -411,9 +411,27 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
     assert.match(content, /(?:placement|position)[^.\n]+analytics|analytics[^.\n]+(?:placement|position)/i, `${name} must preserve analytics-flexible category placement`);
     assert.doesNotMatch(content, /after \*\*Receiving\*\* and before \*\*Game props\*\*|between \*\*Receiving\*\* and \*\*Game props\*\*|Touchdowns follows \*\*Receiving\*\*/i, `${name} must not freeze a neighbouring category sequence`);
   }
-  assert.match(docs.page, /<PropMilestoneRow\b/);
-  assert.match(docs.page, /<Slip\b/);
-  assert.match(docs.page, /<PortfolioSpecimenFrame\b/);
+  const touchdownSourceStart = docs.page.indexOf("function NflAnytimeTouchdownUpdates");
+  const touchdownSourceEnd = docs.page.indexOf("function SportsScoreboardSpecimen", touchdownSourceStart);
+  assert.notEqual(touchdownSourceStart, -1, "dedicated touchdown documentation renderer must exist");
+  assert.notEqual(touchdownSourceEnd, -1, "touchdown documentation renderer must have a stable source boundary");
+  const touchdownSource = docs.page.slice(touchdownSourceStart, touchdownSourceEnd);
+  assert.match(touchdownSource, /<SportsMatchupDetail\b[\s\S]{0,1200}reviewFocus="all-props"/, "event evidence must reuse the exact All props subtree");
+  assert.match(touchdownSource, /<PropMilestoneRow\b/, "O\/U evidence must reuse the shipping player-prop row");
+  assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}/, "Slip evidence must use the shipping variant owner with the touchdown fixture");
+  for (const specimen of [
+    "phi-atd-pre",
+    "panel:phi-atd-pre",
+    "kelce-atd-single",
+    "panel:kelce-atd-single",
+    "brown-atd-won",
+    "panel:brown-atd-won",
+    "sgp-phi-sf-pre",
+  ]) {
+    assert.match(touchdownSource, new RegExp(`specimen="${specimen}"`), `touchdown documentation must render shipping Portfolio fixture ${specimen}`);
+  }
+  assert.doesNotMatch(touchdownSource, /<Slip\b/, "the dedicated tab must not instantiate a one-off Slip outside the shared variant owner");
+  assert.doesNotMatch(docs.css, /\.nflTouchdownUpdates__actualGrid article\s*>/, "documentation selectors must not cascade into nested product renderers");
   for (const fakeClass of [
     "nflTouchdownUpdates__identity",
     "nflTouchdownUpdates__entry",
@@ -429,7 +447,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
-  assert.match(docs.readme, /Current published prototype:[^\n]+release=276/i);
+  assert.match(docs.readme, /Current published prototype:[^\n]+release=277/i);
   assert.match(docs.readme, /synthetic HME\/AWY identities are excluded/i);
   for (const [name, content] of [
     ["feature requirements", docs.features],
