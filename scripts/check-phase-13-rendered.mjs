@@ -99,6 +99,69 @@ for (const scenario of manifest.scenarios) {
       }
     }
 
+    if (scenario.kind === "per-market-rules") {
+      const specimen = page.locator(".phase13RulesSpecimen:visible").first();
+      if (!await specimen.count()) {
+        fail(scenario, width, "exact per-market Rules specimen did not render.");
+      } else {
+        const rows = specimen.locator(".contractRow");
+        const accordions = specimen.locator(".marketContractRules");
+        const summaries = accordions.locator("summary");
+        if (await rows.count() !== 5 || await accordions.count() !== 5) fail(scenario, width, `Moderna must render five rows and five accordions; found ${await rows.count()} rows/${await accordions.count()} accordions.`);
+        const openStates = await accordions.evaluateAll((nodes) => nodes.map((node) => node.hasAttribute("open")));
+        if (openStates.some(Boolean)) fail(scenario, width, "per-market Rules accordions must default collapsed.");
+        const summaryGeometry = await summaries.evaluateAll((nodes) => nodes.map((node) => ({ height: node.getBoundingClientRect().height, label: node.getAttribute("aria-label"), controls: node.getAttribute("aria-controls") })));
+        if (summaryGeometry.some((item) => item.height + .01 < 44)) fail(scenario, width, `Rules summaries must be at least 44px; found ${summaryGeometry.map((item) => item.height.toFixed(1)).join(", ")}.`);
+        if (summaryGeometry.some((item) => !item.label?.startsWith("Rules for ") || !item.controls)) fail(scenario, width, "every Rules summary needs a contract-specific accessible name and associated panel.");
+        const controls = summaryGeometry.map((item) => item.controls);
+        if (new Set(controls).size !== controls.length) fail(scenario, width, "Rules summary-to-panel IDs are not unique.");
+        const regions = accordions.locator('[role="region"]');
+        const regionAssociations = await regions.evaluateAll((nodes) => nodes.map((node) => ({ id: node.id, labelledBy: node.getAttribute("aria-labelledby") })));
+        if (regionAssociations.some((item) => !item.id || !item.labelledBy) || new Set(regionAssociations.map((item) => item.id)).size !== regionAssociations.length) fail(scenario, width, "Rules panels must expose unique labelled regions.");
+        if (await summaries.count() >= 2) {
+          await summaries.nth(0).click();
+          await summaries.nth(1).click();
+          const firstTwoOpen = await accordions.evaluateAll((nodes) => nodes.slice(0, 2).every((node) => node.hasAttribute("open")));
+          if (!firstTwoOpen) fail(scenario, width, "opening a second Rules accordion closed its sibling; multiple rows must remain open.");
+          const firstRule = await accordions.nth(0).locator(".marketContractRules__copy").innerText();
+          const secondRule = await accordions.nth(1).locator(".marketContractRules__copy").innerText();
+          if (!firstRule || !secondRule || firstRule === secondRule) fail(scenario, width, "Moderna contract-specific criteria are missing or duplicated across rows.");
+          if (await accordions.nth(0).locator(".marketContractRules__source").count() !== 1 || await accordions.nth(1).locator(".marketContractRules__source").count() !== 1) fail(scenario, width, "an opened market rule is missing its associated resolution source.");
+        }
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const reducedTransition = await accordions.first().locator(".universalAccordion__reveal").evaluate((node) => getComputedStyle(node).transitionDuration);
+        if (reducedTransition !== "0s") fail(scenario, width, `reduced-motion Rules reveal still transitions (${reducedTransition}).`);
+        const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (horizontalOverflow > 1) fail(scenario, width, `Rules specimen overflows horizontally by ${horizontalOverflow}px.`);
+      }
+    }
+
+    if (scenario.kind === "rules-lifecycle") {
+      const detail = page.locator(".marketDetail:visible").first();
+      if (!await detail.count()) {
+        fail(scenario, width, "lifecycle market detail did not render.");
+      } else {
+        const rows = detail.locator(".contractRows:visible > .contractRow");
+        const accordions = detail.locator(".contractRows:visible > .contractRow > .marketContractRules");
+        const rowCount = await rows.count();
+        if (!rowCount || await accordions.count() !== rowCount) fail(scenario, width, `expected one Rules accordion per lifecycle row; found ${await accordions.count()} accordions for ${rowCount} rows.`);
+        if ((await accordions.evaluateAll((nodes) => nodes.some((node) => node.open)))) fail(scenario, width, "lifecycle Rules accordions must default collapsed.");
+        const first = accordions.first();
+        if (await first.count()) {
+          await first.locator(":scope > summary").click();
+          if (!await first.locator(".marketContractRules__copy:visible").count() || !await first.locator(".marketContractRules__source:visible").count()) fail(scenario, width, "opened lifecycle Rules accordion is missing criteria or source association.");
+          const eventRules = detail.locator(".rulesContent:visible p");
+          const rowRules = first.locator(".marketContractRules__copy p");
+          if (await eventRules.count() && await rowRules.count()) {
+            const eventText = new Set(await eventRules.allTextContents());
+            if ((await rowRules.allTextContents()).some((rule) => eventText.has(rule))) fail(scenario, width, "event policy duplicates question-specific row criteria.");
+          }
+        }
+        const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (horizontalOverflow > 1) fail(scenario, width, `lifecycle Rules surface overflows horizontally by ${horizontalOverflow}px.`);
+      }
+    }
+
     if (scenario.kind === "activity-state") {
       const panel = page.locator(".marketSocialPanel:visible").first();
       if (!await panel.count()) fail(scenario, width, "canonical MarketSocialPanel did not render.");
@@ -190,12 +253,15 @@ for (const scenario of manifest.scenarios) {
         if (await detail.locator(".contractRows:visible").count()) fail(scenario, width, "Culture Live still renders the outcome region.");
         if (await page.locator(".tradeTicket:visible").count()) fail(scenario, width, "Culture Live still renders a Slip.");
         if ((await detail.locator(".marketEventSectionTabs:visible [role=tab]").allTextContents()).includes("Picks")) fail(scenario, width, "Culture Live still exposes the mobile Picks destination.");
+        if (await detail.locator(".marketContractRules").count()) fail(scenario, width, "Culture Live rendered row-level Rules despite removing the complete outcome region.");
       }
 
       if (scenario.id === "P13-MENTION-LIVE-01") {
         if (!await detail.locator(".mentionLiveAudio:visible").count()) fail(scenario, width, "Mention Live audio is absent.");
         if (!await detail.locator(".contractRow--mentionLive").count()) fail(scenario, width, "Mention Live phrase evidence is absent.");
         if (await detail.locator(".contractAction:visible").count()) fail(scenario, width, "Mention Live still renders selection controls.");
+        const mentionRows = detail.locator(".contractRow--mentionLive");
+        if (await detail.locator(".contractRow--mentionLive > .marketContractRules").count() !== await mentionRows.count()) fail(scenario, width, "Mention Live must retain one Rules accordion per rendered term row.");
       }
 
       if (scenario.id === "P13-NO-ENTRY-WIDTH-01" && width >= 721) {

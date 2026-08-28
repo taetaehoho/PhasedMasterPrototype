@@ -1,6 +1,6 @@
 # Phase 0 universal components
 
-Phase 0 owns the shared contract for Tabs, Chips, Avatars, Links, and Footer. This file is the canonical searchable Phase 0 contract. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally. Other handoff documents may summarize ownership and link here; they must not duplicate these detailed rules.
+Phase 0 owns the shared contract for Tabs, Accordion, Chips, Avatars, Links, and Footer. This file is the canonical searchable Phase 0 contract. Later phases may compose these components with feature-specific data, but must not recreate their geometry, semantics, responsive behavior, or accessibility locally. Other handoff documents may summarize ownership and link here; they must not duplicate these detailed rules.
 
 The live Phase 0 System foundations page is the rendered source of truth. If it and this contract disagree, reconcile them before handoff; do not ask engineering to choose. Mandatory evidence widths are exactly **1512px desktop**, **768px responsive**, and **390px mobile**. Older 1400px or 1440px captures are historical QA evidence, not current acceptance widths.
 
@@ -29,6 +29,16 @@ The color audit allows semantic tokens and documented derived colors such as tok
 - **Responsive full-width:** mobile adaptation of either pattern, preserving order and meaning.
 - All options in one set have equal height. Changing selection must not resize the tab row or its owning panel.
 - Minimum mobile target is 44px. Keyboard selection, visible focus, selected semantics, and label order are required.
+
+## Accordion
+
+- `UniversalAccordion` is the one disclosure shell for product rules and expandable content. Phase 0 Components renders the exact shipping component in collapsed and expanded states; feature phases may supply content and choose the `card`, `contained`, or `row` surface but may not copy its anatomy or tokens.
+- Use native `details` and `summary`. Every instance has a stable unique summary ID and panel ID; the panel exposes `role="region"` and names itself from its summary. Enter and Space use native toggle behavior, focus remains on the summary, and disclosures are collapsed by default unless a documentation specimen explicitly demonstrates the open state.
+- The summary is full width, wraps long labels without moving or clipping its caret, shows the shared `CaretDown` icon, and provides a visible focus ring. At 390px the summary is at least 44px tall and 44px wide.
+- Each instance owns independent state. Multiple sibling accordions may remain open for comparison, and selecting, locking, closing, or settling nearby market controls does not reset an open disclosure.
+- Use semantic surface, text, divider, focus, radius, spacing, and motion tokens only. Reduced motion removes the caret and reveal transitions without hiding expanded content. Do not place buttons, links, or other interactive controls inside the summary.
+- `card` is a standalone rounded surface, `contained` is a disclosure within an existing surface, and `row` composes beneath a shipping data or market row. A feature wrapper may control only placement and available width; it must not override the nested component anatomy or tokens.
+- Required evidence covers collapsed and expanded states at 1512px, 768px, and 390px with no horizontal overflow, clipped content, duplicate IDs, undersized touch targets, or page-local accordion renderer.
 
 ## Chips
 

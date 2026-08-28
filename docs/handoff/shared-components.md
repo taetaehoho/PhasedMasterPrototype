@@ -17,6 +17,12 @@ The current prototype encodes Sports demo composition in `SportsDemoEntryState`:
 
 Every selectable component must expose a visible focus state, a programmatic selected/pressed state, disabled reasoning when relevant, and reduced-motion behavior.
 
+## Universal accordion
+
+`UniversalAccordion` is owned by Phase 0 and is the only content-disclosure shell used by product rules. It uses native `details` / `summary`, stable summary and panel IDs, an associated labelled region, the shared `CaretDown` icon, a visible focus treatment, a 44px minimum mobile target, token-owned reveal/caret motion, and a no-motion equivalent. Its `card`, `contained`, and `row` surfaces change only composition, not semantics or anatomy.
+
+Culture and Mention compose the `row` surface once per selectable question or term. The row accordion owns that contract's exact qualifying criteria, exclusions, cutoff, tie behavior, and source association. The existing desktop/tablet Resolution rules tab and mobile Info destination remain the event-level policy overview for criteria shared by every question; they do not replace or repeat contract-specific rules. Multiple accordions may remain open, and the same content persists through every lifecycle in which the outcome row exists.
+
 ## Page top spacing
 
 Every desktop page starts `--nav-to-content-gap` (20px, revised 2026-08-07 from 24px) below the fixed nav, on top of `--nav-height`. This is the gap to the page's first element — the breadcrumb on detail routes, the section heading elsewhere — and the breadcrumb itself adds no top margin of its own. Desktop detail breadcrumbs use 24px below the breadcrumb before event content; responsive and mobile detail layouts retain the tighter existing 20px gap. Mobile pages start flush under the nav and take their breath from the first element instead.

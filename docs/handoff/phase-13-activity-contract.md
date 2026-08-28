@@ -6,6 +6,20 @@ This is the normative handoff for **Culture and mentions activity feed**. If ano
 
 Public Culture and Mention market pages help people understand what others picked without leaving the market. At 721px and above, Activity, Chat, and Resolution rules share one main-column panel. At 720px and below, Chat and eligible Activity are market-level destinations and rules stay inside Info. Activity appears only when the current market has at least one qualifying public entry.
 
+## Per-market Rules accordion · New Aug 28
+
+In this contract, **market** means one selectable Culture question or Mention term—not the grouped event. Every rendered market row composes exactly one Phase 0 `UniversalAccordion` labelled **Rules**. The five-question Moderna example therefore renders five independent disclosures.
+
+The two rules surfaces have separate, non-conflicting ownership:
+
+- The row accordion owns the exact qualification for its question or term: accepted variants, exclusions, cutoff, tie behavior, and source association.
+- The existing Resolution rules tab at 721px and above, or Info at 720px and below, owns only event-wide policy shared by every question: common evidence policy, overall window, and common source overview.
+- Event-wide copy must not replace, contradict, or repeat question-specific criteria. Missing per-contract rules or source data fails closed rather than silently inheriting an ambiguous generic rule.
+
+Disclosures default collapsed, expand independently, and allow multiple siblings to remain open. They persist on Scheduled, Closed, and Resolved rows plus every Live Mention row. Live Culture removes the complete outcome region by design, so it has no row accordion and retains the event-level policy surface. Collection cards, slips, Portfolio, Community Picks, related-market rows, and other derivative surfaces do not render the disclosure.
+
+Done means the exact shipping `MarketContractRow` and `UniversalAccordion` are used in Phase 13 Components and In context at 1512px, 768px, and 390px; every visible summary is at least 44px on mobile, uniquely associated with its panel, keyboard/focus complete, reduced-motion safe, fully wrapping, and free of horizontal overflow.
+
 ## Handoff quick reference
 
 ### Latest Aug 27 release sequence
@@ -76,6 +90,7 @@ The eight required core states are Loaded single, Loaded combo, Loading, No acti
 
 ### Executable prevention IDs
 
+- **P13-RULES-PER-MARKET-01** — exact Phase 0 accordion ownership, one disclosure per selectable market, five-question Moderna coverage, distinct contract criteria/source association, independent and multiple-open state, lifecycle persistence, unique labelled regions, 44px mobile targets, reduced-motion behavior, and derivative-surface exclusion.
 - **P13-CHIP-01** — comment-chip geometry, measured overflow, complete accessible name, normal motion, and reduced-motion fallback.
 - **P13-PANEL-CULTURE-01** — canonical Culture loaded-single panel, Activity/Chat order, responsive typography, privacy, keyboard behavior, and stable height.
 - **P13-PANEL-MENTION-01** — canonical Mention loaded-combo panel, grouped question-to-side mapping, privacy, keyboard behavior, and stable height.
@@ -96,14 +111,15 @@ Use these query keys exactly. A missing key means the prototype default, not a s
 | --- | --- |
 | Handoff readiness | `?phase=13&section=components&component=0&embed=component-review` |
 | Latest Aug 27 handoff updates | `?phase=13&section=components&component=1&embed=component-review` |
-| Culture panel | `?phase=13&section=components&component=2&embed=component-review` plus optional `componentState=loading|empty|error|resolved` |
-| Mention panel | `?phase=13&section=components&component=3&embed=component-review` |
-| Comment position chip | `?phase=13&section=components&component=4&embed=component-review` |
-| Analytics | `?phase=13&section=components&component=5&embed=component-review` |
+| New Aug 28 · Per-market Rules accordions | `?phase=13&section=components&component=2&embed=component-review` |
+| Culture panel | `?phase=13&section=components&component=3&embed=component-review` plus optional `componentState=loading|empty|error|resolved` |
+| Mention panel | `?phase=13&section=components&component=4&embed=component-review` |
+| Comment position chip | `?phase=13&section=components&component=5&embed=component-review` |
+| Analytics | `?phase=13&section=components&component=6&embed=component-review` |
 | Culture In context | `?phase=13&section=context&marketState=scheduled|live|resolved&cultureEntry=none|placed` |
 | Mention In context | `?phase=13&section=context&callState=scheduled|live|resolved&mentionEntry=none|placed|multiple` |
 
-The numbered Components order above remains normative in cumulative release 273 (unchanged from release 271). **Handoff readiness** is injected before the phase-authored component cards, so adding or moving a component requires updating this table, every `visualExamples` and `changeVisualExamples` destination in `app/wip-phase-contracts.json`, the component index, and the published handoff links together. A route that loads a valid but different specimen is a handoff failure.
+The numbered Components order above is the normative Aug 28 handoff order. **Handoff readiness** is injected before the phase-authored component cards, so adding or moving a component requires updating this table, every `visualExamples` and `changeVisualExamples` destination in `app/wip-phase-contracts.json`, the component index, and the published handoff links together. A route that loads a valid but different specimen is a handoff failure.
 
 The executable manifest supplies one exact value per route rather than literal pipe-separated values. Signed out remains manual; reduced motion is exercised by the rendered comment-chip scenario with `prefers-reduced-motion: reduce`.
 
@@ -191,17 +207,18 @@ Every product-behavior bullet in the Phase 13 readiness report includes a separa
 
 | Behavior family | Visual reference | What to verify |
 | --- | --- | --- |
-| Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 02, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
+| Per-market rules ownership and Moderna five-question coverage | Components 02, **New Aug 28 · Per-market Rules accordions**, Desktop, Responsive, and Mobile | Exact shipping rows render one Phase 0 disclosure per selectable market. Open multiple rows, verify unique labelled regions, complete distinct criteria/source association, 44px mobile summaries, reduced motion, and no duplicated question-specific copy in Resolution rules/Info. |
+| Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 03, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
 | Desktop placement and customer-state priority | In context, **Culture or Mention**, Desktop | Place the shared Activity / Chat / Resolution rules panel in the main column immediately before Related markets / More mention markets. Keep the right rail limited to the actionable Slip and My entries. When Live or Resolved has no entry rail, expand the main column to the full desktop content width. |
-| Activity question typography above 900px | Components 02, **Culture Activity + Chat panel**, Desktop | Question copy is 14px / 20px. |
-| Activity question typography at 900px and below | Components 02, **Culture Activity + Chat panel**, Responsive or Mobile | Question copy switches once to 12px / 16px at 900px; it remains that size at 768px and 390px. |
+| Activity question typography above 900px | Components 03, **Culture Activity + Chat panel**, Desktop | Question copy is 14px / 20px. |
+| Activity question typography at 900px and below | Components 03, **Culture Activity + Chat panel**, Responsive or Mobile | Question copy switches once to 12px / 16px at 900px; it remains that size at 768px and 390px. |
 | In-context Culture Picks typography | In context, **Culture**, Mobile | Open Culture market questions use 14px / 20px at 720px and below beside the fixed Yes/No controls; the desktop market rows retain 16px. This does not change Activity-chip typography or Mention rows. |
 | Mobile section hierarchy | In context, **Culture or Mention**, Mobile | Reuse the Crypto market-level section pattern: Picks/Results when applicable, optional My entries, Info, Chat, then Activity. Culture Live removes the inapplicable Picks destination with its hidden outcome region. Selecting either support destination reveals its content directly; no nested Activity/Chat tablist renders. Activity is omitted when no qualifying public entries exist, while Chat remains. Resolution rules remain available through Info on mobile. |
 | Universal mobile Chat | In context, **Culture or Mention**, Mobile | Render the shared `EventChat` and `ChatComposer`, keep the message surface and composer on the 16px edge grid, and use the canonical filled `PaperPlaneRightFill` send glyph. Do not add a phase- or domain-specific composer. |
-| Zero activity | Components 02, **Culture Activity + Chat panel**, Mobile | With zero qualifying public entries, Activity and its tabpanel are absent. Chat remains in the specimen panel beside Resolution rules; In context keeps Chat as a market-level section and rules in Info. |
-| Combo anatomy | Components 03, **Mention Activity + Chat panel**, Desktop | One public combo stays one activity entry and retains every authored question-to-side mapping. |
-| Short versus long classification, fixed Yes/No prefix, clipping boundary, ticker timing, hover/focus remeasurement, reset, and no browser tooltip | Components 01, **Comment pick chip**, Desktop | Compare the “Fits at rest” and “Overflow state” examples, then hover and keyboard-focus the overflowing chip. |
-| Accessible full name and reduced-motion fallback | Components 01, **Comment pick chip**, Mobile | The full side and statement remain exposed; reduced motion replaces animation with static expansion inside the viewport. |
+| Zero activity | Components 03, **Culture Activity + Chat panel**, Mobile | With zero qualifying public entries, Activity and its tabpanel are absent. Chat remains in the specimen panel beside Resolution rules; In context keeps Chat as a market-level section and rules in Info. |
+| Combo anatomy | Components 04, **Mention Activity + Chat panel**, Desktop | One public combo stays one activity entry and retains every authored question-to-side mapping. |
+| Short versus long classification, fixed Yes/No prefix, clipping boundary, ticker timing, hover/focus remeasurement, reset, and no browser tooltip | Components 05, **Comment pick chip**, Desktop | Compare the “Fits at rest” and “Overflow state” examples, then hover and keyboard-focus the overflowing chip. |
+| Accessible full name and reduced-motion fallback | Components 05, **Comment pick chip**, Mobile | The full side and statement remain exposed; reduced motion replaces animation with static expansion inside the viewport. |
 
 The report’s **Handoff gates** are process checks, not UI behavior. They are shown separately and do not substitute for a visual product example.
 

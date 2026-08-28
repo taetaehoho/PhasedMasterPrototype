@@ -41,6 +41,7 @@ test("Phase 13 component numbering and handoff destinations stay aligned", () =>
 
   const authoredOrder = [
     "Latest Aug 27 handoff updates",
+    "New Aug 28 · Per-market Rules accordions",
     "Culture prediction activity · Updated Aug 27",
     "Mention prediction activity · Updated Aug 27",
     "Comment pick chip · Updated Aug 27",
@@ -54,13 +55,16 @@ test("Phase 13 component numbering and handoff destinations stay aligned", () =>
     .map((example) => example.destination);
   assert.ok(commentDestinations.length > 0);
   for (const destination of commentDestinations) {
-    assert.match(destination, /phase=13&section=components&component=4(?:&|$)/, `stale comment-chip destination: ${destination}`);
+    assert.match(destination, /phase=13&section=components&component=5(?:&|$)/, `stale comment-chip destination: ${destination}`);
   }
 
   assert.match(contract, /Handoff readiness \| `\?phase=13&section=components&component=0&embed=component-review`/);
   assert.match(contract, /Latest Aug 27 handoff updates \| `\?phase=13&section=components&component=1&embed=component-review`/);
-  assert.match(contract, /Comment position chip \| `\?phase=13&section=components&component=4&embed=component-review`/);
-  assert.match(contract, /Analytics \| `\?phase=13&section=components&component=5&embed=component-review`/);
+  assert.match(contract, /New Aug 28 · Per-market Rules accordions \| `\?phase=13&section=components&component=2&embed=component-review`/);
+  assert.match(contract, /Culture panel \| `\?phase=13&section=components&component=3&embed=component-review`/);
+  assert.match(contract, /Mention panel \| `\?phase=13&section=components&component=4&embed=component-review`/);
+  assert.match(contract, /Comment position chip \| `\?phase=13&section=components&component=5&embed=component-review`/);
+  assert.match(contract, /Analytics \| `\?phase=13&section=components&component=6&embed=component-review`/);
   assert.match(componentIndex, /Component 1 and the second Phase 13 Components destination/i);
   assert.match(coverage, /Handoff readiness.*component 0.*Latest Aug 27 handoff updates.*component 1/i);
   assert.match(readme, /component=1&viewport=desktop&release=279/);

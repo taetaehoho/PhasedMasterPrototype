@@ -149,6 +149,7 @@ This manifest is the parity contract for the prototype’s component pages. The 
 
 ### 13 • Culture and Mentions activity
 
+- One exact Phase 0 Rules accordion appears per selectable Culture question and Mention term. Grouped events render multiple independent disclosures; Moderna renders five. The accordion retains contract-specific criteria and source association, while the existing Resolution rules/Info surface retains shared event policy only. Cover Scheduled/Closed/Resolved Culture and Scheduled/Live/Closed/Resolved Mention at desktop, 768px, and 390px; Live Culture has no outcome row or row accordion.
 - Public market-specific prediction activity and Chat share one support experience on Culture and Mention detail pages. When at least one public entry exists, Activity is first and selected by default. With no public entries, Activity is removed: desktop and tablet retain Chat and Resolution rules in the shared panel, while phone layouts retain Chat and keep resolution rules in Info.
 - Separate Culture and Mention specimens reuse the shipping `MarketPredictionActivity` renderer.
 

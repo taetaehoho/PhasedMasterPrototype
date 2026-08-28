@@ -42,7 +42,7 @@ const phase14References = [
   "route-state-matrix.md",
 ].map((file) => [file, fs.readFileSync(new URL(`../docs/handoff/${file}`, import.meta.url), "utf8")]);
 const errors = [];
-for (const component of ["Tabs", "Chips", "Avatars", "Links", "Footer"]) {
+for (const component of ["Tabs", "Chips", "Avatars", "Links", "Accordion", "Footer"]) {
   if (!page.includes(`>${component}<`) || !universalComponentsDoc.includes(`## ${component}`)) errors.push(`Phase 0 must visibly document the universal ${component} component and its handoff contract.`);
 }
 for (const requirement of ["UniversalVariantTable", "Use case", "Used on", "Contract rule", "Done means", "Changing selection must not resize the tab row or its owning panel", "Neutral metadata · text only", "Neutral metadata · leading icon", "No link variant gains an underline on hover", "Mobile · 390px", "Vault is not a footer destination at any viewport", "Markets precedes Contests", "copyright is always last"]) {
@@ -55,13 +55,13 @@ for (const requirement of ["canonical searchable Phase 0 contract", "1512px desk
 if (!packageJson.scripts?.["check:phase-zero-specimens"]?.includes("check-phase-zero-specimens.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:phase-zero-specimens")) errors.push("Handoff readiness must execute the Phase 0 specimen browser gate.");
 if (!packageJson.scripts?.["check:product-rendered"]?.includes("check-product-rendered.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:product-rendered")) errors.push("Handoff readiness must execute the rendered product-route browser gate.");
 if (!packageJson.scripts?.["check:phase-13-rendered"]?.includes("check-phase-13-rendered.mjs") || !packageJson.scripts?.["check:handoff-readiness"]?.includes("check:phase-13-rendered")) errors.push("Handoff readiness must execute the rendered Phase 13 prevention gate.");
-for (const renderedRequirement of ["1512, 768, 390", "44×44", "accessible names", "Tab selection changed", "changes decoration", "Vault appears", "Display-only chip variants"]) {
+for (const renderedRequirement of ["1512, 768, 390", "44×44", "accessible names", "Tab selection changed", "changes decoration", "Vault appears", "Display-only chip variants", "Collapsed Accordion content remains in the focus order", "Opening one Accordion closed its independent sibling", "Reduced-motion Accordion reveal still transitions"]) {
   if (!renderedPhaseZeroGate.includes(renderedRequirement)) errors.push(`The rendered Phase 0 gate is missing: ${renderedRequirement}`);
 }
 for (const renderedRequirement of ["PRODUCT_AUDIT_URL", "PRODUCT_AUDIT_ROUTES", "interactiveSelector", "[role=tablist]", "ArrowRight", "fill", "stroke", "new Date().getFullYear()", "semantic color-token discovery unavailable"]) {
   if (!renderedProductGate.includes(renderedRequirement)) errors.push(`The rendered product gate is missing: ${renderedRequirement}`);
 }
-for (const renderedRequirement of ["phase-13-audit-manifest.json", "requiredWidths", "MarketSocialPanel", "ArrowRight", "reducedMotion", "private financial data"]) {
+for (const renderedRequirement of ["phase-13-audit-manifest.json", "requiredWidths", "MarketSocialPanel", "ArrowRight", "reducedMotion", "private financial data", "per-market-rules", "Moderna must render five rows and five accordions", "multiple rows must remain open"]) {
   if (!renderedPhase13Gate.includes(renderedRequirement)) errors.push(`The rendered Phase 13 gate is missing: ${renderedRequirement}`);
 }
 for (const contractRequirement of ["Handoff quick reference", "900px boundary changes Activity question typography and panel height", "720px boundary changes the In-context composition", "Canonical review routes", "mentionEntry=none|placed|multiple"]) {

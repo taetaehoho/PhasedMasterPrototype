@@ -915,7 +915,12 @@ type Prebuilt = {
   popular: string;
 };
 
-type BinaryContract = {
+type ContractResolution = {
+  rules: string[];
+  source: string;
+};
+
+type BinaryContractBase = {
   id: string;
   label: string;
   chartLabel?: string;
@@ -924,7 +929,14 @@ type BinaryContract = {
   yes: number;
   no: number;
   volume: string;
+  /* Culture and Mention events can group several independently resolving
+     markets. Each selectable question therefore carries its own complete
+     resolution record; the event-level panel remains the shared policy and
+     source overview, never a substitute for question-specific criteria. */
 };
+
+type BinaryContractFixture = BinaryContractBase & { resolution?: ContractResolution };
+type BinaryContract = BinaryContractBase & { resolution: ContractResolution };
 
 type MarketContextTake = {
   id: string;
@@ -951,7 +963,7 @@ type MarketContextTake = {
   };
 };
 
-type DetailMarket = {
+type DetailMarket<Contract extends BinaryContractFixture = BinaryContract> = {
   id: string;
   category: DetailCategory;
   topic: string;
@@ -974,7 +986,7 @@ type DetailMarket = {
   volume: string;
   identity?: { symbol: string; name: string; color: string; logo?: string };
   image?: { src: string; alt: string };
-  contracts: BinaryContract[];
+  contracts: Contract[];
   /* The phase this market becomes available. Phase 3 launches earnings calls
      only, so the wider mention inventory waits for the phase that broadens the
      category. Absent means "available wherever its category is". */
@@ -1420,7 +1432,7 @@ const TRENDING_MARKETS: TrendingMarket[] = [
 ];
 const TRENDING_MARKET_DISPLAY_LIMIT = 3;
 
-const DETAIL_MARKETS: DetailMarket[] = [
+const DETAIL_MARKET_FIXTURES: DetailMarket<BinaryContractFixture>[] = [
   {
     id: "crypto-btc-targets",
     category: "Crypto",
@@ -1727,6 +1739,70 @@ const DETAIL_MARKETS: DetailMarket[] = [
     resolutionSource: "Longshot",
   },
 ];
+
+function contractSpecificResolutionRules(market: DetailMarket<BinaryContractFixture>, contract: BinaryContractFixture) {
+  if (market.id === "more-moderna-events") {
+    const rulesByContract: Record<string, string[]> = {
+      "moderna-trump-post": ["Resolves Yes only for an original post from Donald Trump’s official Truth Social or X account that discusses the named Moderna Phase 3 results before the deadline. Reposts and quoted third-party posts do not qualify."],
+      "moderna-rfk-post": ["Resolves Yes only for an original post from Robert F. Kennedy Jr.’s official X account that discusses the named Moderna Phase 3 results before the deadline. Reposts and quoted third-party posts do not qualify."],
+      "moderna-stock-friday": ["Resolves Yes when Moderna’s official Friday closing price is higher than its immediately preceding official market close. An unchanged close resolves No."],
+      "moderna-evening-news": ["Resolves Yes when ABC, CBS, or NBC leads a scheduled U.S. evening network-news broadcast with the named Moderna trial results before the deadline. Previews, teasers, and unaired promotional clips do not qualify."],
+      "moderna-more-data": ["Resolves Yes when Moderna publishes additional efficacy or safety results for the named Phase 3 trial through its newsroom, investor-relations site, or an official regulatory filing before the deadline. Repetition of previously published figures does not qualify."],
+    };
+    const authoredRules = rulesByContract[contract.id];
+    if (!authoredRules) throw new Error(`Missing contract-specific rules for ${market.id}:${contract.id}`);
+    return [...authoredRules, "The qualifying record must carry a timestamp before Aug 23 at 11pm CT."];
+  }
+  if (market.category === "Mention" && market.contracts.length > 1) {
+    return [`Resolves Yes when the tracked term “${contract.label}” is said during the qualifying call. The exact term plus plural and possessive forms qualifies; other grammatical or tense variations do not.`];
+  }
+  if (market.id === "more-awards-winners") {
+    return [`Resolves Yes if “${contract.label}” wins at least one competitive award during the official ceremony.`, "Honorary awards do not qualify."];
+  }
+  return [...market.rules];
+}
+
+function sharedEventResolutionPolicy(market: DetailMarket<BinaryContractFixture>) {
+  if (market.category === "Mention" && market.contracts.length > 1) return market.rules.slice(0, 2);
+  if (market.category === "Mention") return [
+    "The complete scheduled event window is reviewed before results are certified.",
+    `The named ${market.resolutionSource} record is authoritative; an approved recording or transcript may be used when the primary record cannot establish a result.`,
+  ];
+  if (market.id === "more-moderna-events") return [
+    "Each question resolves independently from its named public account, official market record, network broadcast, or company publication.",
+    "The resolution source below certifies the event; each question row identifies its own qualifying evidence and cutoff.",
+  ];
+  if (market.id === "more-awards-winners") return [
+    "All questions settle from the completed official ceremony record after results are certified.",
+  ];
+  if (market.category === "More") return [
+    `Longshot verifies the final record supplied by ${market.resolutionSource} against the stated event deadline or resolution date.`,
+  ];
+  return market.rules;
+}
+
+/* Author shared event policy once, then materialize a complete immutable
+   resolution record on every selectable Culture and Mention market. Each
+   record adds contract-specific qualification where a grouped event needs it. */
+const DETAIL_MARKETS: DetailMarket[] = DETAIL_MARKET_FIXTURES.map((market) => ({
+  ...market,
+  rules: sharedEventResolutionPolicy(market),
+  contracts: market.contracts.map((contract) => ({
+    ...contract,
+    resolution: contract.resolution ?? {
+      rules: contractSpecificResolutionRules(market, contract),
+      source: market.resolutionSource,
+    },
+  })),
+}));
+
+for (const market of DETAIL_MARKETS.filter((item) => item.category === "More" || item.category === "Mention")) {
+  for (const contract of market.contracts) {
+    if (!contract.resolution.rules.length || !contract.resolution.source.trim()) throw new Error(`Incomplete per-market rules for ${market.id}:${contract.id}`);
+    const repeatedRule = contract.resolution.rules.find((rule) => market.rules.includes(rule));
+    if (repeatedRule) throw new Error(`Rule ownership duplicated between event and market for ${market.id}:${contract.id}: ${repeatedRule}`);
+  }
+}
 
 // Keep the featured rail distinct from the live Nebius fixture used by Latest
 // updates. A single market cannot simultaneously read as live and pre-event.
@@ -4890,7 +4966,9 @@ export default function Home() {
     if (nextPhase === 13) {
       const reviewParams = typeof window === "undefined" ? null : new URLSearchParams(window.location.search);
       const reviewCategory = reviewParams?.has("callState") ? "Mention" : "More";
-      const activityMarket = DETAIL_MARKETS.find((item) => item.category === reviewCategory && marketAvailable(item, nextPhase));
+      const activityMarket = reviewCategory === "More"
+        ? DETAIL_MARKETS.find((item) => item.id === "more-moderna-events" && marketAvailable(item, nextPhase))
+        : DETAIL_MARKETS.find((item) => item.category === reviewCategory && marketAvailable(item, nextPhase));
       setActivePage("Markets");
       setMarketSection(reviewCategory === "Mention" ? "mentions" : "more");
       setDetailMarketId(activityMarket?.id ?? null);
@@ -6322,7 +6400,10 @@ type SportsMobileSlipSheetProps = {
 /** The shipping modal Sports slip sheet. The focus trap, scrim, Escape path,
     drag handle, description, and ARIA contract live here—not in review pages. */
 function SportsMobileSlipSheet({ open, onDismiss, descriptionId, children, layerClassName = "", sheetClassName = "", lockPageScroll = true, contained = false }: SportsMobileSlipSheetProps) {
-  const sheetFocus = useBottomSheetFocus(open, onDismiss, { lockPageScroll });
+  // A contained sheet is an embedded review surface rather than a viewport
+  // modal. It keeps the real focus trap and dismissal behavior without
+  // freezing the parent documentation page behind an off-screen specimen.
+  const sheetFocus = useBottomSheetFocus(open, onDismiss, { lockPageScroll: contained ? false : lockPageScroll });
   if (!open) return null;
   return (
     <div className={`sheetLayer${contained ? " sheetLayer--contained" : ""}${layerClassName ? ` ${layerClassName}` : ""}`} role="presentation">
@@ -11032,6 +11113,22 @@ function MarketContractIdentity({ market, contract, showArtwork }: { market: Det
   </span>;
 }
 
+function MarketContractRulesAccordion({ market, contract }: { market: DetailMarket; contract: BinaryContract }) {
+  if (market.category !== "Mention" && market.category !== "More") return null;
+  const resolution = contract.resolution;
+  if (!resolution?.rules.length || !resolution.source) throw new Error(`${market.id}/${contract.id} is missing its market-level resolution contract.`);
+  return <UniversalAccordion
+    id={`contract-rules-${market.id}-${contract.id}`}
+    label="Rules"
+    summaryLabel={`Rules for ${contract.label}`}
+    surface="row"
+    className="marketContractRules"
+  >
+    <div className="marketContractRules__copy">{resolution.rules.map((rule) => <p key={rule}>{rule}</p>)}</div>
+    <div className="marketContractRules__source"><span>Resolution source</span><strong>{resolution.source}</strong></div>
+  </UniversalAccordion>;
+}
+
 function MarketContractRow({ market, contract, selection, onTrade, onHover, said = false, justMentioned = false, rowIndex = 0, liveProbabilityTick = 0, showCultureArtwork = false }: { market: DetailMarket; contract: BinaryContract; selection: TradeSelection | null; onTrade: (marketId: string, contractId: string, side: TradeSide) => void; onHover?: (contractId: string | null) => void; said?: boolean; justMentioned?: boolean; rowIndex?: number; liveProbabilityTick?: number; showCultureArtwork?: boolean }) {
   const lifecycle = market.lifecycle ?? "scheduled";
   const isLiveMention = market.category === "Mention" && lifecycle === "live";
@@ -11053,6 +11150,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
             roll — a number that changes silently on a live page is easy to
             miss. */}
         {!said && <strong className="contractChance contractChance--ticker" key={`live-${liveChance}`}>{liveChance}%</strong>}
+        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11063,6 +11161,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       <article className="contractRow contractRow--closed contractRow--mentionPending">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
         {pending ? <MentionReviewExplanation market={market} contract={contract} /> : <span className="mentionResolution" aria-label={`${contract.label}: ${result}`}>{result}</span>}
+        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11072,6 +11171,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       <article className="contractRow contractRow--resolved contractRow--mentionResolved">
         <span className="contractCopy"><strong>{contract.label}</strong></span>
         <span className="mentionResolution" aria-label={`${contract.label}: ${factualResult}`}>{factualResult}</span>
+        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11081,6 +11181,7 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
       <article className="contractRow contractRow--resolved contractRow--marketResolved">
         <MarketContractIdentity market={market} contract={contract} showArtwork={showCultureArtwork} />
         <span className="marketResolution" aria-label={`${contract.label}: ${factualResult}`}>{factualResult}</span>
+        <MarketContractRulesAccordion market={market} contract={contract} />
       </article>
     );
   }
@@ -11096,11 +11197,37 @@ function MarketContractRow({ market, contract, selection, onTrade, onHover, said
         <OutcomeSelectorButton className="contractAction" label="Yes" multiplier={formatMultiplier(contract.yes)} selected={selection?.contractId === contract.id && selection.side === "yes"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "yes")} ariaLabel={`Yes, ${formatMultiplier(contract.yes).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
         <OutcomeSelectorButton className="contractAction" label="No" multiplier={formatMultiplier(contract.no)} selected={selection?.contractId === contract.id && selection.side === "no"} disabled={locked} suspended={lifecycle === "suspended"} showLock={lifecycle === "suspended"} reason={locked ? lockedReason : ""} onSelect={() => onTrade(market.id, contract.id, "no")} ariaLabel={`No, ${formatMultiplier(contract.no).replace("x", " times")}${locked ? `, ${lockedReason.toLowerCase()}` : ""}`} inspectorLabel="Mention outcome selector" />
       </div>}
+      <MarketContractRulesAccordion market={market} contract={contract} />
     </article>
   );
 }
 
 type UnifiedTabItem<Key extends string> = { key: Key; label: string; count?: number; panelId?: string };
+
+type UniversalAccordionProps = {
+  id: string;
+  label: ReactNode;
+  children: ReactNode;
+  summaryLabel?: string;
+  defaultExpanded?: boolean;
+  surface?: "card" | "contained" | "row";
+  className?: string;
+};
+
+/* Phase 0 owner for every content disclosure. Native details/summary retains
+   the browser's keyboard and accessibility behavior; the shared shell owns
+   identifiers, focus, caret, tokens, motion, and responsive wrapping. */
+function UniversalAccordion({ id, label, children, summaryLabel, defaultExpanded = false, surface = "card", className = "" }: UniversalAccordionProps) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const summaryId = `${id}-summary`;
+  const panelId = `${id}-panel`;
+  return <details className={`universalAccordion universalAccordion--${surface}${className ? ` ${className}` : ""}`} open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
+    <summary id={summaryId} aria-label={summaryLabel} aria-controls={panelId}><span>{label}</span><LibraryIcon name="CaretDown" /></summary>
+    <div className="universalAccordion__reveal" id={panelId} role="region" aria-labelledby={summaryId}>
+      <div className="universalAccordion__inner"><div className="universalAccordion__body">{children}</div></div>
+    </div>
+  </details>;
+}
 
 function UnifiedTabs<Key extends string>({ items, activeKey, onChange, ariaLabel, idPrefix, className = "" }: { items: readonly UnifiedTabItem<Key>[]; activeKey: Key; onChange: (key: Key) => void; ariaLabel: string; idPrefix?: string; className?: string }) {
   const activeIndex = Math.max(0, items.findIndex((item) => item.key === activeKey));
@@ -11125,7 +11252,7 @@ function MarketInfoPanel({ market, activeTab, onChange, embedded = false }: { ma
   return (
     <section className={embedded ? "rulesSection rulesSection--embedded" : "rulesSection"} aria-labelledby={titleId}>
       {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Background" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
-      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>How this market resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>Background</h2><p>{market.context}</p></div>}
+      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>How this event resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>Background</h2><p>{market.context}</p></div>}
     </section>
   );
 }
@@ -12637,34 +12764,10 @@ function SportsMatchupDetail({ game, category, setCategory, slip, onSelect, lock
       <section className="sportsRules" aria-labelledby="sports-rules-title">
         <div className="marketListHead"><div><h2 id="sports-rules-title">Rules</h2></div></div>
         <div className="sportsRulesList sportsRulesList--cards">
-          <details className="sportsRuleDisclosure">
-            <summary><span>Game markets</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
-            <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
-                <p>Winner markets settle using the official final score, including overtime.</p>
-                <p>{game.league === "NHL" ? "Puck line and total-goals markets" : "Spread and total markets"} also use the official final score unless the market says otherwise.</p>
-            </div></div></div>
-          </details>
-          <details className="sportsRuleDisclosure">
-            <summary><span>Player props</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
-            <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
-                <p>Player props require the player to participate. Any exception will be listed on the market.</p>
-                <p>Official league statistics are used, including stat corrections made before settlement is final.</p>
-            </div></div></div>
-          </details>
-          <details className="sportsRuleDisclosure">
-            <summary><span>Same-game combos</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
-            <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
-                <p>Every pick must come from this matchup. Picks that conflict or cannot be combined will be unavailable.</p>
-                <p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is refunded.</p>
-            </div></div></div>
-          </details>
-          <details className="sportsRuleDisclosure">
-            <summary><span>Postponed and suspended markets</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
-            <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody">
-                <p>Delayed or suspended markets cannot be selected. Rescheduled picks carry over only when the market rule explicitly says so.</p>
-                <p>No-contest and canceled picks are voided and the affected stake is refunded.</p>
-            </div></div></div>
-          </details>
+          <UniversalAccordion id={`sports-rules-${game.id}-game`} label="Game markets" className="sportsRuleDisclosure"><p>Winner markets settle using the official final score, including overtime.</p><p>{game.league === "NHL" ? "Puck line and total-goals markets" : "Spread and total markets"} also use the official final score unless the market says otherwise.</p></UniversalAccordion>
+          <UniversalAccordion id={`sports-rules-${game.id}-players`} label="Player props" className="sportsRuleDisclosure"><p>Player props require the player to participate. Any exception will be listed on the market.</p><p>Official league statistics are used, including stat corrections made before settlement is final.</p></UniversalAccordion>
+          <UniversalAccordion id={`sports-rules-${game.id}-combos`} label="Same-game combos" className="sportsRuleDisclosure"><p>Every pick must come from this matchup. Picks that conflict or cannot be combined will be unavailable.</p><p>If a pick is voided, the multiplier is recalculated using the remaining valid picks. If every pick is voided, the entry is refunded.</p></UniversalAccordion>
+          <UniversalAccordion id={`sports-rules-${game.id}-lifecycle`} label="Postponed and suspended markets" className="sportsRuleDisclosure"><p>Delayed or suspended markets cannot be selected. Rescheduled picks carry over only when the market rule explicitly says so.</p><p>No-contest and canceled picks are voided and the affected stake is refunded.</p></UniversalAccordion>
         </div>
       </section>
       </div>
@@ -14153,10 +14256,9 @@ function AppendixContestDetailSpecimen({ panel, selections, onPanelChange, onSel
               <button type="button" className="phaseSystemButton phaseSystemButton--disabled appendixEntry__cta" disabled><LibraryIcon name="GlobeHemisphereWest" />Restricted region</button>
             </section>
 
-            <details className="appendixCard sportsRuleDisclosure appendixRules">
-              <summary><span>Market rules</span><img src="/assets/icons/CaretDown.svg" alt="" /></summary>
-              <div className="sportsRuleReveal"><div className="sportsRuleReveal__inner"><div className="sportsRuleBody"><p>Selections resolve from NVIDIA&apos;s scheduled earnings call. Each answer is scored against the official call transcript, and the tiebreaker uses the total number of times “cloud” is spoken.</p></div></div></div>
-            </details>
+            <UniversalAccordion id="appendix-market-rules" label="Market rules" className="appendixCard sportsRuleDisclosure appendixRules">
+              <p>Selections resolve from NVIDIA&apos;s scheduled earnings call. Each answer is scored against the official call transcript, and the tiebreaker uses the total number of times “cloud” is spoken.</p>
+            </UniversalAccordion>
           </div>
 
           <div className="appendixContest__column">
@@ -14530,11 +14632,21 @@ function AppendixSpecimen({ streaksDemoState }: { streaksDemoState: AppendixStre
   </div>;
 }
 
+function PhaseAccordionFoundation() {
+  return <section className="phaseAccordionFoundation" id="foundation-accordion" aria-labelledby="foundation-accordion-title">
+    <header className="phaseAccordionFoundation__head"><div><strong id="foundation-accordion-title">Accordion</strong><p>One Phase 0 disclosure shell for rules and expandable content across product surfaces.</p></div><span>Universal</span></header>
+    <div className="phaseAccordionFoundation__grid">
+      <div><small>Collapsed by default</small><UniversalAccordion id="phase-zero-accordion-collapsed" label="Market rules"><p>Content stays out of the reading and focus order until the disclosure opens.</p><a className="phaseUniversalLink" href="#foundation-accordion-title">Review rule ownership</a></UniversalAccordion></div>
+      <div><small>Expanded reference</small><UniversalAccordion id="phase-zero-accordion-expanded" label="Market rules" defaultExpanded><p>Long copy wraps naturally, the caret rotates, and the panel uses shared spacing, focus, and motion tokens.</p><a className="phaseUniversalLink" href="#foundation-accordion-title">Review rule ownership</a></UniversalAccordion></div>
+    </div>
+    <ul className="phaseAccordionFoundation__contract"><li>Native details and summary semantics; Enter and Space toggle.</li><li>44px minimum target, visible keyboard focus, unique IDs, and independent state.</li><li>Card, contained, and row surfaces reuse one anatomy at desktop, 768px, and 390px.</li><li>Reduced motion removes transitions without removing expanded content.</li></ul>
+  </section>;
+}
+
 function DemoPhaseSpecimen() {
-  const [expanded, setExpanded] = useState(false);
   const quickLinks = [
     ["Overview", "#phase-zero-overview"], ["Section header", "#foundation-section-header"], ["Touch targets", "#foundation-touch-targets"], ["Colors", "#foundation-colors"],
-    ["Tabs", "#foundation-tabs"], ["Chips", "#foundation-chips"], ["Avatars", "#foundation-avatars"], ["Links", "#foundation-links"],
+    ["Tabs", "#foundation-tabs"], ["Accordion", "#foundation-accordion"], ["Chips", "#foundation-chips"], ["Avatars", "#foundation-avatars"], ["Links", "#foundation-links"],
     ["Footer", "#foundation-footer"], ["Overlays", "#foundation-overlays"], ["Toasts", "#foundation-toasts"], ["Chat composer", "#foundation-chat-composer"],
   ] as const;
 
@@ -14553,6 +14665,7 @@ function DemoPhaseSpecimen() {
       <PhaseTouchTargetFoundation />
       <PhaseColorTokenFoundation />
       <PhaseTabFoundation />
+      <PhaseAccordionFoundation />
       <PhaseChipFoundation />
       <PhaseAvatarFoundation />
       <PhaseLinkFoundation />
@@ -14569,7 +14682,6 @@ function DemoPhaseSpecimen() {
       <div className="phaseSpecimen__stack">
         <div className="phasePrimitiveRow"><span>Buttons</span><button type="button" className="phaseSystemButton phaseSystemButton--primary">Primary</button><button type="button" className="phaseSystemButton phaseSystemButton--secondary">Secondary</button><button type="button" className="phaseSystemButton phaseSystemButton--disabled" disabled>Disabled</button></div>
         <div className="phasePrimitiveRow"><span>Directional action</span><button className="sectionArrowLink">View destination <LibraryIcon name="ArrowRight" /></button></div>
-        <div className="phaseAccordion"><button aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}><span>Accordion motion</span><img src="/assets/icons/CaretDown.svg" alt="" /></button><div className={expanded ? "phaseAccordion__body phaseAccordion__body--open" : "phaseAccordion__body"}><div><p>Content expands with controlled height, opacity, and caret rotation.</p></div></div></div>
       </div>
     </section>
   );
@@ -15043,13 +15155,13 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Slip · actual embedded and floating presentations</span>
-          <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} showControls={false} mobileInitiallyExpanded />
+          <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} showControls={false} />
           <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> both desktop presentations render the same Slip with <strong>Anytime touchdown</strong> once and <strong>Derrick Henry</strong> once. The production-owned <code>SportsDesktopSlipPresentation</code> supplies the real drawer, minimize control, collapsed launcher, count, multiplier, stake controls, payout, removal behavior, and tokens.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface nflTouchdownUpdates__mobileSlipProof">
           <span>Slip · actual mobile sheet presentation</span>
           <SportsSlipVariantsSpecimen game={balGame} fixtureSelections={touchdownSlipFixture} focused mobilePreview />
-          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> open the visible shipping launcher to inspect the shipping mobile sheet and Slip—not a resized desktop card. <code>SportsMobileSlipSheet</code> owns the scrim, focus trap, page-scroll lock, Escape path, accessible description, drag handle, sheet containment, and focus return; <code>SportsMobileSlipLauncher</code> owns the collapsed, price-changed, and repricing launcher contract.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> open the visible shipping launcher to inspect the shipping mobile sheet and Slip—not a resized desktop card. <code>SportsMobileSlipSheet</code> owns the scrim, focus trap, production page-scroll lock, Escape path, accessible description, drag handle, sheet containment, and focus return; its contained review mode intentionally leaves this documentation page scrollable. <code>SportsMobileSlipLauncher</code> owns the collapsed, price-changed, and repricing launcher contract.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Portfolio · actual pregame, live, and resolved lifecycle</span>
@@ -20362,6 +20474,26 @@ function flattenPhaseComponentNodes(node: ReactNode): ReactNode[] {
 
 type Phase13ContractKind = "comment" | "culture" | "mention" | "analytics";
 
+const PHASE_13_MODERNA_RULES_MARKET = DETAIL_MARKETS.find((market) => market.id === "more-moderna-events")!;
+
+function Phase13ContractRulesSpecimen() {
+  return <section className="phase13RulesSpecimen" aria-labelledby="phase-13-market-rules-title">
+    <header className="phase13RulesSpecimen__head">
+      <div><small>New Aug 28 · exact shipping rows</small><h2 id="phase-13-market-rules-title">One Rules accordion per selectable market</h2><p>Moderna is one grouped Culture event with five independently resolving questions, so it renders five independent accordions. The row owns exact qualifying criteria; the event-level Resolution rules or mobile Info surface owns only policy shared by every question.</p></div>
+      <span>5 questions · 5 accordions</span>
+    </header>
+    <div className="contractRows phase13RulesSpecimen__rows">
+      {PHASE_13_MODERNA_RULES_MARKET.contracts.map((contract) => <MarketContractRow key={contract.id} market={PHASE_13_MODERNA_RULES_MARKET} contract={contract} selection={null} onTrade={() => undefined} />)}
+    </div>
+    <ul className="phase13RulesSpecimen__contract">
+      <li>Collapsed by default; each row expands independently and multiple rows may remain open for comparison.</li>
+      <li>The same component and criteria persist on scheduled, closed, and resolved rows. Live Mention rows retain it after trading locks.</li>
+      <li>Live Culture intentionally removes its outcome rows, so shared event policy remains available in Resolution rules or mobile Info.</li>
+      <li>Desktop, 768px, and 390px reuse the same component, complete copy, source association, focus treatment, and 44px trigger.</li>
+    </ul>
+  </section>;
+}
+
 const PHASE_13_AUG_27_RELEASE_LOG = [
   { release: "267", title: "Resolution source anchor", boundary: "721px and above", expected: "Keep criteria at the top and anchor the complete Resolution source row to the bottom of the fixed-height tab body in normal flow.", unchanged: "At 720px and below, Info keeps the source in natural document flow." },
   { release: "268", title: "Culture outcome-row handoff", boundary: "1100/1099px and 721/720px", expected: "Keep the inline row at 1100px+, then place equal Yes/No selectors beneath question and probability from 1099px through 721px.", unchanged: "At 720px and below, the established compact phone row remains." },
@@ -20402,6 +20534,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
   ] },
   culture: { title: "Culture Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Render the canonical In context MarketSocialPanel; Components is a specimen, not a parallel implementation.", "Activity is public market-entry history inside the existing social panel. Chat behavior is unchanged."] },
+    { heading: "Per-market Rules accordions", items: ["Market means each selectable Culture question, not the grouped event. Render one collapsed Rules accordion inside every question row; the five-question Moderna event therefore renders five distinct accordions.", "The row accordion owns exact qualifying criteria, exclusions, cutoff, and tie behavior for that question. Resolution rules on desktop/tablet and Info on mobile remain the shared event-policy and common-source overview; neither replaces nor repeats question-specific criteria.", "Each accordion expands independently, multiple accordions may remain open, and the same criteria persist on scheduled, closed, and resolved rows. Live Culture has no outcome rows by design, so it retains only the shared event-level policy surface."] },
     { heading: "Required states", items: ["Loaded single pick, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity. Desktop and tablet retain Chat plus Resolution rules; mobile retains Chat and keeps resolution rules in Info. An Activity error keeps Activity visible with Retry."] },
     { heading: "Responsive values", items: ["At 901px and above, the Culture/Mention identity image and question share the desktop header row. At 900px and below, the image stacks above the complete question/copy block with a 14px gap; it never remains beside a compact heading.", "Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Open Culture outcome rows use question / probability / selectors inline at 1100px and above. From 1099px through 721px, question and probability occupy the first row and the equal Yes/No pair spans the full row beneath it; this prevents long questions from collapsing beside the retained slip rail. At 720px and below, the existing compact phone row hides probability and places the question beside the fixed binary pair.", "Desktop and tablet Activity, Chat, and Resolution rules share one fixed panel height: 440px above 900px and 520px from 721px through 900px. In the 721–900px tablet panel, the Chat feed keeps an 18px horizontal inset and the composer keeps 14px side margins; neither may sit flush against the rounded panel edge. At 720px and below, Activity and Chat are peer market-level tabs and render directly without a nested tablist; resolution rules remain in Info. The selected Activity feed is flat on the page: transparent, square, full-width inside the 16px page gutter, and document-scrolling rather than inset in another card.", "Verify at 1512px, 1099px, 901px, 900px, 768px, 721px, 720px, and 390px; tab targets remain at least 44px."] },
     { heading: "Layout and interaction", items: ["Desktop and tablet place Activity before Chat and Resolution rules inside the support panel. In Resolution rules, the source row anchors to the bottom of the available tab body below the criteria; it remains in flow and never overlays long rules. Mobile keeps the source in natural Info flow. Mobile reuses the established Crypto section pattern: Picks, optional My entries, Info, Chat, then Activity; with no public entries, omit Activity but keep Chat and rules in Info. Questions stay on one line; a trailing feather signals overflow, and row hover or question focus starts the measured ticker after a brief 3% hold while the selection chip remains fixed. Overflow tickers retain the default cursor because they are passive motion, not draggable or resizable controls.", "While an overflowing question ticker is pointer-hovered or keyboard-focused, pause incoming feed entries so the row being read cannot be displaced. Resume only after both pointer and focus leave, restarting the full 12-second update interval rather than inserting a queued entry immediately.", "A single-pick entry omits the redundant predicted subheader and vertically centers its avatar, one-line name, and timestamp. Combo identity remains top-aligned for its multi-line summary."] },
@@ -20410,6 +20543,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
   ] },
   mention: { title: "Mention Activity + Chat contract", sections: [
     { heading: "Build and ownership", items: ["Reuse the same canonical MarketSocialPanel as the Mention In context page.", "Do not fork Culture and Mention panel geometry or interaction behavior."] },
+    { heading: "Per-market Rules accordions", items: ["Market means each selectable Mention term or phrase, not the grouped call. Render one collapsed Rules accordion inside every term row.", "The accordion owns exact accepted term variants and term-specific exclusions. Resolution rules on desktop/tablet and Info on mobile retain only call-wide participant, timing, evidence, and source policy.", "Keep the accordion on scheduled, live, closed, and resolved Mention rows. Trading lock and factual-result transitions do not remove its rules; each disclosure remains independent and multiple disclosures may remain open."] },
     { heading: "Required states", items: ["Loaded combo, loading, no activity, Activity error, long content, signed out, and reduced motion.", "With zero public entries, hide Activity. Desktop and tablet retain Chat plus Resolution rules; mobile retains Chat and keeps resolution rules in Info."] },
     { heading: "Combo anatomy", items: ["Keep one authored combo as one activity entry with its pick count, multiplier, and every leg.", "Keep combo identity and timestamp top-aligned for the multi-line summary; only single-pick identity headers vertically center their contents. Never flatten a combo into unrelated single-pick activity rows."] },
     { heading: "Responsive values", items: ["Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below.", "Desktop and tablet Activity, Chat, and Resolution rules share one fixed panel height: 440px above 900px and 520px from 721px through 900px. The embedded Resolution source anchors to the bottom of the available rules body without becoming an overlay. At 720px and below, Activity and Chat move into the market-level section row and render directly without a nested tablist; rules and source remain in natural Info flow.", "Verify the complete combo at 1512px, 768px, and 390px; tab targets remain at least 44px."] },
@@ -20736,6 +20870,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
   </> : phase === 13 ? <>
     {actualCard("Latest Aug 27 handoff updates", <Phase13Aug27ReleaseLog />, "The current release sequence, responsive boundaries, expected behavior, and unchanged behavior in one reviewer-first summary.")}
+    {actualCard("New Aug 28 · Per-market Rules accordions", <Phase13ContractRulesSpecimen />, "The exact Phase 0 UniversalAccordion composed into the five shipping Moderna question rows. It defines the ownership split with event-level Resolution rules/Info, independent open state, lifecycle persistence, and desktop/768px/390px behavior.", { date: "Aug 28", summary: "Added one exact Phase 0 Rules accordion to every selectable Culture question and Mention term. Grouped events render multiple independent disclosures—five for Moderna—while the existing Resolution rules/Info surface remains the shared event-policy overview. Added contract-owned criteria, source association, lifecycle persistence, 44px targets, reduced-motion behavior, and desktop/768px/390px coverage without adding accordions to derivative cards, slips, or Portfolio." })}
     {actualCard("Culture prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces loading, zero-activity Chat plus Resolution rules, contained-retry, and public-winners states.", { date: "Aug 27", summary: "Reused the canonical panel and Crypto-style mobile section tabs; stacked the Culture/Mention identity image above the header question at 900px and below; stacked open Culture selectors beneath the question and probability from 1099px through 721px so long questions remain readable beside the retained slip rail; restored the tablet Chat feed and composer insets so rows do not touch the rounded panel edge; anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
     {actualCard("Mention prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 27", summary: "Applied the shared Activity architecture to Mention markets without flattening combos and anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow. Mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
     {actualCard("Comment pick chip · Updated Aug 27", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 27", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}

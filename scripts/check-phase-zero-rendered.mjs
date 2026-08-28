@@ -23,12 +23,14 @@ const settle = () => page.evaluate(async () => {
 for (const width of [1512, 768, 390]) {
   await page.setViewportSize({ width, height: 1100 });
   await settle();
-  const foundationCount = await page.locator(".phaseUniversalFoundation, .phaseTabFoundation").count();
+  const foundationCount = await page.locator(".phaseUniversalFoundation, .phaseTabFoundation, .phaseAccordionFoundation").count();
   if (!foundationCount) fail(`${width}px: Phase 0 universal specimens did not render.`);
+  const accordionOverflow = await page.locator(".phaseAccordionFoundation").evaluate((node) => node.scrollWidth - node.clientWidth);
+  if (accordionOverflow > 1) fail(`${width}px: Phase 0 Accordion overflows horizontally by ${accordionOverflow}px.`);
 }
 
 await page.setViewportSize({ width: 390, height: 1100 });
-const undersized = await page.locator(".phaseUniversalFoundation button, .phaseUniversalFoundation a, .phaseTabFoundation button, .phaseTabFoundation a").evaluateAll((nodes) => nodes.flatMap((node) => {
+const undersized = await page.locator(".phaseUniversalFoundation button, .phaseUniversalFoundation a, .phaseTabFoundation button, .phaseTabFoundation a, .phaseAccordionFoundation summary, .phaseAccordionFoundation a").evaluateAll((nodes) => nodes.flatMap((node) => {
   const rect = node.getBoundingClientRect();
   const style = getComputedStyle(node);
   if (style.display === "none" || style.visibility === "hidden" || rect.width === 0 || rect.height === 0) return [];
@@ -36,7 +38,7 @@ const undersized = await page.locator(".phaseUniversalFoundation button, .phaseU
 }));
 if (undersized.length) fail(`390px targets below 44×44:\n${undersized.join("\n")}`);
 
-const unnamedIconControls = await page.locator(".phaseUniversalFoundation button, .phaseUniversalFoundation a, .phaseTabFoundation button, .phaseTabFoundation a").evaluateAll((nodes) => nodes.flatMap((node) => {
+const unnamedIconControls = await page.locator(".phaseUniversalFoundation button, .phaseUniversalFoundation a, .phaseTabFoundation button, .phaseTabFoundation a, .phaseAccordionFoundation summary, .phaseAccordionFoundation a").evaluateAll((nodes) => nodes.flatMap((node) => {
   const rect = node.getBoundingClientRect();
   if (!rect.width || !rect.height) return [];
   const visibleText = (node.textContent || "").trim();
@@ -45,6 +47,30 @@ const unnamedIconControls = await page.locator(".phaseUniversalFoundation button
   return hasGraphic && !visibleText && !name ? [`${node.tagName.toLowerCase()}.${node.className || "(no-class)"}`] : [];
 }));
 if (unnamedIconControls.length) fail(`Icon-only controls without accessible names: ${unnamedIconControls.join(", ")}`);
+
+const accordion = page.locator(".phaseAccordionFoundation");
+const disclosures = accordion.locator(":scope .universalAccordion");
+const accordionFacts = await disclosures.evaluateAll((nodes) => nodes.map((node) => {
+  const summary = node.querySelector(":scope > summary");
+  const panel = node.querySelector(":scope > .universalAccordion__reveal");
+  return { open: node.hasAttribute("open"), summaryId: summary?.id, controls: summary?.getAttribute("aria-controls"), panelId: panel?.id, labelledBy: panel?.getAttribute("aria-labelledby"), role: panel?.getAttribute("role") };
+}));
+if (accordionFacts.length !== 2 || accordionFacts[0].open || !accordionFacts[1].open) fail("Phase 0 Accordion must show exact collapsed-default and expanded-reference states.");
+if (accordionFacts.some((item) => !item.summaryId || item.controls !== item.panelId || item.labelledBy !== item.summaryId || item.role !== "region")) fail("Phase 0 Accordion summary/panel accessibility associations are incomplete.");
+if (new Set(accordionFacts.flatMap((item) => [item.summaryId, item.panelId])).size !== accordionFacts.length * 2) fail("Phase 0 Accordion identifiers are not unique.");
+const collapsedLink = disclosures.nth(0).locator("a");
+await collapsedLink.focus();
+if (await collapsedLink.evaluate((node) => node === document.activeElement)) fail("Collapsed Accordion content remains in the focus order.");
+const firstSummary = disclosures.nth(0).locator(":scope > summary");
+await firstSummary.focus();
+await page.keyboard.press("Enter");
+if (!await disclosures.nth(0).evaluate((node) => node.open)) fail("Enter did not open the native Accordion summary.");
+if (!await disclosures.nth(1).evaluate((node) => node.open)) fail("Opening one Accordion closed its independent sibling.");
+await page.keyboard.press("Space");
+if (await disclosures.nth(0).evaluate((node) => node.open)) fail("Space did not close the native Accordion summary.");
+await page.emulateMedia({ reducedMotion: "reduce" });
+const accordionMotion = await disclosures.first().locator(":scope > .universalAccordion__reveal").evaluate((node) => getComputedStyle(node).transitionDuration);
+if (accordionMotion !== "0s") fail(`Reduced-motion Accordion reveal still transitions (${accordionMotion}).`);
 
 await page.setViewportSize({ width: 1512, height: 1100 });
 for (const tablist of await page.locator(".phaseTabFoundation [role=tablist]").all()) {
@@ -95,7 +121,7 @@ const chipFacts = await page.locator("#foundation-chips").evaluate((root) => ({
 if (!chipFacts.hasTextNeutral || !chipFacts.hasIconNeutral) fail("Neutral metadata must demonstrate both text-only and leading-icon variants.");
 if (chipFacts.displayChipsInteractive) fail("Display-only chip variants expose interactive semantics.");
 
-const colorAudit = await page.locator(".phaseUniversalFoundation, .phaseTabFoundation").evaluateAll((roots) => {
+const colorAudit = await page.locator(".phaseUniversalFoundation, .phaseTabFoundation, .phaseAccordionFoundation").evaluateAll((roots) => {
   const tokenValues = new Set();
   const rootStyle = getComputedStyle(document.documentElement);
   const probe = document.createElement("i");
