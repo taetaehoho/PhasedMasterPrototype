@@ -10,6 +10,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 
 ### Phase 0 shared foundations
 
+- Dated documentation-update callouts use the neutral documentation surface and border treatment. Red remains reserved for actual warnings and errors; the date label may remain emphasized without tinting the entire container as a failure state.
 - The global product header and standard customer pages now share the same centered `--page-max` / `--page-gutter` rail. Compact navigation keeps the fluid page gutter from 901–1099px and both resolve to 16px at 900px and below, eliminating the visible left/right edge drift without changing the phone margin.
 - Universal Chat composers keep 32px GIF and emoji targets with an 8px gap, while the visible marks are reduced to an approximately 22×13px GIF wordmark and 18×18px smiley. Sports, Mentions, Culture, Crypto, signed-out, and appendix composers share the same perceived scale; the 36px send action is unchanged.
 - Footer X and Discord actions use matching mobile target geometry and perceived icon scale. The Discord mark now comes from the dedicated `discord-longshot.svg` asset, with a rendered regression test preventing a return to the mismatched source asset.
@@ -26,6 +27,7 @@ This handoff identifies the changes completed on the morning of August 27, 2026 
 - In the narrowest embedded event-slip band, 1100–1180px, the editable amount field now contracts to 96px so `+$5`, `+$10`, and `+$15` retain at least 48px each. Wider slips keep the 124px amount field; the event rail still hands off to the launcher/sheet at 1099px.
 - Paired NFL identity now resolves visually similar primary colors through authored secondary team colors. An OKLab distance below `0.08` keeps the home primary and tries the away secondary first; only when that still misses the threshold does the resolver evaluate home secondary against away primary. One resolved pair drives every paired NFL surface. Single-team identity and probability-chart colors remain unchanged.
 - The Phase 6 scoreboard specimen now carries the full visible Aug 27 implementation contract plus a contextual matchup explorer. Reviewers can select any two of the 32 NFL teams, see the resolved pair in the actual scoreboard, and read each team's Primary/Secondary role, hex value, OKLab distance, and fallback explanation. On desktop above `980px`, the result sits to the right of the explorer; at `980px` and below, it stacks between the explorer and scoreboard. Same-team pairings are blocked and both selections persist in the review URL. Three real-team quick cases—**49ers / Eagles**, **Patriots / Seahawks**, and **Texans / Titans**—preserve the customer-visible resolver boundaries at desktop, responsive, and mobile widths. The automated home-secondary escalation does not appear as a synthetic prototype matchup.
+- NFL postseason scoreboards show only the playoff round in the top context line. Team records remain in their existing team lanes and are not repeated above the matchup; NHL and NBA series detail remains unchanged.
 - The color contract sits after the scoreboard specimen so it does not push the component example below the initial review area. Each branch includes a visual primary-pair → resolved-pair comparison before the implementation rule.
 - Pregame event pages have one owner for action and history: the actionable slip owns the event rail, submitted pregame history belongs in Portfolio, and neither the desktop entry panel nor mobile **My entries** appears before play. The event-entry specimen therefore starts at Live and continues through Won, Lost, Void, and combo-only **1 pick voided**.
 - Settlement pending and stat correction are entry/Portfolio states only. The event scoreboard remains **Final**; neither state appears as an event-header control.
@@ -69,12 +71,12 @@ The Phase 13 Components tab keeps **Handoff readiness** first and places **Lates
 
 ## Commit map
 
-- Locally recorded GitHub baseline: `2f1005b6` (`origin/main`, **docs: record Aug 27 morning handoff**).
-- Candidate range: `1546fd3e..HEAD`. After this handoff correction is committed, local `main` is 31 commits ahead of that recorded baseline and contains no uncommitted or untracked files.
+- Locally recorded GitHub baseline: `508fccec` (`origin/main`, **docs: clarify phase 14 handoff readiness**).
+- Candidate range before this final handoff-note commit: `508fccec..2bc51975`, containing three product/documentation commits. After this note is committed, local `main` is four commits ahead of that recorded baseline and contains no uncommitted or untracked files.
 - Phase 6 sequence: NFL color-contract clarification and explorer completion; synthetic QA removal; component-doc slip isolation; postseason hairline and duplicate NFL record removal; Touchdowns labels, row geometry, locked-Under evidence, responsive event layout, compact wager allocation, full scorer names, cross-game parlays, and slip/Portfolio label deduplication.
 - Shared/Home sequence: universal composer mark sizing, shared shell-gutter alignment, and the Home-only desktop Crypto height reduction.
 - Phase 13 sequence: Resolution source anchor, Culture outcome-row handoff, tablet Chat spacing, compact market-header stacking, and the visible releases 267–270 update index.
-- Published review boundary: [Sites release 271 · Latest Aug 27 handoff updates](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&section=components&component=1&viewport=desktop&release=271). Component 0 remains **Handoff readiness**; Culture, Mention, Comment pick chip, and Analytics are components 2–5 respectively.
+- Published review boundary: [Sites release 273 · Phase 6 Event scoreboard header](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=6&section=components&component=3&viewport=desktop&release=273). This cumulative release includes the neutral documentation callout, desktop right-side resolved-color result, responsive stacked handoff, and non-redundant NFL postseason header. [Phase 13 Latest Aug 27 handoff updates](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=13&section=components&component=1&viewport=desktop&release=273) remains available in the same release; component 0 remains **Handoff readiness**, and Culture, Mention, Comment pick chip, and Analytics are components 2–5 respectively.
 
 ## Reviewer checklist
 
@@ -96,5 +98,5 @@ The Phase 13 Components tab keeps **Handoff readiness** first and places **Lates
 
 - Target branch: `main`.
 - Candidate source: current local `main` after this handoff note; working tree and untracked-file checks are clean.
-- Recorded comparison: `origin/main` at `2f1005b6`, with the candidate 30 commits ahead after this note. A live fetch could not be completed because this environment has no GitHub credential; GitHub Desktop or another authenticated client must refresh the remote before pushing.
-- Sites release 271 is the published product/documentation evidence for this candidate. Publishing to Sites does not mean the GitHub push has occurred.
+- Recorded comparison: `origin/main` at `508fccec`, with the candidate four commits ahead after this note. Refresh the remote in the authenticated GitHub client immediately before pushing; do not force-push if that refresh reports new remote work.
+- Sites release 273 is the published product/documentation evidence for this candidate. Publishing to Sites does not mean the GitHub push has occurred.

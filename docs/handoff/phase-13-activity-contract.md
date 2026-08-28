@@ -103,7 +103,7 @@ Use these query keys exactly. A missing key means the prototype default, not a s
 | Culture In context | `?phase=13&section=context&marketState=scheduled|live|resolved&cultureEntry=none|placed` |
 | Mention In context | `?phase=13&section=context&callState=scheduled|live|resolved&mentionEntry=none|placed|multiple` |
 
-The numbered Components order above is normative for release 271. **Handoff readiness** is injected before the phase-authored component cards, so adding or moving a component requires updating this table, every `visualExamples` and `changeVisualExamples` destination in `app/wip-phase-contracts.json`, the component index, and the published handoff links together. A route that loads a valid but different specimen is a handoff failure.
+The numbered Components order above remains normative in cumulative release 273 (unchanged from release 271). **Handoff readiness** is injected before the phase-authored component cards, so adding or moving a component requires updating this table, every `visualExamples` and `changeVisualExamples` destination in `app/wip-phase-contracts.json`, the component index, and the published handoff links together. A route that loads a valid but different specimen is a handoff failure.
 
 The executable manifest supplies one exact value per route rather than literal pipe-separated values. Signed out remains manual; reduced motion is exercised by the rendered comment-chip scenario with `prefers-reduced-motion: reduce`.
 
