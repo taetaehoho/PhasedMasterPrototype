@@ -4999,6 +4999,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   for (const layer of ["StackFillBottom", "StackFillMiddle", "StackFillTop"]) assert.match(transactions, new RegExp(`/assets/icons/${layer}\\.svg`));
   assert.match(transactions, /transaction\.creatorFee[\s\S]*transactionMark--creatorFee[\s\S]*HandsClappingFill\.svg/, "Creator fee rows must use the exact Hands Clapping mark from the linked Figma icon library");
   assert.match(css, /\.transactionMark__creatorFeeIcon \{[^}]*width: 32px;[^}]*height: 32px;/, "The Creator fee icon must retain the Figma component's 32px box");
+  assert.match(css, /\.transactionMark__creatorFeeIcon img \{[^}]*object-fit: contain;/, "The non-square Figma mark must retain its native proportions inside the 32px box");
   assert.match(css, /\.transactionStackIcon \{[^}]*width: 27px;[^}]*height: 27px;[^}]*position: relative;/, "Market entries must bake their optical correction into the layered Stack geometry");
   assert.doesNotMatch(css, /\.transactionStackIcon \{[^}]*transform:/, "The layered Market mark must not rely on a fractional runtime transform");
   assert.match(css, /\.transactionMark--credits > img \{[^}]*width: 24px;[^}]*height: 24px;/, "Credits must own an explicit identity-size rule rather than inherit a generic image selector");

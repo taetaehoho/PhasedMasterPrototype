@@ -94,6 +94,14 @@ type ViewId = "games" | "props";
 type MarketSection = "all" | "crypto" | "sports" | "mentions" | "more";
 type AppPage = "Home" | "Contests" | "Markets" | "Portfolio" | "Leaderboard" | "Settings" | "Transaction history";
 
+const COMMUNITY_PORTFOLIO_SOURCE_ENTRY_IDS = new Set([
+  "community-gambloor-kc-buf",
+  "community-gambloor-nebius",
+  "community-gambloor-allen-passing",
+  "community-gambloor-bieber",
+]);
+const isCommunityPortfolioSourceEntry = (entryId: string | null): entryId is string => Boolean(entryId && COMMUNITY_PORTFOLIO_SOURCE_ENTRY_IDS.has(entryId));
+
 const CAROUSEL_EDGE_THRESHOLD_PX = 8;
 function syncCarouselEdgeState(event: SyntheticEvent<HTMLElement>) {
   const rail = event.currentTarget;
@@ -3773,8 +3781,13 @@ export default function Home() {
   const requestedPortfolioProfile = typeof window === "undefined"
     ? undefined
     : PEOPLE.get(new URLSearchParams(window.location.search).get("profile") ?? "");
-  const [activePage, setActivePage] = useState<AppPage>(() => requestedPortfolioProfile ? "Portfolio" : "Home");
+  const requestedPortfolioEntry = typeof window === "undefined"
+    ? null
+    : new URLSearchParams(window.location.search).get("portfolioEntry");
+  const initialPortfolioEntry = isCommunityPortfolioSourceEntry(requestedPortfolioEntry) ? requestedPortfolioEntry : null;
+  const [activePage, setActivePage] = useState<AppPage>(() => requestedPortfolioProfile || initialPortfolioEntry ? "Portfolio" : "Home");
   const [portfolioProfile, setPortfolioProfile] = useState<SearchResult["profile"]>(requestedPortfolioProfile);
+  const [portfolioEntryPanel, setPortfolioEntryPanel] = useState<string | null>(initialPortfolioEntry);
   const [portfolioPanelOpen, setPortfolioPanelOpen] = useState(false);
   const [portfolioSocialCollapsed, setPortfolioSocialCollapsed] = useState(false);
   const [portfolioDemoState, setPortfolioDemoState] = useState<PortfolioDemoState>("populated");
@@ -4876,6 +4889,7 @@ export default function Home() {
       if (isLoggedOut) return;
       clearEntry();
       setPortfolioProfile(undefined);
+      setPortfolioEntryPanel(null);
       setActivePage("Portfolio");
       setDetailMarketId(null);
       setSportsDetailGameId(null);
@@ -5324,7 +5338,7 @@ export default function Home() {
               <iframe
                 ref={portfolioFrameRef}
                 className={`portfolioFrame portfolioFrame--withBar${portfolioPanelOpen ? " portfolioFrame--panelOpen" : ""}`}
-                src={`/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=${demoPhase}&portfolioState=${portfolioDemoState}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
+                src={`/portfolio/index.html?embed&socialHeader=1&externalSummary=1&phase=${demoPhase}&portfolioState=${portfolioDemoState}${portfolioEntryPanel && isSelf ? `&panel=${encodeURIComponent(portfolioEntryPanel)}` : ""}${portfolioProfile ? `&profile=${encodeURIComponent(profile.name)}&handle=${encodeURIComponent(profile.handle)}&avatar=${encodeURIComponent(profile.avatar)}&joined=${encodeURIComponent(profile.joined)}` : ""}`}
                 title={isSelf ? "Portfolio" : `${profile.name}'s portfolio`}
                 onLoad={() => {
                   const tab = portfolioDemoState === "empty-resolved" ? "resolved" : portfolioDemoState === "empty-record" ? "record" : window.location.hash === "#resolved" ? "resolved" : "active";
@@ -5600,7 +5614,7 @@ export default function Home() {
 
       {catchUpSummaryVisible && !isLoggedOut && demoPhase >= 12 && <NotificationCatchUpSummary count={3 + COMMUNITY_CREATOR_FEE_NOTIFICATIONS.length} onOpen={() => { setCatchUpSummaryVisible(false); openAccountPanel("notifications"); }} onClose={() => setCatchUpSummaryVisible(false)} />}
 
-      {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} showNotifications={demoPhase >= 12} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} onLogout={() => selectSportsDemoAuthState("logged-out")} onOpenFollower={(profile) => { setAccountOpen(false); setAccountClosing(false); openProfile(profile); }} />}
+      {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} showNotifications={demoPhase >= 12} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} onLogout={() => selectSportsDemoAuthState("logged-out")} onOpenCreatorFee={(notification) => { if (!isCommunityPortfolioSourceEntry(notification.sourceEntryId)) return; setAccountOpen(false); setAccountClosing(false); setPortfolioProfile(undefined); setPortfolioEntryPanel(notification.sourceEntryId); setDetailMarketId(null); setSportsDetailGameId(null); setTradeSelections([]); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); }} onOpenFollower={(profile) => { setAccountOpen(false); setAccountClosing(false); openProfile(profile); }} />}
 
       {!isComponentReviewEmbed && <SportsDemoControls portfolioState={portfolioDemoState} onPortfolioState={setPortfolioDemoState} transactionState={transactionDemoState} onTransactionState={setTransactionDemoState} phase={demoPhase} phases={DEMO_PHASES} section={demoSection} activePage={activePage} authState={sportsDemoAuthState} inviteState={inviteDemoState} gameState={sportsDemoGameState} entryState={sportsDemoEntryState} slipState={slipDemoState} phaseFiveMentionState={phaseFiveMentionState} cultureMarketCount={cultureMarketCount} mentionCallState={mentionDemoCallState} mentionEntryState={mentionEntryDemoState} cultureEntryState={cultureEntryDemoState} moreMarketState={moreDemoMarketState} cultureSelectionArtwork={cultureSelectionArtwork} xLinkState={xLinkState} pushState={pushDemoState} featuredContestSet={featuredContestSet} yourUpdatesFeed={yourUpdatesFeed} showContestVariants={activePage === "Contests"} showMentionCallState={detailMarket?.category === "Mention"} showMoreMarketState={detailMarket?.category === "More"} showInviteState={accountOpen} showSlipState={slipVisibleAndExpanded} showSportsStates={demoSection === "context" && Boolean(sportsDetailGame)} showCatchUpSummary={catchUpSummaryVisible} jerseyNumbers={showJerseyNumbers} onJerseyNumbers={setShowJerseyNumbers} appendixStreaksViewMode={appendixStreaksViewMode} onAppendixStreaksViewMode={setAppendixStreaksViewMode} appendixStreaksMode={appendixStreaksMode} onAppendixStreaksMode={setAppendixStreaksMode} appendixStreaksCrossSellEnabled={appendixStreaksCrossSellEnabled} onAppendixStreaksCrossSellEnabled={setAppendixStreaksCrossSellEnabled} appendixStreak={appendixStreak} onAppendixStreak={setAppendixStreak} visible={demoControlsVisible} minimized={demoControlsMinimized} onPhase={selectDemoPhase} onSection={selectDemoSection} onSurface={(surface) => { if (surface === "portfolio" && isLoggedOut) return; if (surface === "portfolio") { setSearchOpen(false); setDetailMarketId(null); setSportsDetailGameId(null); setPortfolioProfile(undefined); setActivePage("Portfolio"); window.scrollTo({ top: 0, behavior: "smooth" }); } else { selectDemoPhase(demoPhase); } }} onAuthState={selectSportsDemoAuthState} onInviteState={setInviteDemoState} onGameState={selectSportsDemoGameState} onEntryState={setSportsDemoEntryState} onSlipState={selectSlipDemoState} onPhaseFiveMentionState={setPhaseFiveMentionState} onCultureMarketCount={setCultureMarketCount} onMentionCallState={selectMentionDemoCallState} onMentionEntryState={setMentionEntryDemoState} onCultureEntryState={selectCultureEntryDemoState} onMoreMarketState={selectMoreDemoMarketState} onCultureSelectionArtwork={setCultureSelectionArtwork} onXLinkState={setXLinkState} onPushState={setPushDemoState} onFeaturedContestSet={setFeaturedContestSet} onYourUpdatesFeed={setYourUpdatesFeed} onCatchUpSummary={setCatchUpSummaryVisible} onExampleSearch={(query) => { setActivePage("Home"); setDetailMarketId(null); setSportsDetailGameId(null); setAggregateSearchId(null); setPlayerSearchTarget(null); setSearchQuery(query); setActiveSearchOptionIndex(-1); setSearchOpen(true); setDemoControlsMinimized(true); window.setTimeout(() => searchInputRef.current?.focus(), 0); }} onMinimize={() => setDemoControlsMinimized((value) => !value)} onClose={() => setDemoControlsVisible(false)} onOpen={() => setDemoControlsVisible(true)} />}
 
@@ -9208,22 +9222,22 @@ function FollowerNotification({ profile, onOpen }: { profile: Person; onOpen: (p
   );
 }
 
-function CreatorFeeNotification({ notification }: { notification: CommunityCreatorFeeNotification }) {
+function CreatorFeeNotification({ notification, onOpen }: { notification: CommunityCreatorFeeNotification; onOpen: (notification: CommunityCreatorFeeNotification) => void }) {
   const leadWinner = personFor(notification.leadWinnerHandle);
   const action = notification.attributionMode === "tail" ? "tailed" : "faded";
   const additionalPeople = notification.uniqueWinnerCount - 1;
   const subject = `${notification.leadWinnerDisplayName}${additionalPeople > 0 ? ` + ${additionalPeople} ${additionalPeople === 1 ? "other" : "others"}` : ""} ${action} your entry and won`;
   const rewardCopy = notification.attributionMode === "tail" ? "on top of your original winnings" : "for your trouble";
-  const resultCopy = `${notification.sourceEntryLabel}. Here’s $${notification.totalCreatorFee.toFixed(2)} ${rewardCopy}.`;
+  const resultCopy = `Here’s $${notification.totalCreatorFee.toFixed(2)} ${rewardCopy}.`;
   return (
-    <article className="accountNotif accountNotif--creatorFee" aria-label={`${subject}. ${resultCopy}`}>
+    <button type="button" className="accountNotif accountNotif--action accountNotif--creatorFee" onClick={() => onOpen(notification)} aria-label={`${subject}. ${resultCopy} Open your Portfolio entry details.`}>
       <SocialAvatar profile={leadWinner} className="accountNotif__avatar" />
       <div className="accountNotif__body">
         <strong>{subject}</strong>
-        <p><b>{notification.sourceEntryLabel}</b>. Here’s <b className="accountNotif__amount">${notification.totalCreatorFee.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> {rewardCopy}.</p>
+        <p>Here&rsquo;s <b className="accountNotif__amount">${notification.totalCreatorFee.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> {rewardCopy}.</p>
       </div>
       <span className="accountNotif__meta"><span className="accountNotif__time">{notification.relativeTime}</span><span className="accountNotif__unread" aria-hidden="true" /></span>
-    </article>
+    </button>
   );
 }
 
@@ -9256,7 +9270,7 @@ function NotificationCatchUpSummary({ count, onOpen, onClose }: { count: number;
   );
 }
 
-function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHistory, showNotifications, inviteCount, onTab, onClose, onDismissed, onSettings, onTransactionHistory, onPortfolio, onReferrals, onLogout, onOpenFollower }: { tab: "notifications" | "account"; closing: boolean; avatar?: string; showReferrals: boolean; showTransactionHistory: boolean; showNotifications: boolean; inviteCount?: number; onTab: (tab: "notifications" | "account") => void; onClose: () => void; onDismissed: () => void; onSettings: () => void; onTransactionHistory: () => void; onPortfolio: () => void; onReferrals: () => void; onLogout: () => void; onOpenFollower: (profile: Person) => void }) {
+function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHistory, showNotifications, inviteCount, onTab, onClose, onDismissed, onSettings, onTransactionHistory, onPortfolio, onReferrals, onLogout, onOpenCreatorFee, onOpenFollower }: { tab: "notifications" | "account"; closing: boolean; avatar?: string; showReferrals: boolean; showTransactionHistory: boolean; showNotifications: boolean; inviteCount?: number; onTab: (tab: "notifications" | "account") => void; onClose: () => void; onDismissed: () => void; onSettings: () => void; onTransactionHistory: () => void; onPortfolio: () => void; onReferrals: () => void; onLogout: () => void; onOpenCreatorFee: (notification: CommunityCreatorFeeNotification) => void; onOpenFollower: (profile: Person) => void }) {
   const [addressCopied, setAddressCopied] = useState(false);
   const addressCopyTimer = useRef<number | undefined>(undefined);
   const accountAddress = "0x14F2d6B1C4E8A9F0b35D72c6E4109D5B7A19A0b8";
@@ -9335,7 +9349,7 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
         ) : (
           <div className="accountBody accountBody--notifications">
             <div className="accountNotifs">
-              {COMMUNITY_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={notification.id} notification={notification} />)}
+              {COMMUNITY_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={notification.id} notification={notification} onOpen={onOpenCreatorFee} />)}
               <FollowerNotification profile={follower} onOpen={onOpenFollower} />
               <article className="accountNotif">
                 <span className="accountNotif__avatar accountNotif__avatar--brand"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>
@@ -17449,9 +17463,16 @@ function PhaseSocialConnectionsSpecimen({ accountState, initialTab, countState }
 }
 
 function PhaseFollowerNotificationSpecimen() {
+  const openCreatorFeeSourceEntry = (notification: CommunityCreatorFeeNotification) => {
+    if (!isCommunityPortfolioSourceEntry(notification.sourceEntryId)) return;
+    const url = new URL("/", window.location.origin);
+    url.searchParams.set("phase", "12");
+    url.searchParams.set("portfolioEntry", notification.sourceEntryId);
+    window.location.assign(url.toString());
+  };
   return <div className="phaseActualComponent phaseActualComponent--settings"><div className="accountNotifs">
-    {COMMUNITY_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={notification.id} notification={notification} />)}
-    {COMMUNITY_SINGLE_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={`single:${notification.id}`} notification={notification} />)}
+    {COMMUNITY_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={notification.id} notification={notification} onOpen={openCreatorFeeSourceEntry} />)}
+    {COMMUNITY_SINGLE_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={`single:${notification.id}`} notification={notification} onOpen={openCreatorFeeSourceEntry} />)}
     <FollowerNotification profile={personFor("fourthandlong")} onOpen={() => {}} />
   </div></div>;
 }

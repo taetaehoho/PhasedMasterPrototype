@@ -1,15 +1,15 @@
 # GitHub preparation — 2026-08-28
 
-This record prepares the current Community Picks changes for GitHub review. The cumulative candidate is published privately as Sites version **285**. It has **not** been pushed to GitHub, merged, or opened as a pull request.
+This record prepares the current Community Picks changes for GitHub review. The cumulative candidate is published privately as Sites version **286**. It has **not** been pushed to GitHub, merged, or opened as a pull request.
 
 ## Published review links
 
-- [Phase 12 Community Pick · five-reaction cap](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&section=components&component=4&viewport=desktop&componentState=reaction-limit&release=285)
-- [Phase 12 creator-fee notifications](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&section=components&component=5&viewport=desktop&release=285)
-- [Phase 9 Creator fee ledger row](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&section=components&component=2&viewport=desktop&transactionRow=markets&release=285)
-- [Phase 9 Creator fee transaction detail](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&section=components&component=4&viewport=desktop&transactionDetail=creator-fee&release=285)
+- [Phase 12 Community Pick · five-reaction cap](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&section=components&component=4&viewport=desktop&componentState=reaction-limit&release=286)
+- [Phase 12 creator-fee notifications](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=12&section=components&component=5&viewport=desktop&release=286)
+- [Phase 9 Creator fee ledger row](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&section=components&component=2&viewport=desktop&transactionRow=markets&release=286)
+- [Phase 9 Creator fee transaction detail](https://longshot-sports-phase-20-appendix.kia1400.chatgpt.site/?phase=9&section=components&component=4&viewport=desktop&transactionDetail=creator-fee&release=286)
 
-Sites release 279 remains the historical Aug 27 boundary. Version 283 first published the Aug 28 Community creator-fee and five-reaction-cap work; version 284 added the first reviewed notification voice, positive-green earned amount, grouped Tail and Fade examples, borderless Creator fee rows, and Earned status. Version 285 replaces the generic Creator fee stack with the exact [Hands Clapping mark from the Figma icon library](https://www.figma.com/design/2UNbKSSmp2J1d4LZy6k81g/Icon-Library?node-id=1-6893&t=a0UB6tNTJMphLL0c-1), adds single Tail and single Fade documentation examples, and adopts the final **Display Name + N others** notification voice.
+Sites release 279 remains the historical Aug 27 boundary. Version 283 first published the Aug 28 Community creator-fee and five-reaction-cap work; version 284 added the first reviewed notification voice, positive-green earned amount, grouped Tail and Fade examples, borderless Creator fee rows, and Earned status. Version 285 replaced the generic Creator fee stack with the exact [Hands Clapping mark from the Figma icon library](https://www.figma.com/design/2UNbKSSmp2J1d4LZy6k81g/Icon-Library?node-id=1-6893&t=a0UB6tNTJMphLL0c-1), added single Tail and single Fade documentation examples, and adopted the **Display Name + N others** notification voice. Version 286 preserves that mark without stretching, removes the source-entry title from visible notification copy, and makes each creator-fee notification open the relevant entry details in the creator's own Portfolio.
 
 Product discussion: [Aug 28 Community updates in Slack](https://longshotlabsworkspace.slack.com/archives/C0AQJ5NGU1G/p1787949153488299).
 
@@ -24,7 +24,7 @@ Product discussion: [Aug 28 Community updates in Slack](https://longshotlabswork
 - Copying and submission do not create a fee or notification. Settlement must produce positive profit. Loss, break-even, full void/refund, or any other non-profit result creates neither; a partial void uses the same positive-profit gate.
 - Every qualifying settlement deducts **2.5% of gross winner payout** from that winner's payout. The source creator receives one separate positive **Creator fee** row under the Markets filter in Transaction history.
 - Every qualifying derived entry creates its own creator-ledger row, including repeated winning entries from the same person. Settlement side effects are idempotent by derived-entry ID so a retry cannot charge or credit twice.
-- Creator notifications aggregate by **source creator + source entry + Tail/Fade action**. They identify whether the winners tailed or faded and name the source entry. A group says **Display Name + N others tailed/faded your entry and won**; a single drops the additional-people clause. The displayed additional-people count is unique, while repeated winning entries still count independently toward the fee. Tail says **Here’s $X.XX on top of your original winnings**; Fade says **Here’s $X.XX for your trouble**. The documentation renders grouped and single Tail/Fade examples, no winner is called a leader, no celebration emoji is used, and the fee renders in positive accent green.
+- Creator notifications aggregate by **source creator + source entry + Tail/Fade action**. Visible copy identifies whether the winners tailed or faded but omits the source-entry title. A group says **Display Name + N others tailed/faded your entry and won**; a single drops the additional-people clause. The displayed additional-people count is unique, while repeated winning entries still count independently toward the fee. Tail body copy says only **Here’s $X.XX on top of your original winnings**; Fade says only **Here’s $X.XX for your trouble**. Activating the notification navigates to the creator's own Portfolio and opens the relevant source-entry details as a side panel on larger viewports or a bottom sheet on smaller viewports. The documentation renders grouped and single Tail/Fade examples, no winner is called a leader, no celebration emoji is used, and the fee renders in positive accent green.
 - Creator fee ledger rows have no perimeter stroke, use the exact Figma **Hands Clapping** mark, and use **Earned**, never **Completed**. Ordinary market entry and winnings rows retain the stacked mark. The Markets specimen visibly includes multiple people tailing one source entry and multiple people fading another; every qualifying winner remains a separate fee row.
 
 ### Community reaction cap
@@ -37,7 +37,7 @@ Product discussion: [Aug 28 Community updates in Slack](https://longshotlabswork
 
 ## Aug 28 documentation reconciliation
 
-The current [handoff README](./README.md) orders all Aug 28 entries before the Aug 27 history and clearly separates the current version-285 publication from historical release 279; version 283 remains the first Community-fee publication. The Community changes above are normative in [Social scenarios](./social-scenarios.md), [Feature requirements](./feature-requirements.md), [Acceptance and handoff](./acceptance-and-handoff.md), and [Scope and sequencing](./scope-and-sequencing.md). Ledger behavior is normative in [Transaction history](./transaction-history.md), while [Component index](./component-index.md), [Phase coverage](./phase-coverage-matrix.md), the [component-state manifest](../component-state-manifest.md), and [Visual regression matrix](./visual-regression-matrix.md) describe the matching review surfaces.
+The current [handoff README](./README.md) orders all Aug 28 entries before the Aug 27 history and clearly separates the current version-286 publication from historical release 279; version 283 remains the first Community-fee publication. The Community changes above are normative in [Social scenarios](./social-scenarios.md), [Feature requirements](./feature-requirements.md), [Acceptance and handoff](./acceptance-and-handoff.md), and [Scope and sequencing](./scope-and-sequencing.md). Ledger behavior is normative in [Transaction history](./transaction-history.md), while [Component index](./component-index.md), [Phase coverage](./phase-coverage-matrix.md), the [component-state manifest](../component-state-manifest.md), and [Visual regression matrix](./visual-regression-matrix.md) describe the matching review surfaces.
 
 The separate Aug 28 Phase 0 universal Accordion and Phase 13 per-market Rules update is already present on `main` and remains documented by its own current contracts. This Community candidate does not change that behavior. Historical dated handoffs remain evidence for their own review boundaries and do not override the current normative documents.
 
@@ -45,7 +45,7 @@ The consistency sweep corrected three material ambiguity risks:
 
 - removed language that incorrectly treated temporary edits as a lasting disqualifier despite the implementation checking only the final submitted shape;
 - made the notification aggregation key consistently explicit as source creator, source entry, and action; and
-- separated the Aug 16 base Transaction-history publication evidence from the Aug 28 Creator fee extension and its current version-285 fixtures.
+- separated the Aug 16 base Transaction-history publication evidence from the Aug 28 Creator fee extension and its current version-286 fixtures.
 
 ## Verification boundary
 
@@ -57,7 +57,7 @@ Before GitHub handoff, the candidate must pass:
 - documentation link and whitespace checks; and
 - a final status review proving no unrelated generated or temporary files entered the candidate.
 
-Passing source or documentation tests alone does not create visual evidence. Version 285 records the current Community states; release 279 remains historical evidence and must not be cited as proof of the Aug 28 creator-fee or reaction-cap behavior.
+Passing source or documentation tests alone does not create visual evidence. Version 286 records the current Community states; release 279 remains historical evidence and must not be cited as proof of the Aug 28 creator-fee or reaction-cap behavior.
 
 Documentation-only preparation evidence recorded on Aug 28:
 
@@ -73,7 +73,7 @@ Documentation-only preparation evidence recorded on Aug 28:
 - Confirm copy, submit, loss, break-even, full refund/void, and other non-profit settlement create no creator event; confirm a profitable partial-void settlement follows the positive-profit rule.
 - Reconcile a qualifying creator fee to exactly 2.5% of gross winner payout and to the matching winner net deduction.
 - Confirm every winning derived entry creates its own Creator fee Markets row, including repeat entries from one person.
-- Confirm notifications separate Tail from Fade and different source entries, aggregate only within one creator/source/action key, identify the action and source entry, use unique people for the displayed `+ N others`, and still count every qualifying winning entry independently for fee accounting.
+- Confirm notifications separate Tail from Fade and different source entries, aggregate only within one creator/source/action key, identify the action while omitting the source-entry title from visible copy, use unique people for the displayed `+ N others`, and still count every qualifying winning entry independently for fee accounting. Activate each notification and confirm the creator's own Portfolio opens with the relevant source-entry details expanded as a side panel on larger viewports or a bottom sheet on smaller viewports.
 - Activate five unique reactions and confirm Add reaction is absent while all five chips remain usable; remove the last count from one type and confirm Add reaction returns.
 - At 390px, confirm five chips plus Copy stay on one line without clipping, wrapping, or horizontal overflow.
 
@@ -81,4 +81,4 @@ Documentation-only preparation evidence recorded on Aug 28:
 
 - Target branch: `main` through a reviewed, non-force push or pull-request workflow chosen by the repository owner.
 - Refresh the authenticated remote immediately before push and stop if it contains work not represented by the local remote-tracking state.
-- The candidate is committed locally and published privately as Sites version 285. This handoff performs no GitHub push, pull request, or merge.
+- The candidate is committed locally and published privately as Sites version 286. This handoff performs no GitHub push, pull request, or merge.

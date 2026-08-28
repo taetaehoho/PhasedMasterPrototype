@@ -1,6 +1,6 @@
 # Transaction history contract
 
-**Phase status:** The base Phase 9 history experience is Ready for handoff and was published privately as Sites version 533 on August 16, 2026. The Aug 28 Community Pick **Creator fee** extension is part of the cumulative private Sites version 285 and is not covered by that dated 353-check evidence. Fresh version-285 verification applies to the extension; this does not rewrite the earlier version 517 Ready-for-review evidence.
+**Phase status:** The base Phase 9 history experience is Ready for handoff and was published privately as Sites version 533 on August 16, 2026. The Aug 28 Community Pick **Creator fee** extension is part of the cumulative private Sites version 286 and is not covered by that dated 353-check evidence. Fresh version-286 verification applies to the extension; this does not rewrite the earlier version 517 Ready-for-review evidence.
 
 Phase 9 adds a signed-in **Transaction history** destination between Settings and the NHL launch. The Account panel exposes it between Portfolio and Settings. Logged-out users never receive the entry point or account ledger content.
 

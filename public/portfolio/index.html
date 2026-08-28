@@ -5322,6 +5322,44 @@ const TPL = {
     cta:{label:'Share', icon:'share-fat.svg', cls:'tertiary'} }
 };
 
+/* Community creator-fee notifications deep-link to the creator's own source
+   entry, not to the winner's copied entry. These aliases are purpose-built
+   Portfolio detail records because the notification fixtures use stable source
+   entry IDs while the broader Portfolio catalogue uses visual scenario keys. */
+TPL['community-gambloor-kc-buf']={
+  kind:'resolved', brand:pteam(['KC','BUF'],'nfl','KC @ BUF · 3 pick combo','Won','won'), shareLabel:'KC @ BUF · 3 pick combo', fill:true,
+  metrics:[['3 / 3','Picks'],['6.85x','Multiplier'],['$10','Amount'],['$68.50','Won','won']],
+  listHead:['Your picks','Result'], listType:'mentions',
+  rows:[
+    {state:'done', label:'KC Chiefs moneyline', result:'Won'},
+    {state:'done', label:'Over 47.5 game total', result:'51 points', progress:{current:51,target:47.5,unit:'points',settled:1}},
+    {state:'done', label:'Patrick Mahomes 275+ passing yds', result:'302 yards', progress:{current:302,target:275,unit:'yds',settled:1}}
+  ],
+  cta:{label:'Share', icon:'share-fat.svg', cls:'primary'}
+};
+TPL['community-gambloor-nebius']={
+  kind:'resolved', brand:pbrand('/assets/markets/mention-tech-unsplash.jpg','Nebius Q2 call · 2 pick combo','Lost',null,1), shareLabel:'Nebius Q2 call · 2 pick combo',
+  metrics:[['1 / 2','Picks'],['3.20x','Multiplier'],['$10','Amount'],['$0','Returned']],
+  listHead:['Your predictions','Result'], listType:'mentions',
+  rows:[
+    {state:'miss', label:'Cash • Yes', result:'Not mentioned'},
+    {state:'done', label:'Gigawatt • Yes', result:'Mentioned'}
+  ],
+  cta:{label:'Share', icon:'share-network.svg', cls:'tertiary'}
+};
+TPL['community-gambloor-allen-passing']={
+  kind:'resolved', brand:pteam(['BUF','NYJ'],'nfl','Josh Allen 265+ passing yards','Won','won'), shareLabel:'Josh Allen 265+ passing yards', fill:true,
+  metrics:[['4.40x','Multiplier'],['$10','Amount'],['$44','Won','won']],
+  listHead:['Your pick','Result'], listType:'mentions',
+  rows:[{state:'done', label:'Josh Allen • 265+ passing yds', result:'287 yards', progress:{current:287,target:265,unit:'yds',settled:1}}],
+  cta:{label:'Share', icon:'share-fat.svg', cls:'primary'}
+};
+TPL['community-gambloor-bieber']={
+  ...TPL['culture-bieber-lost'],
+  brand:pbrand('/assets/markets/baby-clothes-unsplash.jpg','Justin Bieber’s next child · Boy','Lost',null,1),
+  shareLabel:'Justin Bieber’s next child · Boy'
+};
+
 /* ---------- panel open/close ---------- */
 let currentPanelKey=null;
 let panelSwapDir=0;
