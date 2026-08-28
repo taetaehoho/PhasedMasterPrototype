@@ -112,6 +112,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [22, "WIP"],
     ],
   );
+  assert.match(catalog, /\{ id: 6, name: "NFL market launch • Sep 9"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-28" \}/);
   assert.match(catalog, /\{ id: 10, name: "Completed contest nudge"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-26" \}/);
   assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\} · Updated \{formatPhaseUpdateDate\(item\.lastUpdated\)\}/);
   assert.match(page, /Last updated \{formatPhaseUpdateDate\(currentPhase\.lastUpdated, true\)\}/);

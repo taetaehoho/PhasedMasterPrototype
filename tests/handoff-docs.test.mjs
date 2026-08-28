@@ -459,6 +459,10 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.match(touchdownSource, /OKC–Boston visibly retains[\s\S]{0,200}without a Touchdowns category/, "the visible NBA proof must state the unchanged taxonomy boundary");
   assert.match(touchdownSource, /Rangers–Maple Leafs visibly retains[\s\S]{0,200}Goals rather than Touchdowns/, "the visible NHL proof must state the unchanged taxonomy boundary");
   assert.match(touchdownSource, /<PropMilestoneRow\b/, "O\/U evidence must reuse the shipping player-prop row");
+  assert.match(touchdownSource, /Under stays present and disabled with only the standard lock icon[\s\S]{0,200}no visible reason copy or hover tooltip/, "the O/U evidence must describe the quiet icon-only locked state");
+  assert.doesNotMatch(touchdownSource, /Market temporarily unavailable/, "the dedicated touchdown tab must not prescribe the retired verbose lock reason");
+  assert.match(docs.page, /title=\{showLock && quietLock \? undefined/, "quiet locked outcomes must omit the browser tooltip");
+  assert.match(docs.page, /quietLock=\{locked\}[\s\S]{0,300}ariaLabel=\{locked \? `\$\{selection\.detail\}, \$\{milestone\.label\}, locked`/, "the locked Under must render only the icon while retaining a concise accessible name");
   assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+showControls=\{false\}/, "desktop and floating Slip evidence must use the shipping variant owner with the touchdown fixture");
   assert.match(touchdownSource, /<SportsSlipVariantsSpecimen\b[^>]+fixtureSelections=\{touchdownSlipFixture\}[^>]+focused mobilePreview\s*\/>/, "mobile Slip evidence must be a separate focused shipping launcher that opens the exact modal sheet");
   assert.doesNotMatch(touchdownSource, /nflTouchdownUpdates__taxonomy|All props placement/, "the removed placement summary must not compete with the production All props rail");
@@ -541,6 +545,14 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   }
   assert.match(docs.sharedComponents, /`ATD-03–05` — row labels:[^\n]+single-priced anytime-touchdown fixture/i);
   assert.match(docs.sharedComponents, /`ATD-05, ATD-11` — availability:[^\n]+shared lock treatment/i);
+  for (const [name, content] of [
+    ["feature requirements", docs.features],
+    ["acceptance", docs.acceptance],
+    ["shared components", docs.sharedComponents],
+    ["Aug 27 GitHub handoff", docs.githubHandoffAug27],
+  ]) {
+    assert.match(content, /no visible reason copy or hover tooltip/i, `${name} must preserve the quiet locked-Under treatment`);
+  }
   assert.match(docs.githubHandoffAug27, /Release 258 corrects the missed single-choice class trigger[\s\S]{0,500}does not misstate either later boundary as independently visually signed off/i);
   assert.match(docs.componentIndex, /1100px desktop-rail \/ 1099px single-column handoff/i);
   assert.match(docs.coverage, /1099px single-column event handoff/i);

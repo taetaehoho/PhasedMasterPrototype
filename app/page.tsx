@@ -305,7 +305,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 3, name: "Earnings mentions", summary: "Earnings-call mention cards, detail, slip, settlement, related markets, and Portfolio states launch together.", status: "Complete", lastUpdated: "2026-08-18" },
   { id: 4, name: "Novel and culture markets", summary: "General non-sports topics, detail, slip, and Portfolio states launch together.", status: "Complete", lastUpdated: "2026-08-18" },
   { id: 5, name: "Home Lobby", summary: "Home is introduced, becomes the default route, and assembles the already-launched contest, Crypto, Mentions, and Culture modules.", status: "Complete", lastUpdated: "2026-08-27" },
-  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff", lastUpdated: "2026-08-27" },
+  { id: 6, name: "NFL market launch • Sep 9", summary: "The 2026 NFL regular season starts September 9. NFL discovery, events, slip support, NFL Portfolio states, and the new Home league module launch as one vertical slice.", status: "Ready for handoff", lastUpdated: "2026-08-28" },
   { id: 7, name: "Market lobby + Recent winners section", summary: "One Winner card system covers launched market entries and five contest formats; market lobbies remain market-only while Home can mix one contest winner. Ready for engineering handoff; saved visual and named assistive-technology verification remain downstream release gates.", status: "Ready for handoff", lastUpdated: "2026-08-17" },
   { id: 8, name: "Settings UI refresh (Can pick up whenever)", summary: "The existing settings route adopts the current system and moves X linking higher.", status: "Complete", lastUpdated: "2026-08-18" },
   { id: 9, name: "Transaction history", summary: "A signed-in account ledger groups transfers, Credits activity, and separate Market and Contest entry and payout records with responsive details and recovery states.", status: "Under QA Review", lastUpdated: "2026-08-28" },
@@ -5693,21 +5693,21 @@ function GameCard({
   );
 }
 
-function OutcomeSelectorButton({ label, multiplier, selected = false, disabled = false, suspended = false, showLock = false, reason = "", onSelect, className, ariaLabel, inspectorLabel }: { label: string; multiplier?: string; selected?: boolean; disabled?: boolean; suspended?: boolean; showLock?: boolean; reason?: string; onSelect: () => void; className: "propMilestoneButton" | "contractAction" | "collectionContractAction" | "appendixEntry__side"; ariaLabel: string; inspectorLabel?: string }) {
+function OutcomeSelectorButton({ label, multiplier, selected = false, disabled = false, suspended = false, showLock = false, quietLock = false, reason = "", onSelect, className, ariaLabel, inspectorLabel }: { label: string; multiplier?: string; selected?: boolean; disabled?: boolean; suspended?: boolean; showLock?: boolean; quietLock?: boolean; reason?: string; onSelect: () => void; className: "propMilestoneButton" | "contractAction" | "collectionContractAction" | "appendixEntry__side"; ariaLabel: string; inspectorLabel?: string }) {
   return (
     <button
       type="button"
       className={`outcomeSelector ${className} ${selected ? `outcomeSelector--selected ${className}--selected` : ""} ${disabled ? `outcomeSelector--locked ${className}--locked` : ""} ${suspended ? `${className}--suspended` : ""}`}
       onClick={onSelect}
       disabled={disabled}
-      title={reason || [label, multiplier].filter(Boolean).join(" ")}
+      title={showLock && quietLock ? undefined : reason || [label, multiplier].filter(Boolean).join(" ")}
       aria-pressed={selected}
       aria-label={ariaLabel}
       data-token-inspector-label={inspectorLabel}
       data-token-inspector="Shared outcome selector — default: --color-surface-raised; hover: --color-surface-inset; selected: --color-text-primary (inverse); disabled: --color-action-disabled-bg"
     >
       {showLock
-        ? <><LibraryIcon name="LockSimple" /><span className="srOnly">{reason || "Market temporarily unavailable"}</span></>
+        ? <><LibraryIcon name="LockSimple" />{quietLock ? null : <span className="srOnly">{reason || "Market temporarily unavailable"}</span>}</>
         : <><span>{label}</span>{multiplier ? <strong>{multiplier}</strong> : null}</>}
     </button>
   );
@@ -5820,7 +5820,6 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
           const selected = selections.some((item) => item.id === milestone.id);
           const reason = reasonFor(milestone);
           const locked = Boolean(milestone.suspended) && !selected;
-          const unavailableReason = locked ? reason || "Market temporarily unavailable" : "";
           return (
             <OutcomeSelectorButton
               key={milestone.id}
@@ -5831,9 +5830,10 @@ function PropMilestoneRow({ selection, selections, reasonFor, onSelect, compact 
               disabled={locked}
               suspended={Boolean(milestone.suspended)}
               showLock={locked}
-              reason={unavailableReason}
+              quietLock={locked}
+              reason={locked ? "" : reason}
               onSelect={() => onSelect(milestone)}
-              ariaLabel={`${selection.detail}, ${milestone.label}, ${formatMultiplier(milestone.multiplier).replace("x", " times")}${unavailableReason ? `, ${unavailableReason}` : ""}`}
+              ariaLabel={locked ? `${selection.detail}, ${milestone.label}, locked` : `${selection.detail}, ${milestone.label}, ${formatMultiplier(milestone.multiplier).replace("x", " times")}`}
               inspectorLabel="Player prop outcome selector"
             />
           );
@@ -15215,7 +15215,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
   const toggleTouchdownSelection = (next: Selection) => setTouchdownSelections((current) => current.some((selection) => selection.id === next.id)
     ? current.filter((selection) => selection.id !== next.id)
     : [...current, next]);
-  const touchdownReason = (selection: Selection) => selection.suspended ? "Market temporarily unavailable" : "";
+  const touchdownReason = (selection: Selection) => selection.suspended ? "Locked" : "";
 
   const surfaces = [
     {
@@ -15240,7 +15240,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
       title: "Availability is per side",
       copy: "Restore the Anytime touchdown descriptor because the actions now say Over and Under. The single-priced fixture keeps Under visible but locked at every line; neighbouring multi-choice fixtures retain priced Unders.",
       rule: "Never remove and recenter an unavailable side",
-      fail: "Fails if Under disappears, becomes selectable, loses its lock/reason, or unlocks after changing the line.",
+      fail: "Fails if Under disappears, becomes selectable, loses its lock icon, or unlocks after changing the line.",
     },
     {
       id: "ATD-06 · ATD-07",
@@ -15317,7 +15317,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         <article className="nflTouchdownUpdates__actualSurface">
           <span>O/U · actual mixed-availability row</span>
           <div className="nflTouchdownUpdates__actualBody"><PropMilestoneRow selection={derrickHenry} selections={touchdownSelections} reasonFor={touchdownReason} onSelect={toggleTouchdownSelection} shapeAware altView="twoSided" /></div>
-          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> Derrick Henry uses the shipping shape-aware player-prop row; Under stays present, disabled, and announced as “Market temporarily unavailable” while Over keeps its live price.</p>
+          <p className="nflTouchdownUpdates__source"><b>Required evidence:</b> Derrick Henry uses the shipping shape-aware player-prop row; Under stays present and disabled with only the standard lock icon while Over keeps its live price. The lock has a concise accessible name, with no visible reason copy or hover tooltip.</p>
         </article>
         <article className="nflTouchdownUpdates__actualSurface">
           <span>Slip · actual embedded and floating presentations</span>
@@ -15382,7 +15382,7 @@ function NflAnytimeTouchdownUpdates({ reviewViewport }: { reviewViewport: Compon
         <li><b>ATD-06–07</b> Every Slip variant names market and player once.</li>
         <li><b>ATD-08–09</b> Portfolio lifecycle and standalone combo hierarchy pass.</li>
         <li><b>ATD-10</b> Desktop, 768px, and 390px follow the AND/OR boundary.</li>
-        <li><b>ATD-11</b> Lock state exposes “Market temporarily unavailable.”</li>
+        <li><b>ATD-11</b> Locked Under uses the standard icon-only treatment and a concise accessible name.</li>
         <li><b>ATD-12</b> Passing, NBA, NHL, and shared larger-ladder behavior do not regress.</li>
       </ul>
     </section>
