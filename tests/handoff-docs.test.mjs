@@ -81,7 +81,7 @@ test("type checking remains an explicit, non-bundle verification step", () => {
 });
 
 test("August 28 handoff records the current private Community review boundary", () => {
-  assert.match(docs.githubHandoffAug28, /Sites version \*\*284\*\*/);
+  assert.match(docs.githubHandoffAug28, /Sites version \*\*285\*\*/);
   assert.match(docs.githubHandoffAug28, /phase=12&section=components&component=4/);
   assert.match(docs.githubHandoffAug28, /componentState=reaction-limit/);
   assert.match(docs.githubHandoffAug28, /phase=12&section=components&component=5/);
@@ -89,9 +89,10 @@ test("August 28 handoff records the current private Community review boundary", 
   assert.match(docs.githubHandoffAug28, /transactionDetail=creator-fee/);
   assert.match(docs.githubHandoffAug28, /no perimeter stroke/i);
   assert.match(docs.githubHandoffAug28, /use \*\*Earned\*\*, never \*\*Completed\*\*/);
+  assert.match(docs.githubHandoffAug28, /figma\.com\/design\/2UNbKSSmp2J1d4LZy6k81g\/Icon-Library\?node-id=1-6893/);
   assert.match(docs.githubHandoffAug28, /longshotlabsworkspace\.slack\.com\/archives\/C0AQJ5NGU1G\/p1787949153488299/);
   assert.match(docs.githubHandoffAug28, /not.*pushed to GitHub/i);
-  assert.match(docs.readme, /Sites version \*\*284\*\*/);
+  assert.match(docs.readme, /Sites version \*\*285\*\*/);
   assert.match(docs.readme, /longshotlabsworkspace\.slack\.com\/archives\/C0AQJ5NGU1G\/p1787949153488299/);
 });
 

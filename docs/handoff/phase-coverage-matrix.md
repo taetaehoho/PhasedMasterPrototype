@@ -138,7 +138,7 @@ Use this matrix with the [component specimen index](./component-index.md) for re
 - Uses **Credits** and the stacked-coin icon; USDC and Credits remain separate units.
 - Includes transfer and Credits lifecycle states, responsive row details, filter-specific empty states, loading, and retry recovery.
 - Ordinary Credits use remains entry/Portfolio activity. See [Transaction history contract](./transaction-history.md).
-- New Aug 28 Creator fee records remain under Markets: one borderless **Earned** row per exact attributed Tail/Fade win, with a matching model-verified 2.5%-of-gross deduction before winner net payout. The review shows multiple people tailing one source entry and multiple people fading another; repeat winning entries remain separate, while non-profit and ineligible entries create none.
+- New Aug 28 Creator fee records remain under Markets: one borderless **Earned** row with the exact Figma **Hands Clapping** mark per exact attributed Tail/Fade win, with a matching model-verified 2.5%-of-gross deduction before winner net payout. Ordinary market rows retain the stacked mark. The review shows multiple people tailing one source entry and multiple people fading another; repeat winning entries remain separate, while non-profit and ineligible entries create none.
 
 ### Phase 11 — Your updates MVP
 

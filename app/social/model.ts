@@ -61,6 +61,7 @@ export type CommunityCreatorFeeNotification = {
   sourceEntryLabel: string;
   leadWinnerHandle: string;
   leadWinnerDisplayName: string;
+  uniqueWinnerCount: number;
   winningEntryCount: number;
   totalCreatorFee: number;
   relativeTime: string;

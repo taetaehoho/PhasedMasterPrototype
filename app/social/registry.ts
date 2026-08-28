@@ -71,6 +71,7 @@ export function aggregateCommunityCreatorFeeNotifications(events: readonly Commu
       sourceEntryLabel: lead.sourceEntryLabel,
       leadWinnerHandle: lead.winnerHandle,
       leadWinnerDisplayName: lead.winnerDisplayName,
+      uniqueWinnerCount: new Set(groupedEvents.map((event) => event.winnerHandle)).size,
       winningEntryCount: groupedEvents.length,
       totalCreatorFee: roundCurrency(groupedEvents.reduce((total, event) => total + event.creatorFee, 0)),
       relativeTime: lead.relativeTime,
@@ -131,6 +132,8 @@ export const SOCIAL_CONNECTIONS_BY_HANDLE: Record<string, SocialConnectionScenar
 
 const TAIL_SOURCE_PICK_IDS = ["kc-ml", "kc-over", "mahomes-275"];
 const FADE_SOURCE_PICK_IDS = ["mkt-nebius-cash", "mkt-nebius-gigawatt"];
+const SINGLE_TAIL_SOURCE_PICK_IDS = ["allen-265pass"];
+const SINGLE_FADE_SOURCE_PICK_IDS = ["mkt-bieber-boy"];
 
 export const COMMUNITY_ATTRIBUTED_ENTRY_FIXTURES: CommunityAttributedEntry[] = [
   {
@@ -172,8 +175,8 @@ export const COMMUNITY_ATTRIBUTED_ENTRY_FIXTURES: CommunityAttributedEntry[] = [
   {
     id: "community-tail-win-03",
     creatorHandle: SOCIAL_SELF_HANDLE,
-    winnerHandle: "bobcombos",
-    winnerDisplayName: "Bob Combos",
+    winnerHandle: "combopapi",
+    winnerDisplayName: "Combo Papi",
     sourceEntryIds: ["community-gambloor-kc-buf"],
     sourceEntryLabel: "KC @ BUF · 3 pick combo",
     sourceEntryReference: "MKT-8421",
@@ -263,6 +266,49 @@ export const COMMUNITY_ATTRIBUTED_ENTRY_FIXTURES: CommunityAttributedEntry[] = [
 
 export const COMMUNITY_CREATOR_FEE_EVENTS = communityCreatorFeeEvents(COMMUNITY_ATTRIBUTED_ENTRY_FIXTURES, SOCIAL_SELF_HANDLE);
 export const COMMUNITY_CREATOR_FEE_NOTIFICATIONS = aggregateCommunityCreatorFeeNotifications(COMMUNITY_CREATOR_FEE_EVENTS);
+
+const COMMUNITY_SINGLE_CREATOR_FEE_ENTRY_FIXTURES: CommunityAttributedEntry[] = [
+  {
+    id: "community-tail-single-win-01",
+    creatorHandle: SOCIAL_SELF_HANDLE,
+    winnerHandle: "fourthandlong",
+    winnerDisplayName: "Fourth and Long",
+    sourceEntryIds: ["community-gambloor-allen-passing"],
+    sourceEntryLabel: "BUF @ NYJ · Allen 265+ passing yards",
+    sourceEntryReference: "MKT-8492",
+    sourcePickIds: SINGLE_TAIL_SOURCE_PICK_IDS,
+    submittedPicks: SINGLE_TAIL_SOURCE_PICK_IDS.map((sourcePickId) => ({ sourcePickId, relationship: "same" })),
+    attributionMode: "tail",
+    wager: 10,
+    grossPayout: 44,
+    group: "Today",
+    ageDays: 0,
+    timestamp: "1:21pm",
+    relativeTime: "24m",
+  },
+  {
+    id: "community-fade-single-win-01",
+    creatorHandle: SOCIAL_SELF_HANDLE,
+    winnerHandle: "pho_guy",
+    winnerDisplayName: "Pho Guy",
+    sourceEntryIds: ["community-gambloor-bieber"],
+    sourceEntryLabel: "Justin Bieber’s next child · Boy",
+    sourceEntryReference: "MKT-8310",
+    sourcePickIds: SINGLE_FADE_SOURCE_PICK_IDS,
+    submittedPicks: SINGLE_FADE_SOURCE_PICK_IDS.map((sourcePickId) => ({ sourcePickId, relationship: "opposite" })),
+    attributionMode: "fade",
+    wager: 12,
+    grossPayout: 38,
+    group: "Today",
+    ageDays: 0,
+    timestamp: "1:09pm",
+    relativeTime: "41m",
+  },
+];
+
+export const COMMUNITY_SINGLE_CREATOR_FEE_NOTIFICATIONS = aggregateCommunityCreatorFeeNotifications(
+  communityCreatorFeeEvents(COMMUNITY_SINGLE_CREATOR_FEE_ENTRY_FIXTURES, SOCIAL_SELF_HANDLE),
+);
 
 export const SOCIAL_DEFAULT_FOLLOWING = SOCIAL_CONNECTIONS_BY_HANDLE[SOCIAL_SELF_HANDLE].following;
 

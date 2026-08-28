@@ -5,6 +5,7 @@ import {
   COMMUNITY_CREATOR_FEE_EVENTS,
   COMMUNITY_CREATOR_FEE_NOTIFICATIONS,
   COMMUNITY_CREATOR_FEE_RATE,
+  COMMUNITY_SINGLE_CREATOR_FEE_NOTIFICATIONS,
   SOCIAL_CONNECTIONS_BY_HANDLE,
   SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_DEMO_REVALIDATION_MS,
@@ -307,6 +308,7 @@ test("creator-fee events preserve repeat wins and notifications aggregate only b
     && notification.attributionMode === "tail");
   assert.ok(repeatedTail);
   assert.equal(repeatedTail.winningEntryCount, 2, "notification counts winning entries rather than unique winners");
+  assert.equal(repeatedTail.uniqueWinnerCount, 1, "notification copy counts unique people without changing per-entry fee accounting");
   assert.equal(repeatedTail.totalCreatorFee, 7.5);
   assert.equal(repeatedTail.leadWinnerDisplayName, "Repeat Winner");
 
@@ -335,24 +337,32 @@ test("creator-fee fixtures drive creator notifications and one Markets row per w
   assert.ok(tailNotification);
   assert.equal(tailNotification.leadWinnerDisplayName, "Bob Combos");
   assert.equal(tailNotification.winningEntryCount, 4);
+  assert.equal(tailNotification.uniqueWinnerCount, 4);
   assert.equal(tailNotification.totalCreatorFee, 7.04);
 
   const fadeNotification = COMMUNITY_CREATOR_FEE_NOTIFICATIONS.find(({ attributionMode }) => attributionMode === "fade");
   assert.ok(fadeNotification);
   assert.equal(fadeNotification.leadWinnerDisplayName, "Line Watcher");
   assert.equal(fadeNotification.winningEntryCount, 3, "the published fixtures must show several people fading one source entry");
+  assert.equal(fadeNotification.uniqueWinnerCount, 3);
   assert.equal(fadeNotification.totalCreatorFee, 4.36);
+
+  assert.equal(COMMUNITY_SINGLE_CREATOR_FEE_NOTIFICATIONS.length, 2, "notification documentation must include one single Tail and one single Fade win");
+  assert.deepEqual(COMMUNITY_SINGLE_CREATOR_FEE_NOTIFICATIONS.map(({ attributionMode, winningEntryCount }) => [attributionMode, winningEntryCount]), [["tail", 1], ["fade", 1]]);
 
   assert.match(page, /const COMMUNITY_CREATOR_FEE_TRANSACTIONS:[\s\S]*COMMUNITY_CREATOR_FEE_EVENTS\.map\(\(event\) => \(\{[\s\S]*title: "Creator fee"[\s\S]*amount: event\.creatorFee/, "the creator's ledger must derive one Creator fee row from every fee event");
   const creatorNotification = page.match(/function CreatorFeeNotification[\s\S]*?\n}\n\nfunction NotificationCatchUpSummary/)?.[0] ?? "";
   assert.match(creatorNotification, /"tailed" : "faded"/, "the notification must identify the attribution action");
-  assert.match(creatorNotification, /Your pick helped \$\{notification\.winningEntryCount\} entries cash/, "grouped Tail notifications must celebrate the assist");
-  assert.match(creatorNotification, /Your entry was wrong\. At least/, "Fade notifications must use the approved dry joke");
+  assert.match(creatorNotification, /leadWinnerDisplayName\}\$\{additionalPeople > 0[\s\S]*\$\{action\} your entry and won/, "Notification titles must use Display Name + N others tailed or faded your entry and won");
+  assert.doesNotMatch(creatorNotification, /At least| led /, "Creator notifications must not hedge an exact count or make the lead winner sound like the source creator");
+  assert.match(creatorNotification, /sourceEntryLabel[\s\S]*Here’s[\s\S]*rewardCopy/, "Supporting copy must identify the source entry and use the approved fee voice");
+  assert.match(creatorNotification, /attributionMode === "tail" \? "on top of your original winnings" : "for your trouble"/, "Tail and Fade rewards must use financially truthful supporting copy");
   assert.match(creatorNotification, /sourceEntryLabel[\s\S]*accountNotif__amount/, "the notification must identify the source entry and accent the fee earned");
   assert.doesNotMatch(creatorNotification, /🔥/, "creator-fee notification copy must not use a flame emoji");
   assert.match(page, /status: "Earned"/, "Creator fee rows must describe the settled credit as Earned");
   assert.match(page, /creator-fee-community-tail-win-01[\s\S]*creator-fee-community-tail-win-02[\s\S]*creator-fee-community-fade-win-01[\s\S]*creator-fee-community-fade-win-02/, "Markets review must show multiple Tail and Fade earners on their respective source entries");
   assert.match(page, /count=\{3 \+ COMMUNITY_CREATOR_FEE_NOTIFICATIONS\.length\}/, "the catch-up count must include each grouped creator notification");
   assert.match(page, /COMMUNITY_CREATOR_FEE_NOTIFICATIONS\.map\(\(notification\) => <CreatorFeeNotification/, "the account notification tray must render the creator-fee groups");
+  assert.match(page, /COMMUNITY_SINGLE_CREATOR_FEE_NOTIFICATIONS\.map\(\(notification\) => <CreatorFeeNotification/, "the component documentation must render single Tail and single Fade examples");
   assert.match(page, /<dt>Gross payout<\/dt>[\s\S]*<dt>Fee rate<\/dt>/, "creator-fee detail must reconcile its gross-payout basis and rate");
 });
