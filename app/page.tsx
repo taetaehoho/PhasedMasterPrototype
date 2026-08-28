@@ -14907,24 +14907,26 @@ function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentati
         <button type="button" role="tab" aria-selected={!postseason} onClick={() => setPostseason(false)}>Regular season</button>
         <button type="button" role="tab" aria-selected={postseason} onClick={() => setPostseason(true)}>Postseason</button>
       </div>
-      {game.league === "NFL" && <section className="nflColorExplorer" aria-labelledby="nfl-color-explorer-title">
-        <div className="nflColorExplorer__head"><strong id="nfl-color-explorer-title">Matchup color explorer</strong><span>Choose any two NFL teams. The scoreboard below uses the resolved pair.</span></div>
-        <div className="nflColorExplorer__selectors">
-          <label><span>Home team</span><select aria-label="Home team color" value={homeTeam.key} onChange={(event) => chooseHomeTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === awayTeam.key}>{option.label}</option>)}</select></label>
-          <b aria-hidden="true">vs</b>
-          <label><span>Away team</span><select aria-label="Away team color" value={awayTeam.key} onChange={(event) => chooseAwayTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === homeTeam.key}>{option.label}</option>)}</select></label>
+      {game.league === "NFL" && <div className="nflColorWorkspace">
+        <section className="nflColorExplorer" aria-labelledby="nfl-color-explorer-title">
+          <div className="nflColorExplorer__head"><strong id="nfl-color-explorer-title">Matchup color explorer</strong><span>Choose any two NFL teams. The scoreboard below uses the resolved pair.</span></div>
+          <div className="nflColorExplorer__selectors">
+            <label><span>Home team</span><select aria-label="Home team color" value={homeTeam.key} onChange={(event) => chooseHomeTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === awayTeam.key}>{option.label}</option>)}</select></label>
+            <b aria-hidden="true">vs</b>
+            <label><span>Away team</span><select aria-label="Away team color" value={awayTeam.key} onChange={(event) => chooseAwayTeam(event.target.value as NflTeamKey)}>{NFL_TEAM_OPTIONS.map((option) => <option key={option.key} value={option.key} disabled={option.key === homeTeam.key}>{option.label}</option>)}</select></label>
+          </div>
+          <div className="phaseStateTabs nflColorExplorer__presets" role="tablist" aria-label="NFL color review presets">
+            {NFL_COLOR_PAIR_OPTIONS.map((option) => <button key={option.key} type="button" role="tab" aria-selected={colorPair === option.key} onClick={() => chooseColorPreset(option.key)}>{option.label}</button>)}
+          </div>
+        </section>
+        <div className="nflColorContract__result" aria-live="polite">
+          <strong>Expected scoreboard colors</strong>
+          <div className="nflColorContract__resolvedTeams">
+            <span><i style={{ "--nfl-resolved-fill": displayTeams.home.color, "--nfl-resolved-ink": displayTeams.home.ink } as CSSProperties}>{displayTeams.home.abbr}</i><b>{displayTeams.home.name}</b><small>{homeColorRole} · {displayTeams.home.color.toUpperCase()}</small></span>
+            <span><i style={{ "--nfl-resolved-fill": displayTeams.away.color, "--nfl-resolved-ink": displayTeams.away.ink } as CSSProperties}>{displayTeams.away.abbr}</i><b>{displayTeams.away.name}</b><small>{awayColorRole} · {displayTeams.away.color.toUpperCase()}</small></span>
+          </div>
+          <p>{primaryDistance.toFixed(3)} OKLab primary distance. {fallbackCopy}</p>
         </div>
-        <div className="phaseStateTabs nflColorExplorer__presets" role="tablist" aria-label="NFL color review presets">
-          {NFL_COLOR_PAIR_OPTIONS.map((option) => <button key={option.key} type="button" role="tab" aria-selected={colorPair === option.key} onClick={() => chooseColorPreset(option.key)}>{option.label}</button>)}
-        </div>
-      </section>}
-      {game.league === "NFL" && <div className="nflColorContract__result" aria-live="polite">
-        <strong>Expected scoreboard colors</strong>
-        <div className="nflColorContract__resolvedTeams">
-          <span><i style={{ "--nfl-resolved-fill": displayTeams.home.color, "--nfl-resolved-ink": displayTeams.home.ink } as CSSProperties}>{displayTeams.home.abbr}</i><b>{displayTeams.home.name}</b><small>{homeColorRole} · {displayTeams.home.color.toUpperCase()}</small></span>
-          <span><i style={{ "--nfl-resolved-fill": displayTeams.away.color, "--nfl-resolved-ink": displayTeams.away.ink } as CSSProperties}>{displayTeams.away.abbr}</i><b>{displayTeams.away.name}</b><small>{awayColorRole} · {displayTeams.away.color.toUpperCase()}</small></span>
-        </div>
-        <p>{primaryDistance.toFixed(3)} OKLab primary distance. {fallbackCopy}</p>
       </div>}
       <header key={gameState} className={`matchupDetailHero phaseScoreboardSpecimen phaseScoreboardSpecimen--${presentation} tabPanelMotion`} style={{ "--home-tint": displayTeams.home.color, "--away-tint": displayTeams.away.color, "--home-glow": reviewGame.home.chartColor, "--away-glow": reviewGame.away.chartColor } as CSSProperties}>
         <SportsScoreboard game={reviewGame} gameState={gameState} scores={demoScores} postseason={postseason ? sportsPostseasonContext(reviewGame) : undefined} />

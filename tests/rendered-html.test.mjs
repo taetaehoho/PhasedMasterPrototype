@@ -4287,9 +4287,10 @@ test("paired NFL identity falls back from visually similar primary colors", asyn
   assert.match(page, /\n        \)\}\n        \{isFramedComponentReview\(reviewViewport\) && isScoreboardReview && phase === 6 && <NflColorDifferentiationContract \/>\}/, "Framed scoreboard reviews must place the color contract below the component frame");
   assert.match(css, /\.nflColorContract__comparison \{[^}]*grid-template-columns: minmax\(0, 1fr\) 16px minmax\(0, 1fr\)/);
   assert.match(css, /\.nflColorContract__pair i \{[^}]*width: 42px;[^}]*height: 42px;[^}]*background: var\(--nfl-example-fill\)/);
+  assert.match(css, /\.nflColorWorkspace \{[^}]*grid-template-columns: minmax\(560px, 1\.35fr\) minmax\(360px, \.75fr\)/);
   assert.match(css, /\.nflColorExplorer__selectors \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);
   assert.match(css, /\.nflColorContract__resolvedTeams \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(css, /@media \(max-width: 980px\) \{[\s\S]*?\.nflColorContract__exampleGrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
+  assert.match(css, /@media \(max-width: 980px\) \{[\s\S]*?\.nflColorWorkspace \{ grid-template-columns: 1fr; \}[\s\S]*?\.nflColorContract__exampleGrid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /@media \(max-width: 600px\) \{[\s\S]*?\.nflColorContract__exampleGrid \{ grid-template-columns: 1fr; \}[\s\S]*?\.nflColorExplorer__selectors \{ grid-template-columns: 1fr; \}[\s\S]*?\.nflColorContract__resolvedTeams \{ grid-template-columns: 1fr; \}/);
   for (const reviewCase of ["Primary pair passes", "Exact primary match", "Near-primary collision"]) {
     assert.match(colorContract, new RegExp(reviewCase));
