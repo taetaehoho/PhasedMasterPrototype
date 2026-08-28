@@ -4948,7 +4948,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /<header className="transactionHistoryHeader"><h1>Transaction history<\/h1><\/header>/);
   assert.match(css, /\.transactionHistoryPage \{ max-width: var\(--page-max\);/, "Transaction history must align its desktop shell with the global navigation instead of adding oversized side gutters");
   assert.doesNotMatch(transactions, /Deposits, withdrawals, Credits, and entry spending in one place\./);
-  for (const status of ["Completed", "Pending", "Failed", "Expired", "Entered", "Won"]) assert.match(transactions, new RegExp(`status: "${status}"`));
+  for (const status of ["Completed", "Pending", "Failed", "Expired", "Entered", "Won", "Earned"]) assert.match(transactions, new RegExp(`status: "${status}"`));
   assert.doesNotMatch(transactions, /Reversed/, "Transaction history must not expose an undefined reversal state");
   assert.match(transactions, /type: "market"[\s\S]*title: "Market entry"[\s\S]*amount: -10[\s\S]*reference: "MKT-8421"/);
   assert.match(transactions, /id: "market-entry-8421"[\s\S]*detail: "Aug 16, 2026 · KC @ BUF · Combo"/, "Market spending must repeat its explicit calendar date and time context");
@@ -4989,7 +4989,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(transactions, /isTransactionAccent[\s\S]*transaction\.status === "Won"[\s\S]*transaction\.type === "credits"[\s\S]*transaction\.status === "Completed"[\s\S]*transaction\.amount > 0/, "Won payouts and positive completed Credits additions must share the accent treatment");
   assert.match(css, /\.transactionRow--accent \.transactionRow__amount strong \{ color: var\(--color-text-accent\); \}/, "Accent transaction amounts must use the design-system accent-green token");
   assert.match(css, /\.transactionDetail__summary--accent > span:first-child strong \{ color: var\(--color-text-accent\); \}/, "The detail amount must retain the same accent treatment as its ledger row");
-  assert.match(transactions, /const hasMeaningfulStatus = \["Pending", "Failed", "Expired", "Won"\]\.includes\(transaction\.status\);/, "Transaction details must omit redundant Completed and Entered statuses while preserving outcome-changing states");
+  assert.match(transactions, /const hasMeaningfulStatus = \["Pending", "Failed", "Expired", "Won", "Earned"\]\.includes\(transaction\.status\);/, "Transaction details must omit redundant Completed and Entered statuses while preserving outcome-changing and earned states");
   assert.doesNotMatch(transactions, /detail: "NFL Sunday \$10K · 1 lineup"/, "Each contest entry must be its own line item without a redundant lineup count");
   assert.doesNotMatch(transactions, /selectionCount/, "Entry count metadata must not leak into transaction history or its detail modals");
   assert.match(transactions, /Entry reference[\s\S]*Paid with/);
@@ -5013,6 +5013,7 @@ test("Transaction history is a Phase 9 account destination with transfer and Cre
   assert.match(css, /\.transactionGroup > h2 \{[^}]*text-transform:\s*none;[^}]*letter-spacing:\s*normal;/, "Transaction date headers must preserve title case instead of forcing all caps");
   assert.match(css, /\.transactionRow \+ \.transactionRow \{ border-top: 1px solid var\(--divider\); \}/, "Ledger row separators must use the darker design-system divider token");
   assert.match(css, /\.transactionGroup > div \{[^}]*border: 0;/, "Transaction date groups must not add an outer stroke around the ledger rows");
+  assert.match(css, /\.phaseActualComponent--transaction-rows > div \{[^}]*border: 0;/, "The transaction-row specimen must not reintroduce a perimeter stroke around Creator fee rows");
   assert.match(transactions, /transaction\.network[\s\S]*transaction\.wallet[\s\S]*transaction\.transactionHash/);
   assert.match(transactions, /winnerEntryModal transactionDetail/, "Transaction details must reuse the established modal shell");
   assert.match(transactions, /winnerEntryModal__head[\s\S]*winnerEntryModal__summary/, "Transaction details must reuse the established modal header and summary anatomy");

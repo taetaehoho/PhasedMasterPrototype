@@ -8228,7 +8228,7 @@ h1, h2, h3, p { margin: 0; }
 .phaseActualComponent--transaction-control .transactionRange { width: 180px; }
 .phaseActualComponent--transaction-rows,
 .phaseActualComponent--transaction-group { width: 100%; max-width: 1040px; }
-.phaseActualComponent--transaction-rows > div { overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.phaseActualComponent--transaction-rows > div { overflow: hidden; border: 0; border-radius: var(--radius-16); background: var(--color-surface-raised); }
 .phaseActualComponent--transaction-detail { width: 100%; min-height: 220px; display: grid; place-items: center; }
 .phaseActualComponent--transaction-detail .dialogLayer { z-index: 220; }
 .appShell:has(.phaseActualComponent--transaction-detail .dialogLayer) .phaseComponentTabs { z-index: 0; }
@@ -13753,6 +13753,7 @@ h1, h2, h3, p { margin: 0; }
 .accountNotif__body strong { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--color-text-primary); }
 .accountNotif__body p { font-size: 14px; font-weight: 400; line-height: 20px; color: var(--color-text-secondary); }
 .accountNotif__body b { color: var(--color-text-primary); }
+.accountNotif__body b.accountNotif__amount { color: var(--color-positive-content); }
 .accountNotif__meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .accountNotif__time { font-size: 12px; font-weight: 400; line-height: 16px; color: var(--color-text-tertiary); white-space: nowrap; }
 .accountNotif__unread { width: 8px; height: 8px; flex: none; display: block; border-radius: 50%; background: var(--color-live-content); }
@@ -13926,7 +13927,8 @@ h1, h2, h3, p { margin: 0; }
 .transactionDetail__summary .transactionDetail__status--pending { color: var(--color-warning-content); }
 .transactionDetail__summary .transactionDetail__status--failed,
 .transactionDetail__summary .transactionDetail__status--expired { color: var(--color-text-secondary); }
-.transactionDetail__summary .transactionDetail__status--won { color: var(--color-text-secondary); }
+.transactionDetail__summary .transactionDetail__status--won,
+.transactionDetail__summary .transactionDetail__status--earned { color: var(--color-text-secondary); }
 .transactionDetail__summary--accent > span:first-child strong { color: var(--color-text-accent); }
 .transactionDetail__summary--amountOnly { grid-template-columns: 1fr; }
 .transactionDetail__facts { margin-top: 24px; display: grid; }
