@@ -14842,6 +14842,108 @@ function NflColorDifferentiationContract() {
   </section>;
 }
 
+function NflAnytimeTouchdownUpdates() {
+  const surfaces = [
+    {
+      eyebrow: "Discovery",
+      title: "NFL event · All props",
+      copy: "Add Touchdowns after Receiving and before Game props on every open NFL event. Populate it with skill-position anytime scorers; passing-touchdown props stay in Passing.",
+      rule: "NFL only · NBA and NHL unchanged",
+    },
+    {
+      eyebrow: "Milestones",
+      title: "Player prop row",
+      copy: "One priced outcome becomes a full-column Anytime touchdown button and removes the duplicate market name from the identity subheader. Two priced thresholds remain 1+ and 2+ and flex equally.",
+      rule: "Single choice names the market · thresholds retain context",
+    },
+    {
+      eyebrow: "O/U",
+      title: "Availability is per side",
+      copy: "Restore the Anytime touchdown descriptor because the actions now say Over and Under. The single-priced fixture keeps Under visible but locked at every line; neighbouring multi-choice fixtures retain priced Unders.",
+      rule: "Never remove and recenter an unavailable side",
+    },
+    {
+      eyebrow: "Slip",
+      title: "Embedded, floating, and mobile",
+      copy: "A single-choice pick shows Anytime touchdown once as the primary line and the player’s full name beneath it whenever it fits. Only genuine row constraints may trigger the shared single-line ellipsis.",
+      rule: "Do not repeat ‘PLAYER anytime TD’",
+    },
+    {
+      eyebrow: "Portfolio",
+      title: "Pregame, live, and resolved",
+      copy: "Use Anytime touchdown as the primary label, name the player once in supporting copy, and keep the detail pick row player-only. Standalone combo chips retain PLAYER anytime TD because no adjacent heading supplies context.",
+      rule: "Same hierarchy on cards and detail panels",
+    },
+    {
+      eyebrow: "Responsive",
+      title: "One explicit layout boundary",
+      copy: "Identity, L5 evidence, and selectors share one row only when the viewport is wider than 900px and the prop list is wider than 840px. At a viewport of 900px or below or a prop list of 840px or narrower, selectors stack below and span the row.",
+      rule: "Verify desktop, 768px, and 390px",
+    },
+  ];
+
+  return <section className="nflTouchdownUpdates" aria-labelledby="nfl-touchdown-updates-title">
+    <header className="nflTouchdownUpdates__head">
+      <span>New Aug 27 improvement</span>
+      <h2 id="nfl-touchdown-updates-title">Anytime touchdown updates</h2>
+      <p>This tab is the reviewer-first change map. It shows exactly which surfaces changed, which labels deduplicate, where unavailable Unders remain visible, and when the row must stack.</p>
+    </header>
+
+    <section className="nflTouchdownUpdates__taxonomy" aria-label="Touchdowns category placement">
+      <div><small>All props order</small><p><span>Receiving</span><b aria-hidden="true">→</b><strong>Touchdowns</strong><b aria-hidden="true">→</b><span>Game props</span></p></div>
+      <div><small>Inventory</small><p>RB · WR · TE anytime scorers</p></div>
+      <div><small>Unchanged</small><p>QB passing TDs remain in Passing</p></div>
+    </section>
+
+    <div className="nflTouchdownUpdates__surfaceGrid">
+      {surfaces.map((surface) => <article key={surface.title}>
+        <span>{surface.eyebrow}</span>
+        <h3>{surface.title}</h3>
+        <p>{surface.copy}</p>
+        <small>{surface.rule}</small>
+      </article>)}
+    </div>
+
+    <section className="nflTouchdownUpdates__examples" aria-labelledby="nfl-touchdown-examples-title">
+      <div className="nflTouchdownUpdates__sectionHead"><h3 id="nfl-touchdown-examples-title">Expected label treatments</h3><p>The market should be self-describing once—never absent and never repeated.</p></div>
+      <div className="nflTouchdownUpdates__exampleGrid">
+        <article>
+          <span>Milestones · one choice</span>
+          <div className="nflTouchdownUpdates__identity"><i>PHI</i><p><strong>A.J. Brown</strong><small>WR</small></p></div>
+          <div className="nflTouchdownUpdates__selector nflTouchdownUpdates__selector--full"><strong>Anytime touchdown</strong><small>2.77x</small></div>
+        </article>
+        <article>
+          <span>Milestones · two choices</span>
+          <div className="nflTouchdownUpdates__identity"><i>SF</i><p><strong>Christian McCaffrey</strong><small>RB · Anytime touchdown</small></p></div>
+          <div className="nflTouchdownUpdates__selectorPair"><div><strong>1+</strong><small>1.65x</small></div><div><strong>2+</strong><small>9.72x</small></div></div>
+        </article>
+        <article>
+          <span>O/U · locked Under</span>
+          <div className="nflTouchdownUpdates__identity"><i>BAL</i><p><strong>Derrick Henry</strong><small>RB · Anytime touchdown</small></p></div>
+          <div className="nflTouchdownUpdates__selectorPair"><div><strong>Over</strong><small>2.53x</small></div><div className="is-locked"><LibraryIcon name="LockSimple" /><small>Market temporarily unavailable</small></div></div>
+        </article>
+        <article>
+          <span>Slip and Portfolio · one label</span>
+          <div className="nflTouchdownUpdates__entry"><i>BAL</i><p><strong>Anytime touchdown</strong><small>Derrick Henry</small></p><b>2.53x</b></div>
+          <p className="nflTouchdownUpdates__dont"><b>Do not:</b> repeat “D. Henry anytime TD” beneath the market title.</p>
+        </article>
+      </div>
+    </section>
+
+    <section className="nflTouchdownUpdates__acceptance" aria-labelledby="nfl-touchdown-acceptance-title">
+      <div><span>Handoff gate</span><h3 id="nfl-touchdown-acceptance-title">Done means all surfaces agree</h3></div>
+      <ul>
+        <li>Touchdowns is present and populated on every open NFL event.</li>
+        <li>Single and two-choice Milestones use the correct width and labels.</li>
+        <li>O/U preserves its locked Under and accessible reason.</li>
+        <li>Slip and Portfolio name the market and player once.</li>
+        <li>Rows stack when either responsive threshold is crossed.</li>
+        <li>Passing, NBA, and NHL taxonomy remains unchanged.</li>
+      </ul>
+    </section>
+  </section>;
+}
+
 function SportsScoreboardSpecimen({ game, state, onStateChange, reviewPresentation, colorPair: controlledColorPair, onColorPairChange, homeTeam: controlledHomeTeam, awayTeam: controlledAwayTeam, onHomeTeamChange, onAwayTeamChange }: { game: Game; state?: SportsDemoGameState; onStateChange?: (state: SportsDemoGameState) => void; reviewPresentation?: string; colorPair?: NflColorPairReview; onColorPairChange?: (colorPair: NflColorPairReview) => void; homeTeam?: NflTeamReviewOption; awayTeam?: NflTeamReviewOption; onHomeTeamChange?: (team: NflTeamReviewOption) => void; onAwayTeamChange?: (team: NflTeamReviewOption) => void }) {
   const [localGameState, setLocalGameState] = useState<SportsDemoGameState>("pregame");
   const [postseason, setPostseason] = useState(false);
@@ -20334,8 +20436,13 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
         <small>Uses the exact spread and total alt-line editors from the event page, sharing the event’s line/price model. Stepping a line reprices both sides; alternate lines block their standard-market counterparts.</small>
       </article>
       <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
+        <strong>Aug 27 Anytime touchdown updates</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>NFL event All props and player-prop rows · shared slip · Portfolio summary cards and details · desktop, responsive, and mobile.</p>
+        <NflAnytimeTouchdownUpdates />
+        <small>The dedicated change map and acceptance gate for the complete Aug 27 Anytime Touchdown addition.</small>
+      </article>
+      <article className="phaseComponentCard phaseComponentCard--actual phaseComponentCard--wide">
         <strong>Player prop row and L5</strong><p className="phaseComponentSurfaces"><span>Surfaces</span>Event page All props, pregame (desktop and mobile) · Event page Key player props, pregame (desktop only, dropped below 900px) · NFL lobby › Player props tab inside the spotlight card · Search player and market results, phase 16.</p>
-        <p className="phaseComponentUpdate"><strong>New Aug 27 improvement</strong>Every open NFL event adds a non-empty Touchdowns category between Receiving and Game props. In Milestones, a single priced outcome is labelled Anytime touchdown, fills the selector column, and leaves only position in its identity subheader instead of repeating the market label. In O/U, the descriptor returns and the single-priced fixture demonstrates an unavailable Under with the standard lock treatment while multi-choice rows retain a priced Under. Player identity, L5 evidence, and selectors share one row only when the viewport is wider than 900px and the prop list is wider than 840px; selectors stack when the viewport is 900px or below or the prop list is 840px or narrower. Quarterback passing-touchdown lines stay in Passing.</p>
+        <p className="phaseComponentUpdate"><strong>Aug 27 contract</strong>See the dedicated <b>Aug 27 Anytime touchdown updates</b> tab for the surface-by-surface change map, responsive boundary, label hierarchy, and acceptance gate.</p>
         <SportsPropSpecimen game={specimenGame} reviewState={isFramedComponentReview(reviewViewport) ? phaseThreeReviewState : undefined} />
         <small>Uses the exact player-prop milestone renderer, L5 data, scroll fades, and selectable thresholds shown in context.</small>
       </article>

@@ -385,6 +385,7 @@ test("Phase 6 event, entry, lineup, component, and publication contracts do not 
   assert.match(docs.componentIndex, /Event page entry panel[^\n]+game prop[^\n]+No pregame variant/i);
   assert.match(docs.componentIndex, /^\| 6 \| Event scoreboard header \|/m);
   assert.match(docs.componentIndex, /^\| 6 \| Player prop row and L5 \|/m);
+  assert.match(docs.componentIndex, /^\| 6 \| Aug 27 Anytime touchdown updates \|/m);
   assert.doesNotMatch(docs.componentIndex, /^\| 6 \| (?:Event scoreboard header|Player prop row and L5) ·/m);
   assert.match(docs.componentIndex, /three URL-backed primary-to-resolved real-team color examples/i);
   assert.match(docs.componentIndex, /home-secondary escalation remains automated/i);
