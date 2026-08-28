@@ -39,6 +39,7 @@ const docs = {
   githubHandoffMarketContext: read("docs/handoff/github-handoff-2026-08-23.md"),
   githubHandoffCurrent: read("docs/handoff/github-handoff-2026-08-24.md"),
   githubHandoffAug27: read("docs/handoff/github-handoff-2026-08-27.md"),
+  githubHandoffAug28: read("docs/handoff/github-handoff-2026-08-28.md"),
   manifest: read("docs/component-state-manifest.md"),
   marketContext: read("docs/handoff/market-context.md"),
   releaseCandidateHistory: read("docs/handoff/my-entries-release-candidate-2026-08-12.md"),
@@ -77,6 +78,17 @@ test("shared keyboard focus uses a defined canonical token", () => {
 test("type checking remains an explicit, non-bundle verification step", () => {
   assert.match(packageJson.scripts.typecheck, /tsc --noEmit --incremental false/);
   assert.match(docs.readme, /build.*does not.*typecheck/i);
+});
+
+test("August 28 handoff records the current private Community review boundary", () => {
+  assert.match(docs.githubHandoffAug28, /Sites version \*\*283\*\*/);
+  assert.match(docs.githubHandoffAug28, /phase=12&section=components&component=4/);
+  assert.match(docs.githubHandoffAug28, /componentState=reaction-limit/);
+  assert.match(docs.githubHandoffAug28, /phase=12&section=components&component=5/);
+  assert.match(docs.githubHandoffAug28, /transactionRow=markets/);
+  assert.match(docs.githubHandoffAug28, /transactionDetail=creator-fee/);
+  assert.match(docs.githubHandoffAug28, /not.*pushed to GitHub/i);
+  assert.match(docs.readme, /Sites version \*\*283\*\*/);
 });
 
 test("Phase 0 composer accessory scale is canonical across current handoff docs", () => {
