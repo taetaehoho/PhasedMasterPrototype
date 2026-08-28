@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  COMMUNITY_CREATOR_FEE_EVENTS,
+  COMMUNITY_CREATOR_FEE_NOTIFICATIONS,
+  COMMUNITY_CREATOR_FEE_RATE,
   SOCIAL_CONNECTIONS_BY_HANDLE,
   SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_DEMO_REVALIDATION_MS,
@@ -13,6 +16,11 @@ import {
   SOCIAL_REFRESH_START_MESSAGE,
   SOCIAL_SELF_HANDLE,
   SOCIAL_VISIBLE_FEED_LIMIT,
+  aggregateCommunityCreatorFeeNotifications,
+  communityCreatorFeeEvents,
+  communityCreatorFeeFor,
+  communityWinnerNetPayoutFor,
+  qualifiesForCommunityCreatorFee,
   rankSocialFeedForFollowing,
   selectVisibleSocialFeed,
   socialConnectionsFor,
@@ -23,6 +31,30 @@ import {
 
 const contract = await readFile(new URL("../docs/handoff/social-scenarios.md", import.meta.url), "utf8");
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+
+const creatorFeeEntry = (overrides = {}) => ({
+  id: "winning-tail-1",
+  creatorHandle: "creator_one",
+  winnerHandle: "repeat_winner",
+  winnerDisplayName: "Repeat Winner",
+  sourceEntryIds: ["community-entry-1"],
+  sourceEntryLabel: "3-pick entry",
+  sourceEntryReference: "?portfolioEntry=community-entry-1",
+  sourcePickIds: ["pick-a", "pick-b", "pick-c"],
+  submittedPicks: [
+    { sourcePickId: "pick-a", relationship: "same" },
+    { sourcePickId: "pick-b", relationship: "same" },
+    { sourcePickId: "pick-c", relationship: "same" },
+  ],
+  attributionMode: "tail",
+  wager: 7,
+  grossPayout: 123.45,
+  group: "Markets",
+  ageDays: 0,
+  timestamp: "2026-08-28T15:00:00.000Z",
+  relativeTime: "Just now",
+  ...overrides,
+});
 
 test("Social registry and Phase 12 contract match one for one", () => {
   assert.deepEqual(validateSocialRegistry(), []);
@@ -140,10 +172,10 @@ test("Phase 12 timing, announcements, profile route, and modal focus are contrac
   assert.match(contract, /role="list"/);
   assert.match(contract, /Follow back/);
   assert.deepEqual(SOCIAL_REACTION_EMOJI, ["🔥", "💀", "💯", "😂", "🚀", "👍"]);
-  assert.equal(SOCIAL_MAX_UNIQUE_REACTIONS, 3);
+  assert.equal(SOCIAL_MAX_UNIQUE_REACTIONS, 5);
   assert.match(contract, /exactly 🔥, 💀, 💯, 😂, 🚀, and 👍/);
-  assert.match(contract, /no more than three active unique reactions/);
-  assert.match(contract, /reaction cluster, add control, and copy action remain on one line/);
+  assert.match(contract, /no more than five active unique reactions/);
+  assert.match(contract, /plus-style \*\*Add reaction\*\* control and its picker are not rendered/);
 
   assert.match(page, /SOCIAL_FEED_SCENARIOS/);
   assert.match(page, /function rankedCommunityFeed/);
@@ -163,4 +195,151 @@ test("Phase 12 timing, announcements, profile route, and modal focus are contrac
   assert.match(page, /event\.key === "ArrowRight"[\s\S]*?event\.key === "ArrowLeft"[\s\S]*?event\.key === "Home"[\s\S]*?event\.key === "End"/);
   assert.match(contract, /Production Follow\/Unfollow should optimistically update every mounted surface/);
   assert.match(contract, /Phase 12 is \*\*Ready for engineering handoff\*\*/);
+});
+
+test("Community creator fees require an exact one-source Tail or Fade with positive profit", () => {
+  const exactTail = creatorFeeEntry({ wager: 19 });
+  const exactFade = creatorFeeEntry({
+    id: "winning-fade-1",
+    attributionMode: "fade",
+    wager: 83.2,
+    submittedPicks: [
+      { sourcePickId: "pick-a", relationship: "opposite" },
+      { sourcePickId: "pick-b", relationship: "opposite" },
+      { sourcePickId: "pick-c", relationship: "opposite" },
+    ],
+  });
+
+  assert.equal(qualifiesForCommunityCreatorFee(exactTail), true, "an exact Tail remains attributed when its wager changes");
+  assert.equal(qualifiesForCommunityCreatorFee(exactFade), true, "an exact Fade remains attributed when its wager changes");
+  assert.equal(COMMUNITY_CREATOR_FEE_RATE, 0.025);
+  assert.equal(communityCreatorFeeFor(exactTail), 3.09, "2.5% of gross payout must round to currency precision");
+  assert.equal(communityWinnerNetPayoutFor(exactTail), 120.36, "the rounded creator fee must be deducted from the winner's gross payout");
+
+  const editedEntry = creatorFeeEntry({ submittedPicks: [...creatorFeeEntry().submittedPicks, { sourcePickId: "pick-d", relationship: "same" }] });
+  const restoredExactEntry = { ...editedEntry, submittedPicks: creatorFeeEntry().submittedPicks };
+  assert.equal(qualifiesForCommunityCreatorFee(editedEntry), false, "a currently edited composition must not qualify");
+  assert.equal(qualifiesForCommunityCreatorFee(restoredExactEntry), true, "eligibility follows the exact submitted composition, so removing the extra pick before submission restores the one-to-one match");
+
+  for (const [label, entry] of [
+    ["losing entry", creatorFeeEntry({ grossPayout: 0 })],
+    ["break-even entry", creatorFeeEntry({ wager: 123.45, grossPayout: 123.45 })],
+    ["non-finite wager", creatorFeeEntry({ wager: Number.NaN })],
+    ["non-finite payout", creatorFeeEntry({ grossPayout: Number.POSITIVE_INFINITY })],
+    ["zero wager", creatorFeeEntry({ wager: 0 })],
+    ["negative wager", creatorFeeEntry({ wager: -1 })],
+    ["missing winning entry id", creatorFeeEntry({ id: "" })],
+    ["missing creator", creatorFeeEntry({ creatorHandle: "" })],
+    ["missing winner", creatorFeeEntry({ winnerHandle: "" })],
+    ["missing winner display name", creatorFeeEntry({ winnerDisplayName: "" })],
+    ["invalid attribution action", creatorFeeEntry({ attributionMode: "copy" })],
+    ["manually reconstructed entry", creatorFeeEntry({ sourceEntryIds: [] })],
+    ["empty source entry id", creatorFeeEntry({ sourceEntryIds: [""] })],
+    ["missing source entry label", creatorFeeEntry({ sourceEntryLabel: "" })],
+    ["missing source entry transaction reference", creatorFeeEntry({ sourceEntryReference: "" })],
+    ["multiple source entries", creatorFeeEntry({ sourceEntryIds: ["community-entry-1", "community-entry-2"] })],
+    ["added pick", creatorFeeEntry({ submittedPicks: [
+      { sourcePickId: "pick-a", relationship: "same" },
+      { sourcePickId: "pick-b", relationship: "same" },
+      { sourcePickId: "pick-c", relationship: "same" },
+      { sourcePickId: "pick-d", relationship: "same" },
+    ] })],
+    ["missing pick", creatorFeeEntry({ submittedPicks: [
+      { sourcePickId: "pick-a", relationship: "same" },
+      { sourcePickId: "pick-b", relationship: "same" },
+    ] })],
+    ["duplicate source pick", creatorFeeEntry({ sourcePickIds: ["pick-a", "pick-a", "pick-c"] })],
+    ["duplicate submitted pick", creatorFeeEntry({ submittedPicks: [
+      { sourcePickId: "pick-a", relationship: "same" },
+      { sourcePickId: "pick-a", relationship: "same" },
+      { sourcePickId: "pick-c", relationship: "same" },
+    ] })],
+    ["Tail with a mixed relationship", creatorFeeEntry({ submittedPicks: [
+      { sourcePickId: "pick-a", relationship: "same" },
+      { sourcePickId: "pick-b", relationship: "opposite" },
+      { sourcePickId: "pick-c", relationship: "same" },
+    ] })],
+    ["Fade with a mixed relationship", creatorFeeEntry({
+      attributionMode: "fade",
+      submittedPicks: [
+        { sourcePickId: "pick-a", relationship: "opposite" },
+        { sourcePickId: "pick-b", relationship: "same" },
+        { sourcePickId: "pick-c", relationship: "opposite" },
+      ],
+    })],
+  ]) {
+    assert.equal(qualifiesForCommunityCreatorFee(entry), false, `${label} must not earn a creator fee`);
+    assert.equal(communityCreatorFeeFor(entry), 0, `${label} must not deduct a creator fee from payout`);
+  }
+});
+
+test("creator-fee events preserve repeat wins and notifications aggregate only by creator, source entry, and action", () => {
+  const entries = [
+    creatorFeeEntry({ id: "repeat-tail-1", grossPayout: 100 }),
+    creatorFeeEntry({ id: "repeat-tail-2", grossPayout: 200, timestamp: "2026-08-28T15:02:00.000Z" }),
+    creatorFeeEntry({
+      id: "repeat-fade-1",
+      attributionMode: "fade",
+      submittedPicks: [
+        { sourcePickId: "pick-a", relationship: "opposite" },
+        { sourcePickId: "pick-b", relationship: "opposite" },
+        { sourcePickId: "pick-c", relationship: "opposite" },
+      ],
+    }),
+    creatorFeeEntry({ id: "other-source-tail", sourceEntryIds: ["community-entry-2"], sourceEntryLabel: "Other 3-pick entry" }),
+    creatorFeeEntry({ id: "other-creator-tail", creatorHandle: "creator_two" }),
+    creatorFeeEntry({ id: "losing-tail", grossPayout: 0 }),
+  ];
+
+  const events = communityCreatorFeeEvents(entries);
+  assert.deepEqual(events.map(({ id }) => id), ["repeat-tail-1", "repeat-tail-2", "repeat-fade-1", "other-source-tail", "other-creator-tail"]);
+  assert.deepEqual(
+    events.filter(({ winnerHandle }) => winnerHandle === "repeat_winner").map(({ id }) => id),
+    ["repeat-tail-1", "repeat-tail-2", "repeat-fade-1", "other-source-tail", "other-creator-tail"],
+    "every winning entry must remain a separate fee event even when the same person wins repeatedly",
+  );
+
+  const notifications = aggregateCommunityCreatorFeeNotifications(events);
+  assert.equal(notifications.length, 4);
+
+  const repeatedTail = notifications.find((notification) => notification.creatorHandle === "creator_one"
+    && notification.sourceEntryId === "community-entry-1"
+    && notification.attributionMode === "tail");
+  assert.ok(repeatedTail);
+  assert.equal(repeatedTail.winningEntryCount, 2, "notification counts winning entries rather than unique winners");
+  assert.equal(repeatedTail.totalCreatorFee, 7.5);
+  assert.equal(repeatedTail.leadWinnerDisplayName, "Repeat Winner");
+
+  assert.equal(notifications.filter((notification) => notification.creatorHandle === "creator_one" && notification.sourceEntryId === "community-entry-1").length, 2, "Tail and Fade must remain separate notification groups");
+  assert.equal(notifications.filter((notification) => notification.creatorHandle === "creator_one" && notification.attributionMode === "tail").length, 2, "different source entries must remain separate notification groups");
+  assert.equal(notifications.filter((notification) => notification.sourceEntryId === "community-entry-1" && notification.attributionMode === "tail").length, 2, "different creators must remain separate notification groups");
+});
+
+test("creator-fee event generation is idempotent by winning entry id", () => {
+  const entry = creatorFeeEntry({ id: "settlement-retry" });
+  const duplicate = { ...entry };
+  const events = communityCreatorFeeEvents([entry, duplicate]);
+  assert.equal(events.length, 1, "a settlement retry for the same entry must not create a second fee event");
+
+  const notifications = aggregateCommunityCreatorFeeNotifications([events[0], { ...events[0] }]);
+  assert.equal(notifications.length, 1);
+  assert.equal(notifications[0].winningEntryCount, 1, "a duplicate event must not inflate an aggregated notification");
+});
+
+test("creator-fee fixtures drive creator notifications and one Markets row per winning entry", () => {
+  assert.equal(COMMUNITY_CREATOR_FEE_EVENTS.length, 5, "each qualifying win must remain a distinct creator-fee event");
+  assert.equal(new Set(COMMUNITY_CREATOR_FEE_EVENTS.map(({ id }) => id)).size, COMMUNITY_CREATOR_FEE_EVENTS.length);
+  assert.equal(COMMUNITY_CREATOR_FEE_NOTIFICATIONS.length, 2, "the fixtures aggregate only the shared Tail wins while keeping Fade separate");
+
+  const tailNotification = COMMUNITY_CREATOR_FEE_NOTIFICATIONS.find(({ attributionMode }) => attributionMode === "tail");
+  assert.ok(tailNotification);
+  assert.equal(tailNotification.leadWinnerDisplayName, "Bob Combos");
+  assert.equal(tailNotification.winningEntryCount, 4);
+  assert.equal(tailNotification.totalCreatorFee, 7.04);
+
+  assert.match(page, /const COMMUNITY_CREATOR_FEE_TRANSACTIONS:[\s\S]*COMMUNITY_CREATOR_FEE_EVENTS\.map\(\(event\) => \(\{[\s\S]*title: "Creator fee"[\s\S]*amount: event\.creatorFee/, "the creator's ledger must derive one Creator fee row from every fee event");
+  assert.match(page, /function CreatorFeeNotification[\s\S]*winningEntryCount - 1[\s\S]*"tailing" : "fading"[\s\S]*sourceEntryLabel[\s\S]*totalCreatorFee/, "the notification must identify Tail or Fade, the source entry, the winning-entry count, and the fee earned");
+  assert.match(page, /count=\{3 \+ COMMUNITY_CREATOR_FEE_NOTIFICATIONS\.length\}/, "the catch-up count must include each grouped creator notification");
+  assert.match(page, /COMMUNITY_CREATOR_FEE_NOTIFICATIONS\.map\(\(notification\) => <CreatorFeeNotification/, "the account notification tray must render the creator-fee groups");
+  assert.match(page, /<dt>Gross payout<\/dt>[\s\S]*<dt>Fee rate<\/dt>/, "creator-fee detail must reconcile its gross-payout basis and rate");
 });

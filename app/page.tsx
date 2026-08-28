@@ -69,6 +69,9 @@ import {
 } from "./updates/registry";
 import type { YourUpdateScenario, YourUpdatesFeedId } from "./updates/model";
 import {
+  COMMUNITY_CREATOR_FEE_EVENTS,
+  COMMUNITY_CREATOR_FEE_NOTIFICATIONS,
+  COMMUNITY_CREATOR_FEE_RATE,
   SOCIAL_DEFAULT_FOLLOWING,
   SOCIAL_FEED_SCENARIOS,
   SOCIAL_MAX_UNIQUE_REACTIONS,
@@ -82,7 +85,7 @@ import {
   socialDomainForSelection,
   socialFollowerCount,
 } from "./social/registry";
-import type { SocialFeedScenario } from "./social/model";
+import type { CommunityCreatorFeeNotification, SocialFeedScenario } from "./social/model";
 
 type LeagueId = "NFL" | "NBA" | "NHL";
 const LEAGUES: LeagueId[] = ["NFL", "NHL", "NBA"];
@@ -5594,7 +5597,7 @@ export default function Home() {
         </div>
       )}
 
-      {catchUpSummaryVisible && !isLoggedOut && demoPhase >= 12 && <NotificationCatchUpSummary count={3} onOpen={() => { setCatchUpSummaryVisible(false); openAccountPanel("notifications"); }} onClose={() => setCatchUpSummaryVisible(false)} />}
+      {catchUpSummaryVisible && !isLoggedOut && demoPhase >= 12 && <NotificationCatchUpSummary count={3 + COMMUNITY_CREATOR_FEE_NOTIFICATIONS.length} onOpen={() => { setCatchUpSummaryVisible(false); openAccountPanel("notifications"); }} onClose={() => setCatchUpSummaryVisible(false)} />}
 
       {accountOpen && <AccountPanel tab={accountTab} closing={accountClosing} avatar={linkedXAccount?.avatar} showReferrals={demoPhase >= 2} showTransactionHistory={demoPhase >= 9} showNotifications={demoPhase >= 12} inviteCount={demoPhase >= 2 && inviteDemoState === "has-invites" ? 3 : undefined} onTab={setAccountTab} onClose={() => setAccountClosing(true)} onDismissed={() => { setAccountOpen(false); setAccountClosing(false); }} onSettings={openSettings} onTransactionHistory={openTransactionHistory} onPortfolio={() => navigatePrimary("Portfolio")} onReferrals={() => { setAccountOpen(false); setAccountClosing(false); window.location.assign("/reference/referrals/full/referral-prototype.html?screen=s3"); }} onLogout={() => selectSportsDemoAuthState("logged-out")} onOpenFollower={(profile) => { setAccountOpen(false); setAccountClosing(false); openProfile(profile); }} />}
 
@@ -8217,7 +8220,6 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
     .slice(0, SOCIAL_MAX_UNIQUE_REACTIONS));
   const [pickerOpen, setPickerOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const limitDescriptionId = useId();
 
   useEffect(() => {
     if (!pickerOpen) return;
@@ -8257,20 +8259,19 @@ function Reactions({ initial, isLoggedOut = false, onAuth = () => {} }: { initia
           <span className="reactionChip__count">{reaction.count}</span>
         </button>
       ))}
-      <div className="reactionAddWrap">
-        <button type="button" className={visibleReactions.length === 0 ? "reactionAdd reactionAdd--empty" : "reactionAdd"} aria-label="Add reaction" aria-expanded={pickerOpen} aria-describedby={uniqueReactionLimitReached ? limitDescriptionId : undefined} onClick={() => setPickerOpen((open) => !open)}>
-          {visibleReactions.length === 0 && <img className="reactionAdd__glyph reactionAdd__smiley" src="/assets/icons/longshot-icon-SmileyFill.svg" alt="" aria-hidden="true" />}
-          <img className="reactionAdd__glyph reactionAdd__plus" src="/assets/icons/longshot-icon-Plus.svg" alt="" aria-hidden="true" />
-        </button>
-        {pickerOpen && (
-          <div className="reactionPicker" role="menu" aria-label="Pick a reaction">
-            {SOCIAL_REACTION_EMOJI.map((emoji) => (
-              <button type="button" key={emoji} className="reactionPicker__option" role="menuitem" disabled={uniqueReactionLimitReached && !visibleReactions.some((reaction) => reaction.emoji === emoji)} onClick={() => { toggle(emoji); setPickerOpen(false); }}>{emoji}</button>
-            ))}
-            {uniqueReactionLimitReached && <span id={limitDescriptionId} className="srOnly">Maximum three unique reactions are active. Additional unique reaction choices are unavailable.</span>}
-          </div>
-        )}
-      </div>
+      {!uniqueReactionLimitReached && <div className="reactionAddWrap">
+          <button type="button" className={visibleReactions.length === 0 ? "reactionAdd reactionAdd--empty" : "reactionAdd"} aria-label="Add reaction" aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>
+            {visibleReactions.length === 0 && <img className="reactionAdd__glyph reactionAdd__smiley" src="/assets/icons/longshot-icon-SmileyFill.svg" alt="" aria-hidden="true" />}
+            <img className="reactionAdd__glyph reactionAdd__plus" src="/assets/icons/longshot-icon-Plus.svg" alt="" aria-hidden="true" />
+          </button>
+          {pickerOpen && (
+            <div className="reactionPicker" role="menu" aria-label="Pick a reaction">
+              {SOCIAL_REACTION_EMOJI.map((emoji) => (
+                <button type="button" key={emoji} className="reactionPicker__option" role="menuitem" onClick={() => { toggle(emoji); setPickerOpen(false); }}>{emoji}</button>
+              ))}
+            </div>
+          )}
+        </div>}
     </div>
   );
 }
@@ -8766,6 +8767,13 @@ type TransactionRecord = {
   reason?: string;
   reference?: string;
   funding?: "Cash" | "Credits" | "Cash + Credits";
+  creatorFee?: {
+    attributionMode: "tail" | "fade";
+    winnerDisplayName: string;
+    winnerHandle: string;
+    grossPayout: number;
+    rate: number;
+  };
 };
 
 const TRANSACTION_FILTER_OPTIONS: Array<{ id: TransactionFilter; label: string }> = [
@@ -8784,7 +8792,30 @@ const TRANSACTION_TIME_RANGE_OPTIONS: Array<{ id: TransactionTimeRange; label: s
   { id: "90d", label: "Last 90 days" },
 ];
 
+const COMMUNITY_CREATOR_FEE_TRANSACTIONS: TransactionRecord[] = COMMUNITY_CREATOR_FEE_EVENTS.map((event) => ({
+  id: `creator-fee-${event.id}`,
+  type: "market",
+  title: "Creator fee",
+  detail: `Aug 28, 2026 · ${event.winnerDisplayName} ${event.attributionMode === "tail" ? "tailed" : "faded"} · ${event.sourceEntryLabel}`,
+  group: event.group,
+  ageDays: event.ageDays,
+  timestamp: event.timestamp,
+  amount: event.creatorFee,
+  unit: "USDC",
+  status: "Completed",
+  source: event.sourceEntryLabel,
+  reference: event.sourceEntryReference,
+  creatorFee: {
+    attributionMode: event.attributionMode,
+    winnerDisplayName: event.winnerDisplayName,
+    winnerHandle: event.winnerHandle,
+    grossPayout: event.grossPayout,
+    rate: COMMUNITY_CREATOR_FEE_RATE,
+  },
+}));
+
 const TRANSACTION_HISTORY: TransactionRecord[] = [
+  ...COMMUNITY_CREATOR_FEE_TRANSACTIONS,
   { id: "dep-250", type: "deposit", title: "Deposit", detail: "From 0x8E31…91F2", group: "Today", ageDays: 0, timestamp: "11:42am", amount: 250, unit: "USDC", status: "Completed", network: "Base", wallet: "0x14F2…A0b8", transactionHash: "0xb84d…7e91", transactionHashFull: "0xb84d3c21a7f04be98d11649e672f8e41c7b8e31e48391e219f40d9a07e927e91" },
   { id: "credit-match", type: "credits", title: "Credits added", detail: "Deposit match", group: "Today", ageDays: 0, timestamp: "11:43am", amount: 25, unit: "credits", status: "Completed", source: "Deposit match", expires: "Aug 30, 2026" },
   { id: "market-entry-8421", type: "market", title: "Market entry", detail: "Aug 16, 2026 · KC @ BUF · Combo", group: "Today", ageDays: 0, timestamp: "12:18pm", amount: -10, unit: "USDC", status: "Entered", reference: "MKT-8421", funding: "Cash" },
@@ -8830,7 +8861,7 @@ const transactionAmount = (transaction: TransactionRecord) => {
 };
 
 const isTransactionAccent = (transaction: TransactionRecord) =>
-  transaction.status === "Won" || (transaction.type === "credits" && transaction.status === "Completed" && transaction.amount > 0);
+  transaction.status === "Won" || Boolean(transaction.creatorFee) || (transaction.type === "credits" && transaction.status === "Completed" && transaction.amount > 0);
 
 function TransactionMark({ transaction }: { transaction: TransactionRecord }) {
   if (transaction.status === "Failed") {
@@ -8923,11 +8954,16 @@ function TransactionDetail({ transaction, onClose }: { transaction: TransactionR
         </div>
         <dl className="transactionDetail__facts">
           <div><dt>Date</dt><dd>{transaction.group}, {transaction.timestamp}</dd></div>
-          <div><dt>Type</dt><dd>{transaction.type === "credits" ? "Credits" : transaction.type === "market" ? transaction.status === "Won" ? "Market winnings" : "Market entry" : transaction.type === "contest" ? transaction.status === "Won" ? "Contest winnings" : "Contest entry" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
+          <div><dt>Type</dt><dd>{transaction.creatorFee ? "Creator fee" : transaction.type === "credits" ? "Credits" : transaction.type === "market" ? transaction.status === "Won" ? "Market winnings" : "Market entry" : transaction.type === "contest" ? transaction.status === "Won" ? "Contest winnings" : "Contest entry" : transaction.type[0].toUpperCase() + transaction.type.slice(1)}</dd></div>
           {transaction.network && <div><dt>Network</dt><dd>{transaction.network}</dd></div>}
           {transaction.wallet && <div><dt>{transaction.type === "deposit" ? "Destination" : "Recipient"}</dt><dd>{transaction.wallet}</dd></div>}
           {transaction.transactionHash && <div><dt>Transaction ID</dt><TransactionCopyValue value={transaction.transactionHash} label="transaction ID" copied={copiedField === "transaction"} onCopy={() => void copyDetailValue("transaction", transaction.transactionHashFull ?? transaction.transactionHash ?? "")} /></div>}
-          {transaction.source && <div><dt>Source</dt><dd>{transaction.source}</dd></div>}
+          {transaction.source && <div><dt>{transaction.creatorFee ? "Source entry" : "Source"}</dt><dd>{transaction.source}</dd></div>}
+          {transaction.creatorFee && <>
+            <div><dt>Attribution</dt><dd>{transaction.creatorFee.attributionMode === "tail" ? "Tailed" : "Faded"} by {transaction.creatorFee.winnerDisplayName} (@{transaction.creatorFee.winnerHandle})</dd></div>
+            <div><dt>Gross payout</dt><dd>${transaction.creatorFee.grossPayout.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div>
+            <div><dt>Fee rate</dt><dd>{(transaction.creatorFee.rate * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}% of winner&rsquo;s gross payout, deducted before their net payout</dd></div>
+          </>}
           {transaction.expires && <div><dt>Expires</dt><dd>{transaction.expires}</dd></div>}
           {transaction.reason && <div><dt>Details</dt><dd>{transaction.reason}</dd></div>}
           {transaction.reference && <div><dt>Entry reference</dt><TransactionCopyValue value={transaction.reference} label="entry reference" copied={copiedField === "reference"} onCopy={() => void copyDetailValue("reference", transaction.reference ?? "")} contractPart="entry-reference" /></div>}
@@ -9089,7 +9125,7 @@ type TransactionRowReview = "transfers" | "credits" | "markets" | "contests";
 const TRANSACTION_ROW_REVIEW_OPTIONS: { key: TransactionRowReview; label: string; ids: string[] }[] = [
   { key: "transfers", label: "Transfers", ids: ["dep-250", "wd-75", "dep-failed"] },
   { key: "credits", label: "Credits", ids: ["credit-match", "credit-expired", "credit-referral"] },
-  { key: "markets", label: "Markets", ids: ["market-entry-8421", "market-win-8421"] },
+  { key: "markets", label: "Markets", ids: ["creator-fee-community-tail-win-01", "market-entry-8421", "market-win-8421"] },
   { key: "contests", label: "Contests", ids: ["contest-entry-1907", "contest-win-1907", "contest-win-bitcoin-daily"] },
 ];
 
@@ -9101,6 +9137,7 @@ const TRANSACTION_DETAIL_REVIEW_OPTIONS = [
   { key: "credits-expired", label: "Credits expired", id: "credit-expired" },
   { key: "market-entry", label: "Market entry", id: "market-entry-8421" },
   { key: "market-winnings", label: "Market winnings", id: "market-win-8421" },
+  { key: "creator-fee", label: "Creator fee", id: "creator-fee-community-tail-win-01" },
   { key: "contest-entry", label: "Contest entry", id: "contest-entry-1907" },
   { key: "contest-winnings", label: "Contest winnings", id: "contest-win-1907" },
 ] as const;
@@ -9112,7 +9149,7 @@ function PhaseTransactionRowsSpecimen({ category }: { category: TransactionRowRe
 }
 
 function PhaseTransactionDateGroupSpecimen() {
-  const rows = sortTransactionsNewestFirst(TRANSACTION_HISTORY.filter((transaction) => ["market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id)));
+  const rows = sortTransactionsNewestFirst(TRANSACTION_HISTORY.filter((transaction) => ["creator-fee-community-tail-win-01", "market-win-8421", "market-entry-8421", "credit-match"].includes(transaction.id)));
   return <div className="phaseActualComponent phaseActualComponent--transaction-group"><div className="transactionGroup"><h2>Today</h2><div data-contract-part="date-group-surface">{rows.map((transaction) => <TransactionRow key={transaction.id} transaction={transaction} onOpen={() => {}} />)}</div></div></div>;
 }
 
@@ -9157,6 +9194,23 @@ function FollowerNotification({ profile, onOpen }: { profile: Person; onOpen: (p
       <span className="accountNotif__body"><strong>{profile.name}</strong><p>Started following you</p></span>
       <span className="accountNotif__meta"><span className="accountNotif__time">now</span><span className="accountNotif__unread" aria-hidden="true" /></span>
     </button>
+  );
+}
+
+function CreatorFeeNotification({ notification }: { notification: CommunityCreatorFeeNotification }) {
+  const leadWinner = personFor(notification.leadWinnerHandle);
+  const additionalWins = notification.winningEntryCount - 1;
+  const action = notification.attributionMode === "tail" ? "tailing" : "fading";
+  const subject = `${notification.leadWinnerDisplayName}${additionalWins > 0 ? ` and ${additionalWins} more winning ${additionalWins === 1 ? "entry" : "entries"}` : ""}`;
+  return (
+    <article className="accountNotif accountNotif--creatorFee" aria-label={`${subject} ${additionalWins > 0 ? "came from" : "won after"} ${action} your ${notification.sourceEntryLabel}`}>
+      <SocialAvatar profile={leadWinner} className="accountNotif__avatar" />
+      <div className="accountNotif__body">
+        <strong>{subject}{additionalWins === 0 ? " won" : ""}</strong>
+        <p>{additionalWins > 0 ? "Those wins came from" : "They won after"} {action} your <b>{notification.sourceEntryLabel}</b>. You earned <b>${notification.totalCreatorFee.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>.</p>
+      </div>
+      <span className="accountNotif__meta"><span className="accountNotif__time">{notification.relativeTime}</span><span className="accountNotif__unread" aria-hidden="true" /></span>
+    </article>
   );
 }
 
@@ -9268,6 +9322,7 @@ function AccountPanel({ tab, closing, avatar, showReferrals, showTransactionHist
         ) : (
           <div className="accountBody accountBody--notifications">
             <div className="accountNotifs">
+              {COMMUNITY_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={notification.id} notification={notification} />)}
               <FollowerNotification profile={follower} onOpen={onOpenFollower} />
               <article className="accountNotif">
                 <span className="accountNotif__avatar accountNotif__avatar--brand"><img src="/portfolio/assets/figma/coins.svg" alt="" aria-hidden="true" /></span>
@@ -17290,7 +17345,7 @@ function PhaseCommunityPickCardSpecimen({ topic, cryptoEntry, reviewState }: { t
   const displayEntry = effectiveState === "no-reactions"
     ? { ...entry, reactions: [] }
     : effectiveState === "reaction-limit"
-      ? { ...entry, reactions: [{ emoji: "🚀", count: 3, mine: false }, { emoji: "💯", count: 1, mine: false }, { emoji: "😂", count: 1, mine: false }] }
+      ? { ...entry, reactions: [{ emoji: "👍", count: 1, mine: true }, { emoji: "💀", count: 1, mine: false }, { emoji: "🔥", count: 2, mine: false }, { emoji: "😂", count: 1, mine: false }, { emoji: "🚀", count: 1, mine: false }] }
       : entry;
   const [selected, setSelected] = useState<Selection[]>(() => requestedState === "copied" ? entry.selectionIds.map((id) => BY_ID.get(id)).filter(Boolean) as Selection[] : []);
   const copySelections = (selections: Selection[]) => setSelected((current) => selections.every((selection) => current.some((item) => item.id === selection.id))
@@ -17381,7 +17436,10 @@ function PhaseSocialConnectionsSpecimen({ accountState, initialTab, countState }
 }
 
 function PhaseFollowerNotificationSpecimen() {
-  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="accountNotifs"><FollowerNotification profile={personFor("fourthandlong")} onOpen={() => {}} /></div></div>;
+  return <div className="phaseActualComponent phaseActualComponent--settings"><div className="accountNotifs">
+    {COMMUNITY_CREATOR_FEE_NOTIFICATIONS.map((notification) => <CreatorFeeNotification key={notification.id} notification={notification} />)}
+    <FollowerNotification profile={personFor("fourthandlong")} onOpen={() => {}} />
+  </div></div>;
 }
 
 /* A specimen catalogues the section as it launches, so availability resolves
@@ -20358,7 +20416,7 @@ function PhaseRecentWinnersStateCatalogue({ winners }: { winners: MarketWinner[]
 
 const TRANSACTION_HISTORY_COMPONENT_CONTRACT = {
   id: "transaction-history",
-  version: "1.0",
+  version: "1.1",
   phase: 9,
   status: "Under QA Review",
   surfaces: ["Account · Transaction history", "Desktop", "Responsive", "Mobile"],
@@ -20367,6 +20425,7 @@ const TRANSACTION_HISTORY_COMPONENT_CONTRACT = {
   requirements: [
     "The five non-All type filters partition the ledger: no record appears in more than one type and their counts sum to All.",
     "Market rows retain date and identifying context; Contest identity stays in the event title with date and time in the secondary line.",
+    "Every qualifying Community Pick win creates its own Creator fee row under Markets; its detail identifies the source entry, Tail or Fade attribution and winner, gross payout, and 2.5% rate.",
     "Day groups use their surface and 16px radius with no outer border; dividers remain between rows.",
     "Entry references are short, human-quotable values and keep a 44px copy target.",
     "Close, scrim, and Escape dismissal return focus to the exact row that opened transaction details.",
@@ -20435,7 +20494,7 @@ function TransactionHistoryContract({ root }: { root: HTMLElement | null }) {
 function PhaseTransactionContractSpecimen() {
   const [contractRoot, setContractRoot] = useState<HTMLElement | null>(null);
   const [filter, setFilter] = useState<TransactionFilter>("all");
-  const fixtureRows = ["market-entry-8421", "contest-entry-1907"].map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
+  const fixtureRows = ["creator-fee-community-tail-win-01", "market-entry-8421", "contest-entry-1907"].map((id) => TRANSACTION_HISTORY.find((transaction) => transaction.id === id)).filter((transaction): transaction is TransactionRecord => Boolean(transaction));
   const reference = fixtureRows[0]?.reference ?? "MKT-8421";
   return <section ref={setContractRoot} className="phaseActualComponent phaseActualComponent--transaction-contract" aria-label="Transaction history contract preview">
     <TransactionHistoryContract root={contractRoot} />
@@ -20893,7 +20952,7 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   </> : phase === 9 ? <>
     {actualCard("Transaction history contract", <PhaseTransactionContractSpecimen />, "The versioned source of truth for ledger taxonomy, row identity, group geometry, detail references, and focus return.")}
     {actualCard("Type filter", <PhaseTransactionTypeFiltersSpecimen />, "The six-option sliding segmented control used above the ledger.")}
-    {actualCard("Ledger row", <PhaseTransactionRowsSpecimen category={transactionRowReview.key} />, "One shared row component with Transfers, Credits, Markets, and Contests subtypes.")}
+    {actualCard("Ledger row", <PhaseTransactionRowsSpecimen category={transactionRowReview.key} />, "One shared row component with Transfers, Credits, Markets, and Contests subtypes.", { date: "Aug 28", summary: "Added one positive Creator fee row under Markets for every exactly attributed Tail or Fade entry that settles with positive profit. Creator fees are 2.5% of the winner’s gross payout, deducted from that payout; repeat winning entries remain separate rows." })}
     {actualCard("Date group", <PhaseTransactionDateGroupSpecimen />, "The date heading and surface-defined row group used to structure the ledger without an outer border.")}
     {actualCard("Transaction details", <PhaseTransactionDetailSpecimen transactionId={transactionDetailReview.id} />, "One shared responsive detail shell with transfer, Credits, market, and contest variants.")}
     {actualCard("Empty state • guidance", <PhaseTransactionStateSpecimen state="empty" />, "Concise guidance without an icon, background, or reset action.")}
@@ -20918,8 +20977,8 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Executable contract QA report", <PhaseSocialContractReportSpecimen />, "The handoff contract checks the shared follow state, connection targets, representative community anatomy, copy action, and rendered design-system geometry in one place.")}
     {actualCard("Portfolio profile follow control", <PhasePortfolioFollowSpecimen reviewState={phaseThreeReviewState} countState={connectionCountReview.key} xLinkState={profileXLinkReview.key} portfolioState={portfolioStateReview.key} />, "The shipping profile bar in its actual Portfolio page composition, with the performance rail over the entry content below. Covers your own portfolio or another person’s public portfolio, public Follow/Following control, conditional linked-X destination, populated or empty entry tabs, and populated, zero-Followers, and zero-Following connection counts.")}
     {actualCard("Social connections dialog", <PhaseSocialConnectionsSpecimen accountState={phaseThreeReviewState} initialTab={connectionListReview.key} countState={connectionCountReview.key} />, "The dedicated Followers and Following dialog across public-profile and own-profile scenarios. It documents populated lists plus separate 0 Followers and 0 Following states. Own-profile Followers rows use Follow back; own-profile Following rows reflect live follow state. The dialog also covers scrolling, row actions, dismissal, and reopening.")}
-    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, reaction-limit, and no-reaction states. Reaction limit proves the governed maximum of three active unique reactions; when all three types are active, the picker disables every additional unique choice while leaving those existing types available to join. At 720px and below, the complete footer keeps all three reaction chips, Add reaction, and Copy on one line without clipping or stacking. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.")}
-    {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.")}
+    {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, reaction-limit, and no-reaction states. Reaction limit proves the governed maximum of five active unique reactions; when the fifth type is active, Add reaction is no longer rendered while the existing chips remain operable. At 720px and below, the five reaction chips and Copy remain on one line without clipping or stacking. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.", { date: "Aug 28", summary: "Expanded the active unique-reaction cap to five. Once five emoji types are present, the plus/Add reaction control is hidden; it returns when the visible unique count drops below five." })}
+    {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.", { date: "Aug 28", summary: "Expanded the existing account-notification specimen without adding another component card. Creator notifications now appear only after an exact one-source Tail or Fade entry wins with positive profit, aggregate by source entry and action using the lead display name plus additional winning-entry count, identify the original entry, and show the creator fee earned. Existing follower notifications are unchanged." })}
   </> : phase === 13 ? <>
     {actualCard("Latest Aug 27 handoff updates", <Phase13Aug27ReleaseLog />, "The current release sequence, responsive boundaries, expected behavior, and unchanged behavior in one reviewer-first summary.")}
     {actualCard("New Aug 28 · Per-market Rules accordions", <Phase13ContractRulesSpecimen />, "The exact Phase 0 UniversalAccordion grouped five times inside the shipping Moderna Resolution rules / mobile Info destination. It defines shared-policy versus market-specific ownership, independent open state, lifecycle persistence, and desktop/768px/390px behavior without changing outcome rows.", { date: "Aug 28", summary: "Added one exact Phase 0 Rules accordion per selectable Culture question and Mention term inside Resolution rules on desktop/tablet and Info on mobile. Grouped events render multiple independent disclosures—five for Moderna—in that information section. Outcome rows remain unchanged. Added contract-owned criteria, source association, lifecycle persistence, 44px targets, reduced-motion behavior, and desktop/768px/390px coverage without adding accordions to derivative cards, slips, or Portfolio." })}

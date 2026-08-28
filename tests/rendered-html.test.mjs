@@ -3358,6 +3358,7 @@ test("portfolio visitor profiles and Phase 12 share the same follow control", as
 test("Community components use shared cards and expose disclosure, copied, and reaction states", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   const socialRegistry = await readFile(new URL("../app/social/registry.ts", import.meta.url), "utf8");
+  const shareholderPrototype = await readFile(new URL("../docs/handoff/phase-12-community-picks-shareholder-prototype.html", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   const feed = sliceBetween(page, "function TailFadeFeed", "function SettingsProfileCard");
   const reactions = sliceBetween(page, "function Reactions", "type CryptoAssetId");
@@ -3383,9 +3384,14 @@ test("Community components use shared cards and expose disclosure, copied, and r
   assert.match(card, /<FollowButton handle=\{entry\.handle\} following=\{following\} onToggle=\{onToggleFollow\} size="sm" \/>/);
   assert.match(page, /const DEFAULT_FOLLOWING = SOCIAL_DEFAULT_FOLLOWING/, "The initial Community following state should come from the governed Social connections registry");
   assert.match(page, /SOCIAL_REACTION_EMOJI\.map\(\(emoji\) =>/, "The reaction picker should use the governed Social reaction set");
-  assert.match(socialRegistry, /SOCIAL_MAX_UNIQUE_REACTIONS = 3/, "Community reactions must govern the three-unique cap in the Social registry");
-  assert.match(reactions, /current\.length >= SOCIAL_MAX_UNIQUE_REACTIONS/, "Community cards must refuse a fourth active unique reaction");
-  assert.match(reactions, /disabled=\{uniqueReactionLimitReached && !visibleReactions\.some/, "The picker must disable only choices that would exceed the active unique-reaction cap");
+  assert.match(socialRegistry, /SOCIAL_MAX_UNIQUE_REACTIONS = 5/, "Community reactions must govern the five-unique cap in the Social registry");
+  assert.match(reactions, /current\.length >= SOCIAL_MAX_UNIQUE_REACTIONS/, "Community cards must refuse a sixth active unique reaction");
+  assert.match(reactions, /\{!uniqueReactionLimitReached && <div className="reactionAddWrap">/, "The plus-style Add reaction control must disappear when five unique reactions are visible");
+  assert.doesNotMatch(reactions, /disabled=\{uniqueReactionLimitReached/, "The cap state must hide Add reaction rather than expose an inert picker");
+  assert.match(specimens, /effectiveState === "reaction-limit"[\s\S]*emoji: "👍", count: 1, mine: true[\s\S]*emoji: "💀"[\s\S]*emoji: "🔥"[\s\S]*emoji: "😂"[\s\S]*emoji: "🚀"/, "The reaction-limit specimen must exercise all five active slots and provide one removable viewer reaction so Add reaction restoration can be verified");
+  assert.match(shareholderPrototype, /const SOCIAL_MAX_UNIQUE_REACTIONS = 5;/, "The standalone Phase 12 prototype must share the five-unique cap");
+  assert.match(shareholderPrototype, /const add = list\.length < SOCIAL_MAX_UNIQUE_REACTIONS \? `<div class="reactionAddWrap">[\s\S]*: "";/, "The standalone prototype must omit Add reaction at the cap and restore it below the cap");
+  assert.doesNotMatch(shareholderPrototype, /reactionPicker__option:disabled|data-pick-react="\$\{e\}"\$\{/, "The standalone prototype must not preserve the retired disabled-at-cap picker behavior");
   assert.match(card, /const copyAll = \(\) => onCopySelections\(isTailed \? slipLegs : slipLegs\.filter\(\(leg\) => !selected\.some\(\(item\) => item\.id === leg\.id\)\)\);/);
   assert.match(page, /availableSelections\.every\(\(selection\) => items\.some\(\(item\) => item\.id === selection\.id\)\)[\s\S]*?items\.filter\(\(item\) => !availableSelections\.some\(\(selection\) => selection\.id === item\.id\)\)/, "Copied Community combos should remove all of their picks on a second click");
   assert.match(card, /communityPickCopy\(leg, legGame\)/, "Community rows should use one compact pick sentence");

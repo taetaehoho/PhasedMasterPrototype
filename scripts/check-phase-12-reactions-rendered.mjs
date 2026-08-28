@@ -35,6 +35,7 @@ for (const viewport of viewports) {
     const controls = [...chips, add, copy].filter(Boolean);
     return {
       chips: chips.length,
+      addVisible: Boolean(add),
       footerWrap: footer ? getComputedStyle(footer).flexWrap : "missing",
       footerOverflow: footer ? footer.scrollWidth - footer.clientWidth : 1,
       cardOverflow: element.scrollWidth - element.clientWidth,
@@ -51,26 +52,31 @@ for (const viewport of viewports) {
     await page.close();
     continue;
   }
-  if (metrics.chips !== 3) errors.push(`${viewport.width}px: expected exactly three active unique reactions, found ${metrics.chips}.`);
+  if (metrics.chips !== 5) errors.push(`${viewport.width}px: expected exactly five active unique reactions, found ${metrics.chips}.`);
+  if (metrics.addVisible) errors.push(`${viewport.width}px: Add reaction must be hidden when five unique reactions are active.`);
   if (metrics.cardOverflow > 1) errors.push(`${viewport.width}px: Community Pick card overflows horizontally by ${metrics.cardOverflow}px.`);
   if (viewport.width <= 720) {
     if (metrics.footerWrap !== "nowrap") errors.push(`${viewport.width}px: Community Pick footer must not wrap.`);
     if (metrics.footerOverflow > 1) errors.push(`${viewport.width}px: Community Pick footer overflows horizontally by ${metrics.footerOverflow}px.`);
-    if (new Set(metrics.controlTops).size !== 1) errors.push(`${viewport.width}px: reactions, Add reaction, and Copy are not on one line.`);
+    if (new Set(metrics.controlTops).size !== 1) errors.push(`${viewport.width}px: reactions and Copy are not on one line.`);
     if (metrics.controlTargets.some((target) => target.height < 44)) errors.push(`${viewport.width}px: every visible footer control must expose a 44px touch target.`);
   }
 
-  await card.locator(".reactionAdd").click();
-  const picker = await card.locator(".reactionPicker__option").evaluateAll((options) => options.map((option) => ({
-    emoji: option.textContent?.trim() ?? "",
-    disabled: option.disabled,
-  }))).catch(() => []);
-  const active = new Set(["🚀", "💯", "😂"]);
-  if (picker.length !== 6) errors.push(`${viewport.width}px: expected the six governed reaction choices, found ${picker.length}.`);
-  for (const option of picker) {
-    if (active.has(option.emoji) && option.disabled) errors.push(`${viewport.width}px: active reaction ${option.emoji} must remain operable at the cap.`);
-    if (!active.has(option.emoji) && !option.disabled) errors.push(`${viewport.width}px: new unique reaction ${option.emoji} must be disabled at the cap.`);
+  const mine = card.locator(".reactionChip--mine");
+  if (await mine.count() !== 1) {
+    errors.push(`${viewport.width}px: reaction-limit specimen must expose one removable viewer reaction.`);
+  } else {
+    await mine.click();
+    const restoredAdd = card.locator(".reactionAdd");
+    if (await restoredAdd.count() !== 1) {
+      errors.push(`${viewport.width}px: Add reaction must return after the visible unique count drops below five.`);
+    } else {
+      await restoredAdd.click();
+      const pickerOptions = card.locator(".reactionPicker__option");
+      if (await pickerOptions.count() !== 6) errors.push(`${viewport.width}px: the restored picker must retain all six governed emoji choices.`);
+    }
   }
+
   await page.close();
 }
 

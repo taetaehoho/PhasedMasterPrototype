@@ -176,12 +176,15 @@ from the lobby.
 
 - Launch public profile destinations, public activity, profile statistics, and follow/unfollow state together.
 - Add Community Picks cards with identity, time, selections, multiplier, reactions, share, and progressive disclosure beyond three picks.
+- Allow up to five active unique reactions per Community Pick; at five, omit the plus/Add reaction control and restore it only after the visible unique count falls below five.
 - Rank eligible entries from followed profiles ahead of other Community Picks, rerank immediately on Follow/Following changes, and preserve one visible entry per supported domain before duplicate-domain inventory.
 - Populate the Community feed from every supported entry domain—Sports, Crypto, Mentions, and Culture—rather than treating it as a sports-only rail. Use compact one-line pick copy and domain-appropriate identity marks.
 - Exclude five-minute Crypto windows, revalidate featured entries against current availability and combination rules, and replace an ineligible card with the next eligible entry using an announced reduced-motion-safe transition.
 - Keep a complete BTC + ETH + SOL window grouped visually while counting its three underlying picks. Block a same-interval multi-asset + single-asset Crypto combination with window-specific recovery copy.
 - Treat the card multiplier as the copy control for the whole authored entry: add every missing pick atomically and preserve distinct Mentions phrases such as Line Watcher's “Cash” and “Gigawatt” Yes selections.
 - Auto-open the slip after every selection, including Copy to slip and tail actions. Measure conversion against this V1 default; discovery-first slip burial is deferred.
+- Aug 28: treat explicit Tail/Fade as the only creator-attribution entry point. Stake changes are allowed; exact same-side Tail or all-opposite Fade picks are required, and a submitted entry with any manual reconstruction or added/removed/replaced/duplicated/mixed-source pick is ineligible. The current model evaluates the final submitted shape, not temporary pre-submission edit history.
+- After a positive-profit settlement only, deduct 2.5% of gross winner payout, create one Creator fee Markets row per winning entry for the source creator, and notify the creator. Repeat entries from one person count separately; notification aggregation keys on source creator, source entry, and Tail/Fade action and uses lead display name plus remaining winning-entry count. Copy, submit, loss, break-even, fully void/refunded or otherwise non-profit, and submitted edited/mixed entries create nothing; partial voids follow the positive-profit gate.
 - V1 external sharing links to the selected Portfolio entry sidepanel. Bespoke Community Picks share cards remain open rather than committed.
 - Defer Crypto Community Pick entries to V2 and mark the disabled topic accordingly in documentation.
 - Do not show a separate non-interactive Following badge on Community Picks cards. Keep the shared interactive Follow/Following toggle in the card header above 720px; at 390px the linked public profile owns the Follow action.

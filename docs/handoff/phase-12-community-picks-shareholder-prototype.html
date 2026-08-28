@@ -1307,7 +1307,6 @@ h1, h2, h3, p { margin: 0; }
   transition: background var(--motion-micro) var(--ease-standard);
 }
 .reactionPicker__option:hover { background: var(--color-surface-inset); }
-.reactionPicker__option:disabled { opacity: .32; cursor: not-allowed; }
 @media (max-width: 720px) {
   .feedCard__footer,
   .reactionsRow { flex-wrap: nowrap; }
@@ -1654,7 +1653,7 @@ const SOCIAL_DEMO_REVALIDATION_MS = 10000;
 const SOCIAL_REFRESH_START_MESSAGE = "Refreshing an unavailable combo…";
 const SOCIAL_REFRESH_COMPLETE_MESSAGE = "Community picks refreshed";
 const SOCIAL_REACTION_EMOJI = ["🔥", "💀", "💯", "😂", "🚀", "👍"];
-const SOCIAL_MAX_UNIQUE_REACTIONS = 3;
+const SOCIAL_MAX_UNIQUE_REACTIONS = 5;
 const SOCIAL_PROFILE_HANDLES = [SOCIAL_SELF_HANDLE, "bobcombos", "fourthandlong", "linewatcher", "combopapi", "northstar", "pho_guy", "kai_btc"];
 
 const SOCIAL_USERS = [
@@ -1937,16 +1936,17 @@ function legHTML(leg, allLegs, isParlay) {
 
 /* ── Community pick card ──────────────────────────────────────────────────── */
 function reactionsHTML(entryId) {
-  const list = (state.reactions.get(entryId) || []).slice(0, SOCIAL_MAX_UNIQUE_REACTIONS);
+  const list = [...new Map((state.reactions.get(entryId) || []).map((reaction) => [reaction.emoji, reaction])).values()]
+    .slice(0, SOCIAL_MAX_UNIQUE_REACTIONS);
   const chips = list.map((r) => `<button type="button" class="reactionChip${r.mine ? " reactionChip--mine" : ""}" aria-pressed="${r.mine}" data-react="${esc(r.emoji)}">
       <span class="reactionChip__emoji">${r.emoji}</span><span class="reactionChip__count">${r.count}</span></button>`).join("");
-  return `<div class="reactionsRow" data-reactions="${esc(entryId)}">${chips}
-    <div class="reactionAddWrap">
+  const add = list.length < SOCIAL_MAX_UNIQUE_REACTIONS ? `<div class="reactionAddWrap">
       <button type="button" class="reactionAdd${list.length === 0 ? " reactionAdd--empty" : ""}" aria-label="Add reaction" aria-expanded="false" data-react-add>
         ${list.length === 0 ? `<img class="reactionAdd__glyph reactionAdd__smiley" src="${ICONS.SmileyFill}" alt="" aria-hidden="true">` : ""}
         <img class="reactionAdd__glyph reactionAdd__plus" src="${ICONS.Plus}" alt="" aria-hidden="true">
       </button>
-    </div></div>`;
+    </div>` : "";
+  return `<div class="reactionsRow" data-reactions="${esc(entryId)}">${chips}${add}</div>`;
 }
 function copyButtonHTML(entry) {
   const legs = communityEntrySelections(entry);
@@ -2398,15 +2398,13 @@ document.addEventListener("click", (event) => {
   const addReaction = hit("[data-react-add]");
   if (addReaction) {
     const wrap = addReaction.closest(".reactionAddWrap");
-    const entryId = addReaction.closest("[data-reactions]").dataset.reactions;
-    const activeReactions = state.reactions.get(entryId) || [];
     const open = wrap.querySelector(".reactionPicker");
     document.querySelectorAll(".reactionPicker").forEach((p) => p.remove());
     document.querySelectorAll("[data-react-add]").forEach((b) => b.setAttribute("aria-expanded", "false"));
     if (open) return;
     addReaction.setAttribute("aria-expanded", "true");
     wrap.insertAdjacentHTML("beforeend", `<div class="reactionPicker" role="menu" aria-label="Pick a reaction">${
-      SOCIAL_REACTION_EMOJI.map((e) => `<button type="button" class="reactionPicker__option" role="menuitem" data-pick-react="${e}"${activeReactions.length >= SOCIAL_MAX_UNIQUE_REACTIONS && !activeReactions.some((reaction) => reaction.emoji === e) ? " disabled" : ""}>${e}</button>`).join("")}</div>`);
+      SOCIAL_REACTION_EMOJI.map((e) => `<button type="button" class="reactionPicker__option" role="menuitem" data-pick-react="${e}">${e}</button>`).join("")}</div>`);
     return;
   }
   const pick = hit("[data-pick-react]");
