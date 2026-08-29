@@ -5145,7 +5145,7 @@ h1, h2, h3, p { margin: 0; }
 .marketResolutionAccordion > summary > span { display: -webkit-box; overflow: hidden; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .marketResolutionAccordion__copy { display: grid; gap: 8px; }
 .marketResolutionAccordion__copy p { margin: 0; overflow-wrap: anywhere; }
-.marketResolutionAccordion__source { margin-top: 12px; padding: 10px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-radius: var(--radius-8); background: var(--color-surface-base); color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
+.marketResolutionAccordion__source { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
 .marketResolutionAccordion__source strong { color: var(--color-text-secondary); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
 .resolutionSource { margin-top: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius-12); background: var(--color-surface-raised); color: var(--color-text-tertiary); font-size: 12px; }
 .resolutionSource strong { color: var(--color-text-primary); }
@@ -14646,7 +14646,7 @@ h1, h2, h3, p { margin: 0; }
     height: 44px;
     min-height: 44px;
   }
-  .marketResolutionAccordion__source { flex-direction: column; gap: 4px; }
+  .marketResolutionAccordion__source { align-items: flex-start; flex-direction: column; gap: 4px; }
   .marketResolutionAccordion__source strong { text-align: left; }
   .marketResolutionAccordion > summary { padding: 10px 16px; }
   .marketResolutionAccordion .universalAccordion__body { padding: 0 16px 16px; }

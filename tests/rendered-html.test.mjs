@@ -768,6 +768,7 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.doesNotMatch(panel, />Market rules<\/h3>|text-transform:\s*uppercase/i, "per-market rules need no visible all-caps group heading");
   assert.match(accordion, /<UniversalAccordion[\s\S]*?id=\{`contract-rules-\$\{market\.id\}-\$\{contract\.id\}`\}[\s\S]*?label=\{contract\.label\}[\s\S]*?surface="contained"[\s\S]*?className="marketResolutionAccordion"/);
   assert.match(accordion, /summaryLabel=\{`Rules for \$\{contract\.label\}`\}/, "the visual clamp must not replace the full market name exposed to assistive technology");
+  assert.match(accordion, /resolution\.source === "Longshot"[\s\S]*?className="resolutionSource__logo"[\s\S]*?role="img" aria-label="Longshot"/, "Longshot qualifying sources must use the approved logo instead of a text wordmark");
   assert.match(panel, /const resolutionSource = <div className="resolutionSource"><span>Resolution source<\/span>/, "the common event-level Resolution source must remain after the accordions");
 
   const groupStyles = cssBlock("\\.marketResolutionAccordions");
@@ -793,8 +794,8 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.match(containedStyles, /border:\s*0;/, "contained accordions must explicitly suppress the shared hairline");
   assert.match(containedStyles, /background:\s*var\(--color-surface-raised\);/);
   assert.doesNotMatch(containedStyles, /background:\s*var\(--color-surface-subtle\);/);
-  assert.doesNotMatch(qualifyingSourceStyles, visibleStroke, "Qualifying source must use a surface instead of a divider");
-  assert.match(qualifyingSourceStyles, /background:\s*var\(--color-surface-[^)]+\);/);
+  assert.doesNotMatch(qualifyingSourceStyles, visibleStroke, "Qualifying source must not use a divider");
+  assert.doesNotMatch(qualifyingSourceStyles, /\b(?:padding|background|border-radius)\s*:/, "Qualifying source must stay flat within the accordion surface instead of becoming an inset card");
   assert.doesNotMatch(resolutionSourceStyles, visibleStroke, "the common Resolution source row must not use a divider");
   assert.match(resolutionSourceStyles, /background:\s*var\(--color-surface-raised\);/, "the common source must use the same darker raised surface");
   assert.doesNotMatch(resolutionSourceStyles, /background:\s*var\(--color-surface-subtle\);/);

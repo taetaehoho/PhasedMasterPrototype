@@ -151,7 +151,19 @@ for (const scenario of manifest.scenarios) {
           const firstRule = await accordions.nth(0).locator(".marketResolutionAccordion__copy").innerText();
           const secondRule = await accordions.nth(1).locator(".marketResolutionAccordion__copy").innerText();
           if (!firstRule || !secondRule || firstRule === secondRule) fail(scenario, width, "Moderna contract-specific criteria are missing or duplicated across grouped disclosures.");
-          if (await accordions.nth(0).locator(".marketResolutionAccordion__source").count() !== 1 || await accordions.nth(1).locator(".marketResolutionAccordion__source").count() !== 1) fail(scenario, width, "an opened market rule is missing its associated resolution source.");
+          const openedSources = accordions.locator(".marketResolutionAccordion__source:visible");
+          if (await openedSources.count() < 2) fail(scenario, width, "an opened market rule is missing its associated resolution source.");
+          const sourcePresentation = await openedSources.evaluateAll((nodes) => nodes.slice(0, 2).map((node) => {
+            const style = getComputedStyle(node);
+            return {
+              background: style.backgroundColor,
+              padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
+              hasLongshotLogo: Boolean(node.querySelector('[role="img"][aria-label="Longshot"]')),
+              hasTextWordmark: Boolean([...node.querySelectorAll("strong")].find((item) => item.textContent?.trim() === "Longshot")),
+            };
+          }));
+          if (sourcePresentation.some((item) => item.background !== "rgba(0, 0, 0, 0)" || item.padding.some((value) => value !== "0px"))) fail(scenario, width, "Qualifying source must stay flat on the accordion surface without an inset fill or padding.");
+          if (sourcePresentation.some((item) => !item.hasLongshotLogo || item.hasTextWordmark)) fail(scenario, width, "Longshot qualifying sources must render the approved logo instead of a text wordmark.");
         }
         const commonSource = specimen.locator(".rulesContent > .resolutionSource");
         if (await commonSource.count() !== 1) fail(scenario, width, "the common event Resolution source is missing after the grouped market accordions.");

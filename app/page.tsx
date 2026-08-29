@@ -11260,7 +11260,12 @@ function MarketResolutionAccordion({ market, contract }: { market: DetailMarket;
     className="marketResolutionAccordion"
   >
     <div className="marketResolutionAccordion__copy">{resolution.rules.map((rule) => <p key={rule}>{rule}</p>)}</div>
-    <div className="marketResolutionAccordion__source"><span>Qualifying source</span><strong>{resolution.source}</strong></div>
+    <div className="marketResolutionAccordion__source">
+      <span>Qualifying source</span>
+      {resolution.source === "Longshot"
+        ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} />
+        : <strong>{resolution.source}</strong>}
+    </div>
   </UniversalAccordion>;
 }
 
