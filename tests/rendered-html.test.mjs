@@ -769,7 +769,7 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.match(accordion, /<UniversalAccordion[\s\S]*?id=\{`contract-rules-\$\{market\.id\}-\$\{contract\.id\}`\}[\s\S]*?label=\{contract\.label\}[\s\S]*?surface="contained"[\s\S]*?className="marketResolutionAccordion"/);
   assert.match(accordion, /summaryLabel=\{`Rules for \$\{contract\.label\}`\}/, "the visual clamp must not replace the full market name exposed to assistive technology");
   assert.match(accordion, /resolution\.source === "Longshot"[\s\S]*?className="resolutionSource__logo"[\s\S]*?role="img" aria-label="Longshot"/, "Longshot qualifying sources must use the approved logo instead of a text wordmark");
-  assert.match(panel, /const resolutionSource = <div className="resolutionSource"><span>Resolution source<\/span>/, "the common event-level Resolution source must remain after the accordions");
+  assert.match(panel, /\{!showsPerMarketRules && resolutionSource\}/, "Culture and Mention must omit the redundant bottom Resolution source row while other market families retain it");
 
   const groupStyles = cssBlock("\\.marketResolutionAccordions");
   const marketStyles = cssBlock("\\.marketResolutionAccordion");
@@ -796,9 +796,7 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.doesNotMatch(containedStyles, /background:\s*var\(--color-surface-subtle\);/);
   assert.doesNotMatch(qualifyingSourceStyles, visibleStroke, "Qualifying source must not use a divider");
   assert.doesNotMatch(qualifyingSourceStyles, /\b(?:padding|background|border-radius)\s*:/, "Qualifying source must stay flat within the accordion surface instead of becoming an inset card");
-  assert.doesNotMatch(resolutionSourceStyles, visibleStroke, "the common Resolution source row must not use a divider");
-  assert.match(resolutionSourceStyles, /background:\s*var\(--color-surface-raised\);/, "the common source must use the same darker raised surface");
-  assert.doesNotMatch(resolutionSourceStyles, /background:\s*var\(--color-surface-subtle\);/);
+  assert.doesNotMatch(resolutionSourceStyles, visibleStroke, "the shared source row retained by other market families must not use a divider");
 
   assert.match(css, /\.marketSocialPanel \.rulesSection--embedded \{[^}]*height:\s*100%;[^}]*overflow-y:\s*auto;/, "desktop and tablet keep long rule lists inside the fixed social panel");
   assert.match(css, /@media \(min-width: 721px\) and \(max-width: 900px\) \{[\s\S]*?\.marketSocialPlacement--desktop \{ display: block; \}[\s\S]*?\.marketInfoPlacement--mobile \{ display: none; \}/, "tablet must keep the internally scrolling desktop panel");

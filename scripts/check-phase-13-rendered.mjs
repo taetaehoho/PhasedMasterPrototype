@@ -115,7 +115,6 @@ for (const scenario of manifest.scenarios) {
         const surfaceStyles = await specimen.evaluate((node) => {
           const groupNode = node.querySelector(".marketResolutionAccordions");
           const cards = [...node.querySelectorAll(".marketResolutionAccordion")];
-          const source = node.querySelector(".rulesContent > .resolutionSource");
           const style = (element) => element ? getComputedStyle(element) : null;
           return {
             gap: style(groupNode)?.gap,
@@ -124,13 +123,11 @@ for (const scenario of manifest.scenarios) {
             cardBackgrounds: cards.map((card) => style(card)?.backgroundColor),
             summaryWeights: cards.map((card) => style(card.querySelector("summary"))?.fontWeight),
             summaryClamps: cards.map((card) => style(card.querySelector("summary > span"))?.getPropertyValue("-webkit-line-clamp")),
-            sourceBorder: style(source)?.borderWidth,
-            sourceBackground: style(source)?.backgroundColor,
           };
         });
         if (!surfaceStyles.gap || surfaceStyles.gap === "0px") fail(scenario, width, "market accordions need spacing between their independent surfaces.");
-        if (surfaceStyles.groupBorder !== "0px" || surfaceStyles.cardBorders.some((value) => value !== "0px") || surfaceStyles.sourceBorder !== "0px") fail(scenario, width, "rules surfaces must not use wrapper, card, or source strokes.");
-        if (surfaceStyles.cardBackgrounds.some((value) => value === "rgba(0, 0, 0, 0)") || surfaceStyles.sourceBackground === "rgba(0, 0, 0, 0)") fail(scenario, width, "surface color must separate the rules cards and common source.");
+        if (surfaceStyles.groupBorder !== "0px" || surfaceStyles.cardBorders.some((value) => value !== "0px")) fail(scenario, width, "rules surfaces must not use wrapper or card strokes.");
+        if (surfaceStyles.cardBackgrounds.some((value) => value === "rgba(0, 0, 0, 0)")) fail(scenario, width, "surface color must separate the rules cards.");
         if (surfaceStyles.summaryWeights.some((value) => value !== "400")) fail(scenario, width, `market-rule summaries must use regular weight; found ${surfaceStyles.summaryWeights.join(", ")}.`);
         if (surfaceStyles.summaryClamps.some((value) => value !== "2")) fail(scenario, width, `market-rule summaries must clamp to two visible lines; found ${surfaceStyles.summaryClamps.join(", ")}.`);
         const openStates = await accordions.evaluateAll((nodes) => nodes.map((node) => node.hasAttribute("open")));
@@ -165,15 +162,7 @@ for (const scenario of manifest.scenarios) {
           if (sourcePresentation.some((item) => item.background !== "rgba(0, 0, 0, 0)" || item.padding.some((value) => value !== "0px"))) fail(scenario, width, "Qualifying source must stay flat on the accordion surface without an inset fill or padding.");
           if (sourcePresentation.some((item) => !item.hasLongshotLogo || item.hasTextWordmark)) fail(scenario, width, "Longshot qualifying sources must render the approved logo instead of a text wordmark.");
         }
-        const commonSource = specimen.locator(".rulesContent > .resolutionSource");
-        if (await commonSource.count() !== 1) fail(scenario, width, "the common event Resolution source is missing after the grouped market accordions.");
-        const contentOrder = await specimen.evaluate((node) => {
-          const groupNode = node.querySelector(".marketResolutionAccordions");
-          const sourceNode = node.querySelector(".rulesContent > .resolutionSource");
-          if (!groupNode || !sourceNode) return "missing";
-          return groupNode.compareDocumentPosition(sourceNode) & Node.DOCUMENT_POSITION_FOLLOWING ? "group-before-source" : "wrong";
-        });
-        if (contentOrder !== "group-before-source") fail(scenario, width, "market accordions must begin the rules content and precede the common Resolution source.");
+        if (await specimen.locator(".rulesContent > .resolutionSource").count() !== 0) fail(scenario, width, "per-market Rules must not append a redundant common Resolution source row.");
         await page.emulateMedia({ reducedMotion: "reduce" });
         const reducedTransition = await accordions.first().locator(".universalAccordion__reveal").evaluate((node) => getComputedStyle(node).transitionDuration);
         if (reducedTransition !== "0s") fail(scenario, width, `reduced-motion Rules reveal still transitions (${reducedTransition}).`);
