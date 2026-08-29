@@ -14654,7 +14654,7 @@ h1, h2, h3, p { margin: 0; }
   }
   .marketResolutionAccordion__source { align-items: center; flex-direction: row; gap: 12px; }
   .marketResolutionAccordion__source strong { text-align: right; }
-  .marketResolutionAccordion > summary { padding: 10px 16px; }
+  .marketResolutionAccordion > summary { padding: 10px 16px; font-size: 12px; line-height: 16px; }
   .marketResolutionAccordion .universalAccordion__body { padding: 0 16px 16px; }
   /* Culture questions need a denser phone measure beside the fixed binary
      controls. Desktop retains the shared 16px contract-copy size. */

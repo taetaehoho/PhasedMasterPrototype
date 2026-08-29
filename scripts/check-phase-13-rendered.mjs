@@ -132,8 +132,12 @@ for (const scenario of manifest.scenarios) {
         if (surfaceStyles.summaryClamps.some((value) => value !== "2")) fail(scenario, width, `market-rule summaries must clamp to two visible lines; found ${surfaceStyles.summaryClamps.join(", ")}.`);
         const openStates = await accordions.evaluateAll((nodes) => nodes.map((node) => node.hasAttribute("open")));
         if (openStates.some(Boolean)) fail(scenario, width, "per-market Rules accordions must default collapsed.");
-        const summaryGeometry = await summaries.evaluateAll((nodes) => nodes.map((node) => ({ height: node.getBoundingClientRect().height, label: node.getAttribute("aria-label"), controls: node.getAttribute("aria-controls") })));
+        const summaryGeometry = await summaries.evaluateAll((nodes) => nodes.map((node) => {
+          const style = getComputedStyle(node);
+          return { height: node.getBoundingClientRect().height, label: node.getAttribute("aria-label"), controls: node.getAttribute("aria-controls"), fontSize: style.fontSize, lineHeight: style.lineHeight };
+        }));
         if (summaryGeometry.some((item) => item.height + .01 < 44)) fail(scenario, width, `Rules summaries must be at least 44px; found ${summaryGeometry.map((item) => item.height.toFixed(1)).join(", ")}.`);
+        if (width <= 720 && summaryGeometry.some((item) => item.fontSize !== "12px" || item.lineHeight !== "16px")) fail(scenario, width, `phone Rules summaries must use 12px / 16px type; found ${summaryGeometry.map((item) => `${item.fontSize}/${item.lineHeight}`).join(", ")}.`);
         if (summaryGeometry.some((item) => !item.label?.startsWith("Rules for ") || !item.controls)) fail(scenario, width, "every Rules summary needs a contract-specific accessible name and associated panel.");
         const controls = summaryGeometry.map((item) => item.controls);
         if (new Set(controls).size !== controls.length) fail(scenario, width, "Rules summary-to-panel IDs are not unique.");
