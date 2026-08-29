@@ -171,7 +171,8 @@ for (const scenario of manifest.scenarios) {
           }));
           if (sourcePresentation.some((item) => item.background !== "rgba(0, 0, 0, 0)" || item.padding.some((value) => value !== "0px"))) fail(scenario, width, "Qualifying source must stay flat on the accordion surface without an inset fill or padding.");
           if (sourcePresentation.some((item) => !item.hasLongshotLogo || item.hasTextWordmark)) fail(scenario, width, "Longshot qualifying sources must render the approved logo instead of a text wordmark.");
-          if (sourcePresentation.some((item) => Math.abs(item.logoWidth - 74) > .5 || Math.abs(item.logoHeight - 20) > .5 || item.logoRightGap === null || item.logoRightGap > 1)) fail(scenario, width, "Longshot qualifying-source logos must use the compact 74×20 size and align to the right edge.");
+          const expectedLogoSize = width <= 720 ? { width: 60, height: 16 } : { width: 74, height: 20 };
+          if (sourcePresentation.some((item) => Math.abs(item.logoWidth - expectedLogoSize.width) > .5 || Math.abs(item.logoHeight - expectedLogoSize.height) > .5 || item.logoRightGap === null || item.logoRightGap > 1)) fail(scenario, width, `Longshot qualifying-source logos must use the ${expectedLogoSize.width}×${expectedLogoSize.height} size and align to the right edge.`);
         }
         if (await specimen.locator(".rulesContent > .resolutionSource").count() !== 0) fail(scenario, width, "per-market Rules must not append a redundant common Resolution source row.");
         await page.emulateMedia({ reducedMotion: "reduce" });

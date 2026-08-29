@@ -813,6 +813,7 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketInfoPlacement--mobile \.rulesSection--marketAccordions \{[^}]*overflow:\s*visible;[^}]*border-radius:\s*0;[^}]*background:\s*transparent;/, "phone per-market rules must not add a second container inside Info");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketInfoPlacement--mobile \.rulesSection--marketAccordions \.rulesContent--marketAccordions \{ padding:\s*0; \}/, "phone accordion cards must align directly to the Info tab content grid");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketResolutionAccordion__source \{[^}]*align-items:\s*center;[^}]*flex-direction:\s*row;[^}]*gap:\s*12px;/, "phone qualifying sources must keep the compact logo right-aligned on one row");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketResolutionAccordion__source \.resolutionSource__logo \{[^}]*width:\s*60px;[^}]*height:\s*16px;/, "phone qualifying-source logos must use the reduced 60×16 size");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketResolutionAccordion > summary \{[^}]*font-size:\s*12px;[^}]*line-height:\s*16px;/, "phone market-rule summaries must use the requested compact 12px / 16px type");
   assert.doesNotMatch(css, /(?:^|\n)\.rulesSection\s*\{[^}]*overflow-y:\s*auto;/, "internal scrolling must remain scoped to the embedded desktop/tablet panel");
 });
