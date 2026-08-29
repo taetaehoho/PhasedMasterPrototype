@@ -49,7 +49,7 @@ The **721px–900px tablet Chat panel retains panel-local spacing**: the scrolla
 | 721px–900px | Main-column `MarketSocialPanel` | 520px | Main flow before the support panel | Third panel tab |
 | 720px and below | Flat Chat plus eligible Activity market-level sections; no `MarketSocialPanel` shell | Not applicable | Optional My entries market-level destination | Info |
 
-Component specimens intentionally keep `MarketSocialPanel` visible at every review width so its own responsive behavior can be inspected: 440px above 900px and 520px at 900px and below. This does not override the phone In-context composition.
+Component specimens intentionally keep `MarketSocialPanel` visible at every review width so its own responsive behavior can be inspected: 440px above 900px and 520px at 900px and below. Above 900px, the specimen uses the same up-to-848px main-content-column measure as In context rather than the 360px trade-rail width; smaller review canvases use their full available width. This does not override the phone In-context composition.
 
 ## Change boundary
 

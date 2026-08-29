@@ -876,6 +876,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.doesNotMatch(activity, /\.slice\(0,\s*3\)/, "three visible rows must not become a feed cap");
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
   assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
+  assert.match(css, /\.phaseActualComponent--market-activity \{ width: min\(100%, 848px\); \}/, "desktop Activity and Resolution rules specimens must use the in-context main-column measure instead of the 360px trade-rail width");
   assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/);
   assert.match(css, /\.marketPredictionActivityRow__identity \{[^}]*min-height: 44px;[^}]*grid-template-columns: 32px minmax\(0, 1fr\);/, "activity identity links must preserve the row layout and a touch-safe target");
   assert.match(css, /\.marketPredictionActivityRow--single \.marketPredictionActivityRow__header,[\s\S]*?\.marketPredictionActivityRow--single \.marketPredictionActivityRow__identity \{ align-items: center; \}/, "single-pick activity identity content must be vertically centered");

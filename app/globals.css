@@ -8022,7 +8022,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .phaseActualComponent--winner-card { width: 100%; max-width: 403px; }
 .phaseActualComponent--winner-card > .winnerCard { width: 100%; }
-.phaseActualComponent--market-activity { width: min(100%, 360px); }
+/* The Activity / Chat / Resolution rules specimen represents the product's
+   main content column, not the 360px trade rail. Keep its desktop review
+   measure aligned with the 848px in-context column and let smaller review
+   canvases use their full available width. */
+.phaseActualComponent--market-activity { width: min(100%, 848px); }
 .phaseActualComponent--market-activity > .marketSocialPanel {
   width: 100%;
   height: 440px;
