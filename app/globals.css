@@ -5147,6 +5147,7 @@ h1, h2, h3, p { margin: 0; }
 .marketResolutionAccordion__copy p { margin: 0; overflow-wrap: anywhere; }
 .marketResolutionAccordion__source { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
 .marketResolutionAccordion__source strong { color: var(--color-text-secondary); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.marketResolutionAccordion__source .resolutionSource__logo { width: 74px; height: 20px; margin-left: auto; flex: none; }
 .resolutionSource { margin-top: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius-12); background: var(--color-surface-raised); color: var(--color-text-tertiary); font-size: 12px; }
 .resolutionSource strong { color: var(--color-text-primary); }
 .resolutionSource__logo { display: inline-block; width: 82px; height: 22px; background: var(--color-text-primary); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: right center; mask-position: right center; -webkit-mask-size: contain; mask-size: contain; }
@@ -5163,6 +5164,7 @@ h1, h2, h3, p { margin: 0; }
 .universalAccordion[open] > .universalAccordion__reveal { grid-template-rows: 1fr; opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .universalAccordion__inner { min-height: 0; overflow: hidden; }
 .universalAccordion__body { max-width: 780px; padding: 0 24px 24px; }
+.marketResolutionAccordion > .universalAccordion__reveal .universalAccordion__body { max-width: none; }
 .universalAccordion__body p { color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 21px; }
 .universalAccordion__body p + p { margin-top: 10px; }
 .universalAccordion--card { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
@@ -14650,8 +14652,8 @@ h1, h2, h3, p { margin: 0; }
     height: 44px;
     min-height: 44px;
   }
-  .marketResolutionAccordion__source { align-items: flex-start; flex-direction: column; gap: 4px; }
-  .marketResolutionAccordion__source strong { text-align: left; }
+  .marketResolutionAccordion__source { align-items: center; flex-direction: row; gap: 12px; }
+  .marketResolutionAccordion__source strong { text-align: right; }
   .marketResolutionAccordion > summary { padding: 10px 16px; }
   .marketResolutionAccordion .universalAccordion__body { padding: 0 16px 16px; }
   /* Culture questions need a denser phone measure beside the fixed binary

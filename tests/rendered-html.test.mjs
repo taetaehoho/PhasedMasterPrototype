@@ -778,6 +778,8 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   const marketSummaryLabelStyles = cssBlock("\\.marketResolutionAccordion > summary > span");
   const containedStyles = cssBlock("\\.universalAccordion--contained");
   const qualifyingSourceStyles = cssBlock("\\.marketResolutionAccordion__source");
+  const qualifyingLogoStyles = cssBlock("\\.marketResolutionAccordion__source \\.resolutionSource__logo");
+  const marketBodyStyles = cssBlock("\\.marketResolutionAccordion > \\.universalAccordion__reveal \\.universalAccordion__body");
   const resolutionSourceStyles = cssBlock("\\.resolutionSource");
   assert.match(groupStyles, /display:\s*grid;/);
   assert.match(groupStyles, /gap:\s*(?!0(?:px|rem)?\b)[^;]+;/, "surface accordions need visible space between them");
@@ -797,6 +799,11 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.doesNotMatch(containedStyles, /background:\s*var\(--color-surface-subtle\);/);
   assert.doesNotMatch(qualifyingSourceStyles, visibleStroke, "Qualifying source must not use a divider");
   assert.doesNotMatch(qualifyingSourceStyles, /\b(?:padding|background|border-radius)\s*:/, "Qualifying source must stay flat within the accordion surface instead of becoming an inset card");
+  assert.match(marketBodyStyles, /max-width:\s*none;/, "expanded market rules must use the full accordion width so source attribution does not float mid-card");
+  assert.match(qualifyingLogoStyles, /width:\s*74px;/, "the in-accordion Longshot mark must use the compact approved width");
+  assert.match(qualifyingLogoStyles, /height:\s*20px;/);
+  assert.match(qualifyingLogoStyles, /margin-left:\s*auto;/, "the Longshot mark must pin to the source row's right edge");
+  assert.match(qualifyingLogoStyles, /flex:\s*none;/);
   assert.doesNotMatch(resolutionSourceStyles, visibleStroke, "the shared source row retained by other market families must not use a divider");
 
   assert.match(css, /\.marketSocialPanel \.rulesSection--embedded \{[^}]*height:\s*100%;[^}]*overflow-y:\s*auto;/, "desktop and tablet keep long rule lists inside the fixed social panel");
@@ -805,6 +812,7 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.genericMarketDetail\[data-event-section="info"\] \.marketEventSection\[data-section="info"\][\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;/, "phone Info rules must remain in natural document flow");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketInfoPlacement--mobile \.rulesSection--marketAccordions \{[^}]*overflow:\s*visible;[^}]*border-radius:\s*0;[^}]*background:\s*transparent;/, "phone per-market rules must not add a second container inside Info");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketInfoPlacement--mobile \.rulesSection--marketAccordions \.rulesContent--marketAccordions \{ padding:\s*0; \}/, "phone accordion cards must align directly to the Info tab content grid");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketResolutionAccordion__source \{[^}]*align-items:\s*center;[^}]*flex-direction:\s*row;[^}]*gap:\s*12px;/, "phone qualifying sources must keep the compact logo right-aligned on one row");
   assert.doesNotMatch(css, /(?:^|\n)\.rulesSection\s*\{[^}]*overflow-y:\s*auto;/, "internal scrolling must remain scoped to the embedded desktop/tablet panel");
 });
 

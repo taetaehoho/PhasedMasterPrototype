@@ -152,15 +152,22 @@ for (const scenario of manifest.scenarios) {
           if (await openedSources.count() < 2) fail(scenario, width, "an opened market rule is missing its associated resolution source.");
           const sourcePresentation = await openedSources.evaluateAll((nodes) => nodes.slice(0, 2).map((node) => {
             const style = getComputedStyle(node);
+            const logo = node.querySelector('[role="img"][aria-label="Longshot"]');
+            const sourceBounds = node.getBoundingClientRect();
+            const logoBounds = logo?.getBoundingClientRect();
             return {
               background: style.backgroundColor,
               padding: [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft],
-              hasLongshotLogo: Boolean(node.querySelector('[role="img"][aria-label="Longshot"]')),
+              hasLongshotLogo: Boolean(logo),
               hasTextWordmark: Boolean([...node.querySelectorAll("strong")].find((item) => item.textContent?.trim() === "Longshot")),
+              logoWidth: logoBounds?.width,
+              logoHeight: logoBounds?.height,
+              logoRightGap: logoBounds ? Math.abs(sourceBounds.right - logoBounds.right) : null,
             };
           }));
           if (sourcePresentation.some((item) => item.background !== "rgba(0, 0, 0, 0)" || item.padding.some((value) => value !== "0px"))) fail(scenario, width, "Qualifying source must stay flat on the accordion surface without an inset fill or padding.");
           if (sourcePresentation.some((item) => !item.hasLongshotLogo || item.hasTextWordmark)) fail(scenario, width, "Longshot qualifying sources must render the approved logo instead of a text wordmark.");
+          if (sourcePresentation.some((item) => Math.abs(item.logoWidth - 74) > .5 || Math.abs(item.logoHeight - 20) > .5 || item.logoRightGap === null || item.logoRightGap > 1)) fail(scenario, width, "Longshot qualifying-source logos must use the compact 74×20 size and align to the right edge.");
         }
         if (await specimen.locator(".rulesContent > .resolutionSource").count() !== 0) fail(scenario, width, "per-market Rules must not append a redundant common Resolution source row.");
         await page.emulateMedia({ reducedMotion: "reduce" });
