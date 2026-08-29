@@ -27,7 +27,7 @@ const phase13ReferenceRequirements = {
   "acceptance-and-handoff.md": ["14px / 20px above 900px", "12px / 16px at 900px and below", "Every Behavior and New / Reuse existing / Unchanged line"],
   "feature-requirements.md": ["The change occurs at one breakpoint", "24px per second", "link to its exact desktop, responsive, or mobile specimen"],
   "phase-coverage-matrix.md": ["Required evidence covers 1512px, 768px, and 390px", "Missing visual coverage is contract drift"],
-  "route-state-matrix.md": ["Components 01 proves comment-chip fit", "Review loaded single/combo, loading, Activity error, long content, signed out, and reduced motion"],
+  "route-state-matrix.md": ["Components 03 proves comment-chip fit", "Review loaded single/combo, loading, Activity error, long content, signed out, and reduced motion"],
   "scope-and-sequencing.md": ["Required review widths are 1512px, 768px, and 390px", "Every behavior and New / Reuse existing / Unchanged item"],
   "visual-regression-matrix.md": ["At exactly 900px and below", "record rest, hover, keyboard focus, reset, and reduced-motion evidence", "Open every Phase 13 **View example** link"],
 };
@@ -140,8 +140,11 @@ for (const [index, exception] of exceptions.entries()) {
 if (!page.includes("<WipPhaseContractReport phase={phase}")) {
   errors.push("WIP component pages must render the shared contract report.");
 }
-for (const kind of ["comment", "culture", "mention", "analytics"]) {
+for (const kind of ["comment", "analytics"]) {
   if (!page.includes(`<Phase13TabContract kind="${kind}" />`)) errors.push(`Phase 13 ${kind} tab must carry its scoped implementation and QA contract.`);
+}
+if (!page.includes('<Phase13TabContract kind={category === "More" ? "culture" : "mention"} />')) {
+  errors.push("The consolidated Phase 13 Culture/Mention specimen must switch the matching scoped implementation and QA contract with its shipping panel.");
 }
 for (const requiredText of ["Build and ownership", "Required states", "Responsive values", "Destinations and privacy", "Done means", "Do not send stake, payout, private slip contents, chat text"]) {
   if (!page.includes(requiredText)) errors.push(`Phase 13 tab-level documentation is missing: ${requiredText}`);
@@ -203,7 +206,7 @@ for (const [file, content] of phase13References) {
     errors.push(`${file} contains an obsolete unconditional Activity-first rule.`);
   }
 }
-if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('<PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("First and last 12% of each leg")) {
+if (!phase13?.specificChecks.includes("Dedicated comment pick chip documentation covers desktop, mobile, ticker timing, and accessibility") || !page.includes('<PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" />') || !page.includes("24px per second, with a 3.5-second minimum leg") || !page.includes("No start hold; 12% hold at the far end of each leg")) {
   errors.push("Phase 13 must include a dedicated comment pick chip component specification with desktop, mobile, and ticker timing values.");
 }
 const phase13ProductBehaviors = [...(phase13?.specificChecks ?? []), ...(phase13?.behaviorDetails ?? [])];
@@ -219,7 +222,7 @@ const requiredPositionChipBehavior = [
   "At rest, Yes or No is a fixed prefix: the standalone specimen caps short statements at min(220px, 60% of its row), while inline Chat at 721px and above caps the chip at min(360px, 45% of the identity row)",
   "Only the statement scrolls; the Yes or No prefix, profile identity, timestamp, and chat row remain fixed",
   "Overflow is measured after layout and remeasured on resize, pointer hover, and keyboard focus",
-  "Overflowing statements scroll far enough to expose the final glyph, pause at both ends, and reset when interaction ends",
+  "Overflowing statements begin moving immediately with no percentage-based start hold, travel at 24px per second, retain a 12% far-end hold, expose the final glyph, and reset when interaction ends",
   "The complete side and statement remain available to assistive technology through the chip accessible name",
   "Do not add a browser title tooltip; pointer and keyboard users receive the same full-text behavior",
   "With reduced motion enabled, animation is disabled and the chip expands statically within the available viewport",

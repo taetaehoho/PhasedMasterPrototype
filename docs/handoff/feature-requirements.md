@@ -461,7 +461,7 @@ The canonical entity, lifecycle, alias, ranking, destination, and conservation r
 - Reuse `UnifiedTabs` for Activity / Chat, event-section navigation, and Rules / Market context. Follow the mobile event-tab geometry at every viewport: tabs split the complete available width equally with `flex: 1 1 0`, use 14px/20px labels with no page-local horizontal inset or gap, and share one compact 44px target row, hairline, selected underline, motion, and roving-focus contract.
 - Culture and Mention specimens reuse one renderer and differ only in their market data and customer copy.
 - Required states are loaded single, loaded combo, loading, no activity/new account, Activity error, long content, signed out, and reduced motion. Each state has an explicit trigger, required behavior, and “done means” line in the normative contract.
-- Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below. The change occurs at one breakpoint; it does not interpolate. Comment chips use a fixed Yes/No prefix and measured overflow: ≤1px remains still, while >1px scrolls only the statement at 24px per second with a 3.5-second minimum leg and 12% endpoint pauses.
+- Activity question copy is 14px / 20px above 900px and 12px / 16px at 900px and below. The change occurs at one breakpoint; it does not interpolate. Comment chips use a fixed Yes/No prefix and measured overflow: ≤1px remains still, while >1px scrolls only the statement immediately at 24px per second with a 3.5-second minimum leg and a 12% far-end hold.
 - Each requirement and change-boundary statement must link to its exact desktop, responsive, or mobile specimen. The link is evidence of the shipping renderer, not a substitute for its trigger and “done means” line.
 
 ## Your updates

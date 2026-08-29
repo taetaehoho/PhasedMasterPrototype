@@ -58,7 +58,6 @@ for (const scenario of manifest.scenarios) {
         if (Math.abs(gap - 12) > 1) fail(scenario, width, `short question-to-chip gap is ${gap.toFixed(1)}px; expected 12px.`);
       }
       const overflowQuestion = panel.locator(".marketPredictionActivityRow__question--overflowing:visible").first();
-      if (scenario.market === "Culture" && !await overflowQuestion.count()) fail(scenario, width, "Culture specimen does not demonstrate an overflowing Activity question.");
       if (await overflowQuestion.count()) {
         await overflowQuestion.focus();
         const focusShadow = await overflowQuestion.evaluate((node) => getComputedStyle(node).boxShadow);
@@ -72,7 +71,8 @@ for (const scenario of manifest.scenarios) {
           return { name: style?.animationName ?? "none", distance, duration };
         });
         if (motion.name === "none") fail(scenario, width, "overflowing Activity question does not animate on hover.");
-        if (motion.distance / (motion.duration * .85) > 25 || motion.distance / (motion.duration * .85) < 23) fail(scenario, width, `Activity ticker travel is not 24px/s; found ${(motion.distance / (motion.duration * .85)).toFixed(1)}px/s.`);
+        const expectedDuration = Math.max(4, motion.distance / (24 * .85));
+        if (Math.abs(motion.duration - expectedDuration) > .05) fail(scenario, width, `Activity ticker duration is ${motion.duration.toFixed(2)}s; expected ${expectedDuration.toFixed(2)}s for its 24px/s travel and four-second minimum.`);
         await page.emulateMedia({ reducedMotion: "reduce" });
         await overflowQuestion.focus();
         const reduced = await overflowQuestion.evaluate((node) => {
@@ -341,7 +341,7 @@ for (const scenario of manifest.scenarios) {
 
     if (scenario.kind === "comment-chip") {
       const chips = page.locator(".commentPickChipSpec .eventChatPosition:visible");
-      if (await chips.count() < 2) fail(scenario, width, "fit and overflow chip examples did not render.");
+      if (await chips.count() < 4) fail(scenario, width, "fit, combo, overflow, and long-combo chip examples did not render.");
       for (const chip of await chips.all()) {
         const geometry = await chip.evaluate((node) => {
           const style = getComputedStyle(node);
@@ -362,6 +362,8 @@ for (const scenario of manifest.scenarios) {
         if (!geometry.flex.startsWith("0 1")) fail(scenario, width, `chip must remain shrinkable at flex: 0 1 auto; found ${geometry.flex}.`);
       }
       const overflow = page.locator(".eventChatPosition--overflowing:visible").first();
+      const combo = page.locator(".commentPickChipSpec .eventChatPosition__additional", { hasText: "+2" });
+      if (!await combo.count()) fail(scenario, width, "the explicit +2 combo chip fixture did not render.");
       if (!await overflow.count()) fail(scenario, width, "long chip was not classified from measured overflow.");
       else {
         await overflow.hover();

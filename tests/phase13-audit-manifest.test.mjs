@@ -40,33 +40,29 @@ test("Phase 13 component numbering and handoff destinations stay aligned", () =>
   assert.ok(phase13);
 
   const authoredOrder = [
-    "Latest Aug 27 handoff updates",
     "New Aug 28 · Per-market Rules accordions",
-    "Culture prediction activity · Updated Aug 27",
-    "Mention prediction activity · Updated Aug 27",
-    "Comment pick chip · Updated Aug 27",
+    "Culture + Mention prediction activity · Updated Aug 29",
+    "Comment pick chip · Updated Aug 29",
   ].map((label) => page.indexOf(`actualCard(\"${label}\"`));
   assert.ok(authoredOrder.every((index) => index >= 0), "all Phase 13 authored components must remain present");
   assert.deepEqual([...authoredOrder].sort((a, b) => a - b), authoredOrder, "Phase 13 authored cards must preserve their documented order");
-  assert.match(page, /actualCard\("Handoff readiness"/);
+  assert.match(page, /phase === 13 \? "Handoff readiness \+ latest updates" : "Handoff readiness"/);
 
   const commentDestinations = [...phase13.visualExamples, ...phase13.changeVisualExamples]
     .filter((example) => /Dedicated comment|Short means|Overflowing chat|Ticker content|Classification uses|At rest|Only the statement|Overflow is measured|Overflowing statements|complete side|browser title|reduced motion|Measured overflow behavior for comment/i.test(example.requirement ?? example.item ?? ""))
     .map((example) => example.destination);
   assert.ok(commentDestinations.length > 0);
   for (const destination of commentDestinations) {
-    assert.match(destination, /phase=13&section=components&component=5(?:&|$)/, `stale comment-chip destination: ${destination}`);
+    assert.match(destination, /phase=13&section=components&component=3(?:&|$)/, `stale comment-chip destination: ${destination}`);
   }
 
-  assert.match(contract, /Handoff readiness \| `\?phase=13&section=components&component=0&embed=component-review`/);
-  assert.match(contract, /Latest Aug 27 handoff updates \| `\?phase=13&section=components&component=1&embed=component-review`/);
-  assert.match(contract, /New Aug 28 · Per-market Rules accordions \| `\?phase=13&section=components&component=2&embed=component-review`/);
-  assert.match(contract, /Culture panel \| `\?phase=13&section=components&component=3&embed=component-review`/);
-  assert.match(contract, /Mention panel \| `\?phase=13&section=components&component=4&embed=component-review`/);
-  assert.match(contract, /Comment position chip \| `\?phase=13&section=components&component=5&embed=component-review`/);
-  assert.match(contract, /Analytics \| `\?phase=13&section=components&component=6&embed=component-review`/);
-  assert.match(componentIndex, /Component 1 and the second Phase 13 Components destination/i);
-  assert.match(coverage, /Handoff readiness.*component 0.*Latest Aug 27 handoff updates.*component 1/i);
+  assert.match(contract, /Handoff readiness \+ latest updates \| `\?phase=13&section=components&component=0&embed=component-review`/);
+  assert.match(contract, /New Aug 28 · Per-market Rules accordions \| `\?phase=13&section=components&component=1&embed=component-review`/);
+  assert.match(contract, /Culture \+ Mention panel \| `\?phase=13&section=components&component=2&embed=component-review`/);
+  assert.match(contract, /Comment position chip \| `\?phase=13&section=components&component=3&embed=component-review`/);
+  assert.match(contract, /Analytics \| `\?phase=13&section=components&component=4&embed=component-review`/);
+  assert.match(componentIndex, /Handoff readiness \+ latest updates.*component 0/i);
+  assert.match(coverage, /Handoff readiness \+ latest updates.*component 0/i);
   assert.match(readme, /component=1&viewport=desktop&release=279/);
   assert.match(githubHandoff, /component=1&viewport=desktop&release=279/);
   assert.doesNotMatch(readme, /Phase 13 Components now begins with \*\*Latest Aug 27 handoff updates/);

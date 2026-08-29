@@ -363,7 +363,7 @@ test("phase ownership and notable parity requirements remain explicit", () => {
   assert.match(docs.componentIndex, /^\| 9 \| Ledger row \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Date group \|/m);
   assert.match(docs.componentIndex, /^\| 9 \| Transaction details \|/m);
-  assert.match(docs.componentIndex, /^\| 13 \| Culture prediction activity \|/m);
+  assert.match(docs.componentIndex, /^\| 13 \| Culture \+ Mention prediction activity \|/m);
   assert.match(docs.componentIndex, /^\| 21 \| Popular player card \|/m);
   assert.match(docs.componentIndex, /^\| 21 \| Hot streak card \|/m);
   assert.match(docs.componentIndex, /^\| 17 \| Logged-out alternative \|/m);

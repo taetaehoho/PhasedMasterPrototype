@@ -312,7 +312,7 @@ const DEMO_PHASES: DemoPhase[] = [
   { id: 10, name: "Completed contest nudge", summary: "Handoff-ready Streaks submission confirmation plus post-submission Contest, Streaks, and Crypto Dailies cross-sell patterns.", status: "Ready for handoff", lastUpdated: "2026-08-26" },
   { id: 11, name: "Home: Your Updates", summary: "Latest updates appears on signed-in Home directly below the top navigation and before the standard discovery sections when an owned Sports, Mentions, or Culture market is live or starting soon; otherwise it is hidden. One card is the default and two is the hard maximum.", status: "Ready for handoff", lastUpdated: "2026-08-26" },
   { id: 12, name: "Following profiles and community picks (social)", summary: "Public profiles, connection lists, shared follow state, mixed-domain Community Picks, reactions, and progressive disclosure.", status: "Ready for handoff", lastUpdated: "2026-08-28" },
-  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat, with reviewed responsive, signed-out, lifecycle, privacy, and reduced-motion behavior.", status: "Ready for handoff", lastUpdated: "2026-08-28" },
+  { id: 13, name: "Culture and mentions activity feed", summary: "Culture and Mention market pages add public prediction activity above Chat, with reviewed responsive, signed-out, lifecycle, privacy, and reduced-motion behavior.", status: "Ready for handoff", lastUpdated: "2026-08-29" },
   { id: 14, name: "Market context", summary: "Market pages add reviewed, market-specific public context through one canonical source-card renderer, including documented one-source, loading, failure, resolved, signed-out, media, and reduced-motion behavior.", status: "Ready for handoff", lastUpdated: "2026-08-27" },
   { id: 15, name: "Search foundation", summary: "Search overlay, suggestions, and launched-domain results with keyboard navigation.", status: "WIP", lastUpdated: "2026-08-26" },
   { id: 16, name: "Trending markets", summary: "A shared mixed-domain Trending markets module across Home, Markets, and Search.", status: "WIP", lastUpdated: "2026-08-26" },
@@ -13172,7 +13172,7 @@ function EventChatPositionChip({ position }: { position: EventChatPosition }) {
     if (!viewport || !text) return;
     const rawDistance = text.scrollWidth - viewport.clientWidth;
     const distance = rawDistance > 1 ? rawDistance + 2 : 0;
-    setTicker({ overflow: distance > 1, distance, duration: Math.max(3.5, distance / (24 * .76)) });
+    setTicker({ overflow: distance > 1, distance, duration: Math.max(3.5, distance / (24 * .88)) });
   };
 
   useLayoutEffect(() => {
@@ -19736,6 +19736,30 @@ function PhaseMarketPredictionActivitySpecimen({ category, reviewState = "loaded
   </div>;
 }
 
+function Phase13MarketActivitySpecimen({ reviewState = "loaded" }: { reviewState?: MarketActivityReviewState | "resolved" }) {
+  const [category, setCategory] = useState<"More" | "Mention">(() => {
+    if (typeof window === "undefined") return "More";
+    return new URLSearchParams(window.location.search).get("activityMarket") === "mention" ? "Mention" : "More";
+  });
+  const chooseCategory = (next: "More" | "Mention") => {
+    setCategory(next);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (next === "Mention") url.searchParams.set("activityMarket", "mention");
+    else url.searchParams.delete("activityMarket");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  };
+  return <div className="phase13MarketActivitySpecimen">
+    <div className="phase13MarketActivitySpecimen__switch" role="group" aria-label="Activity market specimen">
+      <span>Market example</span>
+      <button type="button" aria-pressed={category === "More"} onClick={() => chooseCategory("More")}>Culture</button>
+      <button type="button" aria-pressed={category === "Mention"} onClick={() => chooseCategory("Mention")}>Mention</button>
+    </div>
+    <PhaseMarketPredictionActivitySpecimen category={category} reviewState={reviewState} />
+    <Phase13TabContract kind={category === "More" ? "culture" : "mention"} />
+  </div>;
+}
+
 const COMMENT_PICK_CHIP_SPEC = [
   ["Height", "24px", "24px"],
   ["Horizontal padding", "10px", "10px"],
@@ -19748,16 +19772,18 @@ const COMMENT_PICK_CHIP_SPEC = [
 function PhaseCommentPickChipSpecimen() {
   return <div className="phaseActualComponent commentPickChipSpec" aria-label="Comment pick chip component specification">
     <header><span>Comment pick chip</span><h2>Selection context inside Chat</h2><p>The Yes or No label stays anchored. Only a statement that genuinely overflows its measured viewport becomes a ticker.</p></header>
-    <div className="commentPickChipSpec__examples" aria-label="Comment pick chip examples">
+    <div className="commentPickChipSpec__examples" aria-label="Comment pick chip fit, combo, and overflow examples">
       <article><span className="commentPickChipSpec__label">Fits at rest</span><EventChatPositionChip position={{ side: "yes", label: "Next child is a boy" }} /></article>
-      <article><span className="commentPickChipSpec__label">Overflow state</span><EventChatPositionChip position={{ side: "no", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?" }} /></article>
+      <article><span className="commentPickChipSpec__label">Combo position</span><EventChatPositionChip position={{ side: "yes", label: "Next child is a boy", additionalPicks: 2 }} /></article>
+      <article className="commentPickChipSpec__example--context"><span className="commentPickChipSpec__label">Measured overflow · hover or focus</span><EventChatPositionChip position={{ side: "no", label: "Will Robert F. Kennedy Jr. post on X about Moderna’s individualized neoantigen therapy Phase 3 clinical trial results?" }} /></article>
+      <article className="commentPickChipSpec__example--context"><span className="commentPickChipSpec__label">Long combo · hover or focus</span><EventChatPositionChip position={{ side: "yes", label: "Will Moderna publish additional efficacy or safety details before the Phase 3 deadline?", additionalPicks: 2 }} /></article>
     </div>
     <div className="commentPickChipSpec__tableWrap"><table><thead><tr><th>Property</th><th>Desktop</th><th>Mobile</th></tr></thead><tbody>{COMMENT_PICK_CHIP_SPEC.map(([property, desktop, mobile]) => <tr key={property}><th>{property}</th><td>{desktop}</td><td>{mobile}</td></tr>)}</tbody></table></div>
     <section className="commentPickChipSpec__motion"><h3>Ticker behavior</h3><dl>
       <div><dt>Short</dt><dd>The rendered statement fits inside its measured viewport: scrollWidth − clientWidth is 1px or less</dd></div>
       <div><dt>Long</dt><dd>The rendered statement exceeds its measured viewport by more than 1px; character count is never used</dd></div>
       <div><dt>Speed</dt><dd>24px per second, with a 3.5-second minimum leg</dd></div>
-      <div><dt>Pause</dt><dd>First and last 12% of each leg</dd></div>
+      <div><dt>Pause</dt><dd>No start hold; 12% hold at the far end of each leg</dd></div>
       <div><dt>Trigger</dt><dd>Pointer hover or keyboard focus, after overflow is measured</dd></div>
       <div><dt>Travel</dt><dd>Full overflow distance plus 2px so the final glyph is visible</dd></div>
       <div><dt>Reset</dt><dd>Returns to the beginning when hover or focus ends</dd></div>
@@ -20714,7 +20740,7 @@ const PHASE_13_TAB_CONTRACTS: Record<Phase13ContractKind, { title: string; secti
     { heading: "Build and ownership", items: ["Reuse the canonical EventChatPositionChip. Do not create a second chip renderer for Components.", "Keep the position inline with display name and timestamp in wide desktop Chat; wrap it beneath identity at 720px and below. Yes or No is a fixed prefix; only the statement may move."] },
     { heading: "States", items: ["Show fit-at-rest, measured overflow, pointer hover, keyboard focus, interaction reset, and reduced motion.", "Short means rendered overflow is 1px or less; long means rendered overflow is greater than 1px."] },
     { heading: "Responsive values", items: ["Chip height 24px, horizontal padding 10px, type 12px / 16px.", "The standalone cap is min(220px, 60%). At 721px and above, inline Chat caps the resting chip at min(360px, 45% of the identity row), keeping the message visually primary; at 720px and below the chip may use the full row beneath identity. Reduced motion may expand statically to min(720px, 80vw) on desktop and the full available row width on mobile."] },
-    { heading: "Motion and interaction", items: ["Remeasure after layout, resize, pointer hover, and keyboard focus. Pointer entry starts motion without a click. Move at 24px per second with a 3.5-second minimum leg and a 12% pause at each end.", "Use a normal arrow cursor. Show a trailing feather whenever overflow exists and feathers at both edges during travel. Reveal the final glyph, keep the row fixed, and reset to the beginning when hover or focus ends."] },
+    { heading: "Motion and interaction", items: ["Remeasure after layout, resize, pointer hover, and keyboard focus. Pointer entry starts motion immediately without a click or percentage-based lead-in. Move at 24px per second with a 3.5-second minimum leg and retain the 12% hold at the far end.", "Use a normal arrow cursor. Show a trailing feather whenever overflow exists and feathers at both edges during travel. Reveal the final glyph, keep the row fixed, and reset to the beginning when hover or focus ends."] },
     { heading: "Accessibility", items: ["The accessible name contains the complete side and statement. Only overflowing chips enter the tab order.", "Do not use a browser title tooltip. Reduced motion disables animation."] },
     { heading: "Done means", items: ["Short text is fully visible at rest; long text reveals every glyph on hover and focus without clipping or moving identity and time."] },
   ] },
@@ -21055,11 +21081,9 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
     {actualCard("Community pick card", <PhaseCommunityPickCardSpecimen topic={communityTopicReview.key} cryptoEntry={cryptoEntryReview.key} reviewState={phaseThreeReviewState} />, "The shared card documents Sports, Crypto, Mentions, and Culture anatomy in collapsed, copied-to-slip, reaction-limit, and no-reaction states. Reaction limit proves the governed maximum of five active unique reactions; when the fifth type is active, Add reaction is no longer rendered while the existing chips remain operable. At 720px and below, the five reaction chips and Copy remain on one line without clipping or stacking. Entries with more than three legs also document the expanded modal. Crypto includes distinct single-asset and multi-asset market displays.", { date: "Aug 28", summary: "Expanded the active unique-reaction cap to five. Once five emoji types are present, the plus/Add reaction control is hidden; it returns when the visible unique count drops below five." })}
     {actualCard("New follower notification", <PhaseFollowerNotificationSpecimen />, "The Phase 12 account notification follows the canonical notification-row anatomy: follower avatar, display name above ‘Started following you,’ relative time, unread indicator, and a link to that person’s Portfolio.", { date: "Aug 28", summary: "Expanded the existing account-notification specimen without adding another component card. The documentation visibly covers grouped Tail, grouped Fade, single Tail, and single Fade wins. Grouped titles use ‘Display Name + N others tailed/faded your entry and won’; a single title drops the + others clause. Supporting copy starts with the exact source entry. Tail then says ‘Here’s $X.XX on top of your original winnings’; Fade says ‘Here’s $X.XX for your trouble’ because the source entry was on the losing side. The displayed + others count is unique people while every qualifying winning entry—including repeats from one person—still contributes independently to the fee total. The amount uses positive accent green, no winner is called a leader, and no celebration emoji is used. Existing follower notifications are unchanged." })}
   </> : phase === 13 ? <>
-    {actualCard("Latest Aug 27 handoff updates", <Phase13Aug27ReleaseLog />, "The current release sequence, responsive boundaries, expected behavior, and unchanged behavior in one reviewer-first summary.")}
-    {actualCard("New Aug 28 · Per-market Rules accordions", <Phase13ContractRulesSpecimen />, "The exact Phase 0 UniversalAccordion grouped five times inside the shipping Moderna Resolution rules / mobile Info destination. It defines shared-policy versus market-specific ownership, independent open state, lifecycle persistence, and desktop/768px/390px behavior without changing outcome rows.", { date: "Aug 28", summary: "Added one exact Phase 0 Rules accordion per selectable Culture question and Mention term inside Resolution rules on desktop/tablet and Info on mobile. Grouped events render multiple independent disclosures—five for Moderna—in that information section. Outcome rows remain unchanged. Added contract-owned criteria, source association, lifecycle persistence, 44px targets, reduced-motion behavior, and desktop/768px/390px coverage without adding accordions to derivative cards, slips, or Portfolio." })}
-    {actualCard("Culture prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="More" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="culture" /></>, "The exact in-context social panel used on Culture markets. URL-backed componentState=loading|empty|error|resolved reproduces loading, zero-activity Chat plus Resolution rules, contained-retry, and public-winners states.", { date: "Aug 27", summary: "Reused the canonical panel and Crypto-style mobile section tabs; stacked the Culture/Mention identity image above the header question at 900px and below; stacked open Culture selectors beneath the question and probability from 1099px through 721px so long questions remain readable beside the retained slip rail; restored the tablet Chat feed and composer insets so rows do not touch the rounded panel edge; anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow; removed nested Activity/Chat tabs and the redundant mobile Activity card surface; centered single-pick identity while keeping combo identity top-aligned; added one-line ticker and feather behavior with a normal cursor; paused incoming entries while a ticker is hovered or focused; set open Culture questions to 14px/20px on mobile; retained the 16px composer gutter and filled send icon; added the Open, Live, and Resolved × no-entry or entry-present review matrix, with resolved entries labeled Settled rather than Active." })}
-    {actualCard("Mention prediction activity · Updated Aug 27", <><PhaseMarketPredictionActivitySpecimen category="Mention" reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} /><Phase13TabContract kind="mention" /></>, "The same in-context behavior applied to a multi-outcome Mention market without flattening a combo into unrelated single picks. URL-backed componentState preserves the same state contract.", { date: "Aug 27", summary: "Applied the shared Activity architecture to Mention markets without flattening combos and anchored the embedded desktop/tablet Resolution source to the bottom of its fixed-height tab without changing mobile Info flow. Mobile uses one market-level tab row and a flat full-width feed rather than a nested card, combo identity remains top-aligned, every authored leg stays grouped, long one-line questions use the shared feathered ticker behavior with a normal cursor, incoming entries pause while a ticker is hovered or focused, and the In-context controls expose Open, Live, and Resolved with no-entry, active-entry, and settled-entry states." })}
-    {actualCard("Comment pick chip · Updated Aug 27", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author.", { date: "Aug 27", summary: "Moved the selection beneath the display-name row to preserve identity and give long copy more width; unified the complete chip text under the Yes/No direction color; kept the direction prefix fixed; and documented measured one-line overflow motion with a normal cursor, persistent feather, click-free pointer hover, keyboard focus, a 3% start hold, reset behavior, and reduced-motion fallback." })}
+    {actualCard("New Aug 28 · Per-market Rules accordions", <Phase13ContractRulesSpecimen />, "The exact Phase 0 UniversalAccordion grouped five times inside the shipping Moderna Resolution rules / mobile Info destination. It defines per-market criteria and source ownership, independent open state, lifecycle persistence, and desktop/768px/390px behavior without changing outcome rows.", { date: "Aug 28", summary: "Added one exact Phase 0 Rules accordion per selectable Culture question and Mention term inside Resolution rules on desktop/tablet and Info on mobile. Grouped events render multiple independent disclosures—five for Moderna—in that information section. Outcome rows remain unchanged. Added contract-owned criteria, source association, lifecycle persistence, 44px targets, reduced-motion behavior, and desktop/768px/390px coverage without adding accordions to derivative cards, slips, or Portfolio." })}
+    {actualCard("Culture + Mention prediction activity · Updated Aug 29", <Phase13MarketActivitySpecimen reviewState={phaseThreeReviewState === "loading" || phaseThreeReviewState === "empty" || phaseThreeReviewState === "error" || phaseThreeReviewState === "resolved" ? phaseThreeReviewState : "loaded"} />, "One switchable review surface demonstrates the shared Culture and Mention Activity architecture without duplicating component navigation. URL-backed componentState=loading|empty|error|resolved preserves the same shipping state contract.", { date: "Aug 29", summary: "Consolidated the Culture and Mention specimens behind one reviewer switch while retaining the canonical MarketSocialPanel, responsive panel sizing, grouped Mention combos, Culture outcome behavior, Chat spacing, and per-market rules." })}
+    {actualCard("Comment pick chip · Updated Aug 29", <><PhaseCommentPickChipSpecimen /><Phase13TabContract kind="comment" /></>, "The dedicated responsive and motion contract for the Yes/No selection chip shown beneath a comment author, including fit, combo, and measured-overflow examples.", { date: "Aug 29", summary: "Added explicit combo and long-overflow fixtures. The complete chip retains a fixed Yes/No prefix, persistent feather, click-free pointer and keyboard activation, reduced-motion fallback, and immediate motion while preserving 24px-per-second travel and the far-end pause." })}
   </> : phase === 4 ? <>
     {actualCard("Binary culture market card", <PhaseMarketCardSpecimen section="more" variant="single" />, "The exact binary card used in the Novel and culture market collection.")}
     {actualCard("Multi-outcome culture market card", <PhaseMarketCardSpecimen section="more" variant="multi" />, "The exact multiple-outcome collection card and overflow state.")}
@@ -21129,7 +21153,15 @@ function PhaseComponentSpecimen({ phase, embedded = false }: { phase: number; em
   const analyticsRecommendation = PHASE_ANALYTICS[phase];
   const componentCards = [
     ...(phase >= 13
-      ? [actualCard("Handoff readiness", <WipPhaseContractReport phase={phase} />, "Pre-handoff evidence remains visible after readiness is achieved. Engineering-build QA is recorded later and gates Complete, not Ready for handoff.")]
+      ? [actualCard(
+          phase === 13 ? "Handoff readiness + latest updates" : "Handoff readiness",
+          phase === 13
+            ? <div className="phase13HandoffOverview"><WipPhaseContractReport phase={phase} /><Phase13Aug27ReleaseLog /></div>
+            : <WipPhaseContractReport phase={phase} />,
+          phase === 13
+            ? "Readiness evidence and the latest responsive release sequence share one reviewer destination."
+            : "Pre-handoff evidence remains visible after readiness is achieved. Engineering-build QA is recorded later and gates Complete, not Ready for handoff.",
+        )]
       : []),
     ...flattenPhaseComponentNodes(content),
     ...(analyticsRecommendation ? [<PhaseAnalyticsCard key={`phase-${phase}-analytics`} recommendation={analyticsRecommendation} phase={phase} />] : []),

@@ -7,7 +7,7 @@
     {
       "id": "P13-CHIP-01",
       "kind": "comment-chip",
-      "route": "/?phase=13&section=components&component=5&embed=component-review",
+      "route": "/?phase=13&section=components&component=3&embed=component-review",
       "states": ["long-content", "reduced-motion"],
       "assertions": ["24px geometry", "measured overflow", "full accessible name", "normal and reduced motion"]
     },
@@ -15,7 +15,7 @@
       "id": "P13-PANEL-CULTURE-01",
       "kind": "activity-panel",
       "market": "Culture",
-      "route": "/?phase=13&section=components&component=3&embed=component-review",
+      "route": "/?phase=13&section=components&component=2&embed=component-review",
       "states": ["loaded-single"],
       "assertions": ["canonical panel", "Activity before Chat", "responsive typography", "privacy", "stable panel height"]
     },
@@ -23,7 +23,7 @@
       "id": "P13-PANEL-MENTION-01",
       "kind": "activity-panel",
       "market": "Mention",
-      "route": "/?phase=13&section=components&component=4&embed=component-review",
+      "route": "/?phase=13&section=components&component=2&activityMarket=mention&embed=component-review",
       "states": ["loaded-combo"],
       "assertions": ["canonical panel", "combo remains grouped", "question-side mapping", "privacy", "stable panel height"]
     },
@@ -31,7 +31,7 @@
       "id": "P13-PANEL-RESOLVED-01",
       "kind": "activity-panel",
       "market": "Resolved",
-      "route": "/?phase=13&section=components&component=3&componentState=resolved&embed=component-review",
+      "route": "/?phase=13&section=components&component=2&componentState=resolved&embed=component-review",
       "states": ["loaded-single"],
       "assertions": ["resolved winners", "attributed public winnings", "private stake remains absent", "stable panel height"]
     },
@@ -39,7 +39,7 @@
       "id": "P13-STATE-LOADING-01",
       "kind": "activity-state",
       "state": "loading",
-      "route": "/?phase=13&section=components&component=3&componentState=loading&embed=component-review",
+      "route": "/?phase=13&section=components&component=2&componentState=loading&embed=component-review",
       "states": ["loading"],
       "assertions": ["busy Activity feed", "Chat remains usable"]
     },
@@ -47,7 +47,7 @@
       "id": "P13-STATE-EMPTY-01",
       "kind": "activity-state",
       "state": "empty",
-      "route": "/?phase=13&section=components&component=3&componentState=empty&embed=component-review",
+      "route": "/?phase=13&section=components&component=2&componentState=empty&embed=component-review",
       "states": ["loaded-single"],
       "assertions": ["Chat and Resolution rules remain", "Activity absent", "no duplicate heading"]
     },
@@ -55,7 +55,7 @@
       "id": "P13-STATE-ERROR-01",
       "kind": "activity-state",
       "state": "error",
-      "route": "/?phase=13&section=components&component=3&componentState=error&embed=component-review",
+      "route": "/?phase=13&section=components&component=2&componentState=error&embed=component-review",
       "states": ["activity-error"],
       "assertions": ["contained Retry", "Chat remains usable"]
     },
@@ -63,7 +63,7 @@
       "id": "P13-RULES-PER-MARKET-01",
       "kind": "per-market-rules",
       "market": "Culture and Mention",
-      "route": "/?phase=13&section=components&component=2&embed=component-review",
+      "route": "/?phase=13&section=components&component=1&embed=component-review",
       "states": ["scheduled", "reduced-motion"],
       "assertions": ["exact Phase 0 UniversalAccordion", "one disclosure per selectable market inside Resolution rules or mobile Info", "no outcome-row disclosure", "Moderna has five", "contract-specific criteria", "event-policy ownership remains separate", "independent and multiple-open state", "stable unique labelled regions", "44px mobile targets", "all lifecycles including Culture Live", "no derivative-surface disclosure", "1512px 768px 390px no overflow"]
     },

@@ -115,7 +115,7 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
   assert.match(catalog, /\{ id: 0, name: "Universal foundations"[\s\S]*?status: "WIP", lastUpdated: "2026-08-28" \}/);
   assert.match(catalog, /\{ id: 6, name: "NFL market launch • Sep 9"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-28" \}/);
   assert.match(catalog, /\{ id: 10, name: "Completed contest nudge"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-26" \}/);
-  assert.match(catalog, /\{ id: 13, name: "Culture and mentions activity feed"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-28" \}/);
+  assert.match(catalog, /\{ id: 13, name: "Culture and mentions activity feed"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-29" \}/);
   assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\} · Updated \{formatPhaseUpdateDate\(item\.lastUpdated\)\}/);
   assert.match(page, /Last updated \{formatPhaseUpdateDate\(currentPhase\.lastUpdated, true\)\}/);
   assert.match(page, /currentPhase\.status\.toLowerCase\(\)\.replaceAll\(" ", "-"\)/);
@@ -823,7 +823,7 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
-  assert.match(page, /Latest Aug 27 handoff updates/);
+  assert.match(page, /Handoff readiness \+ latest updates/);
   assert.match(page, /Latest · Aug 27 · Releases 267–270/);
   assert.match(page, /Phase 13 responsive handoff updates/);
   assert.match(page, /Required review widths/);
@@ -874,8 +874,12 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(activity, /list\.scrollTop \+= list\.scrollHeight - previousHeight/, "incoming rows must preserve the reader's position away from the top");
   assert.match(activity, /role="status" aria-live="polite"/);
   assert.doesNotMatch(activity, /\.slice\(0,\s*3\)/, "three visible rows must not become a feed cap");
-  assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="More"/);
-  assert.match(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category="Mention"/);
+  assert.match(phaseThirteen, /Culture \+ Mention prediction activity · Updated Aug 29/);
+  assert.match(phaseThirteen, /<Phase13MarketActivitySpecimen reviewState=/);
+  assert.doesNotMatch(phaseThirteen, /PhaseMarketPredictionActivitySpecimen category=/, "Culture and Mention must share one switchable component card");
+  assert.match(page, /aria-label="Activity market specimen"/);
+  assert.match(page, />Culture<\/button>/);
+  assert.match(page, />Mention<\/button>/);
   assert.match(css, /\.phaseActualComponent--market-activity \{ width: min\(100%, 848px\); \}/, "desktop Activity and Resolution rules specimens must use the in-context main-column measure instead of the 360px trade-rail width");
   assert.match(css, /\.marketPredictionActivityRow__header \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/);
   assert.match(css, /\.marketPredictionActivityRow__identity \{[^}]*min-height: 44px;[^}]*grid-template-columns: 32px minmax\(0, 1fr\);/, "activity identity links must preserve the row layout and a touch-safe target");
@@ -897,6 +901,11 @@ test("Phase 13 combines public prediction activity and Chat in an Activity-first
   assert.match(eventChat, /onFocus=\{\(\) => \{ setHasFocus\(true\); measureTicker\(\); \}\}/, "position ticker motion must also support keyboard focus");
   assert.match(css, /\.eventChatPosition--overflowing \.eventChatPosition__viewport \{[^}]*mask-image: linear-gradient\(90deg, #000 0, #000 calc\(100% - 18px\), transparent 100%\)/, "overflowing position chips must advertise hidden copy with a trailing feather");
   assert.match(css, /\.eventChatPosition--tickerActive \.eventChatPosition__ticker \{[^}]*animation: eventChatPositionTicker/, "hover or focus state must trigger the position ticker directly");
+  assert.match(css, /@keyframes eventChatPositionTicker\s*\{\s*0%\s*\{/, "comment chips must begin moving immediately with no percentage-based start hold");
+  assert.doesNotMatch(css, /@keyframes eventChatPositionTicker\s*\{\s*0%\s*,/, "comment chips must not reintroduce a start hold");
+  assert.match(eventChat, /distance \/ \(24 \* \.88\)/, "ticker duration must preserve 24px-per-second travel across the full 0%-to-88% movement window");
+  assert.match(page, /Combo position[\s\S]*?additionalPicks: 2/, "the component specimen must show an explicit combo chip");
+  assert.match(page, /Measured overflow · hover or focus/, "the component specimen must name its measured-overflow interaction fixture");
   assert.doesNotMatch(css, /(?:marketPredictionActivityRow__question--overflowing|eventChatPosition--overflowing) \{[^}]*cursor: ew-resize;/);
   assert.match(css, /\.marketPredictionActivityRow__selection \{[^}]*display: flex;[^}]*align-items: center;/, "activity side chips and selection labels must share one vertical center");
   assert.doesNotMatch(css, /\.marketPredictionActivityRow__selections \{[^}]*padding-left:/, "selection rows must use the full activity-card width");

@@ -26,7 +26,7 @@ Done means the exact shipping `MarketInfoPanel` and Phase 0 `UniversalAccordion`
 
 ### Latest Aug 27 release sequence
 
-These corrections are cumulative and all four are part of the current Phase 13 handoff. Phase 13 **Components → Latest Aug 27 handoff updates** is the visible reviewer index for this table; the shipping **In context** fixtures remain the visual source of truth.
+These corrections are cumulative and all four are part of the current Phase 13 handoff. Phase 13 **Components → Handoff readiness + latest updates** combines this visible reviewer index with the readiness evidence; the shipping **In context** fixtures remain the visual source of truth.
 
 | Release | Update | Boundary | Expected behavior | Explicitly unchanged |
 | --- | --- | --- | --- | --- |
@@ -111,17 +111,15 @@ Use these query keys exactly. A missing key means the prototype default, not a s
 
 | Review target | Route contract |
 | --- | --- |
-| Handoff readiness | `?phase=13&section=components&component=0&embed=component-review` |
-| Latest Aug 27 handoff updates | `?phase=13&section=components&component=1&embed=component-review` |
-| New Aug 28 · Per-market Rules accordions | `?phase=13&section=components&component=2&embed=component-review` |
-| Culture panel | `?phase=13&section=components&component=3&embed=component-review` plus optional `componentState=loading|empty|error|resolved` |
-| Mention panel | `?phase=13&section=components&component=4&embed=component-review` |
-| Comment position chip | `?phase=13&section=components&component=5&embed=component-review` |
-| Analytics | `?phase=13&section=components&component=6&embed=component-review` |
+| Handoff readiness + latest updates | `?phase=13&section=components&component=0&embed=component-review` |
+| New Aug 28 · Per-market Rules accordions | `?phase=13&section=components&component=1&embed=component-review` |
+| Culture + Mention panel | `?phase=13&section=components&component=2&embed=component-review` plus optional `componentState=loading|empty|error|resolved`; use the internal Culture/Mention reviewer switch |
+| Comment position chip | `?phase=13&section=components&component=3&embed=component-review` |
+| Analytics | `?phase=13&section=components&component=4&embed=component-review` |
 | Culture In context | `?phase=13&section=context&marketState=scheduled|live|resolved&cultureEntry=none|placed` |
 | Mention In context | `?phase=13&section=context&callState=scheduled|live|resolved&mentionEntry=none|placed|multiple` |
 
-The numbered Components order above is the normative Aug 28 handoff order. **Handoff readiness** is injected before the phase-authored component cards, so adding or moving a component requires updating this table, every `visualExamples` and `changeVisualExamples` destination in `app/wip-phase-contracts.json`, the component index, and the published handoff links together. A route that loads a valid but different specimen is a handoff failure.
+The numbered Components order above is the normative Aug 29 handoff order. Component 0 combines readiness and the Aug 27 release log; component 2 combines Culture and Mention through reviewer-only controls while the product renderers remain separate data states of the same shared panel. Adding or moving a component requires updating this table, every `visualExamples` and `changeVisualExamples` destination in `app/wip-phase-contracts.json`, the component index, and the published handoff links together. A route that loads a valid but different specimen is a handoff failure.
 
 The executable manifest supplies one exact value per route rather than literal pipe-separated values. Signed out remains manual; reduced motion is exercised by the rendered comment-chip scenario with `prefers-reduced-motion: reduce`.
 
@@ -196,7 +194,7 @@ The dedicated Components specimen is the geometry and motion reference for deskt
 - Yes or No is fixed at 700 weight. Only the statement may move.
 - The fixed Yes or No prefix, market statement, and optional `+N` combo count all use the same market-direction content token: turquoise throughout for Yes and orange throughout for No. Components and In context must not introduce a neutral or primary text override inside the chip.
 - Measure overflow after layout and again on resize, pointer hover, and keyboard focus. Pointer entry starts the ticker without a click; keyboard focus provides the equivalent non-pointer trigger.
-- Animate only when measured overflow is positive: 24px per second, minimum 3.5 seconds per leg, with the first and last 12% paused.
+- Animate only when measured overflow is positive: begin immediately with no percentage-based start hold, travel at 24px per second with a 3.5-second minimum leg, and retain the 12% far-end hold.
 - Travel the full overflow distance plus 2px so the final glyph is visible; reset when hover or focus ends.
 - Use the normal arrow cursor. At rest, measured overflow has a persistent trailing feather; during travel, feather both edges so the moving statement remains visibly clipped inside the chip.
 - Keep all moving content clipped inside the chip. The author, timestamp, and chat row do not move.
@@ -209,18 +207,18 @@ Every product-behavior bullet in the Phase 13 readiness report includes a separa
 
 | Behavior family | Visual reference | What to verify |
 | --- | --- | --- |
-| Per-market rules ownership and Moderna five-question coverage | Components 02, **New Aug 28 · Per-market Rules accordions**, Desktop, Responsive, and Mobile | Exact shipping `MarketInfoPanel` renders one Phase 0 disclosure per selectable market inside Resolution rules / Info and none beneath rows. Verify the surface begins with sentence-case market summaries; no shared intro, visible group label, strokes, dividers, or common bottom source row remain; every accordion uses darker `--color-surface-raised` instead of lighter `--color-surface-subtle`; summaries use `font-weight: 400`, switch to 12px / 16px at 720px and below, and clamp to two lines with an ellipsis; complete accessible names and expanded rule content remain available. Open multiple disclosures; verify unique labelled regions, complete distinct criteria/source association, 44px mobile targets, reduced motion, and no duplicated policy. |
-| Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 03, **Culture Activity + Chat panel**, Desktop | The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
+| Per-market rules ownership and Moderna five-question coverage | Components 01, **New Aug 28 · Per-market Rules accordions**, Desktop, Responsive, and Mobile | Exact shipping `MarketInfoPanel` renders one Phase 0 disclosure per selectable market inside Resolution rules / Info and none beneath rows. Verify the surface begins with sentence-case market summaries; no shared intro, visible group label, strokes, dividers, or common bottom source row remain; every accordion uses darker `--color-surface-raised` instead of lighter `--color-surface-subtle`; summaries use `font-weight: 400`, switch to 12px / 16px at 720px and below, and clamp to two lines with an ellipsis; complete accessible names and expanded rule content remain available. Open multiple disclosures; verify unique labelled regions, complete distinct criteria/source association, 44px mobile targets, reduced motion, and no duplicated policy. |
+| Activity before Chat, single-pick anatomy, adjacent short-question chip, and public identity | Components 02, **Culture + Mention prediction activity**, Desktop | Select Culture. The shipping `MarketSocialPanel` shows Activity first, omits “predicted,” keeps the side chip beside short copy, and preserves public identity. |
 | Desktop placement and customer-state priority | In context, **Culture or Mention**, Desktop | Place the shared Activity / Chat / Resolution rules panel in the main column immediately before Related markets / More mention markets. Keep the right rail limited to the actionable Slip and My entries. When Live or Resolved has no entry rail, expand the main column to the full desktop content width. |
-| Activity question typography above 900px | Components 03, **Culture Activity + Chat panel**, Desktop | Question copy is 14px / 20px. |
-| Activity question typography at 900px and below | Components 03, **Culture Activity + Chat panel**, Responsive or Mobile | Question copy switches once to 12px / 16px at 900px; it remains that size at 768px and 390px. |
+| Activity question typography above 900px | Components 02, **Culture + Mention prediction activity**, Desktop | Question copy is 14px / 20px. |
+| Activity question typography at 900px and below | Components 02, **Culture + Mention prediction activity**, Responsive or Mobile | Question copy switches once to 12px / 16px at 900px; it remains that size at 768px and 390px. |
 | In-context Culture Picks typography | In context, **Culture**, Mobile | Open Culture market questions use 14px / 20px at 720px and below beside the fixed Yes/No controls; the desktop market rows retain 16px. This does not change Activity-chip typography or Mention rows. |
 | Mobile section hierarchy | In context, **Culture or Mention**, Mobile | Reuse the Crypto market-level section pattern: Picks/Results when applicable, optional My entries, Info, Chat, then Activity. Culture Live removes the inapplicable Picks destination with its hidden outcome region. Selecting either support destination reveals its content directly; no nested Activity/Chat tablist renders. Activity is omitted when no qualifying public entries exist, while Chat remains. Resolution rules remain available through Info on mobile. |
 | Universal mobile Chat | In context, **Culture or Mention**, Mobile | Render the shared `EventChat` and `ChatComposer`, keep the message surface and composer on the 16px edge grid, and use the canonical filled `PaperPlaneRightFill` send glyph. Do not add a phase- or domain-specific composer. |
-| Zero activity | Components 03, **Culture Activity + Chat panel**, Mobile | With zero qualifying public entries, Activity and its tabpanel are absent. Chat remains in the specimen panel beside Resolution rules; In context keeps Chat as a market-level section and rules in Info. |
-| Combo anatomy | Components 04, **Mention Activity + Chat panel**, Desktop | One public combo stays one activity entry and retains every authored question-to-side mapping. |
-| Short versus long classification, fixed Yes/No prefix, clipping boundary, ticker timing, hover/focus remeasurement, reset, and no browser tooltip | Components 05, **Comment pick chip**, Desktop | Compare the “Fits at rest” and “Overflow state” examples, then hover and keyboard-focus the overflowing chip. |
-| Accessible full name and reduced-motion fallback | Components 05, **Comment pick chip**, Mobile | The full side and statement remain exposed; reduced motion replaces animation with static expansion inside the viewport. |
+| Zero activity | Components 02, **Culture + Mention prediction activity**, Mobile | Select Culture or Mention with the reviewer switch. With zero qualifying public entries, Activity and its tabpanel are absent. Chat remains in the specimen panel beside Resolution rules; In context keeps Chat as a market-level section and rules in Info. |
+| Combo anatomy | Components 02, **Culture + Mention prediction activity**, Desktop | Select Mention. One public combo stays one activity entry and retains every authored question-to-side mapping. |
+| Short versus long classification, fixed Yes/No prefix, clipping boundary, ticker timing, hover/focus remeasurement, reset, and no browser tooltip | Components 03, **Comment pick chip**, Desktop | Compare the fit, `+2` combo, measured-overflow, and long-combo examples, then hover and keyboard-focus an overflowing chip. Motion begins immediately with no percentage-based start hold. |
+| Accessible full name and reduced-motion fallback | Components 03, **Comment pick chip**, Mobile | The full side and statement remain exposed; reduced motion replaces animation with static expansion inside the viewport. |
 
 The report’s **Handoff gates** are process checks, not UI behavior. They are shown separately and do not substitute for a visual product example.
 
