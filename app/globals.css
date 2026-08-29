@@ -5138,19 +5138,23 @@ h1, h2, h3, p { margin: 0; }
 .rulesContent { padding: 24px; }
 .rulesContent h2 { font-family: var(--font-brand); font-size: 20px; font-weight: 500; }
 .rulesContent p { margin-top: 14px; color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 21px; }
-.marketResolutionAccordions { margin-top: 24px; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-16); }
-.marketResolutionAccordions > h3 { margin: 0; padding: 16px 24px 10px; color: var(--color-text-tertiary); font-size: var(--type-desktop-default-xs-font-size); font-weight: 750; letter-spacing: .06em; line-height: var(--type-desktop-default-xs-line-height); text-transform: uppercase; }
+.marketResolutionAccordions { display: grid; gap: 12px; overflow: visible; }
+.marketResolutionAccordion { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.marketResolutionAccordion:hover { background: var(--color-surface-subtle); }
+.marketResolutionAccordion > summary { font-weight: 400; }
+.marketResolutionAccordion > summary > span { display: -webkit-box; overflow: hidden; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .marketResolutionAccordion__copy { display: grid; gap: 8px; }
 .marketResolutionAccordion__copy p { margin: 0; overflow-wrap: anywhere; }
-.marketResolutionAccordion__source { margin-top: 12px; padding-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid var(--divider); color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
+.marketResolutionAccordion__source { margin-top: 12px; padding: 10px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-radius: var(--radius-8); background: var(--color-surface-base); color: var(--color-text-tertiary); font-size: 12px; line-height: 17px; }
 .marketResolutionAccordion__source strong { color: var(--color-text-secondary); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
-.resolutionSource { margin-top: 24px; padding-top: 18px; display: flex; justify-content: space-between; border-top: 1px solid var(--divider); color: var(--color-text-tertiary); font-size: 12px; }
+.resolutionSource { margin-top: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: var(--radius-12); background: var(--color-surface-raised); color: var(--color-text-tertiary); font-size: 12px; }
 .resolutionSource strong { color: var(--color-text-primary); }
 .resolutionSource__logo { display: inline-block; width: 82px; height: 22px; background: var(--color-text-primary); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: right center; mask-position: right center; -webkit-mask-size: contain; mask-size: contain; }
 
 .sportsRulesList { height: var(--sports-support-panel-height); flex: none; margin-top: 8px; overflow: hidden; border-radius: var(--radius-24); background: var(--color-surface-base); }
 .universalAccordion { width: 100%; transition: background-color var(--motion-micro) var(--ease-standard); }
 .universalAccordion > summary { min-height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--color-text-primary); font-family: var(--font-brand); font-size: var(--type-desktop-default-md-font-size); font-weight: 500; line-height: var(--type-desktop-default-md-line-height); list-style: none; cursor: pointer; }
+.universalAccordion > summary > span { min-width: 0; overflow-wrap: anywhere; }
 .universalAccordion > summary::-webkit-details-marker { display: none; }
 .universalAccordion > summary > .libraryIcon { width: 16px; height: 16px; flex: none; opacity: .72; transition: transform var(--motion-step) var(--ease-sheet); }
 .universalAccordion[open] > summary > .libraryIcon { transform: rotate(180deg); }
@@ -5162,7 +5166,8 @@ h1, h2, h3, p { margin: 0; }
 .universalAccordion__body p { color: var(--color-text-secondary); font-size: var(--type-desktop-default-sm-font-size); line-height: 21px; }
 .universalAccordion__body p + p { margin-top: 10px; }
 .universalAccordion--card { overflow: hidden; border-radius: var(--radius-16); background: var(--color-surface-base); }
-.universalAccordion--contained { border-top: 1px solid var(--divider); }
+.universalAccordion--contained { overflow: hidden; border: 0; border-radius: var(--radius-16); background: var(--color-surface-raised); }
+.universalAccordion.marketResolutionAccordion > summary { font-weight: 400; }
 @media (prefers-reduced-motion: reduce) {
   .universalAccordion,
   .universalAccordion > summary > .libraryIcon,
@@ -9866,7 +9871,7 @@ h1, h2, h3, p { margin: 0; }
   .contractChance { font-size: 16px; }
   .contractActions { grid-column: 1 / -1; }
   .rulesContent { padding-left: 18px; padding-right: 18px; }
-  .resolutionSource { flex-direction: column; gap: 6px; }
+  .resolutionSource { align-items: flex-start; flex-direction: column; gap: 6px; }
   /* Chat stacks under the rules once the two columns stop fitting. */
   .sportsRulesLayout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .sportsRuleDisclosure summary { min-height: 60px; padding: 0 18px; }
@@ -14641,9 +14646,10 @@ h1, h2, h3, p { margin: 0; }
     height: 44px;
     min-height: 44px;
   }
-  .marketResolutionAccordions > h3 { padding-right: 18px; padding-left: 18px; }
   .marketResolutionAccordion__source { flex-direction: column; gap: 4px; }
   .marketResolutionAccordion__source strong { text-align: left; }
+  .marketResolutionAccordion > summary { padding: 10px 16px; }
+  .marketResolutionAccordion .universalAccordion__body { padding: 0 16px 16px; }
   /* Culture questions need a denser phone measure beside the fixed binary
      controls. Desktop retains the shared 16px contract-copy size. */
   .contractRow--cultureOpen .contractCopy strong {

@@ -112,8 +112,10 @@ test("demo phase catalog preserves the canonical cumulative order", async () => 
       [22, "WIP"],
     ],
   );
+  assert.match(catalog, /\{ id: 0, name: "Universal foundations"[\s\S]*?status: "WIP", lastUpdated: "2026-08-28" \}/);
   assert.match(catalog, /\{ id: 6, name: "NFL market launch • Sep 9"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-28" \}/);
   assert.match(catalog, /\{ id: 10, name: "Completed contest nudge"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-26" \}/);
+  assert.match(catalog, /\{ id: 13, name: "Culture and mentions activity feed"[\s\S]*?status: "Ready for handoff", lastUpdated: "2026-08-28" \}/);
   assert.match(page, /\{item\.id\} • \{item\.name\} — \{item\.status\} · Updated \{formatPhaseUpdateDate\(item\.lastUpdated\)\}/);
   assert.match(page, /Last updated \{formatPhaseUpdateDate\(currentPhase\.lastUpdated, true\)\}/);
   assert.match(page, /currentPhase\.status\.toLowerCase\(\)\.replaceAll\(" ", "-"\)/);
@@ -744,6 +746,64 @@ test("scheduled Mention event pages keep call-specific chat in the shared rail a
   assert.match(messages, /Building my picks before the call starts\./);
   assert.doesNotMatch(css, /\.mentionEventChatPre/);
   assert.match(requirements, /Culture and every Mention lifecycle use the same sticky support-rail placement/);
+});
+
+test("Culture and Mention resolution rules use one simple borderless surface accordion per market", async () => {
+  const [page, css] = await Promise.all([
+    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  const panel = sliceTopLevelFunction(page, "MarketInfoPanel");
+  const accordion = sliceTopLevelFunction(page, "MarketResolutionAccordion");
+  const cssBlock = (selector) => {
+    const match = css.match(new RegExp(`(?:^|\\n)${selector} \\{([^}]*)\\}`));
+    assert.ok(match, `Missing CSS block: ${selector}`);
+    return match[1];
+  };
+  const visibleStroke = /\bborder(?:-(?:top|right|bottom|left))?\s*:\s*(?!0\b|none\b)/;
+
+  assert.doesNotMatch(page, /Each question resolves independently from its named public account, official market record, network broadcast, or company publication\./, "the removed Culture event-level policy must not remain in the rendered source");
+  assert.doesNotMatch(page, /The resolution source below certifies the event; each market accordion identifies its own qualifying evidence and cutoff\./, "the removed Culture helper policy must not remain in the rendered source");
+  assert.match(panel, /showsPerMarketRules \? <div className="marketResolutionAccordions">\{market\.contracts\.map\(\(contract\) => <MarketResolutionAccordion key=\{contract\.id\} market=\{market\} contract=\{contract\} \/>\)\}<\/div> : <>\s*<h2 id=\{titleId\}>How this event resolves<\/h2>/, "Culture and Mention must skip the event intro and render exactly one shared accordion for every contract");
+  assert.doesNotMatch(panel, />Market rules<\/h3>|text-transform:\s*uppercase/i, "per-market rules need no visible all-caps group heading");
+  assert.match(accordion, /<UniversalAccordion[\s\S]*?id=\{`contract-rules-\$\{market\.id\}-\$\{contract\.id\}`\}[\s\S]*?label=\{contract\.label\}[\s\S]*?surface="contained"[\s\S]*?className="marketResolutionAccordion"/);
+  assert.match(accordion, /summaryLabel=\{`Rules for \$\{contract\.label\}`\}/, "the visual clamp must not replace the full market name exposed to assistive technology");
+  assert.match(panel, /const resolutionSource = <div className="resolutionSource"><span>Resolution source<\/span>/, "the common event-level Resolution source must remain after the accordions");
+
+  const groupStyles = cssBlock("\\.marketResolutionAccordions");
+  const marketStyles = cssBlock("\\.marketResolutionAccordion");
+  const marketSummaryStyles = cssBlock("\\.marketResolutionAccordion > summary");
+  const marketSummaryLabelStyles = cssBlock("\\.marketResolutionAccordion > summary > span");
+  const containedStyles = cssBlock("\\.universalAccordion--contained");
+  const qualifyingSourceStyles = cssBlock("\\.marketResolutionAccordion__source");
+  const resolutionSourceStyles = cssBlock("\\.resolutionSource");
+  assert.match(groupStyles, /display:\s*grid;/);
+  assert.match(groupStyles, /gap:\s*(?!0(?:px|rem)?\b)[^;]+;/, "surface accordions need visible space between them");
+  assert.doesNotMatch(groupStyles, visibleStroke, "the accordion group must not draw a perimeter stroke");
+  assert.match(marketStyles, /background:\s*var\(--color-surface-raised\);/, "each market accordion must use the darker raised surface");
+  assert.doesNotMatch(marketStyles, /background:\s*var\(--color-surface-subtle\);/);
+  assert.doesNotMatch(marketStyles, visibleStroke, "individual market accordions must not draw strokes");
+  assert.match(marketSummaryStyles, /font-weight:\s*400;/, "market questions must use regular weight");
+  assert.match(marketSummaryLabelStyles, /display:\s*-webkit-box;/, "the visible market name needs a multiline clamp container");
+  assert.match(marketSummaryLabelStyles, /overflow:\s*hidden;/);
+  assert.match(marketSummaryLabelStyles, /-webkit-box-orient:\s*vertical;/);
+  assert.match(marketSummaryLabelStyles, /-webkit-line-clamp:\s*2;/, "long market names must clamp after two visible lines");
+  assert.match(marketSummaryLabelStyles, /text-overflow:\s*ellipsis;/);
+  assert.doesNotMatch(cssBlock("\\.universalAccordion > summary > span"), /line-clamp|text-overflow:\s*ellipsis/, "the two-line clamp must stay scoped to market-rule accordions");
+  assert.match(containedStyles, /border:\s*0;/, "contained accordions must explicitly suppress the shared hairline");
+  assert.match(containedStyles, /background:\s*var\(--color-surface-raised\);/);
+  assert.doesNotMatch(containedStyles, /background:\s*var\(--color-surface-subtle\);/);
+  assert.doesNotMatch(qualifyingSourceStyles, visibleStroke, "Qualifying source must use a surface instead of a divider");
+  assert.match(qualifyingSourceStyles, /background:\s*var\(--color-surface-[^)]+\);/);
+  assert.doesNotMatch(resolutionSourceStyles, visibleStroke, "the common Resolution source row must not use a divider");
+  assert.match(resolutionSourceStyles, /background:\s*var\(--color-surface-raised\);/, "the common source must use the same darker raised surface");
+  assert.doesNotMatch(resolutionSourceStyles, /background:\s*var\(--color-surface-subtle\);/);
+
+  assert.match(css, /\.marketSocialPanel \.rulesSection--embedded \{[^}]*height:\s*100%;[^}]*overflow-y:\s*auto;/, "desktop and tablet keep long rule lists inside the fixed social panel");
+  assert.match(css, /@media \(min-width: 721px\) and \(max-width: 900px\) \{[\s\S]*?\.marketSocialPlacement--desktop \{ display: block; \}[\s\S]*?\.marketInfoPlacement--mobile \{ display: none; \}/, "tablet must keep the internally scrolling desktop panel");
+  assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.marketInfoPlacement--mobile \{ display: contents; \}/, "compact layouts must expose the standalone Info content");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.genericMarketDetail\[data-event-section="info"\] \.marketEventSection\[data-section="info"\][\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;/, "phone Info rules must remain in natural document flow");
+  assert.doesNotMatch(css, /(?:^|\n)\.rulesSection\s*\{[^}]*overflow-y:\s*auto;/, "internal scrolling must remain scoped to the embedded desktop/tablet panel");
 });
 
 test("Phase 13 combines public prediction activity and Chat in an Activity-first tab panel", async () => {

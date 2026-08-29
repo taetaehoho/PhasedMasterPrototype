@@ -955,8 +955,8 @@ type BinaryContractBase = {
   volume: string;
   /* Culture and Mention events can group several independently resolving
      markets. Each selectable question therefore carries its own complete
-     resolution record; the event-level rules destination groups those records
-     beneath shared policy, never beneath the trading row. */
+     resolution record; the event-level rules destination renders those records
+     directly as independent accordions, never beneath the trading row. */
 };
 
 type BinaryContractFixture = BinaryContractBase & { resolution?: ContractResolution };
@@ -1792,10 +1792,7 @@ function sharedEventResolutionPolicy(market: DetailMarket<BinaryContractFixture>
     "The complete scheduled event window is reviewed before results are certified.",
     `The named ${market.resolutionSource} record is authoritative; an approved recording or transcript may be used when the primary record cannot establish a result.`,
   ];
-  if (market.id === "more-moderna-events") return [
-    "Each question resolves independently from its named public account, official market record, network broadcast, or company publication.",
-    "The resolution source below certifies the event; each market accordion identifies its own qualifying evidence and cutoff.",
-  ];
+  if (market.id === "more-moderna-events") return [];
   if (market.id === "more-awards-winners") return [
     "All questions settle from the completed official ceremony record after results are certified.",
   ];
@@ -1805,9 +1802,9 @@ function sharedEventResolutionPolicy(market: DetailMarket<BinaryContractFixture>
   return market.rules;
 }
 
-/* Author shared event policy once, then materialize a complete immutable
-   resolution record for every selectable Culture and Mention market. The
-   Resolution rules / Info destination groups those records after shared policy. */
+/* Materialize a complete immutable resolution record for every selectable
+   Culture and Mention market. Event-level rules remain a data fallback for
+   single-market fixtures; the UI renders only the market records themselves. */
 const DETAIL_MARKETS: DetailMarket[] = DETAIL_MARKET_FIXTURES.map((market) => ({
   ...market,
   rules: sharedEventResolutionPolicy(market),
@@ -11383,10 +11380,11 @@ function MarketInfoPanel({ market, activeTab, onChange, embedded = false }: { ma
   const showsPerMarketRules = market.category === "Mention" || market.category === "More";
   const visibleTab = showMarketContext ? activeTab : "rules";
   const titleId = embedded ? `rules-title-${market.id}-embedded` : `rules-title-${market.id}`;
+  const resolutionSource = <div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div>;
   return (
-    <section className={embedded ? "rulesSection rulesSection--embedded" : "rulesSection"} aria-labelledby={titleId}>
+    <section className={embedded ? "rulesSection rulesSection--embedded" : "rulesSection"} aria-labelledby={showsPerMarketRules ? undefined : titleId} aria-label={showsPerMarketRules ? "Resolution rules" : undefined}>
       {showMarketContext && <UnifiedTabs items={[{ key: "rules", label: "Rules" }, { key: "context", label: "Background" }]} activeKey={visibleTab} onChange={onChange} ariaLabel="Market information" />}
-      {visibleTab === "rules" ? <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>How this event resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}{showsPerMarketRules && <section className="marketResolutionAccordions" aria-labelledby={`${titleId}-markets`}><h3 id={`${titleId}-markets`}>Market rules</h3>{market.contracts.map((contract) => <MarketResolutionAccordion key={contract.id} market={market} contract={contract} />)}</section>}<div className="resolutionSource"><span>Resolution source</span>{market.resolutionSource === "Longshot" ? <span className="resolutionSource__logo" role="img" aria-label="Longshot" style={{ WebkitMaskImage: "url(/assets/longshot-logo.svg)", maskImage: "url(/assets/longshot-logo.svg)" }} /> : <strong>{market.resolutionSource}</strong>}</div></div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>Background</h2><p>{market.context}</p></div>}
+      {visibleTab === "rules" ? <div key={visibleTab} className={`rulesContent tabPanelMotion${showsPerMarketRules ? " rulesContent--marketAccordions" : ""}`}>{showsPerMarketRules ? <div className="marketResolutionAccordions">{market.contracts.map((contract) => <MarketResolutionAccordion key={contract.id} market={market} contract={contract} />)}</div> : <><h2 id={titleId}>How this event resolves</h2>{market.rules.map((rule) => <p key={rule}>{rule}</p>)}</>}{resolutionSource}</div> : <div key={visibleTab} className="rulesContent tabPanelMotion"><h2 id={titleId}>Background</h2><p>{market.context}</p></div>}
     </section>
   );
 }
@@ -20662,13 +20660,15 @@ const PHASE_13_MODERNA_RULES_MARKET = DETAIL_MARKETS.find((market) => market.id 
 function Phase13ContractRulesSpecimen() {
   return <section className="phase13RulesSpecimen" aria-labelledby="phase-13-market-rules-title">
     <header className="phase13RulesSpecimen__head">
-      <div><small>New Aug 28 · exact shipping Resolution rules</small><h2 id="phase-13-market-rules-title">One Rules accordion per selectable market</h2><p>Moderna is one grouped Culture event with five independently resolving questions, so its Resolution rules section renders five independent accordions beneath the shared event policy. Mobile shows the same group in Info.</p></div>
+      <div><small>New Aug 28 · exact shipping Resolution rules</small><h2 id="phase-13-market-rules-title">One Rules accordion per selectable market</h2><p>Moderna is one grouped Culture event with five independently resolving questions, so Resolution rules begins directly with five independent surface accordions. Mobile shows the same simple list in Info.</p></div>
       <span>5 questions · 5 accordions</span>
     </header>
     <div className="phaseActualComponent phase13RulesSpecimen__panel"><MarketInfoPanel market={PHASE_13_MODERNA_RULES_MARKET} activeTab="rules" onChange={() => undefined} embedded /></div>
     <ul className="phase13RulesSpecimen__contract">
       <li>Outcome rows remain focused on the question, state, probability, and available actions; rules never render directly beneath them.</li>
       <li>Each market accordion expands independently and multiple accordions may remain open for comparison.</li>
+      <li>No intro block, group label, border, or divider competes with the market questions; spacing and surface color provide separation.</li>
+      <li>Sentence-case summaries use regular weight and clamp to two visible lines; the complete question remains in each trigger's accessible name.</li>
       <li>The complete group persists through scheduled, live, closed, and resolved event states inside Resolution rules or mobile Info.</li>
       <li>Desktop, 768px, and 390px reuse the same Phase 0 component, complete copy, source association, focus treatment, and minimum 44px trigger.</li>
     </ul>
