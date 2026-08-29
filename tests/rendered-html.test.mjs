@@ -770,6 +770,7 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.match(accordion, /summaryLabel=\{`Rules for \$\{contract\.label\}`\}/, "the visual clamp must not replace the full market name exposed to assistive technology");
   assert.match(accordion, /resolution\.source === "Longshot"[\s\S]*?className="resolutionSource__logo"[\s\S]*?role="img" aria-label="Longshot"/, "Longshot qualifying sources must use the approved logo instead of a text wordmark");
   assert.match(panel, /\{!showsPerMarketRules && resolutionSource\}/, "Culture and Mention must omit the redundant bottom Resolution source row while other market families retain it");
+  assert.match(panel, /showsPerMarketRules \? " rulesSection--marketAccordions" : ""/, "per-market rules need an explicit wrapper-free mobile styling hook");
 
   const groupStyles = cssBlock("\\.marketResolutionAccordions");
   const marketStyles = cssBlock("\\.marketResolutionAccordion");
@@ -802,6 +803,8 @@ test("Culture and Mention resolution rules use one simple borderless surface acc
   assert.match(css, /@media \(min-width: 721px\) and \(max-width: 900px\) \{[\s\S]*?\.marketSocialPlacement--desktop \{ display: block; \}[\s\S]*?\.marketInfoPlacement--mobile \{ display: none; \}/, "tablet must keep the internally scrolling desktop panel");
   assert.match(css, /@media \(max-width: 900px\) \{[\s\S]*?\.marketInfoPlacement--mobile \{ display: contents; \}/, "compact layouts must expose the standalone Info content");
   assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.genericMarketDetail\[data-event-section="info"\] \.marketEventSection\[data-section="info"\][\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;/, "phone Info rules must remain in natural document flow");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketInfoPlacement--mobile \.rulesSection--marketAccordions \{[^}]*overflow:\s*visible;[^}]*border-radius:\s*0;[^}]*background:\s*transparent;/, "phone per-market rules must not add a second container inside Info");
+  assert.match(css, /@media \(max-width: 720px\) \{[\s\S]*?\.marketInfoPlacement--mobile \.rulesSection--marketAccordions \.rulesContent--marketAccordions \{ padding:\s*0; \}/, "phone accordion cards must align directly to the Info tab content grid");
   assert.doesNotMatch(css, /(?:^|\n)\.rulesSection\s*\{[^}]*overflow-y:\s*auto;/, "internal scrolling must remain scoped to the embedded desktop/tablet panel");
 });
 

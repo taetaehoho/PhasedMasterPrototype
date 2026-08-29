@@ -282,6 +282,20 @@ for (const scenario of manifest.scenarios) {
         }
         const grouped = detail.locator(".marketResolutionAccordions:visible .marketResolutionAccordion");
         if (!await grouped.count()) fail(scenario, width, "the complete grouped market-rules set did not persist in Resolution rules / Info for the live lifecycle.");
+        if (width <= 720) {
+          const mobileRules = detail.locator(".marketInfoPlacement--mobile .rulesSection--marketAccordions:visible").first();
+          const mobilePresentation = await mobileRules.evaluate((node) => {
+            const sectionStyle = getComputedStyle(node);
+            const contentStyle = getComputedStyle(node.querySelector(".rulesContent--marketAccordions"));
+            return {
+              background: sectionStyle.backgroundColor,
+              radius: sectionStyle.borderRadius,
+              overflow: sectionStyle.overflow,
+              padding: [contentStyle.paddingTop, contentStyle.paddingRight, contentStyle.paddingBottom, contentStyle.paddingLeft],
+            };
+          });
+          if (mobilePresentation.background !== "rgba(0, 0, 0, 0)" || mobilePresentation.radius !== "0px" || mobilePresentation.overflow !== "visible" || mobilePresentation.padding.some((value) => value !== "0px")) fail(scenario, width, "mobile Info nested the market accordions inside a second padded rules container.");
+        }
       }
 
       if (scenario.id === "P13-NO-ENTRY-WIDTH-01" && width >= 721) {

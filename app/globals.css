@@ -9871,6 +9871,10 @@ h1, h2, h3, p { margin: 0; }
   .contractChance { font-size: 16px; }
   .contractActions { grid-column: 1 / -1; }
   .rulesContent { padding-left: 18px; padding-right: 18px; }
+  /* Info already owns the phone section. Let per-market rule cards sit directly
+     in that tab instead of nesting them inside a second padded surface. */
+  .marketInfoPlacement--mobile .rulesSection--marketAccordions { overflow: visible; border-radius: 0; background: transparent; }
+  .marketInfoPlacement--mobile .rulesSection--marketAccordions .rulesContent--marketAccordions { padding: 0; }
   .resolutionSource { align-items: flex-start; flex-direction: column; gap: 6px; }
   /* Chat stacks under the rules once the two columns stop fitting. */
   .sportsRulesLayout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
